@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "Is this used car hiding a problem?",
+ "possibilities": [
+  {
+   "name": "It is a sound car at a fair price",
+   "weight": 55,
+   "action": "Buy it"
+  },
+  {
+   "name": "It has a mechanical fault the seller knows about",
+   "weight": 20,
+   "action": "Walk away"
+  },
+  {
+   "name": "It has accident damage that was covered up",
+   "weight": 15,
+   "action": "Walk away"
+  },
+  {
+   "name": "Something else is wrong with the deal",
+   "weight": 10,
+   "action": "Walk away"
+  }
+ ],
+ "clues": [
+  {
+   "text": "It is priced 15% under similar listings",
+   "happened": true,
+   "dials": [
+    0.2,
+    0.6,
+    0.55,
+    0.6
+   ]
+  },
+  {
+   "text": "The seller has a full folder of service records",
+   "happened": true,
+   "dials": [
+    0.7,
+    0.35,
+    0.4,
+    0.25
+   ]
+  },
+  {
+   "text": "The seller would rather I did not take it to my own mechanic",
+   "happened": true,
+   "dials": [
+    0.08,
+    0.6,
+    0.5,
+    0.45
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "An independent mechanic finds nothing wrong",
+   "dials": [
+    0.9,
+    0.25,
+    0.5,
+    0.7
+   ]
+  },
+  {
+   "text": "The paint is thicker on one panel than the others",
+   "dials": [
+    0.05,
+    0.06,
+    0.75,
+    0.1
+   ]
+  },
+  {
+   "text": "The history report shows an insurance claim",
+   "dials": [
+    0.06,
+    0.1,
+    0.6,
+    0.15
+   ]
+  },
+  {
+   "text": "The engine is already warm when I arrive for the test drive",
+   "dials": [
+    0.25,
+    0.65,
+    0.3,
+    0.3
+   ]
+  }
+ ],
+ "actAt": 85,
+ "perAction": false,
+ "bars": {}
+}
