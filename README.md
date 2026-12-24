@@ -1,0 +1,44 @@
+# What Remains
+
+An interactive page for Bayesian reasoning about everyday questions. You list the possibilities, add evidence as it
+arrives, and say how often you would see each clue under each possibility. The page shows what you should now
+believe, which clue did the moving, and what to check next.
+
+Live artifact: https://claude.ai/artifact/91jEfY6xRjKtgeFEbRt7Ez (private to its owner unless shared).
+
+## The idea
+
+Belief is drawn as a river of possible worlds flowing down the page, one coloured band per possibility. Band width
+is belief. Each clue cuts a gate in the river:
+
+- The river pinches to the share of worlds that predicted the clue. Each band's width at the waist is its prior
+  belief times its likelihood, so the waist as a whole is the probability of the clue, and a narrow waist means a
+  surprising clue.
+- Worlds where the clue would not have happened fade out as drifting specks.
+- The survivors spread to fill the river again. That widening is the renormalising step of Bayes' rule.
+
+## What is in it
+
+- **Possibilities** with starting plausibility, and an action for each ("If true, I would…").
+- **Evidence** with one dial per possibility: "if this were true, how often would I see this?" Dials run on a
+  log-odds scale, with tick marks at 1%, 10%, 50%, 90% and 99%. A clue can be marked "Happened" or "Did not".
+- **Weights of evidence** in decibans for every clue and possibility.
+- **A decision box**: possibilities that share an action are added together, and the page says "Enough to act" once
+  an action passes your threshold. Separate thresholds per action are an option, off by default.
+- **What to look for next**: candidate checks ranked by expected information gain about the action (or about the
+  possibilities when no actions are named).
+- **Optional Claude help**, when the page runs as a Claude artifact with the `sample` capability: framing a new
+  question, estimating a clue's dials, and suggesting checks. Everything works by hand without it.
+
+## Running it
+
+`index.html` is the whole application: one hand-written file with no build step and no dependencies beyond three
+Google Fonts. Open it in a browser. Questions are saved in that browser's local storage.
+
+## Limits
+
+- The arithmetic treats clues as independent once you know which possibility is true. Count each source once.
+- The decision box does not weigh costs or the price of a check. It applies a probability threshold to actions.
+- Probabilities are clamped to the range 0.1% to 99.9%.
+
+Built with [Claude Code](https://claude.com/claude-code).

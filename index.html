@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Remains</title>
+<meta name="claude:search" content="What Remains is an interactive tool for Bayesian reasoning about everyday questions. You list the possibilities, add evidence as it arrives, and set how often you would see each clue under each possibility. A flowing river of possible worlds narrows at every clue and shows what you should now believe, with weights of evidence in decibans and a ranked list of what to check next. Also known as a Bayes calculator, belief updater or hypothesis tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a river of possible worlds runs down the left as a spine;
+   each clue sits beside the gate it cuts in the river; the verdict waits at the mouth. */
+:root {
+  --paper: #f1f2ef;
+  --surface: #fafaf8;
+  --ink: #14171b;
+  --ink-2: #4a5159;
+  --ink-3: #6f767e;
+  --line: #d6d9d4;
+  --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: #f2a600; --s4: #ee7fac; --s5: #008a17;
+  --band-alpha: .34;
+  --display: "Bodoni Moda", "Didot", "Bodoni MT", "Times New Roman", serif;
+  --body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101317; --surface: #171b21; --ink: #eceef0; --ink-2: #aab1b9; --ink-3: #868e97; --line: #2a3038;
+    --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05; --s4: #e24d8b; --s5: #0aac23;
+    --band-alpha: .40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101317; --surface: #171b21; --ink: #eceef0; --ink-2: #aab1b9; --ink-3: #868e97; --line: #2a3038;
+  --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05; --s4: #e24d8b; --s5: #0aac23;
+  --band-alpha: .40;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 16px/1.5 var(--body);
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 500 11.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 0; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+
+/* masthead */
+.mast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 12px; margin-right: auto; }
+.brand b { font: italic 600 26px/1 var(--display); letter-spacing: -.01em; }
+.brand span { font-size: 13px; color: var(--ink-3); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  padding: 7px 14px; border-radius: 999px; font: 600 13.5px/1.2 var(--body); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn.solid:hover { opacity: .85; }
+.btn.quiet { border-color: var(--line); color: var(--ink-2); font-weight: 500; }
+.btn.quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+.claude-only { display: none !important; }
+.has-claude .claude-only { display: inline-flex !important; }
+select.pick {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 12px;
+  font-size: 13.5px; max-width: 260px; text-overflow: ellipsis;
+}
+
+/* the question */
+.ask { padding: 34px 0 10px; display: grid; gap: 12px; }
+#question {
+  width: 100%; border: 0; background: transparent; resize: none; overflow: hidden; padding: 0;
+  font: 500 clamp(30px, 5.2vw, 58px)/1.06 var(--display); letter-spacing: -.015em; color: var(--ink);
+}
+#question:focus { outline: none; box-shadow: 0 2px 0 var(--ink); }
+.thesis { max-width: 62ch; color: var(--ink-2); margin: 0; font-size: 16.5px; }
+
+/* belief now: sticky */
+.now { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 12px 0 10px; border-bottom: 1px solid var(--line); margin-top: 18px; }
+.now-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 7px; }
+.bar { display: flex; gap: 2px; height: 14px; }
+.bar i { display: block; height: 100%; border-radius: 2px; min-width: 2px; transition: flex-basis .35s ease; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 13.5px; }
+.legend .sw { min-width: 20px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.legend em { font-style: normal; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 26ch; }
+.sw { flex: none; width: 20px; height: 20px; border-radius: 4px; display: inline-grid; place-items: center; font: 600 11.5px/1 var(--mono); color: #fff; text-shadow: 0 0 2px rgba(0,0,0,.45); }
+
+/* how to read */
+.key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 20px 0 8px; }
+.key div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; font-size: 13.5px; color: var(--ink-2); }
+.key svg { width: 44px; height: 44px; }
+.key b { color: var(--ink); font-weight: 600; }
+.replay { display: flex; justify-content: flex-end; padding: 4px 0 10px; }
+
+/* strata: river + cards */
+.strata { position: relative; }
+.strata canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+.strata canvas#live { pointer-events: auto; }
+.row { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); gap: 30px; min-height: 172px; }
+.slot { min-height: 100%; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; align-self: start; display: grid; gap: 12px; min-width: 0; }
+.card.plain { background: transparent; border-style: dashed; }
+.card h3 { font: 500 23px/1.15 var(--display); }
+.card p.help { margin: 0; font-size: 13.5px; color: var(--ink-2); max-width: 60ch; }
+.ctop { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.num { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ink); display: grid; place-items: center; font: 500 12.5px/1 var(--mono); margin-top: 2px; }
+textarea.txt, input.txt {
+  width: 100%; border: 0; border-bottom: 1px solid transparent; background: transparent; padding: 1px 0; resize: none; overflow: hidden;
+  font: 500 16.5px/1.35 var(--body);
+}
+textarea.txt:hover, input.txt:hover { border-bottom-color: var(--line); }
+textarea.txt:focus, input.txt:focus { outline: none; border-bottom-color: var(--ink); }
+.fact { font-size: 13.5px; color: var(--ink-2); margin: 0; }
+.fact b { color: var(--ink); font-weight: 600; }
+.note { font-size: 13px; color: var(--ink-3); margin: 0; font-style: italic; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.chip .sw { width: 17px; height: 17px; font-size: 10.5px; }
+.cfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cfoot .sp { margin-left: auto; }
+.link { border: 0; background: none; padding: 2px 0; color: var(--ink-3); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.seg button { border: 0; background: none; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.dials { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 12px; }
+.dials > p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.dial { display: grid; grid-template-columns: 20px minmax(0, 1fr) minmax(90px, 1fr) 158px; gap: 10px; align-items: center; font-size: 13.5px; }
+.dial .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.dial output { font: 500 12px/1.2 var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+input[type="range"] { width: 100%; margin: 0; height: 22px; accent-color: var(--ink); cursor: pointer; }
+.rng { display: grid; min-width: 0; }
+.ticks { position: relative; height: 17px; margin: 0 8px; }
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); padding-top: 6px; font: 400 9.5px/1 var(--mono); color: var(--ink-3); }
+.ticks span::before { content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: 4px; background: var(--ink-3); }
+.dial { align-items: start; }
+.dial > .sw, .dial > .nm, .dial > output { margin-top: 2px; }
+.hyp { display: grid; grid-template-columns: 20px minmax(0, 1.5fr) minmax(70px, 1fr) 46px 22px; gap: 10px; align-items: center; }
+.hyp output { font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.actrow { grid-column: 2 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.actrow input { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 4px 8px; font-size: 13.5px; min-width: 0; }
+.actrow input:focus { outline: none; border-color: var(--ink); }
+[hidden] { display: none !important; }
+.acts { display: grid; gap: 11px; }
+.act { display: grid; gap: 5px; font-size: 13.5px; }
+.ah { display: flex; gap: 8px; align-items: baseline; }
+.ah span:first-child { font-weight: 600; }
+.ah .who { color: var(--ink-3); font-size: 11.5px; margin-right: auto; }
+.atr { position: relative; height: 9px; background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 3px; }
+.atr .bar { height: 100%; }
+.atr .mk { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+.ab { display: grid; grid-template-columns: auto 1fr 38px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+.decide label.chk { justify-content: flex-start; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.x { border: 0; background: none; cursor: pointer; color: var(--ink-3); font-size: 17px; line-height: 1; padding: 2px; }
+.x:hover { color: var(--ink); }
+.compose { display: grid; gap: 10px; }
+.compose textarea { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 10px 12px; width: 100%; resize: vertical; min-height: 46px; font-size: 15.5px; }
+.status { font-size: 13px; color: var(--ink-2); margin: 0; min-height: 0; }
+.status:empty { display: none; }
+
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--paper); padding: 7px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.35; max-width: 250px; display: none; }
+#tip b { font-weight: 600; }
+#undo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); background: var(--ink); color: var(--paper); padding: 9px 10px 9px 16px; border-radius: 999px; font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+#undoMsg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#undo .btn { border-color: var(--paper); color: var(--paper); flex: none; }
+#undo .btn:hover { background: var(--paper); color: var(--ink); }
+#undo .x { color: var(--paper); flex: none; }
+
+/* verdict */
+.verdict { padding: 26px 0 10px; border-top: 1px solid var(--ink); margin-top: 2px; display: grid; gap: 22px; }
+.verdict h2, .next h2, .rule h2 { font: 500 clamp(30px, 4.4vw, 46px)/1.05 var(--display); letter-spacing: -.012em; }
+.vgrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.rank { display: grid; gap: 14px; }
+.rk { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.rk .sw { align-self: center; }
+.rk .nm { font-size: 16px; font-weight: 500; }
+.rk .pc { font: 500 19px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.rk.lead .nm { font: 500 25px/1.15 var(--display); }
+.rk.lead .pc { font: 500 54px/1 var(--display); font-variant-numeric: lining-nums; }
+.rk .tr { grid-column: 2 / 4; height: 6px; background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 3px; overflow: hidden; }
+.rk .tr i { display: block; height: 100%; border-radius: 3px; transition: width .35s ease; }
+.say { font-size: 17px; max-width: 58ch; margin: 0; }
+.decide { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; }
+.decide label { font-size: 13.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 7px 11px; border-radius: 999px; border: 1.5px solid var(--ink); width: fit-content; }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.pill.go { background: var(--ink); color: var(--paper); }
+.pill.go::before { background: var(--paper); border-color: var(--paper); }
+.moved { display: grid; gap: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 4px 10px 4px 5px; font-size: 13px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; color: var(--ink-2); max-width: 100%; }
+.tabs button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; }
+.tabs button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+.wf { display: grid; gap: 5px; font-size: 13px; }
+.wr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 1fr) 70px; gap: 10px; align-items: center; }
+.wr .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.wr .tk { position: relative; height: 14px; }
+.wr .tk::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink-3); }
+.wr .tk i { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; min-width: 2px; }
+.wr .tk i.neg { background: transparent !important; border: 1.5px solid var(--ink-2); }
+.wr .v { font: 500 12.5px/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.wr.end { border-top: 1px solid var(--line); padding-top: 7px; margin-top: 2px; }
+.wr.end .lb, .wr.start .lb { color: var(--ink); font-weight: 600; }
+.small { font-size: 12.5px; color: var(--ink-3); margin: 0; max-width: 62ch; }
+
+/* next */
+.next { padding: 40px 0 10px; display: grid; gap: 18px; }
+.next > p { margin: 0; max-width: 62ch; color: var(--ink-2); }
+.tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.tests .card { margin: 0; }
+.worth { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.worth .m { flex: 1; height: 5px; background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 3px; overflow: hidden; }
+.worth .m i { display: block; height: 100%; background: var(--ink); border-radius: 3px; }
+.fork { display: grid; gap: 6px; font-size: 12.5px; color: var(--ink-2); }
+.fork > div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
+.fork .bar { height: 9px; }
+
+/* the rule */
+.rule { margin: 46px 0 0; padding: 30px 0 60px; border-top: 1px solid var(--line); display: grid; gap: 18px; }
+.rule .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; font-size: 14.5px; color: var(--ink-2); }
+.rule .cols b { color: var(--ink); }
+.rule .cols p { margin: 0; }
+.eq { font: italic 500 clamp(20px, 3vw, 30px)/1.2 var(--display); margin: 0; }
+
+dialog { border: 1px solid var(--ink); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 24px; width: min(560px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(10, 12, 15, .55); }
+dialog form { display: grid; gap: 14px; }
+dialog h2 { font: 500 30px/1.1 var(--display); }
+dialog textarea { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 12px; min-height: 96px; width: 100%; resize: vertical; }
+dialog .cfoot { justify-content: flex-end; }
+
+@media (max-width: 760px) {
+  .row { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; }
+  .key { grid-template-columns: 1fr; gap: 10px; }
+  .vgrid { grid-template-columns: 1fr; gap: 24px; }
+  .rule .cols { grid-template-columns: 1fr; }
+  .legend em { display: none; }
+  .dial { grid-template-columns: 20px minmax(0, 1fr); gap: 4px 10px; }
+  .dial .nm { white-space: normal; }
+  .dial > output { grid-column: 2; grid-row: 2; text-align: left; margin-top: 0; }
+  .dial .rng { grid-column: 1 / -1; grid-row: 3; }
+  .hyp { grid-template-columns: 20px minmax(0, 1fr) 46px 22px; }
+  .hyp input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
+  .brand span { display: none; }
+  .rk.lead .pc { font-size: 44px; }
+  .tests { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i, .rk .tr i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="brand"><b>What Remains</b><span>a Bayesian instrument for making up your mind</span></div>
+    <div class="tools">
+      <select class="pick" id="casePick" aria-label="Open a question"></select>
+      <button class="btn solid" id="newBtn" type="button">New question</button>
+      <button class="btn quiet" id="copyBtn" type="button">Copy the reasoning</button>
+      <button class="btn quiet" id="delBtn" type="button">Delete</button>
+    </div>
+  </header>
+
+  <section class="ask">
+    <p class="eyebrow">The question</p>
+    <textarea id="question" rows="1" aria-label="The question you are trying to settle"></textarea>
+    <p class="thesis">Holmes eliminated the impossible. Bayes thins out the improbable, a little with every clue, and keeps count of what remains. Start with every world that could be true, let each piece of evidence strike out the worlds where it would not have happened, and read your belief off the survivors.</p>
+  </section>
+
+  <div class="now" id="now">
+    <div class="now-head"><p class="eyebrow">Belief now</p><p class="eyebrow" id="nowMeta"></p></div>
+    <div class="bar" id="nowBar" role="img" aria-label="Current belief across the possibilities"></div>
+    <div class="legend" id="nowLegend"></div>
+  </div>
+
+  <div class="key" aria-label="How to read the river">
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="6" width="22" height="32" rx="2" fill="var(--s0)" opacity=".75"/><rect x="28" y="6" width="12" height="32" rx="2" fill="var(--s1)" opacity=".75"/></svg><span><b>Width is belief.</b> Each coloured band holds the worlds where that possibility is the true one.</span></div>
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h36c0 12-12 12-12 18s12 6 12 18H4c0-12 12-12 12-18S4 16 4 4z" fill="var(--s2)" opacity=".75"/></svg><span><b>A narrow waist is a surprise.</b> The river pinches to the share of worlds that predicted the clue.</span></div>
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><g fill="var(--s4)"><circle cx="9" cy="8" r="2"/><circle cx="20" cy="12" r="2" opacity=".8"/><circle cx="32" cy="9" r="2"/><circle cx="12" cy="22" r="2" opacity=".5"/><circle cx="27" cy="24" r="2" opacity=".5"/><circle cx="18" cy="34" r="2" opacity=".2"/><circle cx="34" cy="36" r="2" opacity=".15"/></g></svg><span><b>Fading specks are worlds struck out.</b> The survivors spread to fill the river again.</span></div>
+  </div>
+  <div class="replay"><button class="btn quiet" id="replayBtn" type="button">Replay the evidence</button></div>
+
+  <section class="strata" id="strata" aria-label="Evidence, in the order it arrived">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <canvas id="live" aria-hidden="true"></canvas>
+    <div id="rows"></div>
+  </section>
+
+  <section class="verdict" id="verdict" aria-live="polite"></section>
+  <section class="next" id="next"></section>
+
+  <section class="rule">
+    <p class="eyebrow">The rule underneath</p>
+    <p class="eq">belief after &nbsp;∝&nbsp; belief before <span style="font-style:normal">×</span> how well it predicted the clue</p>
+    <div class="cols">
+      <p><b>Ask one question of every clue.</b> If this possibility were true, how often would I see this? Evidence only moves you when the answers differ. A clue every possibility predicts equally changes nothing, however vivid it feels.</p>
+      <p><b>Weigh it in decibans.</b> Ten decibans multiply the odds by ten; three roughly double them. Weights add, so a pile of modest clues can outweigh one dramatic one, and you can see which clue did the moving.</p>
+      <p><b>Keep it honest.</b> Count each source once: two clues with the same origin are one clue. Keep a catch-all possibility so the truth is never left off the list. Nothing here reaches 0% or 100%, so you can always be talked round.</p>
+    </div>
+  </section>
+</div>
+
+<div id="tip" role="status"></div>
+<div id="undo" role="status" hidden><span id="undoMsg"></span><button class="btn" id="undoBtn" type="button">Undo</button><button class="x" id="undoX" type="button" aria-label="Dismiss">×</button></div>
+
+<dialog id="newDlg">
+  <form id="newForm">
+    <h2>What are you trying to work out?</h2>
+    <textarea id="newQ" placeholder="Why is the basement damp? Is this apartment really a good deal? Did my message upset her?"></textarea>
+    <p class="status" id="newStatus"></p>
+    <div class="cfoot">
+      <button class="btn quiet" type="button" id="newCancel">Cancel</button>
+      <button class="btn" type="button" id="newBlank">Start with blank possibilities</button>
+      <button class="btn solid claude-only" type="button" id="newFrame">Frame it with Claude</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const LET = "ABCDEF";
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clampP = p => Math.min(.999, Math.max(.001, Number.isFinite(+p) ? +p : .5));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+const pct = p => p < .01 ? (p * 100).toFixed(1) + "%" : p > .99 ? (p * 100).toFixed(1) + "%" : Math.round(p * 100) + "%";
+const db = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1) + " dB";
+const often = p => p < .02 ? "almost never" : p < .15 ? "rarely" : p < .4 ? "sometimes" : p < .6 ? "half the time" : p < .85 ? "usually" : p < .98 ? "nearly always" : "almost always";
+const ent = p => -p.reduce((s, x) => s + (x > 0 ? x * Math.log2(x) : 0), 0);
+const lo = p => 10 * Math.log10(p / (1 - p));
+const v2p = v => 1 / (1 + Math.exp(-(v / 500 - 1) * 6.9068));
+const p2v = p => Math.round((Math.log(p / (1 - p)) / 6.9068 + 1) * 500);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "style") n.style.cssText = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k);
+  return n;
+}
+const sw = i => el("span", { class: "sw", style: `background:var(--s${i})`, text: LET[i] });
+function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+
+/* ---------- example questions ---------- */
+function mk(question, hyps, ev, tests, act) {
+  const H = hyps.map(([name, w, act]) => ({ id: uid(), name, w, act: act || "" }));
+  const conv = ([text, ps, out]) => ({ id: uid(), text, out: out !== false, l: Object.fromEntries(H.map((h, i) => [h.id, ps[i]])) });
+  return { id: uid(), question, hyps: H, ev: ev.map(conv), tests: tests.map(conv), act: act || 80 };
+}
+function examples() {
+  return [
+    mk("Two weeks since the final interview and not a word. What is going on?",
+      [["They are still choosing between finalists", 35, "Hold on and follow up"], ["They picked someone else and have not told me", 30, "Move on to other applications"], ["An offer is coming but is stuck in approvals", 20, "Hold on and follow up"], ["Something else: a freeze, a reorg, a lost email", 15, "Move on to other applications"]],
+      [["They promised an answer by the end of last week, then silence", [.5, .8, .45, .7]],
+       ["The job post is still up, and was refreshed on Monday", [.6, .25, .3, .2]],
+       ["The hiring manager looked at my profile yesterday", [.45, .1, .5, .08]]],
+      [["They ask me for references", [.35, .02, .7, .03]],
+       ["The recruiter answers my follow-up within one working day", [.6, .3, .75, .15]],
+       ["The job post comes down this week", [.2, .6, .65, .25]],
+       ["Someone inside tells me the team has a hiring freeze", [.03, .03, .1, .6]]], 75),
+    mk("Is this used car hiding a problem?",
+      [["It is a sound car at a fair price", 55, "Buy it"], ["It has a mechanical fault the seller knows about", 20, "Walk away"], ["It has accident damage that was covered up", 15, "Walk away"], ["Something else is wrong with the deal", 10, "Walk away"]],
+      [["It is priced 15% under similar listings", [.2, .6, .55, .6]],
+       ["The seller has a full folder of service records", [.7, .35, .4, .25]],
+       ["The seller would rather I did not take it to my own mechanic", [.08, .6, .5, .45]]],
+      [["An independent mechanic finds nothing wrong", [.9, .25, .5, .7]],
+       ["The paint is thicker on one panel than the others", [.05, .06, .75, .1]],
+       ["The history report shows an insurance claim", [.06, .1, .6, .15]],
+       ["The engine is already warm when I arrive for the test drive", [.25, .65, .3, .3]]], 85),
+    mk("The screening test came back positive. How worried should I be?",
+      [["I have the condition", 1], ["I do not have the condition", 99]],
+      [["The first screening test is positive (illustrative numbers: it catches 9 cases in 10 and falsely flags 9 healthy people in 100)", [.9, .09]]],
+      [["A second, independent test is also positive", [.9, .09]],
+       ["A specialist's confirmatory test is positive", [.98, .01]]], 90),
+  ];
+}
+
+/* ---------- store ---------- */
+const KEY = "what-remains:v1";
+let store, C;                 // store = {cases, current}; C = current case
+const anim = new Map();       // evidence id -> animation clock
+const ui = { open: new Set(), tab: null };
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.cases) && s.cases.length) return s; } catch (e) {} return null; }
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }, 300); }
+
+/* ---------- the arithmetic ---------- */
+function chain(c, animated) {
+  const H = c.hyps, tot = H.reduce((s, h) => s + h.w, 0) || 1;
+  let p = H.map(h => h.w / tot);
+  const stages = [p], gates = [];
+  for (const e of c.ev) {
+    const L = H.map(h => {
+      let l = clampP(e.l[h.id]); if (e.out === false) l = 1 - l;
+      if (animated && anim.has(e.id)) l = 1 + (l - 1) * ease(anim.get(e.id));
+      return l;
+    });
+    const joint = p.map((x, i) => x * L[i]), pe = joint.reduce((a, b) => a + b, 0);
+    const post = joint.map(x => x / pe);
+    const woe = p.map((x, i) => 10 * Math.log10(L[i] / Math.max(1e-9, (pe - joint[i]) / Math.max(1e-9, 1 - x))));
+    gates.push({ L, pe, woe });
+    p = post; stages.push(p);
+  }
+  const cum = stages.map(s => { const a = [0]; s.forEach(x => a.push(a[a.length - 1] + x)); a[a.length - 1] = 1; return a; });
+  return { stages, gates, p, cum, wa: gates.map(g => Math.max(g.pe, .035)) };
+}
+// possibilities that call for the same action are counted together; null when no action is named
+function groups() {
+  if (!C.hyps.some(h => (h.act || "").trim())) return null;
+  const m = new Map();
+  C.hyps.forEach((h, i) => { const label = (h.act || "").trim(), key = label.toLowerCase(); if (!m.has(key)) m.set(key, { key, label, idx: [] }); m.get(key).idx.push(i); });
+  return [...m.values()];
+}
+const collapse = (p, gs) => gs ? gs.map(g => g.idx.reduce((a, i) => a + p[i], 0)) : p;
+function testOutlook(p, t) {
+  const l = C.hyps.map(h => clampP(t.l[h.id]));
+  const py = p.reduce((s, x, i) => s + x * l[i], 0);
+  const yes = p.map((x, i) => x * l[i] / py), no = p.map((x, i) => x * (1 - l[i]) / (1 - py));
+  // worth is measured on what you would do when actions are named, otherwise on what is true
+  const gs = groups(), base = ent(collapse(p, gs));
+  return { py, yes, no, base, gain: Math.max(0, base - py * ent(collapse(yes, gs)) - (1 - py) * ent(collapse(no, gs))) };
+}
+let M, D;                    // model chain and displayed (animated) chain
+let updaters = [];
+
+/* ---------- river geometry ---------- */
+const G = { ok: false };
+const base = $("base"), live = $("live"), bctx = base.getContext("2d"), lctx = live.getContext("2d");
+let P = [];                  // particles
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let colors = { s: [], paper: "#fff", ink: "#000", ink3: "#888", alpha: .35 };
+function readColors() {
+  const cs = getComputedStyle(document.documentElement), g = k => cs.getPropertyValue(k).trim();
+  colors = { s: [0, 1, 2, 3, 4, 5].map(i => g("--s" + i)), paper: g("--paper"), ink: g("--ink"), ink3: g("--ink-3"), alpha: parseFloat(g("--band-alpha")) || .35 };
+}
+function measure() {
+  const strata = $("strata"), rows = [...$("rows").children];
+  if (!rows.length) return;
+  const slot = rows[0].firstElementChild;
+  const w = slot.offsetWidth, h = strata.offsetHeight;
+  const evRows = rows.slice(1, 1 + C.ev.length);
+  G.w = w; G.h = h; G.x0 = 3; G.W = Math.max(30, w - 3 - (w > 150 ? 26 : 16)); G.cx = G.x0 + G.W / 2;
+  G.top = 4; G.bot = h - 4;
+  G.yw = evRows.map(r => r.offsetTop + Math.min(r.offsetHeight / 2, 100));
+  G.z = evRows.map(r => Math.min(60, r.offsetHeight * .34));
+  let dpr = Math.min(2, window.devicePixelRatio || 1); if (h * dpr > 9000) dpr = 1;
+  for (const c of [base, live]) {
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + "px"; c.style.height = h + "px"; }
+  }
+  G.dpr = dpr; G.ok = true;
+  seed();
+}
+// x position of world-coordinate c (in reach k's layout); cN is the same world's coordinate in the next reach
+function X(k, c, cN, y) {
+  const n = G.yw.length;
+  if (k > 0) { const yw = G.yw[k - 1], z = G.z[k - 1]; if (y < yw + z) { const wa = D.wa[k - 1]; return G.cx + (c - .5) * G.W * (wa + (1 - wa) * ease((y - yw) / z)); } }
+  if (k < n) { const yw = G.yw[k], z = G.z[k]; if (y > yw - z) { const a = G.x0 + c * G.W, b = G.cx + (cN - .5) * G.W * D.wa[k]; return a + (b - a) * ease((y - (yw - z)) / z); } }
+  return G.x0 + c * G.W;
+}
+const reachOf = y => { let k = 0; while (k < G.yw.length && G.yw[k] <= y) k++; return k; };
+
+function drawBase() {
+  if (!G.ok || !D || G.yw.length !== D.gates.length) return;
+  const ctx = bctx, n = G.yw.length, H = C.hyps.length;
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h);
+  // ghosts: where each band stood before the clue thinned it
+  for (let k = 0; k < n; k++) {
+    const yw = G.yw[k], z = G.z[k], ck = D.cum[k];
+    for (let j = 0; j < H; j++) {
+      const lost = 1 - D.gates[k].L[j]; if (lost < .01) continue;
+      const g = ctx.createLinearGradient(0, yw - z, 0, yw + z * .9);
+      ctx.globalAlpha = 1;
+      g.addColorStop(0, withAlpha(colors.s[j], .26 * Math.pow(lost, .6))); g.addColorStop(1, withAlpha(colors.s[j], 0));
+      ctx.fillStyle = g;
+      const xa = G.x0 + ck[j] * G.W + 1, xb = G.x0 + ck[j + 1] * G.W - 1;
+      if (xb > xa) ctx.fillRect(xa, yw - z, xb - xa, z * 1.9);
+    }
+  }
+  // bands
+  const step = 2, ys = []; for (let y = G.top; y <= G.bot; y += step) ys.push(y); ys.push(G.bot);
+  const kOf = ys.map(reachOf);
+  for (let j = 0; j < H; j++) {
+    ctx.beginPath();
+    for (let i = 0; i < ys.length; i++) { const k = kOf[i]; const x = X(k, D.cum[k][j], k < n ? D.cum[k + 1][j] : 0, ys[i]) + 1; i ? ctx.lineTo(x, ys[i]) : ctx.moveTo(x, ys[i]); }
+    for (let i = ys.length - 1; i >= 0; i--) { const k = kOf[i]; const xl = X(k, D.cum[k][j], k < n ? D.cum[k + 1][j] : 0, ys[i]) + 1; const x = Math.max(xl + .6, X(k, D.cum[k][j + 1], k < n ? D.cum[k + 1][j + 1] : 0, ys[i]) - 1); ctx.lineTo(x, ys[i]); }
+    ctx.closePath();
+    ctx.globalAlpha = 1; ctx.fillStyle = colors.paper; ctx.fill();
+    ctx.globalAlpha = colors.alpha; ctx.fillStyle = colors.s[j]; ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // labels in the calm reaches
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  for (let k = 0; k <= n; k++) {
+    const ya = k ? G.yw[k - 1] + G.z[k - 1] : G.top, yb = k < n ? G.yw[k] - G.z[k] : G.bot - 26;
+    if (yb - ya < 20) continue;
+    const ym = k === 0 ? Math.min(ya + 26, (ya + yb) / 2) : (ya + yb) / 2;
+    for (let j = 0; j < H; j++) {
+      const wpx = D.stages[k][j] * G.W; if (wpx < 20) continue;
+      const x = G.x0 + (D.cum[k][j] + D.cum[k][j + 1]) / 2 * G.W;
+      const t = wpx >= 62 ? LET[j] + " " + pct(D.stages[k][j]) : wpx >= 38 ? pct(D.stages[k][j]) : LET[j];
+      ctx.font = "600 12px " + monoFont; ctx.lineWidth = 3.5; ctx.strokeStyle = colors.paper; ctx.globalAlpha = .8; ctx.strokeText(t, x, ym);
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.ink; ctx.fillText(t, x, ym);
+    }
+  }
+  // gate numbers
+  ctx.textAlign = "left"; ctx.font = "500 11.5px " + monoFont; ctx.fillStyle = colors.ink3; ctx.strokeStyle = colors.ink3; ctx.lineWidth = 1;
+  for (let k = 0; k < n; k++) {
+    const y = Math.round(G.yw[k]) + .5, xr = G.x0 + G.W;
+    ctx.beginPath(); ctx.moveTo(G.cx + D.wa[k] * G.W / 2 + 4, y); ctx.lineTo(xr + 4, y); ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
+    if (G.w > 150) ctx.fillText(String(k + 1), xr + 9, y);
+  }
+  // the mouth fades into the verdict
+  const fade = ctx.createLinearGradient(0, G.bot - 30, 0, G.bot);
+  fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "rgba(0,0,0,1)");
+  ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = fade; ctx.fillRect(0, G.bot - 30, G.w, 34); ctx.globalCompositeOperation = "source-over";
+}
+const monoFont = '"Spline Sans Mono", ui-monospace, Menlo, monospace';
+function withAlpha(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+
+/* ---------- possible worlds, drifting downstream ---------- */
+function seed() {
+  P = []; if (!G.ok) return;
+  const n = G.yw.length, total = G.bot - G.top;
+  const N = Math.round(Math.min(4200, Math.max(260, G.W * total / 170)));
+  for (let k = 0; k <= n; k++) {
+    const ya = k ? G.yw[k - 1] : G.top, yb = k < n ? G.yw[k] : G.bot;
+    const cnt = Math.round(N * (yb - ya) / total);
+    for (let i = 0; i < cnt; i++) P.push({ k, u: Math.random(), r: Math.random(), y: ya + Math.random() * (yb - ya), s: 16 + Math.random() * 20 });
+  }
+}
+function drawLive(dt) {
+  if (!G.ok || !D || G.yw.length !== D.gates.length) return;
+  const ctx = lctx, n = G.yw.length, H = C.hyps.length;
+  const rect = live.getBoundingClientRect();
+  const vy0 = Math.max(0, -rect.top - 40), vy1 = Math.min(G.h, innerHeight - rect.top + 40);
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+  ctx.clearRect(0, 0, G.w, G.h);
+  if (vy1 <= vy0) return;
+  for (const q of P) {
+    const k = q.k; if (k > n) continue;
+    const ya = k ? G.yw[k - 1] : G.top, yb = k < n ? G.yw[k] : G.bot;
+    q.y += q.s * dt;
+    const cum = D.cum[k], st = D.stages[k];
+    let j = 0; while (j < H - 1 && cum[j + 1] <= q.u) j++;
+    const doomed = k < n && q.r > D.gates[k].L[j];
+    if (q.y > (doomed ? yb + G.z[k] * .7 : yb)) { q.y = ya + Math.random() * 3; q.u = Math.random(); q.r = Math.random(); continue; }
+    if (q.y < vy0 || q.y > vy1) continue;
+    let x, a = .82;
+    if (doomed && q.y > yb - G.z[k]) {
+      const t = (q.y - (yb - G.z[k])) / (G.z[k] * 1.7);
+      x = G.x0 + q.u * G.W; a *= (1 - t) * (1 - t);
+    } else {
+      const v = st[j] > 0 ? (q.u - cum[j]) / st[j] : 0;
+      const cN = k < n ? D.cum[k + 1][j] + v * D.stages[k + 1][j] : 0;
+      x = X(k, q.u, cN, q.y);
+      if (k > 0) a *= Math.min(1, (q.y - ya) / 30);
+      if (k < n) a *= Math.min(1, Math.max(0, (yb - q.y) / 12));
+      else a *= Math.min(1, Math.max(0, (yb - q.y) / 34));
+    }
+    if (a <= .02) continue;
+    ctx.globalAlpha = a; ctx.fillStyle = colors.s[j]; ctx.fillRect(x - .9, q.y - 1.6, 1.8, 3.2);
+  }
+  ctx.globalAlpha = 1;
+}
+let last = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  let moving = false;
+  for (const [id, a] of anim) { const b = a + dt / 1.15; if (b >= 1) anim.delete(id); else anim.set(id, b); moving = true; }
+  if (!reduced || moving) requestAnimationFrame(frame); else running = false;
+  if (G.ok && G.yw.length !== C.ev.length) measure();
+  if (moving) { D = chain(C, true); drawBase(); }
+  drawLive(reduced ? 0 : dt);
+}
+let running = false;
+function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+/* ---------- refresh: numbers, river, verdict ---------- */
+function refresh() {
+  M = chain(C, false); D = chain(C, true);
+  for (const f of updaters) f();
+  sortTests();
+  drawBase(); if (reduced) drawLive(0);
+  kick(); save();
+}
+
+/* ---------- build the page ---------- */
+function renderAll() {
+  updaters = [];
+  M = chain(C, false);
+  const q = $("question"); if (q.value !== C.question) q.value = C.question; grow(q);
+  renderPick(); renderNow(); renderRows(); renderVerdict(); renderNext();
+  // fit the river to the new rows before drawing: its gates must match the evidence list
+  document.querySelectorAll("textarea.txt").forEach(grow);
+  measure();
+  refresh();
+  requestAnimationFrame(() => { document.querySelectorAll("textarea.txt").forEach(grow); grow(q); measure(); refresh(); });
+}
+function renderPick() {
+  const s = $("casePick"); s.replaceChildren(...store.cases.map(c => el("option", { value: c.id, text: c.question.length > 60 ? c.question.slice(0, 58) + "…" : c.question, selected: c.id === C.id })));
+  $("delBtn").hidden = store.cases.length < 2; $("delBtn").textContent = "Delete";
+}
+function renderNow() {
+  const bar = $("nowBar"), lg = $("nowLegend");
+  const segs = C.hyps.map((h, i) => el("i", { style: `background:var(--s${i})` }));
+  const outs = C.hyps.map(() => el("b", { class: "mono" }));
+  const names = C.hyps.map(() => el("em"));
+  bar.replaceChildren(...segs);
+  lg.replaceChildren(...C.hyps.map((h, i) => el("span", null, sw(i), names[i], outs[i])));
+  updaters.push(() => {
+    C.hyps.forEach((h, i) => { segs[i].style.flex = `${M.p[i]} 1 0`; segs[i].style.flexBasis = "0"; segs[i].style.flexGrow = M.p[i]; outs[i].textContent = pct(M.p[i]); names[i].textContent = h.name; });
+    const bits = ent(M.p);
+    $("nowMeta").textContent = `${C.ev.length} ${C.ev.length === 1 ? "clue" : "clues"} in · ${bits.toFixed(2)} bits still unsettled`;
+    bar.setAttribute("aria-label", "Current belief: " + C.hyps.map((h, i) => `${h.name} ${pct(M.p[i])}`).join(", "));
+  });
+}
+
+function dialRows(item, onChange) {
+  return C.hyps.map((h, i) => {
+    const out = el("output");
+    const r = el("input", { type: "range", min: 0, max: 1000, step: 1, id: `l-${item.id}-${h.id}`, style: `accent-color:var(--s${i})`, "aria-label": `If "${h.name}" were true, how often you would see this`,
+      oninput: e => { item.l[h.id] = v2p(+e.target.value); show(); onChange(); } });
+    const show = () => { const p = clampP(item.l[h.id]); out.textContent = item.out === false ? `${pct(p)}, so absent ${pct(1 - p)}` : `${often(p)} · ${pct(p)}`; };
+    r.value = p2v(clampP(item.l[h.id])); show();
+    updaters.push(() => { if (document.activeElement !== r) r.value = p2v(clampP(item.l[h.id])); show(); });
+    // tick marks: the dial runs on a log-odds scale, so mark where the round percentages fall
+    const ticks = el("div", { class: "ticks", "aria-hidden": "true" }, [.01, .1, .5, .9, .99].map(t => el("span", { style: `left:${p2v(t) / 10}%`, text: Math.round(t * 100) + "%" })));
+    return el("div", { class: "dial" }, sw(i), el("span", { class: "nm", text: h.name, title: h.name }), el("div", { class: "rng" }, r, ticks), out);
+  });
+}
+
+function renderRows() {
+  const rows = [];
+  /* row 0: the possibilities */
+  const list = el("div", { style: "display:grid;gap:10px" });
+  C.hyps.forEach((h, i) => {
+    const out = el("output");
+    updaters.push(() => { out.textContent = pct(M.stages[0][i]); });
+    list.append(el("div", { class: "hyp" }, sw(i),
+      el("input", { class: "txt", type: "text", id: `hn-${h.id}`, value: h.name, "aria-label": `Possibility ${LET[i]}`, maxlength: 90,
+        oninput: e => { h.name = e.target.value; refresh(); }, onchange: () => renderAll() }),
+      el("input", { type: "range", min: 1, max: 100, step: 1, id: `hw-${h.id}`, value: h.w, style: `accent-color:var(--s${i})`, "aria-label": `How plausible ${h.name} seemed at the start`,
+        oninput: e => { h.w = +e.target.value; refresh(); } }),
+      out,
+      C.hyps.length > 2 ? el("button", { class: "x", type: "button", title: "Remove this possibility", "aria-label": `Remove ${h.name}`, onclick: () => { const c = C; c.hyps.splice(i, 1); renderAll(); offerUndo(`Removed “${short(h.name)}”`, () => { if (c.hyps.length < 6) c.hyps.splice(Math.min(i, c.hyps.length), 0, h); }); } }, "×") : el("span"),
+      el("label", { class: "actrow", for: `ha-${h.id}` }, el("span", { text: "If true, I would" }),
+        el("input", { type: "text", id: `ha-${h.id}`, value: h.act || "", list: "actList", maxlength: 60, placeholder: "name an action, e.g. walk away",
+          oninput: e => { h.act = e.target.value; refresh(); }, onchange: () => renderAll() }))));
+  });
+  rows.push(el("div", { class: "row" }, el("div", { class: "slot" }),
+    el("div", { class: "card" },
+      el("p", { class: "eyebrow", text: "Before any evidence" }),
+      el("h3", { text: "What could be true?" }),
+      el("p", { class: "help", text: "List every possibility, one of which must be the truth. Slide each to say how plausible it seemed before you looked at anything. Keep a catch-all, so the answer is never missing from the list. Then say what you would do if each were true: possibilities that call for the same action are counted together when you decide." }),
+      list,
+      el("datalist", { id: "actList" }, [...new Set(C.hyps.map(h => (h.act || "").trim()).filter(Boolean))].map(a => el("option", { value: a }))),
+      el("div", { class: "cfoot" }, C.hyps.length < 6 && el("button", { class: "btn quiet", type: "button", onclick: () => { C.hyps.push({ id: uid(), name: "Another possibility", w: 10 }); renderAll(); } }, "Add a possibility")))));
+
+  /* evidence rows */
+  C.ev.forEach((e, k) => {
+    const fact = el("p", { class: "fact" }), chips = el("div", { class: "chips" });
+    const chipOut = C.hyps.map((h, i) => { const o = el("span"); chips.append(el("span", { class: "chip", title: h.name }, sw(i), o)); return o; });
+    updaters.push(() => {
+      const g = M.gates[k]; if (!g) return;
+      const sur = -Math.log2(g.pe);
+      fact.replaceChildren("On what you believed just before, you would have expected this ", el("b", { text: pct(g.pe) }), " of the time: ", el("b", { text: sur.toFixed(1) + " bits" }), sur < .3 ? " of surprise, so it barely moves anything." : sur < 1.5 ? " of surprise." : " of surprise. A real jolt.");
+      chipOut.forEach((o, i) => { o.textContent = db(g.woe[i]); });
+    });
+    const open = ui.open.has(e.id);
+    const txt = el("textarea", { class: "txt", rows: 1, id: `et-${e.id}`, "aria-label": `Clue ${k + 1}`, oninput: ev => { e.text = ev.target.value; grow(ev.target); save(); }, onchange: () => refresh() });
+    txt.value = e.text;
+    const status = el("p", { class: "status" });
+    const card = el("div", { class: "card" },
+      el("div", { class: "ctop" }, el("span", { class: "num", text: k + 1 }), txt),
+      fact, chips,
+      e.note && el("p", { class: "note", text: "Claude’s reasoning: " + e.note }),
+      open && el("div", { class: "dials" }, el("p", { text: e.out === false ? "This did not happen. The dials still say how often it would happen under each possibility. The river counts the other side of each dial: how often it would be absent." : "If each possibility were the truth, how often would you see this?" }), dialRows(e, refresh)),
+      status,
+      el("div", { class: "cfoot" },
+        el("button", { class: "btn quiet", type: "button", "aria-expanded": String(open), onclick: () => { open ? ui.open.delete(e.id) : ui.open.add(e.id); renderAll(); } }, open ? "Hide the dials" : "Adjust the dials"),
+        el("button", { class: "btn quiet claude-only", type: "button", onclick: ev => estimate(e, status, ev.currentTarget) }, "Estimate with Claude"),
+        el("span", { class: "seg sp", role: "group", "aria-label": "Did it happen?" },
+          el("button", { type: "button", "aria-pressed": String(e.out !== false), onclick: () => { e.out = true; anim.set(e.id, 0); renderAll(); } }, "Happened"),
+          el("button", { type: "button", "aria-pressed": String(e.out === false), onclick: () => { e.out = false; anim.set(e.id, 0); renderAll(); } }, "Did not")),
+        el("button", { class: "link", type: "button", title: "Takes this out of the river and puts it back among the things you could check, with its dials kept. Delete it from there.",
+          onclick: () => { C.ev.splice(k, 1); delete e.out; anim.delete(e.id); ui.open.delete(e.id); C.tests.push(e); renderAll(); } }, "Move back to checks")));
+    rows.push(el("div", { class: "row", id: `row-${e.id}` }, el("div", { class: "slot" }), card));
+  });
+
+  /* composer */
+  const ta = el("textarea", { id: "addText", placeholder: "What did you see, hear or learn?", "aria-label": "New evidence" });
+  const st = el("p", { class: "status" });
+  const add = withClaude => {
+    const text = ta.value.trim(); if (!text) { st.textContent = "Write the clue first, in a sentence."; ta.focus(); return; }
+    const e = { id: uid(), text, out: true, l: Object.fromEntries(C.hyps.map(h => [h.id, .5])) };
+    C.ev.push(e); ui.open.add(e.id); anim.set(e.id, 0); renderAll();
+    const row = $(`row-${e.id}`); row && row.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    if (withClaude) { const s2 = row.querySelector(".status"); estimate(e, s2, null); }
+  };
+  rows.push(el("div", { class: "row" }, el("div", { class: "slot" }),
+    el("div", { class: "card plain compose" },
+      el("p", { class: "eyebrow", text: "New evidence" }), ta, st,
+      el("p", { class: "help", text: "A new clue starts neutral, with every dial at half the time. It moves your belief only once you say it is likelier under some possibilities than others." }),
+      el("div", { class: "cfoot" },
+        el("button", { class: "btn solid", type: "button", onclick: () => add(false) }, "Add it to the river"),
+        el("button", { class: "btn claude-only", type: "button", onclick: () => add(true) }, "Add, and let Claude set the dials")))));
+  $("rows").replaceChildren(...rows);
+}
+
+function renderVerdict() {
+  const rank = el("div", { class: "rank" }), say = el("p", { class: "say" });
+  const pill = el("span", { class: "pill" }), advice = el("p", { class: "fact" }), thrOut = el("b", { class: "mono" });
+  const wf = el("div", { class: "wf" }), tabs = el("div", { class: "tabs", role: "group", "aria-label": "Show the weights for" });
+  if (!C.hyps.some(h => h.id === ui.tab)) ui.tab = null;
+  const thr = el("input", { type: "range", id: "actBar", min: 51, max: 99, step: 1, value: C.act || 80, oninput: e => { C.act = +e.target.value; refresh(); } });
+  const thrLabel = el("span"), thrRow = el("label", { for: "actBar" }, thrLabel, thrOut);
+  const gbox = el("div", { class: "acts" }); let gsig = null, grefs = [];
+  const per = el("input", { type: "checkbox", id: "perAct", onchange: e => { C.perAct = e.target.checked; refresh(); } }); per.checked = !!C.perAct;
+  const perWrap = el("label", { class: "chk", for: "perAct" }, per, el("span", { text: "Set a separate bar for each action" }));
+  const actHint = el("p", { class: "small", text: "To decide by action instead, fill in “If true, I would” for each possibility in the first card, “What could be true?”. Possibilities that share an action are then added together." });
+  updaters.push(() => {
+    const order = C.hyps.map((h, i) => i).sort((a, b) => M.p[b] - M.p[a]);
+    rank.replaceChildren(...order.map((i, r) => el("div", { class: "rk" + (r === 0 ? " lead" : "") }, sw(i),
+      el("span", { class: "nm", text: C.hyps[i].name }), el("span", { class: "pc", text: pct(M.p[i]) }),
+      el("div", { class: "tr" }, el("i", { style: `width:${M.p[i] * 100}%;background:var(--s${i})` })))));
+    const a = order[0], b = order[1], pa = M.p[a], pb = M.p[b];
+    const word = pa >= .99 ? "all but certain" : pa >= .9 ? "very likely" : pa >= .75 ? "likely" : pa > .5 ? "more likely than not" : "in front, though still short of even odds";
+    const ratio = pa / pb;
+    say.textContent = C.ev.length === 0
+      ? `No evidence yet, so this is only where you started. “${C.hyps[a].name}” leads on prior plausibility alone.`
+      : `“${C.hyps[a].name}” is ${word}. It leads “${C.hyps[b].name}” by ${(10 * Math.log10(ratio)).toFixed(1)} decibans: a single clue ${ratio < 1.5 ? "only slightly" : ratio < 10 ? "about " + ratio.toFixed(ratio < 3 ? 1 : 0) + " times" : "about " + Math.round(ratio) + " times"} likelier under the runner-up would bring them level.`;
+    const T = C.act || 80; thrOut.textContent = T + "%";
+    const gs = groups(), perOn = !!(gs && C.perAct);
+    thrLabel.textContent = gs ? "I will act once one action passes" : "I will act once one possibility passes";
+    perWrap.hidden = gbox.hidden = !gs; actHint.hidden = !!gs; thrRow.hidden = thr.hidden = perOn;
+    let go = null;
+    if (gs) {
+      const sig = gs.map(g => g.key + ":" + g.idx.join(",")).join("|") + perOn;
+      if (sig !== gsig) {                       // rebuild only when the grouping changes, so a slider being dragged survives
+        gsig = sig; C.bars = C.bars || {};
+        grefs = gs.map((g, n) => {
+          const pc = el("b", { class: "mono" }), segs = g.idx.map(i => el("i", { style: `background:var(--s${i})` })), fill = el("div", { class: "bar" }, segs), mk = el("span", { class: "mk" }), bo = el("span", { class: "mono" });
+          const sl = perOn && g.label ? el("input", { type: "range", min: 51, max: 99, step: 1, id: `ab-${n}`, value: C.bars[g.key] ?? T, "aria-label": `Bar for ${g.label}`, oninput: e => { C.bars[g.key] = +e.target.value; refresh(); } }) : null;
+          const row = el("div", { class: "act" },
+            el("div", { class: "ah" }, el("span", { text: g.label || "No action chosen" }), el("span", { class: "mono who", text: g.idx.map(i => LET[i]).join(" + ") }), pc),
+            el("div", { class: "atr" }, fill, g.label && mk),
+            sl && el("div", { class: "ab" }, el("span", { text: "Its bar" }), sl, bo));
+          return { row, pc, segs, fill, mk, bo };
+        });
+        gbox.replaceChildren(...grefs.map(r => r.row));
+      }
+      const gp = collapse(M.p, gs);
+      gs.forEach((g, n) => {
+        const r = grefs[n], bar = perOn ? (C.bars[g.key] ?? T) : T;
+        r.pc.textContent = pct(gp[n]); r.fill.style.width = gp[n] * 100 + "%"; r.mk.style.left = bar + "%"; r.bo.textContent = bar + "%";
+        g.idx.forEach((i, m) => { r.segs[m].style.flex = `${Math.max(M.p[i], 1e-6) * 1000} 1 0`; r.segs[m].title = `${C.hyps[i].name}: ${pct(M.p[i])}`; });
+        if (g.label && gp[n] * 100 >= bar && (!go || gp[n] > go.p)) go = { label: g.label, p: gp[n] };
+      });
+    } else if (pa * 100 >= T) go = { label: C.hyps[a].name, p: pa };
+    pill.className = "pill" + (go ? " go" : ""); pill.textContent = go ? "Enough to act" : "Keep looking";
+    let best = null; for (const t of C.tests) { const o = testOutlook(M.p, t); if (!best || o.gain > best.gain) best = { t, gain: o.gain }; }
+    advice.textContent = go
+      ? gs ? `“${go.label}” has cleared your bar at ${pct(go.p)}. Do it, and stay ready to revise.` : `“${go.label}” has cleared your bar. Act as if it is true, and stay ready to revise.`
+      : !best ? "Nothing has cleared your bar. Add something you could check, below."
+      : best.gain < .005 ? "Nothing has cleared your bar, and no check on your list would change what you do. Add one that could, below."
+      : `Nothing has cleared your bar. The check most likely to settle ${gs ? "what to do" : "it"}: “${best.t.text}” (worth about ${best.gain.toFixed(2)} bits).`;
+    /* weights of evidence */
+    const sel = Math.max(0, C.hyps.findIndex(h => h.id === (ui.tab || C.hyps[a].id)));
+    tabs.replaceChildren(...C.hyps.map((h, i) => el("button", { type: "button", "aria-pressed": String(i === sel), onclick: () => { ui.tab = h.id; refresh(); } }, sw(i), el("span", { text: h.name }))));
+    const ds = M.gates.map(g => g.woe[sel]), mx = Math.max(3, ...ds.map(Math.abs));
+    const row = (cls, label, d, val) => el("div", { class: "wr " + cls }, el("span", { class: "lb", text: label, title: label }),
+      el("div", { class: "tk" }, d != null && el("i", { class: d < 0 ? "neg" : "", style: `background:var(--s${sel});width:${Math.abs(d) / mx * 50}%;${d < 0 ? "right:50%" : "left:50%"}` })),
+      el("span", { class: "v", text: val }));
+    wf.replaceChildren(
+      row("start", "Where it started", null, pct(M.stages[0][sel])),
+      ...C.ev.map((e, k) => row("", `${k + 1}. ${e.out === false ? "Did not happen: " : ""}${e.text}`, ds[k], db(ds[k]))),
+      row("end", "Where it stands", null, pct(M.p[sel])));
+  });
+  $("verdict").replaceChildren(
+    el("div", null, el("p", { class: "eyebrow", text: "At the mouth of the river" }), el("h2", { text: "What remains" })),
+    el("div", { class: "vgrid" },
+      el("div", { style: "display:grid;gap:20px" }, rank, say,
+        el("div", { class: "decide" }, thrRow, thr, gbox, perWrap, pill, advice, actHint)),
+      el("div", { class: "moved" }, el("p", { class: "eyebrow", text: "Which clue did the moving" }), tabs, wf,
+        el("p", { class: "small", text: "Filled bars pushed toward this possibility, hollow bars away from it. Each is the clue’s weight of evidence in decibans: 10 dB multiplies the odds by ten." }))));
+}
+
+function renderNext() {
+  const scored = C.tests.map(t => ({ t, o: testOutlook(M.p, t) })).sort((a, b) => b.o.gain - a.o.gain);
+  const cards = scored.map(({ t }) => {
+    const meter = el("i"), wtxt = el("span"), yl = el("span"), nl = el("span");
+    const yb = el("div", { class: "bar" }, C.hyps.map((h, i) => el("i", { style: `background:var(--s${i})` })));
+    const nb = el("div", { class: "bar" }, C.hyps.map((h, i) => el("i", { style: `background:var(--s${i})` })));
+    updaters.push(() => {
+      const o = testOutlook(M.p, t);
+      meter.style.width = Math.min(100, o.base > 0 ? o.gain / o.base * 100 : 0) + "%";
+      wtxt.textContent = `${o.gain.toFixed(o.gain < .095 ? 3 : 2)} bits`;
+      yl.textContent = `If yes (${pct(o.py)})`; nl.textContent = `If no (${pct(1 - o.py)})`;
+      [...yb.children].forEach((c, i) => { c.style.flex = `${o.yes[i]} 1 0`; c.title = `${C.hyps[i].name}: ${pct(o.yes[i])}`; });
+      [...nb.children].forEach((c, i) => { c.style.flex = `${o.no[i]} 1 0`; c.title = `${C.hyps[i].name}: ${pct(o.no[i])}`; });
+    });
+    const open = ui.open.has(t.id);
+    const txt = el("textarea", { class: "txt", rows: 1, id: `tt-${t.id}`, "aria-label": "Something you could check", oninput: e => { t.text = e.target.value; grow(e.target); save(); } });
+    txt.value = t.text;
+    const resolve = out => {
+      C.tests.splice(C.tests.indexOf(t), 1); t.out = out; C.ev.push(t); anim.set(t.id, 0); ui.open.delete(t.id); renderAll();
+      const row = $(`row-${t.id}`); row && row.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    };
+    return el("div", { class: "card", "data-tid": t.id }, txt,
+      el("div", { class: "worth" }, el("span", { text: "Worth" }), el("div", { class: "m" }, meter), wtxt),
+      el("div", { class: "fork" }, el("div", null, yl, yb), el("div", null, nl, nb)),
+      t.note && el("p", { class: "note", text: t.note }),
+      open && el("div", { class: "dials" }, el("p", { text: "If each possibility were the truth, how often would this turn out true?" }), dialRows(t, refresh)),
+      el("div", { class: "cfoot" },
+        el("button", { class: "btn", type: "button", onclick: () => resolve(true) }, "It happened"),
+        el("button", { class: "btn", type: "button", onclick: () => resolve(false) }, "It did not"),
+        el("button", { class: "link sp", type: "button", onclick: () => { open ? ui.open.delete(t.id) : ui.open.add(t.id); renderAll(); } }, open ? "Hide dials" : "Dials"),
+        el("button", { class: "link", type: "button", onclick: () => { const c = C; c.tests.splice(c.tests.indexOf(t), 1); renderAll(); offerUndo(`Deleted “${short(t.text)}”`, () => { c.tests.push(t); }); } }, "Delete")));
+  });
+  const ta = el("textarea", { id: "testText", placeholder: "Something you could check, phrased so it will turn out true or false", "aria-label": "Something you could check" });
+  const st = el("p", { class: "status", id: "testStatus" });
+  $("next").replaceChildren(
+    el("div", null, el("p", { class: "eyebrow", text: "Before you decide" }), el("h2", { text: "What to look for next" })),
+    el("p", { text: groups()
+      ? "Each card is something you could go and check, ranked by how much it is expected to settle what you should do. A check that only tells apart possibilities with the same action is worth nothing here. The two bars show where your belief would land either way."
+      : "Each card is something you could go and check, ranked by how much of your remaining doubt it is expected to clear. The two bars show where your belief would land either way. A check is worth making when the bars differ." }),
+    el("div", { class: "tests", id: "testList" }, cards,
+      el("div", { class: "card plain compose", id: "testCompose" }, ta, st,
+        el("div", { class: "cfoot" },
+          el("button", { class: "btn", type: "button", onclick: () => { const text = ta.value.trim(); if (!text) { st.textContent = "Describe the check first."; return; } const t = { id: uid(), text, l: Object.fromEntries(C.hyps.map(h => [h.id, .5])) }; C.tests.push(t); ui.open.add(t.id); renderAll(); } }, "Add a check"),
+          el("button", { class: "btn solid claude-only", type: "button", onclick: e => suggest(st, e.currentTarget) }, "Ask Claude what to check")))));
+}
+
+// keep the checks in order of worth as beliefs, dials and actions change (not while one is being edited)
+function sortTests() {
+  const wrap = $("testList"), end = $("testCompose");
+  if (!wrap || !end || wrap.contains(document.activeElement)) return;
+  const want = C.tests.map(t => ({ id: t.id, g: testOutlook(M.p, t).gain })).sort((a, b) => b.g - a.g).map(o => o.id);
+  const have = [...wrap.querySelectorAll("[data-tid]")].map(c => c.dataset.tid);
+  if (want.join() === have.join()) return;
+  for (const id of want) { const c = wrap.querySelector(`[data-tid="${id}"]`); if (c) wrap.insertBefore(c, end); }
+}
+
+/* ---------- Claude (optional) ---------- */
+let sampler = null;
+(async () => { try { sampler = (await window.claude?.use?.("sample")) || null; } catch (e) { sampler = null; } if (sampler) document.body.classList.add("has-claude"); })();
+function describeCase() {
+  return `Question: ${C.question}\nHypotheses (index: name, current probability):\n` + C.hyps.map((h, i) => `${i}: ${h.name} (${pct(M.p[i])})`).join("\n") +
+    `\nEvidence already counted:\n` + (C.ev.map(e => `- ${e.out === false ? "(did NOT happen) " : ""}${e.text}`).join("\n") || "- none");
+}
+async function ask(prompt, status, btn) {
+  if (!sampler) return null;
+  if (btn) btn.disabled = true; if (status) status.textContent = "Thinking…";
+  try { const v = await sampler.json(prompt); if (status) status.textContent = ""; return v; }
+  catch (e) {
+    const c = e && e.code;
+    if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(c)) { document.body.classList.remove("has-claude"); sampler = null; if (status) status.textContent = "Claude is not available here. Set the dials by hand."; }
+    else if (status) status.textContent = c === "rate_limited" ? "Claude is busy or you have reached a usage limit. Try again later, or set the dials by hand." : c === "refused" ? "Claude declined that one. Try rewording it." : c === "session_expired" ? "Sign in to Claude again, then retry." : "That did not come back cleanly. Try again.";
+    return null;
+  } finally { if (btn) btn.disabled = false; }
+}
+const cleanPs = (ps, n) => Array.isArray(ps) && ps.length === n ? ps.map(x => Math.min(.99, Math.max(.01, +x || .5))) : null;
+async function estimate(e, status, btn) {
+  const v = await ask(`You are helping someone reason with Bayes' rule.\n${describeCase()}\n\nNew observation: """${e.text.slice(0, 600)}"""${e.out === false ? " (They checked, and this did NOT happen. Still estimate the probability that it WOULD happen.)" : ""}\n\nFor each hypothesis, judged on its own, estimate the probability of making this observation if that hypothesis were the truth. The numbers need not sum to 1. Be calibrated and avoid extremes unless warranted.\nReply with only JSON: {"p":[one number between 0.01 and 0.99 per hypothesis, in index order],"why":"one plain sentence, at most 30 words"}`, status, btn);
+  const ps = v && cleanPs(v.p, C.hyps.length);
+  if (!ps) { if (v && status) status.textContent = "That did not come back cleanly. Set the dials by hand."; return; }
+  if (!C.ev.includes(e)) return;
+  C.hyps.forEach((h, i) => { e.l[h.id] = ps[i]; }); e.note = String(v.why || "").slice(0, 300); anim.set(e.id, 0); renderAll();
+}
+async function suggest(status, btn) {
+  const v = await ask(`You are helping someone reason with Bayes' rule.\n${describeCase()}\nChecks already listed:\n${C.tests.map(t => "- " + t.text).join("\n") || "- none"}\n\nPropose 3 new, concrete things this person could realistically check in the next few days that would best tell the leading hypotheses apart. Phrase each as a statement that will turn out true or false. For each, p[i] is the probability the statement turns out true if hypothesis i is the truth.\nReply with only JSON: [{"text":"...","p":[numbers between 0.01 and 0.99, one per hypothesis in index order],"why":"at most 20 words"}]`, status, btn);
+  if (!Array.isArray(v)) return;
+  let added = 0;
+  for (const s of v.slice(0, 4)) { const ps = cleanPs(s && s.p, C.hyps.length); if (!ps || !s.text) continue; C.tests.push({ id: uid(), text: String(s.text).slice(0, 240), note: String(s.why || "").slice(0, 200), l: Object.fromEntries(C.hyps.map((h, i) => [h.id, ps[i]])) }); added++; }
+  if (added) renderAll(); else status.textContent = "That did not come back cleanly. Try again.";
+}
+async function frameQuestion() {
+  const text = $("newQ").value.trim(); if (!text) { $("newStatus").textContent = "Write your question first."; return; }
+  const v = await ask(`You help someone reason about an everyday question with Bayes' rule.\nTheir question: """${text.slice(0, 1200)}"""\n\nReply with only JSON: {"question":"their question tightened to one sentence","hypotheses":[{"name":"at most 9 words","prior":number}],"tests":[{"text":"...","p":[numbers]}]}\nRules: 3 to 5 hypotheses that are mutually exclusive and together cover every case; the last is a catch-all that starts with "Something else". Priors are honest base rates that sum to 1. Give 4 tests: concrete things the person could check in the next few days, each phrased as a statement that will turn out true or false. p[i] is the probability the statement turns out true if hypothesis i is the truth, between 0.01 and 0.99. Prefer tests whose p differs a lot between hypotheses.`, $("newStatus"), $("newFrame"));
+  if (!v) return;
+  const hs = Array.isArray(v.hypotheses) ? v.hypotheses.filter(h => h && h.name).slice(0, 6) : [];
+  if (hs.length < 2) { $("newStatus").textContent = "That did not come back cleanly. Try again, or start blank."; return; }
+  const c = mk(String(v.question || text).slice(0, 240), hs.map(h => [String(h.name).slice(0, 90), Math.max(1, Math.min(100, Math.round((+h.prior || .2) * 100)))]), [],
+    (Array.isArray(v.tests) ? v.tests : []).map(t => [String(t && t.text || "").slice(0, 240), cleanPs(t && t.p, hs.length)]).filter(t => t[0] && t[1]), 80);
+  openCase(c, true); $("newDlg").close();
+}
+
+/* ---------- undo for deletions ---------- */
+let undoFn = null, undoT;
+function offerUndo(msg, fn) {
+  undoFn = fn; $("undoMsg").textContent = msg; $("undo").hidden = false;
+  clearTimeout(undoT); undoT = setTimeout(hideUndo, 30000);
+}
+function hideUndo() { clearTimeout(undoT); undoFn = null; $("undo").hidden = true; }
+const short = t => t.length > 44 ? t.slice(0, 42) + "…" : t;
+
+/* ---------- cases ---------- */
+function openCase(c, isNew) {
+  if (isNew) store.cases.unshift(c);
+  C = c; store.current = c.id; anim.clear(); ui.open.clear(); ui.tab = null; hideUndo();
+  renderAll(); if (isNew) scrollTo({ top: 0 });
+}
+function summary() {
+  const order = C.hyps.map((h, i) => i).sort((a, b) => M.p[b] - M.p[a]);
+  return [C.question, "", "Where I stand:", ...order.map(i => `  ${pct(M.p[i]).padStart(5)}  ${C.hyps[i].name} (started at ${pct(M.stages[0][i])})`), "",
+    ...(groups() ? ["What I would do:", ...groups().map((g, n) => `  ${pct(collapse(M.p, groups())[n]).padStart(5)}  ${g.label || "No action chosen"} (${g.idx.map(i => LET[i]).join(" + ")})`), ""] : []),
+    "Evidence, with its weight for the leading possibility:", ...C.ev.map((e, k) => `  ${k + 1}. ${e.out === false ? "Did not happen: " : ""}${e.text} (${db(M.gates[k].woe[order[0]])})`),
+    ...(C.tests.length ? ["", "Still to check:", ...C.tests.map(t => `  - ${t.text}`)] : [])].join("\n");
+}
+
+/* ---------- wiring ---------- */
+function start(d) {
+  store = d && Array.isArray(d.cases) && d.cases.length ? d : loadLocal() || { cases: examples(), current: null };
+  if (!store.v2) {
+    const known = new Map(examples().flatMap(c => c.hyps.map(h => [h.name, h.act])));
+    for (const c of store.cases) for (const h of c.hyps) if (!h.act && known.get(h.name)) h.act = known.get(h.name);
+    store.v2 = true;
+  }
+  C = store.cases.find(c => c.id === store.current) || store.cases[0];
+  readColors();
+  window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(store)));
+
+  $("question").addEventListener("input", e => { C.question = e.target.value; grow(e.target); save(); });
+  $("question").addEventListener("change", renderPick);
+  $("casePick").addEventListener("change", e => { const c = store.cases.find(x => x.id === e.target.value); if (c) openCase(c); });
+  $("newBtn").addEventListener("click", () => { $("newQ").value = ""; $("newStatus").textContent = ""; $("newDlg").showModal(); });
+  $("newCancel").addEventListener("click", () => $("newDlg").close());
+  $("newForm").addEventListener("submit", e => e.preventDefault());
+  $("newBlank").addEventListener("click", () => {
+    const q = $("newQ").value.trim() || "What am I trying to work out?";
+    openCase(mk(q, [["The most obvious explanation", 40], ["The main alternative", 40], ["Something else", 20]], [], [], 80), true); $("newDlg").close();
+  });
+  $("newFrame").addEventListener("click", frameQuestion);
+  $("delBtn").addEventListener("click", e => {
+    if (e.currentTarget.textContent === "Delete") { e.currentTarget.textContent = "Delete this question for good?"; return; }
+    store.cases = store.cases.filter(c => c !== C); openCase(store.cases[0]);
+  });
+  $("copyBtn").addEventListener("click", async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(summary()); b.textContent = "Copied"; } catch (err) { b.textContent = "Copying is blocked here"; }
+    setTimeout(() => { b.textContent = "Copy the reasoning"; }, 1800);
+  });
+  $("undoBtn").addEventListener("click", () => { const f = undoFn; hideUndo(); if (f) { f(); renderAll(); } });
+  $("undoX").addEventListener("click", hideUndo);
+  $("replayBtn").addEventListener("click", () => {
+    C.ev.forEach((e, k) => anim.set(e.id, -k * .85)); D = chain(C, true); drawBase(); kick();
+    $("strata").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  });
+
+  /* river tooltip */
+  const tip = $("tip");
+  live.addEventListener("pointermove", ev => {
+    if (!G.ok || !D || G.yw.length !== D.gates.length) return;
+    const r = live.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, n = G.yw.length, k = reachOf(y);
+    let hit = -1;
+    for (let j = 0; j < C.hyps.length; j++) { const a = X(k, D.cum[k][j], k < n ? D.cum[k + 1][j] : 0, y), b = X(k, D.cum[k][j + 1], k < n ? D.cum[k + 1][j + 1] : 0, y); if (x >= a && x <= b) { hit = j; break; } }
+    if (hit < 0) { tip.style.display = "none"; return; }
+    const inGate = k < n && y > G.yw[k] - G.z[k];
+    tip.replaceChildren(el("b", { text: `${LET[hit]} · ${C.hyps[hit].name}` }), el("br"),
+      inGate ? `Clue ${k + 1} keeps ${pct(M.gates[k].L[hit])} of these worlds: ${pct(M.stages[k][hit])} before, ${pct(M.stages[k + 1][hit])} after.`
+             : `${pct(M.stages[k][hit])} of the surviving worlds ${k === 0 ? "at the start" : "after clue " + k}.`);
+    tip.style.display = "block";
+    tip.style.left = Math.min(innerWidth - 262, ev.clientX + 14) + "px"; tip.style.top = (ev.clientY + 16) + "px";
+  });
+  live.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+
+  /* keep the river fitted to the cards and the theme */
+  new ResizeObserver(() => { measure(); D && drawBase(); if (reduced) drawLive(0); }).observe($("strata"));
+  const retheme = () => { readColors(); drawBase(); if (reduced) drawLive(0); };
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
+  document.fonts && document.fonts.ready.then(() => { document.querySelectorAll("textarea.txt").forEach(grow); grow($("question")); measure(); drawBase(); });
+
+  renderAll();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
