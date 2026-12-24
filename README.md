@@ -50,10 +50,12 @@ decision, with a preview of where belief would land if each turns out true or fa
 - **Export and import**: "Export" turns a question into a block of text holding the possibilities, weights,
   actions, every clue and pending check with all its dials, and the thresholds. Pasting that text into "New
   question", then "Import an exported case", rebuilds it exactly, in any browser.
-  [examples/used-car.json](examples/used-car.json) is a sample: the built-in used-car question, with three clues
-  counted and four checks still to make.
+  Every file in [examples/](examples/) is such an export.
+- **Undo and move back**: deleting a check or a possibility offers an undo for 30 seconds, and a counted clue can
+  be moved back to the list of checks instead of being lost.
+- **Thirteen example cases** in the "New question" dialog, listed below.
 - **Optional Claude help**, when the page runs as a Claude artifact with the `sample` capability: framing a new
-  question, estimating a clue's dials, and suggesting checks. Everything works by hand without it.
+  question, estimating the dials of a clue or a check, and suggesting checks. Everything works by hand without it.
 
 ## Example cases
 
@@ -92,6 +94,11 @@ checks that tell nothing apart, and keeps the best six.
 node scripts/new-case.mjs "Will this winter's El Niño bring California a wet winter?" --out examples/my-case.json
 node scripts/new-case.mjs --check examples/used-car.json     # validate and score an existing file, no model call
 ```
+
+Options: `--keep 6` sets how many checks survive (3 to 10), `--model` picks the Claude model, and without `--out`
+the case is printed. The validation rules are written for generated drafts (three to five possibilities, a
+catch-all last, at least two possibilities sharing an action, dials between 1% and 99%), so `--check` reports a
+problem on four of the hand-written examples that break one of them on purpose. Those files still load.
 
 It needs `claude` on the PATH and signed in; one run is one Claude session with web search, about a minute.
 [examples/generated-el-nino-california.json](examples/generated-el-nino-california.json) is an unedited run from
