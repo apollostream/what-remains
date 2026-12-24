@@ -47,6 +47,9 @@ decision, with a preview of where belief would land if each turns out true or fa
   an action passes your threshold. Separate thresholds per action are an option, off by default.
 - **What to look for next**: candidate checks ranked by expected information gain about the action (or about the
   possibilities when no actions are named).
+- **Export and import**: "Export" turns a question into a block of text holding the possibilities, weights,
+  actions, every clue and pending check with all its dials, and the thresholds. Pasting that text into "New
+  question", then "Import an exported case", rebuilds it exactly, in any browser.
 - **Optional Claude help**, when the page runs as a Claude artifact with the `sample` capability: framing a new
   question, estimating a clue's dials, and suggesting checks. Everything works by hand without it.
 

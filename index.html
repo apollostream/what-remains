@@ -269,6 +269,7 @@ dialog .cfoot { justify-content: flex-end; }
       <select class="pick" id="casePick" aria-label="Open a question"></select>
       <button class="btn solid" id="newBtn" type="button">New question</button>
       <button class="btn quiet" id="copyBtn" type="button">Copy the reasoning</button>
+      <button class="btn quiet" id="exportBtn" type="button">Export</button>
       <button class="btn quiet" id="delBtn" type="button">Delete</button>
     </div>
   </header>
@@ -319,11 +320,26 @@ dialog .cfoot { justify-content: flex-end; }
   <form id="newForm">
     <h2>What are you trying to work out?</h2>
     <textarea id="newQ" placeholder="Why is the basement damp? Is this apartment really a good deal? Did my message upset her?"></textarea>
+    <p class="small">To load a case someone exported, paste its text above and choose Import.</p>
     <p class="status" id="newStatus"></p>
     <div class="cfoot">
       <button class="btn quiet" type="button" id="newCancel">Cancel</button>
+      <button class="btn quiet" type="button" id="newImport">Import an exported case</button>
       <button class="btn" type="button" id="newBlank">Start with blank possibilities</button>
       <button class="btn solid claude-only" type="button" id="newFrame">Frame it with Claude</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="expDlg">
+  <form id="expForm">
+    <h2>Export this question</h2>
+    <p class="small">This text holds everything needed to rebuild the question exactly: the possibilities, their starting weights and actions, every clue and every check still to make, with all their dials, and your bar for acting. Anyone can load it with New question, then Import.</p>
+    <textarea id="expText" readonly aria-label="Exported case" style="min-height:220px;font:12px/1.45 var(--mono)"></textarea>
+    <p class="status" id="expStatus"></p>
+    <div class="cfoot">
+      <button class="btn quiet" type="button" id="expClose">Close</button>
+      <button class="btn solid" type="button" id="expCopy">Copy the text</button>
     </div>
   </form>
 </dialog>
@@ -914,6 +930,39 @@ function offerUndo(msg, fn) {
 function hideUndo() { clearTimeout(undoT); undoFn = null; $("undo").hidden = true; }
 const short = t => t.length > 44 ? t.slice(0, 42) + "…" : t;
 
+/* ---------- export and import: a case as portable text ---------- */
+function exportCase(c) {
+  const dials = it => c.hyps.map(h => clampP(it.l[h.id]));
+  const item = (it, ev) => Object.assign({ text: it.text }, ev ? { happened: it.out !== false } : null, { dials: dials(it) }, it.note ? { note: it.note } : null);
+  return JSON.stringify({
+    "what-remains": 1, question: c.question,
+    possibilities: c.hyps.map(h => ({ name: h.name, weight: h.w, action: h.act || "" })),
+    clues: c.ev.map(e => item(e, true)), checks: c.tests.map(t => item(t, false)),
+    actAt: c.act || 80, perAction: !!c.perAct, bars: c.bars || {},
+  }, null, 1);
+}
+function importCase(text) {
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("no case found");
+  const o = JSON.parse(text.slice(a, b + 1));
+  if (!o || !o["what-remains"] || !Array.isArray(o.possibilities) || o.possibilities.length < 2 || o.possibilities.length > 6) throw new Error("not a case");
+  const n = o.possibilities.length, S = (x, m) => String(x ?? "").slice(0, m);
+  const H = o.possibilities.map(q => ({ id: uid(), name: S(q && q.name, 90) || "Unnamed", w: Math.min(100, Math.max(1, +(q && q.weight) || 1)), act: S(q && q.action, 60) }));
+  const item = (x, ev) => {
+    if (!x || !Array.isArray(x.dials) || x.dials.length !== n) throw new Error("dials do not match the possibilities");
+    const it = { id: uid(), text: S(x.text, 600), l: Object.fromEntries(H.map((h, i) => [h.id, clampP(x.dials[i])])) };
+    if (x.note) it.note = S(x.note, 300);
+    if (ev) it.out = x.happened !== false;
+    return it;
+  };
+  const bars = {};
+  if (o.bars && typeof o.bars === "object") for (const k of Object.keys(o.bars).slice(0, 12)) { const v = +o.bars[k]; if (!k.startsWith("__") && v >= 51 && v <= 99) bars[S(k, 60)] = v; }
+  return { id: uid(), question: S(o.question, 240) || "Imported question", hyps: H,
+    ev: (Array.isArray(o.clues) ? o.clues : []).slice(0, 60).map(x => item(x, true)),
+    tests: (Array.isArray(o.checks) ? o.checks : []).slice(0, 60).map(x => item(x, false)),
+    act: Math.min(99, Math.max(51, +o.actAt || 80)), perAct: !!o.perAction, bars };
+}
+
 /* ---------- cases ---------- */
 function openCase(c, isNew) {
   if (isNew) store.cases.unshift(c);
@@ -951,6 +1000,17 @@ function start(d) {
     openCase(mk(q, [["The most obvious explanation", 40], ["The main alternative", 40], ["Something else", 20]], [], [], 80), true); $("newDlg").close();
   });
   $("newFrame").addEventListener("click", frameQuestion);
+  $("newImport").addEventListener("click", () => {
+    let c; try { c = importCase($("newQ").value); } catch (e) { $("newStatus").textContent = "That is not an exported case. Paste the whole text from Export, starting at the first { and ending at the last }."; return; }
+    openCase(c, true); $("newDlg").close();
+  });
+  $("exportBtn").addEventListener("click", () => { $("expText").value = exportCase(C); $("expStatus").textContent = ""; $("expDlg").showModal(); $("expText").select(); });
+  $("expClose").addEventListener("click", () => $("expDlg").close());
+  $("expForm").addEventListener("submit", e => e.preventDefault());
+  $("expCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("expText").value); $("expStatus").textContent = "Copied."; }
+    catch (err) { $("expText").select(); $("expStatus").textContent = "Copying is blocked here. The text is selected: copy it with your keyboard."; }
+  });
   $("delBtn").addEventListener("click", e => {
     if (e.currentTarget.textContent === "Delete") { e.currentTarget.textContent = "Delete this question for good?"; return; }
     store.cases = store.cases.filter(c => c !== C); openCase(store.cases[0]);
