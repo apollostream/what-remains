@@ -42,3 +42,7 @@ Google Fonts. Open it in a browser. Questions are saved in that browser's local 
 - Probabilities are clamped to the range 0.1% to 99.9%.
 
 Built with [Claude Code](https://claude.com/claude-code).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
