@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-24",
+  "model": "Claude Sonnet subagents inside Claude Code, one fresh subagent per prompt, no tools beyond reading its prompt file",
+  "hypotheses": {
+    "car": ["Sound car at a fair price", "Mechanical fault the seller knows about", "Accident damage covered up", "Something else wrong with the deal"],
+    "job": ["Still choosing between finalists", "Picked someone else, have not told me", "Offer coming but stuck in approvals", "Something else: freeze, reorg, lost email"]
+  },
+  "experiment1": {
+    "car-drive": {
+      "old.pos": {"p": [0.03, 0.25, 0.10, 0.30], "why": "Honest sellers rarely refuse test drives, while a known mechanical fault or a shady deal, such as no insurance or ownership, gives a much stronger motive."},
+      "old.neg": {"p": [0.97, 0.83, 0.94, 0.82], "why": "Most sellers allow test drives, though those hiding a noticeable mechanical fault or running a dubious deal are somewhat more likely to refuse."},
+      "new.pos": {"p": [0.05, 0.22, 0.11, 0.28], "q": [0.93, 0.72, 0.86, 0.66], "why": "Honest sellers rarely refuse a test drive, while someone hiding a mechanical fault or a problem with the deal itself has much more reason to."},
+      "new.neg": {"p": [0.94, 0.82, 0.91, 0.76], "q": [0.05, 0.15, 0.07, 0.20], "why": "Most sellers allow test drives, though those hiding mechanical faults or running a dubious deal have somewhat more reason to refuse or stall."}
+    },
+    "car-claim": {
+      "old.pos": {"p": [0.12, 0.14, 0.55, 0.25], "why": "Covered-up accident damage often leaves an insurance record, while sound or mechanically faulty cars show claims only at ordinary background rates."},
+      "old.neg": {"p": [0.87, 0.85, 0.45, 0.77], "why": "A clean report is normal unless there was an accident, and even covered-up damage often escapes insurance records through private or cash repairs."},
+      "new.pos": {"p": [0.13, 0.15, 0.50, 0.25], "q": [0.85, 0.83, 0.47, 0.73], "why": "An insurance claim points mostly to hidden accident damage, though minor claims happen to sound cars and many covered-up repairs never reach insurers."},
+      "new.neg": {"p": [0.85, 0.84, 0.52, 0.74], "q": [0.13, 0.14, 0.45, 0.23], "why": "A clean report is expected unless damage reached an insurer, and covered-up accidents are often, though not always, repaired privately without any claim."}
+    },
+    "job-refs": {
+      "old.pos": {"p": [0.25, 0.03, 0.40, 0.07], "why": "Reference requests usually signal you are a leading candidate, either nearing an offer or still being compared, and rarely follow rejection or a hiring freeze."},
+      "old.neg": {"p": [0.85, 0.97, 0.75, 0.93], "why": "Silence on references is common in every case, but slightly less expected if an offer is already moving through approvals."},
+      "new.pos": {"p": [0.27, 0.04, 0.30, 0.08], "q": [0.69, 0.94, 0.63, 0.89], "why": "Reference checks usually signal you are still a serious contender, either as a finalist or awaiting an approved offer, and rarely happen once someone else is chosen."},
+      "new.neg": {"p": [0.83, 0.93, 0.72, 0.91], "q": [0.13, 0.05, 0.23, 0.07], "why": "Employers often request references late or not at all, so silence is common everywhere, though somewhat less likely if an offer is already moving through approvals."}
+    }
+  },
+  "experiment2": {
+    "car-drive": {
+      "step1": {"p": [0.04, 0.30, 0.12, 0.22], "why": "Refusing a test drive is rare for honest sellers, but likelier when driving would reveal a fault, or when the deal itself is dubious, such as a scam or paperwork problem."},
+      "step2": {"opposite": "The owner will let me test drive it"},
+      "step3": {"p": [0.96, 0.85, 0.93, 0.82], "why": "Most sellers allow test drives, though those hiding noticeable mechanical faults or running a dubious deal are somewhat more likely to refuse or obstruct one."}
+    },
+    "car-claim": {
+      "step1": {"p": [0.05, 0.20, 0.65, 0.12], "why": "An insurance claim on record is most expected if accident damage was covered up, though sound cars and mechanically faulty ones can also have ordinary past claims."},
+      "step2": {"opposite": "The history report comes back clear of any insurance claims."},
+      "step3": {"p": [0.90, 0.89, 0.52, 0.83], "why": "Clear claim histories are typical for most cars, but hidden accident damage often stays clear only when repairs bypassed insurers."}
+    },
+    "job-refs": {
+      "step1": {"p": [0.25, 0.03, 0.25, 0.05], "why": "Reference requests usually signal you are still in contention, either as a finalist or a pending offer, and rarely follow choosing someone else or a freeze."},
+      "step2": {"opposite": "A full week goes by after my follow-up without them asking me for references."},
+      "step3": {"p": [0.85, 0.97, 0.75, 0.92], "why": "A quiet week without a reference request is common in every case, but somewhat less so if an offer is being prepared, and near certain if someone else was chosen."}
+    }
+  }
+}

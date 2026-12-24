@@ -1,0 +1,16 @@
+You are helping someone reason with Bayes' rule.
+Question: Is this used car hiding a problem?
+Hypotheses (index: name, current probability):
+0: It is a sound car at a fair price (23%)
+1: It has a mechanical fault the seller knows about (39%)
+2: It has accident damage that was covered up (25%)
+3: Something else is wrong with the deal (13%)
+Evidence already counted:
+- It is priced 15% under similar listings
+- The seller has a full folder of service records
+- The seller would rather I did not take it to my own mechanic
+
+New observation: """The owner will not let me test drive it"""
+
+For each hypothesis, judged on its own, estimate the probability of making this observation if that hypothesis were the truth. The numbers need not sum to 1. Be calibrated and avoid extremes unless warranted.
+Reply with only JSON: {"p":[one number between 0.01 and 0.99 per hypothesis, in index order],"why":"one plain sentence, at most 30 words"}

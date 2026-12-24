@@ -1,0 +1,5 @@
+Someone is reasoning about this question: Is this used car hiding a problem?
+A clue they might observe: """The history report shows an insurance claim"""
+
+Write the opposite outcome as one natural sentence: what this person would observe if the clue turned out not to be the case. Phrase it as an ordinary observation in the same voice and tense, the way they would say it themselves, rather than by putting "not" in front of the original. It must be true exactly when the original clue is false, no narrower and no broader.
+Reply with only JSON: {"opposite":"..."}

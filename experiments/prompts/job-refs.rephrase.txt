@@ -1,0 +1,5 @@
+Someone is reasoning about this question: Two weeks since the final interview and not a word. What is going on?
+A clue they might observe: """Within a week of my follow-up, they ask me for references"""
+
+Write the opposite outcome as one natural sentence: what this person would observe if the clue turned out not to be the case. Phrase it as an ordinary observation in the same voice and tense, the way they would say it themselves, rather than by putting "not" in front of the original. It must be true exactly when the original clue is false, no narrower and no broader.
+Reply with only JSON: {"opposite":"..."}

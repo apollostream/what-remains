@@ -1,0 +1,20 @@
+You are helping someone reason with Bayes' rule.
+Question: Two weeks since the final interview and not a word. What is going on?
+Hypotheses (index: name, current probability):
+0: They are still choosing between finalists (69%)
+1: They picked someone else and have not told me (9%)
+2: An offer is coming but is stuck in approvals (20%)
+3: Something else: a freeze, a reorg, a lost email (2%)
+Evidence already counted:
+- They promised an answer by the end of last week, then silence
+- The job post is still up, and was refreshed on Monday
+- The hiring manager looked at my profile yesterday
+
+New observation: """A week after my follow-up, they have not asked me for references"""
+
+Work through this for each hypothesis, judged on its own:
+1. Imagine 100 separate cases in which that hypothesis is the truth. In how many would this observation be made? That is p.
+2. Now, without looking back at p, picture the opposite: in how many of those 100 cases would the observation clearly NOT be made? That is q.
+3. First intuitions for p and q tend to sit too near 0 or 1. Name one ordinary way the observation could occur anyway, or fail to occur anyway, under this hypothesis, and move both numbers accordingly.
+Across hypotheses the p values need not sum to 1. Do not force p and q to sum to 1 either: report both as you judged them.
+Reply with only JSON: {"p":[one number between 0.01 and 0.99 per hypothesis, in index order],"q":[same shape],"why":"one plain sentence, at most 30 words"}

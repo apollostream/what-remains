@@ -43,6 +43,10 @@ Google Fonts. Open it in a browser. Questions are saved in that browser's local 
 
 Built with [Claude Code](https://claude.com/claude-code).
 
+## Experiments
+
+[experiments/](experiments/) holds the prompts and results from two small tests of how Claude should estimate the dials.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
