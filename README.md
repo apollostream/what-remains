@@ -4,7 +4,9 @@ An interactive page for Bayesian reasoning about everyday questions. You list th
 arrives, and say how often you would see each clue under each possibility. The page shows what you should now
 believe, which clue did the moving, and what to check next.
 
-Live artifact: https://claude.ai/artifact/91jEfY6xRjKtgeFEbRt7Ez (private to its owner unless shared).
+**Try it:** https://claude.ai/artifact/91jEfY6xRjKtgeFEbRt7Ez (a public Claude artifact; open it in a browser).
+
+![The used-car example: a river of possible worlds beside the possibilities and the first two clues](screenshots/river.png)
 
 ## The idea
 
@@ -16,6 +18,24 @@ is belief. Each clue cuts a gate in the river:
   surprising clue.
 - Worlds where the clue would not have happened fade out as drifting specks.
 - The survivors spread to fill the river again. That widening is the renormalising step of Bayes' rule.
+
+## How it works
+
+**1. Say what could be true, and add clues.** Each clue gets one dial per possibility: if this possibility were
+true, how often would you see this? The clue's weight of evidence for each possibility is shown in decibans.
+
+![A clue with its dials open](screenshots/dials.png)
+
+**2. Read what remains, and decide.** The verdict ranks the possibilities, shows which clue did the moving, and
+adds together the possibilities that call for the same action. Here no single problem is more likely than not,
+yet "Walk away" has cleared the 85% bar.
+
+![The verdict, the weights of evidence and the decision box](screenshots/verdict.png)
+
+**3. See what is worth checking next.** Candidate checks are ranked by how much they are expected to settle the
+decision, with a preview of where belief would land if each turns out true or false.
+
+![Checks ranked by expected information gain](screenshots/next.png)
 
 ## What is in it
 
