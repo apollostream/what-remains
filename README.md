@@ -55,6 +55,49 @@ decision, with a preview of where belief would land if each turns out true or fa
 - **Optional Claude help**, when the page runs as a Claude artifact with the `sample` capability: framing a new
   question, estimating a clue's dials, and suggesting checks. Everything works by hand without it.
 
+## Example cases
+
+"New question" has a list of thirteen ready-made cases, and each is also a file in [examples/](examples/) that
+loads through "Import an exported case". Every clue and every pending check comes with its dials already set.
+The numbers are illustrative starting points for you to argue with, not forecasts.
+
+| Domain | Question | File |
+|---|---|---|
+| Politics | Will the US government shut down when the stopgap runs out on March 19, 2027? | [government-shutdown.json](examples/government-shutdown.json) |
+| Sports | Our rookie quarterback has won his first five starts. Is he the real thing? | [rookie-quarterback.json](examples/rookie-quarterback.json) |
+| Psychology | My close friend has gone quiet for three weeks. Did I do something wrong? | [quiet-friend.json](examples/quiet-friend.json) |
+| Science | A headline says a daily handful of walnuts cuts dementia risk by 30%. Should I believe it? | [walnut-headline.json](examples/walnut-headline.json) |
+| Space | Did the Webb telescope find signs of life on the planet K2-18b? | [k2-18b-life.json](examples/k2-18b-life.json) |
+| Technology | Did my student write this essay, or did an AI? | [ai-essay.json](examples/ai-essay.json) |
+| Security | A text says my bank account is locked. Is it a scam? | [bank-text-scam.json](examples/bank-text-scam.json) |
+| Work | Is my company about to announce layoffs? | [layoffs.json](examples/layoffs.json) |
+| History | What happened to Amelia Earhart? | [amelia-earhart.json](examples/amelia-earhart.json) |
+| Law | A database search matched his DNA to the crime scene. Is he guilty? | [dna-match.json](examples/dna-match.json) |
+| Work | Two weeks since the final interview and not a word. What is going on? | [silent-recruiter.json](examples/silent-recruiter.json) |
+| Money | Is this used car hiding a problem? | [used-car.json](examples/used-car.json) |
+| Health | The screening test came back positive. How worried should I be? | [screening-test.json](examples/screening-test.json) |
+
+The shutdown and K2-18b cases use facts from the news as of December 2026 (the stopgap's votes and deadline, the
+2025 detection claim and its re-analyses). The quarterback, walnut and everyday cases are invented but typical.
+
+### Generating new cases
+
+[scripts/new-case.mjs](scripts/new-case.mjs) drafts a case on any topic. It asks the Claude Code command line
+tool to search the web, name the possibilities, cite the clues it found, and propose twelve possible checks with
+dials for each. The script then does the part that needs no model: it works out what each check is worth with the
+same arithmetic as the page, drops checks that tell the possibilities apart the same way as a better one, drops
+checks that tell nothing apart, and keeps the best six.
+
+```
+node scripts/new-case.mjs "Will this winter's El Niño bring California a wet winter?" --out examples/my-case.json
+node scripts/new-case.mjs --check examples/used-car.json     # validate and score an existing file, no model call
+```
+
+It needs `claude` on the PATH and signed in; one run is one Claude session with web search, about a minute.
+[examples/generated-el-nino-california.json](examples/generated-el-nino-california.json) is an unedited run from
+24 December 2026, with its sources listed in the file. Treat generated dials as a first draft and read them
+before sharing.
+
 ## Running it
 
 `index.html` is the whole application: one hand-written file with no build step and no dependencies beyond three

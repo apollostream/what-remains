@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "A headline says a daily handful of walnuts cuts dementia risk by 30%. Should I believe it?",
+ "possibilities": [
+  {
+   "name": "The effect is real and about that large",
+   "weight": 5,
+   "action": "Change my diet for this"
+  },
+  {
+   "name": "There is a real benefit, but a much smaller one",
+   "weight": 25,
+   "action": "Eat them only if I like them"
+  },
+  {
+   "name": "No real effect: healthier people eat more nuts, or it is chance",
+   "weight": 60,
+   "action": "Eat them only if I like them"
+  },
+  {
+   "name": "Something else: the headline misreports the study",
+   "weight": 10,
+   "action": "Eat them only if I like them"
+  }
+ ],
+ "clues": [
+  {
+   "text": "The study tracked what people chose to eat; nobody was assigned to eat walnuts",
+   "happened": true,
+   "dials": [
+    0.5,
+    0.75,
+    0.92,
+    0.8
+   ]
+  },
+  {
+   "text": "It was paid for by a nut growers' association",
+   "happened": true,
+   "dials": [
+    0.25,
+    0.35,
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "text": "Of twenty foods examined, walnuts were the only one that stood out",
+   "happened": true,
+   "dials": [
+    0.2,
+    0.3,
+    0.6,
+    0.4
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "A randomised trial finds the same benefit",
+   "dials": [
+    0.85,
+    0.35,
+    0.04,
+    0.05
+   ]
+  },
+  {
+   "text": "The more walnuts people ate, the lower their risk, step by step",
+   "dials": [
+    0.75,
+    0.55,
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "text": "The effect survives adjusting for income, exercise and education",
+   "dials": [
+    0.85,
+    0.6,
+    0.25,
+    0.3
+   ]
+  },
+  {
+   "text": "The paper itself claims far less than the headline does",
+   "dials": [
+    0.1,
+    0.3,
+    0.35,
+    0.9
+   ]
+  }
+ ],
+ "actAt": 80,
+ "perAction": false,
+ "bars": {}
+}

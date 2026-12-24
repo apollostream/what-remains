@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "Two weeks since the final interview and not a word. What is going on?",
+ "possibilities": [
+  {
+   "name": "They are still choosing between finalists",
+   "weight": 35,
+   "action": "Hold on and follow up"
+  },
+  {
+   "name": "They picked someone else and have not told me",
+   "weight": 30,
+   "action": "Move on to other applications"
+  },
+  {
+   "name": "An offer is coming but is stuck in approvals",
+   "weight": 20,
+   "action": "Hold on and follow up"
+  },
+  {
+   "name": "Something else: a freeze, a reorg, a lost email",
+   "weight": 15,
+   "action": "Move on to other applications"
+  }
+ ],
+ "clues": [
+  {
+   "text": "They promised an answer by the end of last week, then silence",
+   "happened": true,
+   "dials": [
+    0.5,
+    0.8,
+    0.45,
+    0.7
+   ]
+  },
+  {
+   "text": "The job post is still up, and was refreshed on Monday",
+   "happened": true,
+   "dials": [
+    0.6,
+    0.25,
+    0.3,
+    0.2
+   ]
+  },
+  {
+   "text": "The hiring manager looked at my profile yesterday",
+   "happened": true,
+   "dials": [
+    0.45,
+    0.1,
+    0.5,
+    0.08
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "They ask me for references",
+   "dials": [
+    0.35,
+    0.02,
+    0.7,
+    0.03
+   ]
+  },
+  {
+   "text": "The recruiter answers my follow-up within one working day",
+   "dials": [
+    0.6,
+    0.3,
+    0.75,
+    0.15
+   ]
+  },
+  {
+   "text": "The job post comes down this week",
+   "dials": [
+    0.2,
+    0.6,
+    0.65,
+    0.25
+   ]
+  },
+  {
+   "text": "Someone inside tells me the team has a hiring freeze",
+   "dials": [
+    0.03,
+    0.03,
+    0.1,
+    0.6
+   ]
+  }
+ ],
+ "actAt": 75,
+ "perAction": false,
+ "bars": {}
+}

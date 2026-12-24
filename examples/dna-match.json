@@ -1,0 +1,108 @@
+{
+ "what-remains": 1,
+ "question": "A database search matched his DNA to the crime scene. Is he guilty?",
+ "possibilities": [
+  {
+   "name": "He committed the crime",
+   "weight": 1,
+   "action": "Vote to convict"
+  },
+  {
+   "name": "He is innocent and was never there: a lab error or a chance match",
+   "weight": 94,
+   "action": "Vote to acquit"
+  },
+  {
+   "name": "He is innocent, but his DNA got there some ordinary way",
+   "weight": 3,
+   "action": "Vote to acquit"
+  },
+  {
+   "name": "Something else: planted or contaminated evidence",
+   "weight": 2,
+   "action": "Vote to acquit"
+  }
+ ],
+ "clues": [
+  {
+   "text": "His DNA matches the sample from the scene; the lab quotes a one-in-a-million chance match",
+   "happened": true,
+   "dials": [
+    0.95,
+    0.001,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "text": "He lives in the same city as the victim",
+   "happened": true,
+   "dials": [
+    0.9,
+    0.15,
+    0.9,
+    0.5
+   ]
+  },
+  {
+   "text": "He cannot prove where he was that night",
+   "happened": true,
+   "dials": [
+    0.9,
+    0.6,
+    0.6,
+    0.6
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "The DNA was on the weapon, not on a door handle",
+   "dials": [
+    0.7,
+    0.3,
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "text": "A second lab, testing a fresh sample, confirms the match",
+   "dials": [
+    0.97,
+    0.03,
+    0.97,
+    0.5
+   ]
+  },
+  {
+   "text": "Records show he did repair work at the victim's address the month before",
+   "dials": [
+    0.1,
+    0.02,
+    0.6,
+    0.1
+   ]
+  },
+  {
+   "text": "A neighbour of the victim picks him out of a line-up",
+   "dials": [
+    0.6,
+    0.05,
+    0.25,
+    0.1
+   ]
+  },
+  {
+   "text": "His phone was at home, forty miles away, all night",
+   "dials": [
+    0.08,
+    0.8,
+    0.8,
+    0.7
+   ]
+  }
+ ],
+ "actAt": 95,
+ "perAction": false,
+ "bars": {}
+}

@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "Our rookie quarterback has won his first five starts. Is he the real thing?",
+ "possibilities": [
+  {
+   "name": "He is a true franchise quarterback",
+   "weight": 12,
+   "action": "Keep him in my fantasy team all season"
+  },
+  {
+   "name": "He is a solid starter on a hot streak",
+   "weight": 38,
+   "action": "Keep him in my fantasy team all season"
+  },
+  {
+   "name": "He is average, carried by the defence and a soft schedule",
+   "weight": 40,
+   "action": "Sell high while the price is up"
+  },
+  {
+   "name": "Something else: a scheme the league has not solved yet",
+   "weight": 10,
+   "action": "Sell high while the price is up"
+  }
+ ],
+ "clues": [
+  {
+   "text": "He has won his first five starts",
+   "happened": true,
+   "dials": [
+    0.3,
+    0.15,
+    0.09,
+    0.12
+   ]
+  },
+  {
+   "text": "His five opponents have a combined losing record",
+   "happened": true,
+   "dials": [
+    0.45,
+    0.5,
+    0.7,
+    0.5
+   ]
+  },
+  {
+   "text": "He completes far more passes than the difficulty of his throws predicts",
+   "happened": true,
+   "dials": [
+    0.6,
+    0.4,
+    0.15,
+    0.35
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "He plays well in a loss to a top-ten defence",
+   "dials": [
+    0.6,
+    0.4,
+    0.15,
+    0.25
+   ]
+  },
+  {
+   "text": "He throws three interceptions in one of his next three games",
+   "dials": [
+    0.12,
+    0.3,
+    0.45,
+    0.4
+   ]
+  },
+  {
+   "text": "The team wins a game in which its defence gives up 27 points or more",
+   "dials": [
+    0.5,
+    0.3,
+    0.12,
+    0.25
+   ]
+  },
+  {
+   "text": "Defences start blitzing him far more often, and his numbers hold up",
+   "dials": [
+    0.6,
+    0.35,
+    0.12,
+    0.1
+   ]
+  }
+ ],
+ "actAt": 75,
+ "perAction": false,
+ "bars": {}
+}

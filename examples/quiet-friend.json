@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "My close friend has gone quiet for three weeks. Did I do something wrong?",
+ "possibilities": [
+  {
+   "name": "She is swamped with her own life",
+   "weight": 45,
+   "action": "Send a light message and give it time"
+  },
+  {
+   "name": "Something I said hurt her",
+   "weight": 20,
+   "action": "Ask directly, and apologise"
+  },
+  {
+   "name": "She is drifting away from the friendship",
+   "weight": 20,
+   "action": "Send a light message and give it time"
+  },
+  {
+   "name": "Something else: she is struggling and hiding it",
+   "weight": 15,
+   "action": "Call and ask how she really is"
+  }
+ ],
+ "clues": [
+  {
+   "text": "She has not answered my last three messages",
+   "happened": true,
+   "dials": [
+    0.4,
+    0.6,
+    0.65,
+    0.55
+   ]
+  },
+  {
+   "text": "Our last conversation ended on a slightly sharp note",
+   "happened": true,
+   "dials": [
+    0.2,
+    0.7,
+    0.3,
+    0.2
+   ]
+  },
+  {
+   "text": "She is still posting cheerful photos with other friends",
+   "happened": true,
+   "dials": [
+    0.5,
+    0.55,
+    0.6,
+    0.2
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "A mutual friend says she has gone quiet with everyone",
+   "dials": [
+    0.5,
+    0.08,
+    0.15,
+    0.75
+   ]
+  },
+  {
+   "text": "She replies warmly within a day when I send something light",
+   "dials": [
+    0.75,
+    0.25,
+    0.3,
+    0.45
+   ]
+  },
+  {
+   "text": "She brings up our last conversation herself",
+   "dials": [
+    0.03,
+    0.5,
+    0.08,
+    0.03
+   ]
+  },
+  {
+   "text": "She cancels plans she had made with someone else, too",
+   "dials": [
+    0.5,
+    0.1,
+    0.1,
+    0.7
+   ]
+  }
+ ],
+ "actAt": 60,
+ "perAction": false,
+ "bars": {}
+}

@@ -1,0 +1,159 @@
+{
+ "what-remains": 1,
+ "question": "Will this winter's super El Niño actually give California an unusually wet winter?",
+ "possibilities": [
+  {
+   "name": "Unusually wet across the whole state, north and south",
+   "weight": 40,
+   "action": "Prepare for floods and mudslides"
+  },
+  {
+   "name": "Unusually wet in Southern California only; the north near normal",
+   "weight": 20,
+   "action": "Prepare for floods and mudslides"
+  },
+  {
+   "name": "Close to a normal winter statewide, despite the early storms",
+   "weight": 22,
+   "action": "Carry on as in a normal winter"
+  },
+  {
+   "name": "Drier than normal statewide; the storm track misses California",
+   "weight": 10,
+   "action": "Keep saving water"
+  },
+  {
+   "name": "Something else, such as a wet north and a dry south",
+   "weight": 8,
+   "action": "Carry on as in a normal winter"
+  }
+ ],
+ "clues": [
+  {
+   "text": "An atmospheric river on December 1-2, 2026 brought record rain to Southern California, including an all-time daily record of 4.06 inches at Long Beach.",
+   "happened": true,
+   "dials": [
+    0.6,
+    0.62,
+    0.3,
+    0.12,
+    0.25
+   ]
+  },
+  {
+   "text": "On December 1, 2026, California's federal snow monitoring network reported 194% of the median snow water content for that date.",
+   "happened": true,
+   "dials": [
+    0.5,
+    0.3,
+    0.2,
+    0.08,
+    0.3
+   ]
+  },
+  {
+   "text": "NOAA's outlook for January to March 2027, issued December 17, favors above-normal precipitation for much of California.",
+   "happened": true,
+   "dials": [
+    0.85,
+    0.85,
+    0.75,
+    0.65,
+    0.75
+   ]
+  },
+  {
+   "text": "On December 10 NOAA cut the chance that this El Niño reaches historic strength from about 60% to 25%, while keeping a 96% chance that it is very strong.",
+   "happened": true,
+   "dials": [
+    0.45,
+    0.48,
+    0.52,
+    0.55,
+    0.5
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "Downtown Los Angeles passes its full-season average rainfall (about 14 inches) before the end of January.",
+   "dials": [
+    0.7,
+    0.75,
+    0.25,
+    0.05,
+    0.1
+   ]
+  },
+  {
+   "text": "The U.S. Drought Monitor shows some part of California in drought (D1 or worse) on March 1.",
+   "dials": [
+    0.05,
+    0.12,
+    0.3,
+    0.7,
+    0.35
+   ]
+  },
+  {
+   "text": "The state's first manual snow survey, around the turn of the year, finds the statewide snowpack above 150% of average for the date.",
+   "dials": [
+    0.6,
+    0.3,
+    0.15,
+    0.05,
+    0.35
+   ]
+  },
+  {
+   "text": "The Northern Sierra 8-station precipitation index stands above 130% of average for the date on February 1.",
+   "dials": [
+    0.75,
+    0.12,
+    0.1,
+    0.03,
+    0.7
+   ]
+  },
+  {
+   "text": "California goes three weeks or more in January with no significant storm anywhere in the state.",
+   "dials": [
+    0.15,
+    0.2,
+    0.45,
+    0.75,
+    0.3
+   ]
+  },
+  {
+   "text": "San Francisco records less than its average rainfall for January and February combined.",
+   "dials": [
+    0.1,
+    0.55,
+    0.5,
+    0.88,
+    0.2
+   ]
+  }
+ ],
+ "actAt": 80,
+ "perAction": false,
+ "bars": {},
+ "sources": [
+  "https://science.nasa.gov/earth/earth-observatory/major-storm-soaks-southern-california/",
+  "https://unofficialnetworks.com/2026/12/01/california-snowpack-december-2026-washington-oregon/",
+  "https://unofficialnetworks.com/noaa-cpc-outlook-wetter-conditions/",
+  "https://watchers.news/2026/12/10/noaa-lowers-chance-of-historic-strength-el-nino-to-25-but-very-strong-event-remains-likely/",
+  "https://watchers.news/2026/12/03/man-found-dead-as-atmospheric-river-brings-record-rain-and-flash-flood-state-of-emergency-declared-in-southern-california/",
+  "https://buttondown.com/elninolive/archive/1-in-4-noaa-cuts-the-odds-of-a-record-el-nino/",
+  "https://www.drought.gov/sector-outlooks/southern-california-drought-early-warning-outlook-december-3-2026",
+  "https://blog.ucs.org/?p=98448",
+  "https://www.cbsnews.com/sacramento/news/winter-is-coming-heres-what-experts-say-to-expect-in-norcal-as-el-nino-returns/",
+  "https://www.foxweather.com/weather-news/noaa-historic-el-nino-super-winter-2026"
+ ],
+ "generated": {
+  "by": "scripts/new-case.mjs",
+  "on": "2026-12-24",
+  "topic": "Will this winter's super El Niño bring California an unusually wet winter?"
+ }
+}

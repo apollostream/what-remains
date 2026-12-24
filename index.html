@@ -237,7 +237,7 @@ input[type="range"] { width: 100%; margin: 0; height: 22px; accent-color: var(--
 
 dialog { border: 1px solid var(--ink); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 24px; width: min(560px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgba(10, 12, 15, .55); }
-dialog form { display: grid; gap: 14px; }
+dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 dialog h2 { font: 500 30px/1.1 var(--display); }
 dialog textarea { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 12px; min-height: 96px; width: 100%; resize: vertical; }
 dialog .cfoot { justify-content: flex-end; }
@@ -320,7 +320,8 @@ dialog .cfoot { justify-content: flex-end; }
   <form id="newForm">
     <h2>What are you trying to work out?</h2>
     <textarea id="newQ" placeholder="Why is the basement damp? Is this apartment really a good deal? Did my message upset her?"></textarea>
-    <p class="small">To load a case someone exported, paste its text above and choose Import.</p>
+    <select class="pick" id="libPick" aria-label="Start from an example" style="width:100%;max-width:100%;border-radius:8px"></select>
+    <p class="small">To load a case someone exported, paste its text above and choose Import. The examples use illustrative numbers, not forecasts.</p>
     <p class="status" id="newStatus"></p>
     <div class="cfoot">
       <button class="btn quiet" type="button" id="newCancel">Cancel</button>
@@ -383,9 +384,10 @@ function mk(question, hyps, ev, tests, act) {
   const conv = ([text, ps, out]) => ({ id: uid(), text, out: out !== false, l: Object.fromEntries(H.map((h, i) => [h.id, ps[i]])) });
   return { id: uid(), question, hyps: H, ev: ev.map(conv), tests: tests.map(conv), act: act || 80 };
 }
-function examples() {
+// The example library: [domain, question]. The numbers are illustrative starting points, not forecasts.
+function library() {
   return [
-    mk("Two weeks since the final interview and not a word. What is going on?",
+    ["Work", mk("Two weeks since the final interview and not a word. What is going on?",
       [["They are still choosing between finalists", 35, "Hold on and follow up"], ["They picked someone else and have not told me", 30, "Move on to other applications"], ["An offer is coming but is stuck in approvals", 20, "Hold on and follow up"], ["Something else: a freeze, a reorg, a lost email", 15, "Move on to other applications"]],
       [["They promised an answer by the end of last week, then silence", [.5, .8, .45, .7]],
        ["The job post is still up, and was refreshed on Monday", [.6, .25, .3, .2]],
@@ -393,8 +395,8 @@ function examples() {
       [["They ask me for references", [.35, .02, .7, .03]],
        ["The recruiter answers my follow-up within one working day", [.6, .3, .75, .15]],
        ["The job post comes down this week", [.2, .6, .65, .25]],
-       ["Someone inside tells me the team has a hiring freeze", [.03, .03, .1, .6]]], 75),
-    mk("Is this used car hiding a problem?",
+       ["Someone inside tells me the team has a hiring freeze", [.03, .03, .1, .6]]], 75)],
+    ["Money", mk("Is this used car hiding a problem?",
       [["It is a sound car at a fair price", 55, "Buy it"], ["It has a mechanical fault the seller knows about", 20, "Walk away"], ["It has accident damage that was covered up", 15, "Walk away"], ["Something else is wrong with the deal", 10, "Walk away"]],
       [["It is priced 15% under similar listings", [.2, .6, .55, .6]],
        ["The seller has a full folder of service records", [.7, .35, .4, .25]],
@@ -402,14 +404,108 @@ function examples() {
       [["An independent mechanic finds nothing wrong", [.9, .25, .5, .7]],
        ["The paint is thicker on one panel than the others", [.05, .06, .75, .1]],
        ["The history report shows an insurance claim", [.06, .1, .6, .15]],
-       ["The engine is already warm when I arrive for the test drive", [.25, .65, .3, .3]]], 85),
-    mk("The screening test came back positive. How worried should I be?",
+       ["The engine is already warm when I arrive for the test drive", [.25, .65, .3, .3]]], 85)],
+    ["Health", mk("The screening test came back positive. How worried should I be?",
       [["I have the condition", 1], ["I do not have the condition", 99]],
       [["The first screening test is positive (illustrative numbers: it catches 9 cases in 10 and falsely flags 9 healthy people in 100)", [.9, .09]]],
       [["A second, independent test is also positive", [.9, .09]],
-       ["A specialist's confirmatory test is positive", [.98, .01]]], 90),
+       ["A specialist's confirmatory test is positive", [.98, .01]]], 90)],
+    ["Politics", mk("Will the US government shut down when the stopgap runs out on March 19, 2027?",
+      [["A full-year funding deal passes before the deadline", 15, "Plan as normal"], ["Another stopgap pushes the deadline back", 40, "Plan as normal"], ["A short shutdown, under two weeks", 25, "Build a cash cushion now"], ["A long shutdown, two weeks or more", 20, "Build a cash cushion now"]],
+      [["December's stopgap passed with large bipartisan votes: 344 to 74 in the House, 82 to 14 in the Senate", [.7, .75, .55, .4]],
+       ["From January the Democrats control both chambers while a Republican holds the White House", [.3, .5, .65, .75]],
+       ["A prediction market puts a shutdown at some point in 2027 at better than even", [.3, .45, .7, .75]]],
+      [["Leaders of both parties announce a top-line spending number by the end of February", [.9, .5, .2, .08]],
+       ["The White House threatens to veto the spending bills Congress is writing", [.25, .5, .75, .85]],
+       ["Agencies are told in early March to update their shutdown plans", [.3, .55, .9, .95]],
+       ["A new stopgap is introduced with at least a week to spare", [.4, .9, .3, .12]]], 70)],
+    ["Sports", mk("Our rookie quarterback has won his first five starts. Is he the real thing?",
+      [["He is a true franchise quarterback", 12, "Keep him in my fantasy team all season"], ["He is a solid starter on a hot streak", 38, "Keep him in my fantasy team all season"], ["He is average, carried by the defence and a soft schedule", 40, "Sell high while the price is up"], ["Something else: a scheme the league has not solved yet", 10, "Sell high while the price is up"]],
+      [["He has won his first five starts", [.3, .15, .09, .12]],
+       ["His five opponents have a combined losing record", [.45, .5, .7, .5]],
+       ["He completes far more passes than the difficulty of his throws predicts", [.6, .4, .15, .35]]],
+      [["He plays well in a loss to a top-ten defence", [.6, .4, .15, .25]],
+       ["He throws three interceptions in one of his next three games", [.12, .3, .45, .4]],
+       ["The team wins a game in which its defence gives up 27 points or more", [.5, .3, .12, .25]],
+       ["Defences start blitzing him far more often, and his numbers hold up", [.6, .35, .12, .1]]], 75)],
+    ["Psychology", mk("My close friend has gone quiet for three weeks. Did I do something wrong?",
+      [["She is swamped with her own life", 45, "Send a light message and give it time"], ["Something I said hurt her", 20, "Ask directly, and apologise"], ["She is drifting away from the friendship", 20, "Send a light message and give it time"], ["Something else: she is struggling and hiding it", 15, "Call and ask how she really is"]],
+      [["She has not answered my last three messages", [.4, .6, .65, .55]],
+       ["Our last conversation ended on a slightly sharp note", [.2, .7, .3, .2]],
+       ["She is still posting cheerful photos with other friends", [.5, .55, .6, .2]]],
+      [["A mutual friend says she has gone quiet with everyone", [.5, .08, .15, .75]],
+       ["She replies warmly within a day when I send something light", [.75, .25, .3, .45]],
+       ["She brings up our last conversation herself", [.03, .5, .08, .03]],
+       ["She cancels plans she had made with someone else, too", [.5, .1, .1, .7]]], 60)],
+    ["Science", mk("A headline says a daily handful of walnuts cuts dementia risk by 30%. Should I believe it?",
+      [["The effect is real and about that large", 5, "Change my diet for this"], ["There is a real benefit, but a much smaller one", 25, "Eat them only if I like them"], ["No real effect: healthier people eat more nuts, or it is chance", 60, "Eat them only if I like them"], ["Something else: the headline misreports the study", 10, "Eat them only if I like them"]],
+      [["The study tracked what people chose to eat; nobody was assigned to eat walnuts", [.5, .75, .92, .8]],
+       ["It was paid for by a nut growers' association", [.25, .35, .5, .45]],
+       ["Of twenty foods examined, walnuts were the only one that stood out", [.2, .3, .6, .4]]],
+      [["A randomised trial finds the same benefit", [.85, .35, .04, .05]],
+       ["The more walnuts people ate, the lower their risk, step by step", [.75, .55, .3, .3]],
+       ["The effect survives adjusting for income, exercise and education", [.85, .6, .25, .3]],
+       ["The paper itself claims far less than the headline does", [.1, .3, .35, .9]]], 80)],
+    ["Space", mk("Did the Webb telescope find signs of life on the planet K2-18b?",
+      [["The gas is there, and living things made it", 3, "Believe the headline"], ["The gas is there, but chemistry without life made it", 12, "Stay sceptical"], ["The signal is not real: noise or an artefact of the modelling", 75, "Stay sceptical"], ["Something else: a different molecule, or a planet unlike the models", 10, "Stay sceptical"]],
+      [["In 2025 a team reported dimethyl sulfide in Webb's data at about three-sigma confidence", [.6, .55, .12, .25]],
+       ["Independent teams re-analysing the same data found no statistically solid signal", [.25, .25, .8, .55]],
+       ["Dimethyl sulfide has been found on a lifeless comet and made in the laboratory without biology", [.5, .95, .5, .5]]],
+      [["New Webb observations push the detection past five sigma", [.85, .8, .03, .3]],
+       ["A second gas that life makes on Earth is detected alongside it", [.5, .12, .02, .1]],
+       ["The planet is shown to be too hot for liquid water", [.03, .4, .4, .5]],
+       ["Ordinary hydrocarbons turn out to fit the spectrum just as well", [.2, .25, .6, .85]]], 90)],
+    ["Technology", mk("Did my student write this essay, or did an AI?",
+      [["They wrote it themselves", 50, "Mark it as normal"], ["An AI wrote it and they barely touched it", 15, "Open an integrity case"], ["They drafted it and had an AI polish it", 28, "Talk to them about the rules"], ["Something else: a tutor, a parent or a copied source", 7, "Talk to them about the rules"]],
+      [["An AI detector scores it 87% likely to be machine-written", [.15, .75, .5, .2]],
+       ["It is far more polished than their writing in class", [.15, .85, .75, .8]],
+       ["The document history shows it typed over three evenings, with revisions", [.85, .1, .6, .4]]],
+      [["They can explain the argument aloud, in detail, without notes", [.9, .2, .75, .3]],
+       ["One of the cited sources does not exist", [.03, .5, .12, .08]],
+       ["A handwritten outline in their notebook matches the essay", [.7, .05, .6, .15]],
+       ["The history shows large blocks pasted in at once", [.08, .9, .5, .6]]], 85)],
+    ["Security", mk("A text says my bank account is locked. Is it a scam?",
+      [["It is a phishing scam", 70, "Delete it and tap nothing"], ["It is a genuine fraud alert from my bank", 15, "Call the number on my card"], ["It is genuine but routine, and nothing is locked", 10, "Call the number on my card"], ["Something else: a wrong number or a test message", 5, "Delete it and tap nothing"]],
+      [["The link goes to a web address that is not my bank's", [.92, .03, .05, .5]],
+       ["It says I must act within 24 hours", [.85, .35, .05, .3]],
+       ["It does not use my name or the last digits of my card", [.85, .3, .5, .8]]],
+      [["My banking app shows the same alert", [.02, .9, .6, .03]],
+       ["The sending number matches earlier genuine texts from my bank", [.05, .8, .8, .05]],
+       ["The bank, called on the number on my card, knows nothing about it", [.97, .04, .1, .9]],
+       ["My card is declined in a shop today", [.03, .75, .03, .03]]], 90)],
+    ["Work", mk("Is my company about to announce layoffs?",
+      [["Layoffs are coming, and my team is in scope", 12, "Start interviewing now"], ["Layoffs are coming, but my team is safe", 18, "Refresh my CV and my network"], ["No layoffs: this is ordinary belt-tightening", 60, "Carry on as normal"], ["Something else: a sale, a merger or a reorganisation", 10, "Refresh my CV and my network"]],
+      [["A hiring freeze was announced last month", [.85, .8, .35, .6]],
+       ["The quarterly all-hands meeting was moved up by two weeks", [.5, .5, .1, .55]],
+       ["My manager has cancelled our last two one-to-ones", [.45, .25, .15, .3]]],
+      [["Finance asks every manager for a ranked list of roles", [.85, .85, .08, .5]],
+       ["Human resources and legal book the big meeting rooms for a whole day", [.6, .6, .04, .4]],
+       ["My team's main project is paused or handed to another group", [.7, .1, .08, .4]],
+       ["Leadership says in writing that there are no plans for layoffs", [.3, .3, .45, .3]],
+       ["Travel and contractor budgets are cut to zero", [.75, .7, .3, .4]]], 70)],
+    ["History", mk("What happened to Amelia Earhart?",
+      [["She ran out of fuel and sank in deep water near Howland Island", 55, "Back the deep-sea search off Howland"], ["She landed on the reef at Nikumaroro and died a castaway", 25, "Back the Nikumaroro expedition"], ["She came down in the Marshall Islands and was held by Japan", 8, "Search the wartime archives"], ["Something else", 12, "Keep an open mind"]],
+      [["Her last confirmed radio call said fuel was running low and she could not see the island", [.9, .6, .4, .5]],
+       ["Bones found on Nikumaroro in 1940 were measured and then lost; a 2018 re-analysis said the measurements fit her build", [.2, .5, .15, .2]],
+       ["Sonar searches of the sea floor near Howland have found no aircraft", [.7, .92, .92, .88]],
+       ["A photograph said to show her in the Marshall Islands turned out to have been published in 1935, two years before she vanished", [.9, .9, .45, .85]]],
+      [["An expedition confirms aircraft wreckage in the Nikumaroro lagoon", [.01, .6, .01, .03]],
+       ["Deep-sea sonar finds her Electra on the sea floor near Howland", [.35, .01, .01, .03]],
+       ["Wartime Japanese records naming her as a prisoner are authenticated", [.01, .01, .35, .03]],
+       ["DNA from remains found on Nikumaroro matches her relatives", [.01, .3, .01, .01]]], 80)],
+    ["Law", mk("A database search matched his DNA to the crime scene. Is he guilty?",
+      [["He committed the crime", 1, "Vote to convict"], ["He is innocent and was never there: a lab error or a chance match", 94, "Vote to acquit"], ["He is innocent, but his DNA got there some ordinary way", 3, "Vote to acquit"], ["Something else: planted or contaminated evidence", 2, "Vote to acquit"]],
+      [["His DNA matches the sample from the scene; the lab quotes a one-in-a-million chance match", [.95, .001, .5, .5]],
+       ["He lives in the same city as the victim", [.9, .15, .9, .5]],
+       ["He cannot prove where he was that night", [.9, .6, .6, .6]]],
+      [["The DNA was on the weapon, not on a door handle", [.7, .3, .1, .5]],
+       ["A second lab, testing a fresh sample, confirms the match", [.97, .03, .97, .5]],
+       ["Records show he did repair work at the victim's address the month before", [.1, .02, .6, .1]],
+       ["A neighbour of the victim picks him out of a line-up", [.6, .05, .25, .1]],
+       ["His phone was at home, forty miles away, all night", [.08, .8, .8, .7]]], 95)],
   ];
 }
+function examples() { return library().slice(0, 3).map(x => x[1]); }
 
 /* ---------- store ---------- */
 const KEY = "what-remains:v1";
@@ -835,7 +931,7 @@ function renderNext() {
       [...yb.children].forEach((c, i) => { c.style.flex = `${o.yes[i]} 1 0`; c.title = `${C.hyps[i].name}: ${pct(o.yes[i])}`; });
       [...nb.children].forEach((c, i) => { c.style.flex = `${o.no[i]} 1 0`; c.title = `${C.hyps[i].name}: ${pct(o.no[i])}`; });
     });
-    const open = ui.open.has(t.id);
+    const open = ui.open.has(t.id), tstatus = el("p", { class: "status" });
     const txt = el("textarea", { class: "txt", rows: 1, id: `tt-${t.id}`, "aria-label": "Something you could check", oninput: e => { t.text = e.target.value; grow(e.target); save(); } });
     txt.value = t.text;
     const resolve = out => {
@@ -847,7 +943,9 @@ function renderNext() {
       el("div", { class: "fork" }, el("div", null, yl, yb), el("div", null, nl, nb)),
       t.note && el("p", { class: "note", text: t.note }),
       open && el("div", { class: "dials" }, el("p", { text: "If each possibility were the truth, how often would this turn out true?" }), dialRows(t, refresh)),
+      tstatus,
       el("div", { class: "cfoot" },
+        el("button", { class: "btn quiet claude-only", type: "button", onclick: e => estimate(t, tstatus, e.currentTarget) }, "Estimate with Claude"),
         el("button", { class: "btn", type: "button", onclick: () => resolve(true) }, "It happened"),
         el("button", { class: "btn", type: "button", onclick: () => resolve(false) }, "It did not"),
         el("button", { class: "link sp", type: "button", onclick: () => { open ? ui.open.delete(t.id) : ui.open.add(t.id); renderAll(); } }, open ? "Hide dials" : "Dials"),
@@ -855,6 +953,12 @@ function renderNext() {
   });
   const ta = el("textarea", { id: "testText", placeholder: "Something you could check, phrased so it will turn out true or false", "aria-label": "Something you could check" });
   const st = el("p", { class: "status", id: "testStatus" });
+  const addCheck = withClaude => {
+    const text = ta.value.trim(); if (!text) { st.textContent = "Describe the check first."; return; }
+    const t = { id: uid(), text, l: Object.fromEntries(C.hyps.map(h => [h.id, .5])) };
+    C.tests.push(t); ui.open.add(t.id); renderAll();
+    if (withClaude) { const card = document.querySelector(`[data-tid="${t.id}"]`); estimate(t, card && card.querySelector(".status"), null); }
+  };
   $("next").replaceChildren(
     el("div", null, el("p", { class: "eyebrow", text: "Before you decide" }), el("h2", { text: "What to look for next" })),
     el("p", { text: groups()
@@ -863,7 +967,8 @@ function renderNext() {
     el("div", { class: "tests", id: "testList" }, cards,
       el("div", { class: "card plain compose", id: "testCompose" }, ta, st,
         el("div", { class: "cfoot" },
-          el("button", { class: "btn", type: "button", onclick: () => { const text = ta.value.trim(); if (!text) { st.textContent = "Describe the check first."; return; } const t = { id: uid(), text, l: Object.fromEntries(C.hyps.map(h => [h.id, .5])) }; C.tests.push(t); ui.open.add(t.id); renderAll(); } }, "Add a check"),
+          el("button", { class: "btn", type: "button", onclick: () => addCheck(false) }, "Add a check"),
+          el("button", { class: "btn claude-only", type: "button", onclick: () => addCheck(true) }, "Add, and let Claude set the dials"),
           el("button", { class: "btn solid claude-only", type: "button", onclick: e => suggest(st, e.currentTarget) }, "Ask Claude what to check")))));
 }
 
@@ -900,8 +1005,8 @@ async function estimate(e, status, btn) {
   const v = await ask(`You are helping someone reason with Bayes' rule.\n${describeCase()}\n\nNew observation: """${e.text.slice(0, 600)}"""${e.out === false ? " (They checked, and this did NOT happen. Still estimate the probability that it WOULD happen.)" : ""}\n\nFor each hypothesis, judged on its own, estimate the probability of making this observation if that hypothesis were the truth. The numbers need not sum to 1. Be calibrated and avoid extremes unless warranted.\nReply with only JSON: {"p":[one number between 0.01 and 0.99 per hypothesis, in index order],"why":"one plain sentence, at most 30 words"}`, status, btn);
   const ps = v && cleanPs(v.p, C.hyps.length);
   if (!ps) { if (v && status) status.textContent = "That did not come back cleanly. Set the dials by hand."; return; }
-  if (!C.ev.includes(e)) return;
-  C.hyps.forEach((h, i) => { e.l[h.id] = ps[i]; }); e.note = String(v.why || "").slice(0, 300); anim.set(e.id, 0); renderAll();
+  const isClue = C.ev.includes(e); if (!isClue && !C.tests.includes(e)) return;
+  C.hyps.forEach((h, i) => { e.l[h.id] = ps[i]; }); e.note = String(v.why || "").slice(0, 300); if (isClue) anim.set(e.id, 0); renderAll();
 }
 async function suggest(status, btn) {
   const v = await ask(`You are helping someone reason with Bayes' rule.\n${describeCase()}\nChecks already listed:\n${C.tests.map(t => "- " + t.text).join("\n") || "- none"}\n\nPropose 3 new, concrete things this person could realistically check in the next few days that would best tell the leading hypotheses apart. Phrase each as a statement that will turn out true or false. For each, p[i] is the probability the statement turns out true if hypothesis i is the truth.\nReply with only JSON: [{"text":"...","p":[numbers between 0.01 and 0.99, one per hypothesis in index order],"why":"at most 20 words"}]`, status, btn);
@@ -981,7 +1086,7 @@ function summary() {
 function start(d) {
   store = d && Array.isArray(d.cases) && d.cases.length ? d : loadLocal() || { cases: examples(), current: null };
   if (!store.v2) {
-    const known = new Map(examples().flatMap(c => c.hyps.map(h => [h.name, h.act])));
+    const known = new Map(library().flatMap(x => x[1].hyps.map(h => [h.name, h.act])));
     for (const c of store.cases) for (const h of c.hyps) if (!h.act && known.get(h.name)) h.act = known.get(h.name);
     store.v2 = true;
   }
@@ -992,7 +1097,12 @@ function start(d) {
   $("question").addEventListener("input", e => { C.question = e.target.value; grow(e.target); save(); });
   $("question").addEventListener("change", renderPick);
   $("casePick").addEventListener("change", e => { const c = store.cases.find(x => x.id === e.target.value); if (c) openCase(c); });
-  $("newBtn").addEventListener("click", () => { $("newQ").value = ""; $("newStatus").textContent = ""; $("newDlg").showModal(); });
+  $("newBtn").addEventListener("click", () => {
+    $("newQ").value = ""; $("newStatus").textContent = "";
+    $("libPick").replaceChildren(el("option", { value: "", text: "Or open one of the examples…" }), ...library().map((x, i) => el("option", { value: i, text: `${x[0]}: ${x[1].question}` })));
+    $("newDlg").showModal();
+  });
+  $("libPick").addEventListener("change", e => { const x = library()[+e.target.value]; if (e.target.value !== "" && x) { openCase(x[1], true); $("newDlg").close(); } });
   $("newCancel").addEventListener("click", () => $("newDlg").close());
   $("newForm").addEventListener("submit", e => e.preventDefault());
   $("newBlank").addEventListener("click", () => {

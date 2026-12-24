@@ -1,0 +1,45 @@
+{
+ "what-remains": 1,
+ "question": "The screening test came back positive. How worried should I be?",
+ "possibilities": [
+  {
+   "name": "I have the condition",
+   "weight": 1,
+   "action": ""
+  },
+  {
+   "name": "I do not have the condition",
+   "weight": 99,
+   "action": ""
+  }
+ ],
+ "clues": [
+  {
+   "text": "The first screening test is positive (illustrative numbers: it catches 9 cases in 10 and falsely flags 9 healthy people in 100)",
+   "happened": true,
+   "dials": [
+    0.9,
+    0.09
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "A second, independent test is also positive",
+   "dials": [
+    0.9,
+    0.09
+   ]
+  },
+  {
+   "text": "A specialist's confirmatory test is positive",
+   "dials": [
+    0.98,
+    0.01
+   ]
+  }
+ ],
+ "actAt": 90,
+ "perAction": false,
+ "bars": {}
+}

@@ -1,0 +1,108 @@
+{
+ "what-remains": 1,
+ "question": "Is my company about to announce layoffs?",
+ "possibilities": [
+  {
+   "name": "Layoffs are coming, and my team is in scope",
+   "weight": 12,
+   "action": "Start interviewing now"
+  },
+  {
+   "name": "Layoffs are coming, but my team is safe",
+   "weight": 18,
+   "action": "Refresh my CV and my network"
+  },
+  {
+   "name": "No layoffs: this is ordinary belt-tightening",
+   "weight": 60,
+   "action": "Carry on as normal"
+  },
+  {
+   "name": "Something else: a sale, a merger or a reorganisation",
+   "weight": 10,
+   "action": "Refresh my CV and my network"
+  }
+ ],
+ "clues": [
+  {
+   "text": "A hiring freeze was announced last month",
+   "happened": true,
+   "dials": [
+    0.85,
+    0.8,
+    0.35,
+    0.6
+   ]
+  },
+  {
+   "text": "The quarterly all-hands meeting was moved up by two weeks",
+   "happened": true,
+   "dials": [
+    0.5,
+    0.5,
+    0.1,
+    0.55
+   ]
+  },
+  {
+   "text": "My manager has cancelled our last two one-to-ones",
+   "happened": true,
+   "dials": [
+    0.45,
+    0.25,
+    0.15,
+    0.3
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "Finance asks every manager for a ranked list of roles",
+   "dials": [
+    0.85,
+    0.85,
+    0.08,
+    0.5
+   ]
+  },
+  {
+   "text": "Human resources and legal book the big meeting rooms for a whole day",
+   "dials": [
+    0.6,
+    0.6,
+    0.04,
+    0.4
+   ]
+  },
+  {
+   "text": "My team's main project is paused or handed to another group",
+   "dials": [
+    0.7,
+    0.1,
+    0.08,
+    0.4
+   ]
+  },
+  {
+   "text": "Leadership says in writing that there are no plans for layoffs",
+   "dials": [
+    0.3,
+    0.3,
+    0.45,
+    0.3
+   ]
+  },
+  {
+   "text": "Travel and contractor budgets are cut to zero",
+   "dials": [
+    0.75,
+    0.7,
+    0.3,
+    0.4
+   ]
+  }
+ ],
+ "actAt": 70,
+ "perAction": false,
+ "bars": {}
+}

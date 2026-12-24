@@ -1,0 +1,109 @@
+{
+ "what-remains": 1,
+ "question": "What happened to Amelia Earhart?",
+ "possibilities": [
+  {
+   "name": "She ran out of fuel and sank in deep water near Howland Island",
+   "weight": 55,
+   "action": "Back the deep-sea search off Howland"
+  },
+  {
+   "name": "She landed on the reef at Nikumaroro and died a castaway",
+   "weight": 25,
+   "action": "Back the Nikumaroro expedition"
+  },
+  {
+   "name": "She came down in the Marshall Islands and was held by Japan",
+   "weight": 8,
+   "action": "Search the wartime archives"
+  },
+  {
+   "name": "Something else",
+   "weight": 12,
+   "action": "Keep an open mind"
+  }
+ ],
+ "clues": [
+  {
+   "text": "Her last confirmed radio call said fuel was running low and she could not see the island",
+   "happened": true,
+   "dials": [
+    0.9,
+    0.6,
+    0.4,
+    0.5
+   ]
+  },
+  {
+   "text": "Bones found on Nikumaroro in 1940 were measured and then lost; a 2018 re-analysis said the measurements fit her build",
+   "happened": true,
+   "dials": [
+    0.2,
+    0.5,
+    0.15,
+    0.2
+   ]
+  },
+  {
+   "text": "Sonar searches of the sea floor near Howland have found no aircraft",
+   "happened": true,
+   "dials": [
+    0.7,
+    0.92,
+    0.92,
+    0.88
+   ]
+  },
+  {
+   "text": "A photograph said to show her in the Marshall Islands turned out to have been published in 1935, two years before she vanished",
+   "happened": true,
+   "dials": [
+    0.9,
+    0.9,
+    0.45,
+    0.85
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "An expedition confirms aircraft wreckage in the Nikumaroro lagoon",
+   "dials": [
+    0.01,
+    0.6,
+    0.01,
+    0.03
+   ]
+  },
+  {
+   "text": "Deep-sea sonar finds her Electra on the sea floor near Howland",
+   "dials": [
+    0.35,
+    0.01,
+    0.01,
+    0.03
+   ]
+  },
+  {
+   "text": "Wartime Japanese records naming her as a prisoner are authenticated",
+   "dials": [
+    0.01,
+    0.01,
+    0.35,
+    0.03
+   ]
+  },
+  {
+   "text": "DNA from remains found on Nikumaroro matches her relatives",
+   "dials": [
+    0.01,
+    0.3,
+    0.01,
+    0.01
+   ]
+  }
+ ],
+ "actAt": 80,
+ "perAction": false,
+ "bars": {}
+}

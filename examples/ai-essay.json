@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "Did my student write this essay, or did an AI?",
+ "possibilities": [
+  {
+   "name": "They wrote it themselves",
+   "weight": 50,
+   "action": "Mark it as normal"
+  },
+  {
+   "name": "An AI wrote it and they barely touched it",
+   "weight": 15,
+   "action": "Open an integrity case"
+  },
+  {
+   "name": "They drafted it and had an AI polish it",
+   "weight": 28,
+   "action": "Talk to them about the rules"
+  },
+  {
+   "name": "Something else: a tutor, a parent or a copied source",
+   "weight": 7,
+   "action": "Talk to them about the rules"
+  }
+ ],
+ "clues": [
+  {
+   "text": "An AI detector scores it 87% likely to be machine-written",
+   "happened": true,
+   "dials": [
+    0.15,
+    0.75,
+    0.5,
+    0.2
+   ]
+  },
+  {
+   "text": "It is far more polished than their writing in class",
+   "happened": true,
+   "dials": [
+    0.15,
+    0.85,
+    0.75,
+    0.8
+   ]
+  },
+  {
+   "text": "The document history shows it typed over three evenings, with revisions",
+   "happened": true,
+   "dials": [
+    0.85,
+    0.1,
+    0.6,
+    0.4
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "They can explain the argument aloud, in detail, without notes",
+   "dials": [
+    0.9,
+    0.2,
+    0.75,
+    0.3
+   ]
+  },
+  {
+   "text": "One of the cited sources does not exist",
+   "dials": [
+    0.03,
+    0.5,
+    0.12,
+    0.08
+   ]
+  },
+  {
+   "text": "A handwritten outline in their notebook matches the essay",
+   "dials": [
+    0.7,
+    0.05,
+    0.6,
+    0.15
+   ]
+  },
+  {
+   "text": "The history shows large blocks pasted in at once",
+   "dials": [
+    0.08,
+    0.9,
+    0.5,
+    0.6
+   ]
+  }
+ ],
+ "actAt": 85,
+ "perAction": false,
+ "bars": {}
+}

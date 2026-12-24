@@ -1,0 +1,99 @@
+{
+ "what-remains": 1,
+ "question": "A text says my bank account is locked. Is it a scam?",
+ "possibilities": [
+  {
+   "name": "It is a phishing scam",
+   "weight": 70,
+   "action": "Delete it and tap nothing"
+  },
+  {
+   "name": "It is a genuine fraud alert from my bank",
+   "weight": 15,
+   "action": "Call the number on my card"
+  },
+  {
+   "name": "It is genuine but routine, and nothing is locked",
+   "weight": 10,
+   "action": "Call the number on my card"
+  },
+  {
+   "name": "Something else: a wrong number or a test message",
+   "weight": 5,
+   "action": "Delete it and tap nothing"
+  }
+ ],
+ "clues": [
+  {
+   "text": "The link goes to a web address that is not my bank's",
+   "happened": true,
+   "dials": [
+    0.92,
+    0.03,
+    0.05,
+    0.5
+   ]
+  },
+  {
+   "text": "It says I must act within 24 hours",
+   "happened": true,
+   "dials": [
+    0.85,
+    0.35,
+    0.05,
+    0.3
+   ]
+  },
+  {
+   "text": "It does not use my name or the last digits of my card",
+   "happened": true,
+   "dials": [
+    0.85,
+    0.3,
+    0.5,
+    0.8
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "text": "My banking app shows the same alert",
+   "dials": [
+    0.02,
+    0.9,
+    0.6,
+    0.03
+   ]
+  },
+  {
+   "text": "The sending number matches earlier genuine texts from my bank",
+   "dials": [
+    0.05,
+    0.8,
+    0.8,
+    0.05
+   ]
+  },
+  {
+   "text": "The bank, called on the number on my card, knows nothing about it",
+   "dials": [
+    0.97,
+    0.04,
+    0.1,
+    0.9
+   ]
+  },
+  {
+   "text": "My card is declined in a shop today",
+   "dials": [
+    0.03,
+    0.75,
+    0.03,
+    0.03
+   ]
+  }
+ ],
+ "actAt": 90,
+ "perAction": false,
+ "bars": {}
+}
