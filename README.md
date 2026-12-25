@@ -120,10 +120,12 @@ Built with [Claude Code](https://claude.com/claude-code).
 
 ## The film
 
+**[Watch the film](https://drive.google.com/file/d/18hkPOwJQTQieFCvUSYxtwDvAkXb6wAN0/view)** (2 minutes 37 seconds, with sound).
+
 [video/](video/) holds everything that builds a film of two and a half minutes about the used-car example: drawn
 animation of the idea (a hundred cars, a clue that strikes most of them out, the survivors becoming the river),
-footage of the page itself filmed frame by frame, and an original synthesised score. The finished video is not in
-the repository (about 55 MB); [video/README.md](video/README.md) says how to rebuild it.
+footage of the page itself filmed frame by frame, and an original synthesised score. The finished video is too large for
+the repository (about 55 MB), so it is kept at the link above; [video/README.md](video/README.md) says how to rebuild it.
 
 ## Experiments
 

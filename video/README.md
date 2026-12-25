@@ -1,5 +1,7 @@
 # The used-car film
 
+**[Watch the finished film](https://drive.google.com/file/d/18hkPOwJQTQieFCvUSYxtwDvAkXb6wAN0/view)** (2 minutes 37 seconds, with sound).
+
 A film of two minutes and thirty-seven seconds about the used-car example. It has captions and an original score,
 and no voice. It joins two kinds of picture: drawn animation that explains the idea, and footage of the real page
 being used. Every number on screen is computed in the film from the same priors and dials as the page's built-in
