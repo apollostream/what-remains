@@ -118,6 +118,13 @@ Google Fonts. Open it in a browser. Questions are saved in that browser's local 
 
 Built with [Claude Code](https://claude.com/claude-code).
 
+## The film
+
+[video/](video/) holds everything that builds a film of two and a half minutes about the used-car example: drawn
+animation of the idea (a hundred cars, a clue that strikes most of them out, the survivors becoming the river),
+footage of the page itself filmed frame by frame, and an original synthesised score. The finished video is not in
+the repository (about 55 MB); [video/README.md](video/README.md) says how to rebuild it.
+
 ## Experiments
 
 [experiments/](experiments/) holds the prompts and results from two small tests of how Claude should estimate the dials.

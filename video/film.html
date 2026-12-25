@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Remains: the used car (film)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Hanken+Grotesk:wght@300..700&family=Spline+Sans+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #0b0d10; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; background: #101317; overflow: hidden; }
+  canvas { position: absolute; inset: 0; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; color: #eef1ec; opacity: 0; will-change: opacity, transform; }
+  .cap { top: 905px; font: 400 44px/1.25 "Hanken Grotesk", sans-serif; letter-spacing: .005em; padding: 0 220px; }
+  .cap b { font-weight: 600; }
+  .open { top: 250px; font: 300 58px/1.3 "Hanken Grotesk", sans-serif; color: #c9cfc8; }
+  .mid { top: 430px; font: 300 64px/1.3 "Hanken Grotesk", sans-serif; color: #c9cfc8; }
+  .mid.b { color: #eef1ec; font-weight: 500; }
+  .ask { top: 240px; font: italic 500 132px/1.1 "Bodoni Moda", serif; letter-spacing: -.01em; }
+  .quote { top: 330px; font: italic 400 66px/1.32 "Bodoni Moda", serif; padding: 0 300px; }
+  .by { top: 660px; font: 500 22px/1.4 "Spline Sans Mono", monospace; color: #7d857f; letter-spacing: .14em; }
+  #app { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; will-change: transform, opacity; }
+  #chip { position: absolute; left: 64px; bottom: 64px; padding: 20px 34px 22px 30px; background: rgba(13,16,19,.93); border: 1px solid #2c333b; border-left: 6px solid #eef1ec; border-radius: 12px;
+          color: #eef1ec; font: 500 46px/1.15 "Hanken Grotesk", sans-serif; opacity: 0; box-shadow: 0 16px 50px rgba(0,0,0,.55); }
+  .title { top: 350px; font: italic 500 190px/1 "Bodoni Moda", serif; letter-spacing: -.015em; }
+  .sub { top: 580px; font: 300 46px/1.3 "Hanken Grotesk", sans-serif; color: #c9cfc8; }
+  .line { top: 700px; font: 400 34px/1.4 "Hanken Grotesk", sans-serif; color: #9aa29b; }
+  .url { top: 800px; font: 500 34px/1.4 "Spline Sans Mono", monospace; color: #eef1ec; letter-spacing: .02em; }
+  #black { position: absolute; inset: 0; background: #000; opacity: 0; }
+  #fx { will-change: transform; }
+  .pre { z-index: 5; }
+  .credit { top: 905px; font: 500 20px/1.4 "Spline Sans Mono", monospace; color: #7d857f; letter-spacing: .12em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <img id="app" alt="">
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <div id="chip"></div>
+  <div id="texts"></div>
+  <div id="black"></div>
+  <div id="pre"></div>
+</div>
+<script>
+"use strict";
+/* Every frame is a pure function of time: frame(t) draws the same picture whenever it is called.
+   The numbers are the used-car example of the page (index.html), computed here by the same rule. */
+const W = 1920, H = 1080, LEAD = 5, END = 152.5, DUR = LEAD + END;   // five seconds of title card, then the film's own clock starts at zero
+const BG = "#101317", INK = "#eef1ec", INK2 = "#aab1aa", INK3 = "#7d857f";
+const COL = ["#338ced", "#e76624", "#00a888", "#d28e05"];
+const HYP = ["A sound car at a fair price", "A fault the seller knows about", "Accident damage, covered up", "Something else is wrong"];
+const PRIOR = [.55, .20, .15, .10];
+const CLUES = [
+  { text: "It is priced 15% under similar listings", L: [.20, .60, .55, .60], tw: 37.5 },     // closes on the cars, before the river
+  { text: "The seller has a full folder of service records", L: [.70, .35, .40, .25], tw: 57.5 },
+  { text: "The seller would rather I did not take it to my own mechanic", L: [.08, .60, .50, .45], tw: 72.5 },
+];
+const CHECK = { text: "An independent mechanic finds nothing wrong", L: [.90, .25, .50, .70] };
+const GX = [3000, 5400, 7800], ZONE = 520, XE = 9500, X0 = -300;
+const CY = 565, RH = 460;
+
+/* ---------- helpers ---------- */
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const easeIO = x => { x = clamp01(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOut = x => 1 - Math.pow(1 - clamp01(x), 3);
+const lerp = (a, b, k) => a + (b - a) * k;
+const norm = v => { const s = v.reduce((a, b) => a + b, 0); return v.map(x => x / s); };
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const fade = (t, a, b, f = .6) => Math.min(smooth((t - a) / f), 1 - smooth((t - (b - f)) / f));
+const pct = x => Math.round(x * 100) + "%";
+
+/* ---------- the belief at each stage, final values ---------- */
+const STAGE = [PRIOR];
+for (const c of CLUES) STAGE.push(norm(STAGE[STAGE.length - 1].map((p, i) => p * c.L[i])));
+const PE = CLUES.map((c, k) => STAGE[k].reduce((s, p, i) => s + p * c.L[i], 0));
+const yes = norm(STAGE[3].map((p, i) => p * CHECK.L[i])), no = norm(STAGE[3].map((p, i) => p * (1 - CHECK.L[i])));
+
+/* ---------- time-dependent state ---------- */
+const gateS = (k, t) => easeOut((t - CLUES[k].tw) / .75);       // how far gate k has closed
+function state(t) {
+  const q = [PRIOR], waist = [], s = [];
+  for (let k = 0; k < 3; k++) {
+    s[k] = gateS(k, t);
+    waist[k] = q[k].map((p, i) => p * lerp(1, CLUES[k].L[i], s[k]));
+    q[k + 1] = norm(waist[k]);
+  }
+  return { q, waist, s };
+}
+function heights(x, S) {                                          // band heights at world x, as fractions of the full river
+  for (let k = 0; k < 3; k++) {
+    const g = GX[k];
+    if (x < g - ZONE) return S.q[k];
+    if (x < g) { const u = smooth((x - (g - ZONE)) / ZONE); return S.q[k].map((p, i) => lerp(p, S.waist[k][i], u)); }
+    if (x < g + ZONE) { const u = smooth((x - g) / ZONE); return S.waist[k].map((p, i) => lerp(p, S.q[k + 1][i], u)); }
+  }
+  return S.q[3];
+}
+const CAM = [[0, GX[0] + 150], [52.7, GX[0] + 150], [56.0, GX[1] + 150], [65.3, GX[1] + 150], [68.7, GX[2] + 150], [80.0, GX[2] + 150], [83.5, 9300], [133.5, 9300], [133.51, 700], [END, 1100]];
+function cam(t) { for (let i = 1; i < CAM.length; i++) if (t <= CAM[i][0]) { const [t0, a] = CAM[i - 1], [t1, b] = CAM[i]; return lerp(a, b, t0 > 133 ? (t - t0) / (t1 - t0) : easeIO((t - t0) / (t1 - t0))); } return 1100; }
+
+/* ---------- specks: one pool per stretch of river ---------- */
+const POOLS = [];
+{
+  const r = rng(20261224);
+  for (let k = 0; k < 4; k++) {
+    const start = k === 0 ? X0 : GX[k - 1], end = k < 3 ? GX[k] + 1300 : XE, len = end - start, n = Math.round(len * .62), cum = [];
+    STAGE[k].reduce((a, p, i) => (cum[i] = a + p), 0);
+    const ps = [];
+    for (let j = 0; j < n; j++) { const v = r(); ps.push({ h: cum.findIndex(c => v <= c), u: .04 + .92 * r(), ph: r(), v: 70 + 90 * r(), sv: r(), sz: 2 + 2.2 * r(), tw: r() * 6.283 }); }
+    POOLS.push({ k, start, len, ps });
+  }
+}
+
+/* ---------- drawing ---------- */
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+function text(str, x, y, font, color, align = "left", alpha = 1) { if (alpha <= 0) return; g.globalAlpha = alpha; g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillText(str, x, y); g.globalAlpha = 1; }
+function drawRiver(t, S, cx, dim) {
+  const sx = x => x - cx + 960;
+  const xa = Math.max(cx - 980, X0), xb = Math.min(cx + 980, XE);
+  g.save();
+  // bands
+  const xs = []; for (let x = xa; x <= xb; x += 8) xs.push(x); xs.push(xb);
+  const hs = xs.map(x => heights(x, S));
+  for (let i = 0; i < 4; i++) {
+    g.beginPath();
+    xs.forEach((x, j) => { const h = hs[j], tot = h[0] + h[1] + h[2] + h[3]; let top = CY - tot * RH / 2; for (let m = 0; m < i; m++) top += h[m] * RH; j ? g.lineTo(sx(x), top + 1.5) : g.moveTo(sx(x), top + 1.5); });
+    for (let j = xs.length - 1; j >= 0; j--) { const h = hs[j], tot = h[0] + h[1] + h[2] + h[3]; let top = CY - tot * RH / 2; for (let m = 0; m <= i; m++) top += h[m] * RH; g.lineTo(sx(xs[j]), top - 1.5); }
+    g.closePath(); g.globalAlpha = .27 * dim; g.fillStyle = COL[i]; g.fill();
+  }
+  // specks
+  for (const P of POOLS) {
+    const k = P.k;
+    for (const p of P.ps) {
+      const x = P.start + ((p.ph * P.len + p.v * t) % P.len), X = sx(x);
+      if (X < -10 || X > W + 10) continue;
+      let a = .55 + .3 * Math.sin(p.tw + t * 1.7);
+      if (k > 0) a *= S.s[k - 1] * smooth((x - GX[k - 1]) / ZONE);
+      if (k < 3) {
+        const gk = GX[k], L = CLUES[k].L[p.h];
+        if (p.sv > L) a *= 1 - S.s[k] * smooth((x - (gk - ZONE)) / (ZONE * .86));
+        else if (x > gk) a *= 1 - S.s[k] * smooth((x - gk) / ZONE);
+      } else a *= 1 - smooth((x - (XE - 260)) / 260);
+      if (a <= .01) continue;
+      const h = heights(x, S), tot = h[0] + h[1] + h[2] + h[3]; let top = CY - tot * RH / 2; for (let m = 0; m < p.h; m++) top += h[m] * RH;
+      g.globalAlpha = a * dim; g.fillStyle = COL[p.h]; g.fillRect(X, top + 3 + p.u * Math.max(0, h[p.h] * RH - 6 - p.sz), p.sz * 2.2, p.sz);
+    }
+  }
+  g.globalAlpha = 1;
+  // the river runs out at the right-hand end
+  if (sx(XE) < W + 20) { const gr = g.createLinearGradient(sx(XE) - 200, 0, sx(XE), 0); gr.addColorStop(0, "rgba(16,19,23,0)"); gr.addColorStop(1, BG); g.fillStyle = gr; g.fillRect(sx(XE) - 200, CY - RH / 2 - 10, 200, RH + 20); g.fillStyle = BG; g.fillRect(sx(XE), 0, W, H); }
+  g.restore();
+  // gates: the clue, how often each world would show it, and the waist
+  for (let k = 0; k < 3; k++) {
+    const c = CLUES[k], X = sx(GX[k]); if (X < -1400 || X > W + 1400) continue;
+    const s = S.s[k], top = CY - RH / 2, a = dim * (1 - smooth((t - 80.5) / 1.5)); if (a <= 0) continue;
+    g.globalAlpha = .5 * a; g.strokeStyle = INK2; g.lineWidth = 1.5; g.setLineDash([3, 9]); g.beginPath(); g.moveTo(X, top - 26); g.lineTo(X, top + RH + 26); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    text("CLUE " + (k + 1), X, top - 92, '500 20px "Spline Sans Mono"', INK3, "center", a);
+    text(c.text, X, top - 48, '500 36px "Hanken Grotesk"', INK, "center", a);
+    // how often each kind of world would show this clue
+    const hq = S.q[k]; let y = top;
+    for (let i = 0; i < 4; i++) {
+      const bh = hq[i] * RH, la = k === 0 ? 0 : a * fade(t, c.tw - 3.4 + i * .42, c.tw + 6.5, .5);
+      text(pct(c.L[i]), X - ZONE - 196, y + bh / 2 + 12, '600 34px "Spline Sans Mono"', INK, "right", la);
+      text(i === 0 ? "of these worlds would show it" : "of these", X - ZONE - 180, y + bh / 2 + 9, '400 24px "Hanken Grotesk"', INK, "left", la * .92);
+      y += bh;
+    }
+    // flash, and the waist readout
+    const fl = Math.max(0, 1 - (t - c.tw) / .9); if (k > 0 && t >= c.tw && fl > 0) { g.globalAlpha = fl * .8 * dim; g.fillStyle = "#fff"; g.fillRect(X - 2 - 14 * fl, top - 30, 4 + 28 * fl, RH + 60); g.globalAlpha = 1; }
+    text(`only ${pct(PE[k])} of all the worlds predicted this`, X, top + RH + 66, '400 26px "Hanken Grotesk"', INK2, "center", a * (k === 0 ? fade(t, 47, 53, .6) : fade(t, c.tw + .5, c.tw + 7.5, .6)));
+  }
+}
+function drawHud(t, S) {
+  const cx = cam(t); let k = 0, b = S.q[0];
+  for (let i = 0; i < 3; i++) if (S.s[i] > 0) b = S.q[i + 1];
+  const out = 1 - smooth((t - 91.6) / .9);
+  for (let i = 0; i < 4; i++) {
+    const a = smooth((t - (17.5 + i * 1.25)) / .7) * out, x = 150 + i * 420;
+    if (a <= 0) continue;
+    g.globalAlpha = a; g.fillStyle = COL[i]; g.beginPath(); g.roundRect(x, 58, 34, 34, 6); g.fill(); g.globalAlpha = 1;
+    text("ABCD"[i], x + 17, 83, '600 22px "Spline Sans Mono"', "#0d1013", "center", a);
+    text(HYP[i], x + 48, 83, '400 23px "Hanken Grotesk"', INK2, "left", a);
+    text((b[i] * 100).toFixed(0) + "%", x, 160, '500 64px "Spline Sans Mono"', INK, "left", a);
+    // a thin bar under the number
+    g.globalAlpha = a * .25; g.fillStyle = INK3; g.fillRect(x, 178, 340, 4); g.globalAlpha = a; g.fillStyle = COL[i]; g.fillRect(x, 178, 340 * b[i], 4); g.globalAlpha = 1;
+  }
+}
+function drawVerdict(t) {
+  const q = STAGE[3], top = CY - RH / 2, x = 1200, a1 = fade(t, 83.8, 92.4, .7), a2 = fade(t, 86.4, 92.4, .7), a3 = fade(t, 88.4, 92.4, .5);
+  const yA = top + q[0] * RH, walk = q[1] + q[2] + q[3];
+  const bracket = (y0, y1, a) => { g.globalAlpha = a; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y0 + 3); g.lineTo(x + 18, y0 + 3); g.lineTo(x + 18, y1 - 3); g.lineTo(x, y1 - 3); g.stroke(); g.globalAlpha = 1; };
+  bracket(top, yA, a1); bracket(yA, top + RH, a1);
+  text("Buy it", x + 44, top + q[0] * RH / 2 + 14, 'italic 500 44px "Bodoni Moda"', INK2, "left", a1);
+  text(pct(q[0]), x + 190, top + q[0] * RH / 2 + 13, '500 36px "Spline Sans Mono"', INK2, "left", a1);
+  const ym = yA + walk * RH / 2;
+  text("Walk away", x + 44, ym - 4, 'italic 500 96px "Bodoni Moda"', INK, "left", a2);
+  text(pct(walk), x + 48, ym + 96, '500 84px "Spline Sans Mono"', INK, "left", a2);
+  text("my bar to act: 85%", x + 300, ym + 62, '400 26px "Hanken Grotesk"', INK2, "left", a3);
+  if (a3 > 0) { g.globalAlpha = a3; g.strokeStyle = "#00a888"; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x + 298, ym + 76, 252, 50, 25); g.stroke(); g.globalAlpha = 1; text("ENOUGH TO ACT", x + 424, ym + 109, '600 22px "Spline Sans Mono"', "#00a888", "center", a3); }
+}
+
+/* ---------- a hundred cars that look just like this one ---------- */
+const GRID = { x0: 162, y0: 366, cw: 84, ch: 92 }, CARS = [];
+{
+  const r = rng(77), counts = PRIOR.map(p => Math.round(p * 100)), keep = [11, 12, 8, 6];      // 20%, 60%, 55% and 60% of each kind
+  let n = 0;
+  counts.forEach((cnt, h) => {
+    const order = [...Array(cnt).keys()].map(i => [r(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    for (let i = 0; i < cnt; i++, n++) CARS.push({ h, col: Math.floor(n / 5), row: n % 5, stays: order.indexOf(i) < keep[h], j: r() });
+  });
+}
+function car(x, y, sc, fill, alpha, lineOnly) {
+  if (alpha <= 0) return;
+  g.save(); g.translate(x, y); g.scale(sc, sc); g.globalAlpha = alpha;
+  g.beginPath(); g.roundRect(-30, -4, 60, 14, 5); g.moveTo(-17, -4); g.lineTo(-9, -15); g.lineTo(9, -15); g.lineTo(19, -4); g.closePath();
+  if (lineOnly) { g.strokeStyle = fill; g.lineWidth = 1.6 / Math.sqrt(sc); g.stroke(); } else { g.fillStyle = fill; g.fill(); }
+  for (const wx of [-17, 17]) { g.beginPath(); g.arc(wx, 11, 6.2, 0, 6.2832); g.fillStyle = BG; g.fill(); g.strokeStyle = fill; g.lineWidth = lineOnly ? 1.6 / Math.sqrt(sc) : 2.4; g.stroke(); }
+  if (!lineOnly) { g.fillStyle = BG; g.globalAlpha = alpha * .55; g.beginPath(); g.moveTo(-12, -5.5); g.lineTo(-7.5, -12); g.lineTo(-1, -12); g.lineTo(-1, -5.5); g.closePath(); g.fill(); g.beginPath(); g.moveTo(2, -5.5); g.lineTo(2, -12); g.lineTo(7.6, -12); g.lineTo(14, -5.5); g.closePath(); g.fill(); }
+  g.restore(); g.globalAlpha = 1;
+}
+function drawCars(t, S) {
+  if (t >= 48.2) return;
+  // the one car of the opening, which takes its place in the grid
+  const first = CARS[0], fx = GRID.x0, fy = GRID.y0, k0 = easeIO((t - 10) / 1.7);
+  if (t < 11.7) car(lerp(960, fx, k0), lerp(720, fy, k0), lerp(8, 1, k0), "#c9cfc8", smooth((t - 1.6) / 1.6), true);
+  const strike = S.s[0], top = CY - RH / 2, hq = S.q[1];
+  for (const c of CARS) {
+    const x = GRID.x0 + c.col * GRID.cw, y = GRID.y0 + c.row * GRID.ch;
+    const born = c === first ? smooth((t - 11.2) / .6) : smooth((t - (10.7 + c.col * .085 + c.row * .05)) / .5);
+    const tint = smooth((t - (17.5 + c.h * 1.25 + (c.col % 11) * .03)) / .6);
+    let a = born, X = x, Y = y, sc = lerp(.6, 1, born);
+    if (!c.stays) a *= lerp(1, .13, smooth((strike * 1.5 - c.j * .5))) * (1 - smooth((t - 45) / 1));
+    else {                                                      // the survivors shrink into specks of the river
+      const m = easeIO((t - 45.3 - c.j * .5) / 2.2); let by = top; for (let i = 0; i < c.h; i++) by += hq[i] * RH;
+      Y = lerp(y, by + (.15 + .7 * c.j) * hq[c.h] * RH, m); sc *= lerp(1, .13, m); a *= 1 - smooth((t - 47) / 1.1);
+    }
+    if (tint < 1) car(X, Y, sc, "#4a535d", a * (1 - tint));
+    if (tint > 0) car(X, Y, sc, COL[c.h], a * tint);
+  }
+  // the clue, and how many of each kind would show it
+  const ca = fade(t, 30, 45.2, .6);
+  text("CLUE 1", 960, 232, '500 20px "Spline Sans Mono"', INK3, "center", ca);
+  text(CLUES[0].text, 960, 276, '500 36px "Hanken Grotesk"', INK, "center", ca);
+  const blocks = [[0, 11, "1 in 5 of these would be"], [11, 4, "3 in 5"], [15, 3, "about half"], [18, 2, "3 in 5"]];
+  blocks.forEach(([c0, n, label], i) => {
+    const la = fade(t, 32.6 + i * .55, 45, .5), xa = GRID.x0 + c0 * GRID.cw - 34, xb = GRID.x0 + (c0 + n - 1) * GRID.cw + 34, y = GRID.y0 + 4 * GRID.ch + 44;
+    if (la <= 0) return;
+    g.globalAlpha = la * .8; g.strokeStyle = COL[i]; g.lineWidth = 2.5; g.beginPath(); g.moveTo(xa, y - 8); g.lineTo(xa, y); g.lineTo(xb, y); g.lineTo(xb, y - 8); g.stroke(); g.globalAlpha = 1;
+    text(label, (xa + xb) / 2, y + 34, '500 24px "Hanken Grotesk"', INK, "center", la);
+  });
+}
+function header(t) {
+  const H = [[10.2, 29.8, "01 · EVERYTHING THAT COULD BE TRUE"], [30, 44.8, "02 · A CLUE ARRIVES"], [45.6, 79.8, "03 · THE RIVER OF POSSIBLE WORLDS"], [80.2, 92.2, "04 · WHAT REMAINS"], [92.8, 95, "05 · THE INSTRUMENT"]];
+  for (const [a, b, s] of H) { const o = fade(t, a, b, .5); text(s, 150, 34, '500 17px "Spline Sans Mono"', INK3, "left", o); text("WHAT REMAINS · THE USED CAR", 1770, 34, '500 17px "Spline Sans Mono"', INK3, "right", o * .7); }
+}
+
+/* ---------- footage of the real page ---------- */
+const APP = new URLSearchParams(location.search).get("app") || "out/app";
+const SHOTS = [                                                 // [start, end, folder, frames, chip, zoom keyframes [t, scale, origin x, origin y]]
+  [95, 105, "dial", 300, "Turn the dials. The river answers.", [[0, 1, 700, 560], [10, 1.07, 700, 560]]],
+  [105, 112.5, "verdict", 225, "Read what remains.", [[0, 1, 520, 700], [4.6, 1, 520, 700], [6.6, 1.3, 520, 700], [7.5, 1.3, 520, 700]]],
+  [112.5, 120, "next", 225, "Know what to ask next.", [[0, 1, 300, 640], [2.6, 1, 300, 640], [5, 1.2, 300, 640], [7.5, 1.22, 300, 640]]],
+  ...[0, 1, 2, 3, 4, 5].map(i => [120 + i * 2.5, 122.5 + i * 2.5, "any" + i, 76, "Bring your own question.", [[0, 1.02, 700, 260], [2.5, 1.06, 700, 260]]]),
+];
+const appImg = document.getElementById("app"), chip = document.getElementById("chip");
+/* The six questions: each cut dims the page around the question, tags its field, sweeps a line under it and throws sparks.
+   any.js is written by capture.cjs and says where each question sits in its footage. */
+const fxCv = document.getElementById("fx"), fx = fxCv.getContext("2d");
+const anyReady = new Promise(res => { const sc = document.createElement("script"); sc.src = APP + "/any.js"; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+function star(x, y, r, a, color) {
+  if (a <= 0 || r <= 0) return;
+  fx.save(); fx.translate(x, y); fx.globalAlpha = a; fx.fillStyle = color; fx.beginPath();
+  for (let i = 0; i < 8; i++) { const R = i % 2 ? r * .22 : r, an = i * Math.PI / 4; fx.lineTo(Math.cos(an) * R, Math.sin(an) * R); }
+  fx.closePath(); fx.fill(); fx.restore();
+}
+function spotlight(i, u) {
+  const q = (window.ANY || [])[i]; if (!q) return;
+  const x = q.x - 26, y = q.y - 62, w = q.w + 52, h = q.h + 96, col = COL[i % 4];
+  // everything but the question goes dim
+  fx.save(); fx.globalAlpha = .66 * smooth(u / .22); fx.fillStyle = "#0b0d10"; fx.beginPath(); fx.rect(0, 0, W, H); fx.roundRect(x, y, w, h, 18); fx.fill("evenodd"); fx.restore();
+  // a flash on the cut
+  const fl = Math.max(0, 1 - u / .32); if (fl > 0) { fx.save(); fx.globalAlpha = fl * .3; fx.fillStyle = "#fff"; fx.beginPath(); fx.roundRect(x, y, w, h, 18); fx.fill(); fx.restore(); }
+  // the field, where the page says "THE QUESTION"
+  const ta = smooth(u / .25); fx.save(); fx.globalAlpha = ta; fx.font = '600 26px "Spline Sans Mono"'; const tw = fx.measureText(q.domain.toUpperCase()).width + 36;
+  fx.fillStyle = "#101317"; fx.fillRect(q.x - 6, q.y - 54, 260, 40);
+  fx.fillStyle = col; fx.beginPath(); fx.roundRect(q.x, q.y - 54 + (1 - ta) * 8, tw, 40, 8); fx.fill();
+  fx.fillStyle = "#0d1013"; fx.textBaseline = "middle"; fx.fillText(q.domain.toUpperCase(), q.x + 18, q.y - 33 + (1 - ta) * 8);
+  fx.font = '500 22px "Spline Sans Mono"'; fx.fillStyle = INK3; fx.fillText(`${i + 1} OF 6`, q.x + tw + 18, q.y - 33); fx.restore();
+  // a line swept under the question, with a spark at its tip
+  const k = easeOut(u / .55), lx = q.x + q.tw * k, ly = q.y + q.h + 16;
+  fx.save(); fx.strokeStyle = col; fx.lineWidth = 6; fx.lineCap = "round"; fx.beginPath(); fx.moveTo(q.x, ly); fx.lineTo(lx, ly); fx.stroke(); fx.restore();
+  if (u < .6) star(lx, ly, 26 * (1 - u / .6) + 6, 1 - u / .6, "#fff");
+  // sparks thrown from the edges of the question
+  const r = rng(900 + i);
+  for (let n = 0; n < 26; n++) {
+    const side = r(), px = q.x + r() * q.tw, py = side < .5 ? q.y - 8 : q.y + q.h + 16, dirY = side < .5 ? -1 : 1, d0 = r() * .22, life = .55 + r() * .5, sp = 30 + r() * 80, sz = 7 + r() * 13, dx = (r() - .5) * 90, white = r() < .45;
+    const v = (u - d0) / life; if (v <= 0 || v >= 1) continue;
+    star(px + dx * v, py + dirY * sp * easeOut(v), sz * Math.sin(Math.PI * Math.min(1, v * 1.6)) , 1 - v * v, white ? "#fff" : col);
+  }
+}
+async function drawApp(t) {
+  await anyReady;
+  const sh = SHOTS.find(s => t >= s[0] && t < s[1]);
+  fx.clearRect(0, 0, W, H);
+  if (!sh) { appImg.style.opacity = 0; chip.style.opacity = 0; return; }
+  const [a, b, dir, n, label, zk] = sh, u = t - a, f = Math.min(n - 1, Math.floor(u * 30 + 1e-6));
+  const src = `${APP}/${dir}/${String(f).padStart(5, "0")}.jpg`;
+  if (appImg.dataset.src !== src) { appImg.dataset.src = src; appImg.src = src; await appImg.decode(); }
+  let z = zk[zk.length - 1]; for (let i = 1; i < zk.length; i++) if (u <= zk[i][0]) { const k = easeIO((u - zk[i - 1][0]) / (zk[i][0] - zk[i - 1][0])); z = zk[i].map((v, j) => lerp(zk[i - 1][j], v, k)); break; }
+  appImg.style.transformOrigin = `${z[2]}px ${z[3]}px`; appImg.style.transform = `scale(${z[1].toFixed(4)})`;
+  const any = dir.startsWith("any");
+  fxCv.style.transformOrigin = appImg.style.transformOrigin; fxCv.style.transform = appImg.style.transform;
+  if (any) spotlight(+dir.slice(3), u);
+  appImg.style.opacity = (any ? smooth(u / .12) : dir === "dial" ? smooth(u / .5) : smooth(u / .25)).toFixed(3);
+  chip.textContent = label;
+  const ca = any ? fade(t, 120.15, 135, .35) : fade(t, a + .5, b - .15, .35);
+  chip.style.opacity = ca.toFixed(3); chip.style.transform = `translateY(${((1 - smooth((t - (any ? 120.15 : a + .5)) / .5)) * 16).toFixed(2)}px)`;
+}
+
+/* ---------- words on screen ---------- */
+const TEXTS = [
+  [1.0, 5.6, "open", "You have found the car."],
+  [3.4, 5.6, "open", "Clean. Low miles. A friendly seller.", 334],
+  [6.2, 9.7, "ask", "Is it hiding a problem?"],
+  [10.6, 16.4, "cap", "Picture a hundred cars that look exactly like this one."],
+  [17.0, 23.0, "cap", "Some are sound. Some have a fault. Some were in a crash."],
+  [23.5, 29.6, "cap", "How many of each? That is what you believe before you look closer."],
+  [30.4, 37.0, "cap", "Then a clue. Ask of every car: <b>would it be priced like this?</b>"],
+  [38.4, 44.6, "cap", "63 cars are struck out. Of the 37 that remain, only 11 are sound."],
+  [46.0, 52.3, "cap", "Now let every possible world flow as a river. That clue was a gate."],
+  [53.0, 57.2, "cap", "Not every clue is bad news."],
+  [58.6, 64.8, "cap", "The service records pull belief back toward a sound car."],
+  [65.5, 72.2, "cap", "Then the seller would rather you did not bring your own mechanic."],
+  [73.6, 79.6, "cap", "A sound car: from <b>55%</b> to <b>11%</b>."],
+  [80.6, 86.0, "cap", "No single problem is more likely than not."],
+  [86.4, 92.2, "cap", "But every one of them calls for the same move."],
+  [92.9, 94.95, "mid", "That is the idea."],
+  [93.5, 94.95, "mid b", "This is the instrument.", 520],
+  [135.7, 142.5, "quote", "“When you have eliminated the impossible, whatever remains, however improbable, must be the truth.”"],
+  [136.9, 142.5, "by", "SHERLOCK HOLMES · THE SIGN OF THE FOUR · 1890"],
+  [143.1, 150.9, "title", "What Remains"],
+  [144.3, 150.9, "sub", "a Bayesian instrument for making up your mind"],
+  [145.5, 150.9, "line", "Free and open source. Bring your own question."],
+  [146.5, 150.9, "url", "github.com/apollostream/what-remains"],
+  [147.5, 150.9, "credit", "CONCEIVED AND DIRECTED BY MICHAEL L. THOMPSON · DESIGNED, ANIMATED AND SCORED BY CLAUDE"],
+  // the title card, before the film's clock starts
+  [-4.5, -.45, "title pre", "What Remains"],
+  [-3.6, -.45, "sub pre", "the used car"],
+  [-2.7, -.45, "by pre", "A FILM BY MICHAEL L. THOMPSON AND CLAUDE"],
+];
+const tx = document.getElementById("texts");
+const nodes = TEXTS.map(([a, b, cls, html, dy]) => { const d = document.createElement("div"); d.className = "t " + cls; d.innerHTML = html; if (dy) d.style.top = dy + "px"; (cls.includes("pre") ? document.getElementById("pre") : tx).appendChild(d); return d; });
+
+async function draw(t) {
+  const S = state(t), cx = cam(t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = BG; g.fillRect(0, 0, W, H);
+  // the river: in after the cars, out for the page, back faintly behind the closing words
+  const dim = t < 95 ? smooth((t - 46) / 2) * (1 - smooth((t - 92) / 1)) : .15 * smooth((t - 135.1) / 1.5);
+  if (dim > 0) drawRiver(t, S, cx, dim);
+  if (t < 48.2) drawCars(t, S);
+  if (t < 93) { drawHud(t, S); drawVerdict(t); }
+  header(t);
+  await drawApp(t);
+  TEXTS.forEach(([a, b, cls], i) => { const o = fade(t, a, b, cls === "cap" ? .45 : cls.startsWith("mid") ? .5 : .9); nodes[i].style.opacity = o.toFixed(3); nodes[i].style.transform = `translateY(${((1 - smooth((t - a) / .9)) * 14).toFixed(2)}px)`; });
+  document.getElementById("black").style.opacity = Math.max(1 - smooth(t / .8), smooth((t - 150.9) / 1.5), t >= 135 ? 1 - smooth((t - 135) / .6) : 0).toFixed(3);
+}
+const film = T => draw(T - LEAD);          // T counts from the first frame of the file
+window.frame = film; window.DUR = DUR;
+// opened by hand, the film plays in real time; ?t=12.5 shows one moment
+document.fonts.ready.then(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.has("t")) return film(+q.get("t"));
+  if (q.has("still")) return;
+  const t0 = performance.now(); (async function loop() { await film(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })();
+});
+</script>
+</body>
+</html>
