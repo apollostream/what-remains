@@ -78,3 +78,16 @@ recognition. A human listens at three points (voice, score excerpts, final mix).
     curious, conversational, animated, at a natural brisk pace. We match register and energy with our own voice; we do not imitate
     a real person. The new recording is being made in `out/vo2/` with `src/voice/timing2.json`, keeping every line's start time.
     Until the director swaps it in, teams keep working to `src/voice/timing.json`.
+
+## Rulings during round 1
+
+23. **Shot K as recomposed is approved** (35 mm, slight upward tilt, lamp head in frame at 4.2 m, darker steel-grey paint, the two
+    declared lighting cheats). It is the frame the film opens and closes on. Hero quality may drop to 24 passes if 40 s a frame
+    holds up the render. No shot goes close on the nose of the car.
+24. **LOW_SUN is better and still not there.** The raked flank and shoulder highlight work. What is wrong now: the frame is one
+    sepia-pink tint from sky to shadow, so it reads as a toned photograph. Golden hour is two colours: a warm key and cool,
+    near-neutral shadows and sky fill (a grey that leans cool is allowed; saturated blue is not). The sun azimuth 140, elevation 9
+    reading stands; the bonnet-table sun cheat is accepted; the shadow shots may use a sun at 20 to 25 degrees so the seller's
+    shadow reads as a figure. Wheels and the painted-on face are the weakest parts of the car: keep them out of focus or out of frame.
+25. **Narration wording.** After the recast, a conversational polish of the narration is under way (contractions, cleaner phrases,
+    same numbers, same line starts). The printed rule and the Holmes sentence do not change.

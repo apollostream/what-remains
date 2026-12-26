@@ -69,7 +69,7 @@ export async function init(ctx) {
         for (int i = 0; i < 8; i++) {
           float s = (float(i) + 0.5) / 8.0 - 0.5, sx = (i & 1) == 0 ? -1.0 : 1.0, sy = (i & 2) == 0 ? -1.0 : 1.0;
           vec2 q = uv + sx * du + sy * dv; float y = q.y * ${'${H}'} + s * (bar ? uMove.y : uMove.x);
-          if (!bar && uMove.w > 0.0) y = max(y, uMove.w + 0.5);                 // nothing comes out from under the pinned bar
+          if (!bar && uMove.z <= 0.0) y = max(y, uMove.w + 0.5);                // the bar is pinned: nothing comes out from under it
           p += page(vec2(q.x, clamp(y / ${'${H}'}, 0.0, 1.0))); }
         p *= 0.125;
         float edge = 1.0 - smoothstep(-1.4, 0.0, d);                               // the lit arris of the slab, a hair wide
