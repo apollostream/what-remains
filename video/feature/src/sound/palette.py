@@ -1,0 +1,568 @@
+"""palette.py : every designed sound of the film, built from physical behaviour. No recording exists.
+
+Each generator is seeded by name, returns float64 at 48 kHz (mono unless it says stereo), and states the thing it
+is: its material, how it is excited, and how it decays. build.py places them; qc.py checks them against what the
+real thing looks like on a spectrogram.
+
+One family (sound bible, principle 4):
+  the lamp     ballast hum -> a hundred hums -> hiss -> water made of that hiss
+  the paper    tag, folder pages, card, the paper weir
+  the metal    keys (one object, three times), the bonnet, relay releases, steel
+  the ground   stones, footsteps, the drip, the wet kerb
+  the air      street, late-day air and birds, rain, room tone
+"""
+import numpy as np
+from scipy import signal
+from lib import (SR, rng, n_of, amp, db, bp, lp, hp, reson, tilt, slow_noise, env_ad, fade, modal, strike, contact_gain, k_gain,
+                 to_stereo, lot, hall, scatter_ir, convolve_st, pan_lr)
+
+# =============================================================== the lamp
+
+# A magnetic ballast hums at twice the mains frequency (the iron core is squeezed once per half cycle), with a
+# falling series of harmonics and a little lamination buzz. Real mains gives 100 Hz (G) or 120 Hz (B, a quarter
+# tone flat). This film's street hums at 110 Hz: A2, the dominant of D, the note the score holds unresolved
+# before the door. Believable as mains hum (it lies between the two real ones); tuned to the score (principle 11).
+F0 = 110.0
+HUM_DB = np.array([0, -3, -6, -10, -13, -17, -20, -24, -27, -31])       # partials 1..10 of the hum
+
+
+def lamp_partials(name):
+    """One lamp's own colour: partial levels a few dB either side of the family's, and its own phases. Every
+    lamp has the same K-weighted power: one lamp counts as one."""
+    r = rng('lamp:' + name)
+    a = amp(HUM_DB + r.uniform(-3.5, 3.5, len(HUM_DB)))
+    a[0] = amp(r.uniform(-1.5, 1.5))
+    ph = r.uniform(0, 2 * np.pi, len(HUM_DB))
+    det = 1.0                                                                      # one supply: every ballast hums at exactly 110 Hz
+    a = a / np.sqrt(np.sum(k_gain(F0 * np.arange(1, len(a) + 1)) * a ** 2 / 2))
+    return a, ph, det
+
+
+def lamp_hum(name, n, t0=0.0):
+    """One ballast, n samples from film-free time t0: returns (fundamental, upper partials), unit-level family.
+    Partials by powers of one complex exponential, so a hundred lamps are cheap."""
+    a, ph, det = lamp_partials(name)
+    t = t0 + np.arange(n) / SR
+    z = np.exp(2j * np.pi * F0 * det * t).astype(np.complex64)
+    zh = z.copy()
+    fund = a[0] * (zh * np.complex64(np.exp(1j * ph[0]))).imag
+    up = np.zeros(n, dtype=np.float32)
+    for h in range(1, len(a)):
+        zh = zh * z
+        up += (a[h] * (zh * np.complex64(np.exp(1j * ph[h]))).imag).astype(np.float32)
+    return fund.astype(np.float32), up
+
+
+def lamp_buzz(name, n, t0=0.0):
+    """Lamination buzz: fine noise that opens twice in each mains cycle (once per squeeze of the core)."""
+    r = rng('buzz:' + name)
+    t = t0 + np.arange(n) / SR
+    gate = np.abs(np.sin(np.pi * F0 * t + r.uniform(0, np.pi))) ** 6
+    x = bp(r.standard_normal(n), 1400, 5200, 1) * gate
+    return (x / (x.std() + 1e-12)).astype(np.float32)
+
+
+def drip():
+    """One drop from a gutter into a shallow puddle. The tick of the impact, then the bubble it traps: a damped
+    tone near 1.8 kHz (Minnaert: a 1.8 mm bubble) that rises as the bubble nears the surface, and a smaller one."""
+    r = rng('drip')
+    n = n_of(0.16)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    tick = hp(r.standard_normal(n), 1800) * env_ad(n, 0.0002, 0.004)
+    y += 0.25 * tick / np.abs(tick).max()
+    for f1, rise, t60, a, at in [(1780, 0.22, 0.050, 1.0, 0.0045), (2950, 0.15, 0.024, 0.38, 0.0125), (1210, 0.10, 0.035, 0.22, 0.021)]:
+        k = n_of(at)
+        tt = t[:n - k]
+        f = f1 * (1 + rise * (1 - np.exp(-tt / 0.012)))
+        b = a * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-6.908 * tt / t60) * np.clip(tt / 0.0006, 0, 1)
+        y[k:] += b
+    y += 0.2 * modal([415], [0.03], [1.0], 0.16)[:n] * np.clip(t / 0.002, 0, 1)      # the puddle's small plop
+    y = hp(y, 300, 2)
+    return y / np.abs(y).max()
+
+
+def far_traffic(n):
+    """Traffic a long way off (stereo). Air has taken the treble: what arrives is a low wash, 70 to 600 Hz, that
+    swells and thins as vehicles pass somewhere out of sight; and, late, one car a street away."""
+    r = rng('traffic')
+    out = np.zeros((n, 2))
+    mid = lp(hp(tilt(r.standard_normal(n), -7.5, 200.0), 85, 6), 650, 2)
+    sw = np.clip(1 + 0.28 * slow_noise(r, n, 0.12) + 0.12 * slow_noise(r, n, 0.5), 0.3, 2)
+    low = lp(mid, 170, 4)                                                         # below 170 Hz the wash is one signal: bass is mono
+    for c in range(2):
+        x = lp(hp(tilt(r.standard_normal(n), -7.5, 200.0), 85, 6), 650, 2)
+        out[:, c] = (low + hp(0.8 * mid + 0.6 * x, 170, 4)) * sw
+    out /= out.std()
+    # one car, a street away, at 17.5 s into the bed: tyre wash that brightens as it nears and darkens as it goes
+    t = np.arange(n) / SR
+    g = np.exp(-0.5 * ((t - 17.5) / 2.1) ** 2)
+    car = tilt(r.standard_normal(n), -5.0, 400.0)
+    near = bp(car, 180, 1500, 2); far = bp(car, 120, 500, 2)
+    car = (far / far.std() * (1 - g) + near / near.std() * g) * g
+    p = 0.55 - 0.5 * (t - 12.5) / 8.5
+    l, rr = pan_lr(p)
+    clo = lp(car, 170, 4); chi = car - clo
+    out += 0.9 * np.stack([clo * 0.7071 + chi * l, clo * 0.7071 + chi * rr], axis=1)
+    return out
+
+
+def street_bed(seconds=21.0):
+    """THE STREET BED (stereo): a lamp ballast humming high and left, traffic a long way off, one drip.
+    Made once, stored, and laid under S01 and under the last Shot K, sample for sample."""
+    n = n_of(seconds)
+    r = rng('street')
+    f, u = lamp_hum('street', n)
+    flut = 1 + 0.05 * slow_noise(r, n, 0.7) + 0.02 * slow_noise(r, n, 9)
+    hum_c = f.astype(np.float64) * flut                                           # the fundamental stays in the centre (bass is mono)
+    hum_u = (u.astype(np.float64) + 0.10 * lamp_buzz('street', n)) * flut
+    ballast = np.stack([hum_c, hum_c], axis=1) * 0.7071 + to_stereo(hum_u, -0.42)
+    ballast = ballast / ballast.std() * amp(-45.5) / 0.7                          # set by level below
+    tr = far_traffic(n)
+    d = lot(drip(), 0.28, ground_ms=3.0, wall_ms=62.0)
+    bed = _to_level(ballast, -42.5) + _to_level(tr, -41.5)
+    k = n_of(5.7)
+    bed[k:k + len(d)] += d * amp(-25.0)
+    return fade(bed, n_in=n_of(1.5))
+
+
+def _put(y, x, k, g=1.0):
+    m = min(len(x), len(y) - k)
+    if m > 0:
+        y[k:k + m] += g * x[:m]
+
+
+def _to_level(x, target):
+    from lib import set_loud
+    return set_loud(x, target)
+
+
+# =============================================================== the air
+
+def room_tone(n, name='room'):
+    """Room tone (stereo): air in a quiet room. Noise from 80 Hz to 6 kHz falling 4 dB an octave, drifting a
+    decibel or so, partly decorrelated. No hum in it: the hum is the lamps'."""
+    r = rng('tone:' + name)
+    mid = r.standard_normal(n)
+    out = np.zeros((n, 2))
+    for c in range(2):
+        x = 0.75 * mid + 0.66 * r.standard_normal(n)
+        x = lp(hp(tilt(x, -4.0), 95, 4), 6000, 2)
+        out[:, c] = x * amp(1.2 * slow_noise(r, n, 0.15))
+    return out / out.std()
+
+
+def day_air(n):
+    """Late-day air outdoors (stereo): open air with a breeze that comes and goes. Brighter than a room, no walls."""
+    r = rng('air')
+    mid = r.standard_normal(n)
+    out = np.zeros((n, 2))
+    gust = slow_noise(r, n, 0.18)
+    for c in range(2):
+        x = 0.6 * mid + 0.8 * r.standard_normal(n)
+        base = lp(hp(tilt(x, -3.0), 160, 4), 5000, 2)
+        leaf = bp(tilt(r.standard_normal(n), -1.0), 1800, 7500, 1)               # leaves when the breeze lifts
+        g = np.clip(gust + 0.5 * slow_noise(r, n, 0.6), -2, 2.5)
+        out[:, c] = base / base.std() * amp(2.0 * g) + 0.16 * leaf / leaf.std() * np.clip(g, 0, None) ** 1.5
+    return out / out.std()
+
+
+def _syll(r, f_pts, dur, rough=0.12, h2=-20.0, shape=0.6):
+    """One bird syllable: a whistle whose pitch follows f_pts, with the slight roughness of a syrinx."""
+    n = n_of(dur)
+    u = np.linspace(0, 1, n)
+    f = np.interp(u, np.linspace(0, 1, len(f_pts)), f_pts)
+    f = f * (1 + 0.004 * slow_noise(r, n, 60))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    e = np.sin(np.pi * u) ** shape * (1 + rough * slow_noise(r, n, 45))
+    return e * (np.sin(ph) + amp(h2) * np.sin(2 * ph) + amp(h2 - 9) * np.sin(3 * ph))
+
+
+def bird_song(r):
+    """An evening songbird's phrase (blackbird family): four to six mellow fluted notes between 1.7 and 3.2 kHz,
+    then a quiet high squeak. No two phrases alike."""
+    out = np.zeros(n_of(3.4))
+    t = 0.0
+    base = r.uniform(1900, 2500)
+    for _ in range(r.integers(4, 7)):
+        d = r.uniform(0.13, 0.30)
+        f0 = base * 2 ** (r.uniform(-4, 5) / 12)
+        kind = r.integers(0, 4)
+        pts = [[f0, f0 * 1.02, f0], [f0 * 0.86, f0, f0 * 1.01], [f0 * 1.12, f0, f0 * 0.97], [f0, f0 * 1.19, f0 * 1.17, f0 * 0.98]][kind]
+        s = _syll(r, pts, d, rough=0.08, h2=-24) * r.uniform(0.6, 1.0)
+        k = n_of(t); out[k:k + len(s)] += s
+        t += d + r.uniform(0.03, 0.11)
+    for _ in range(r.integers(2, 5)):                                             # the squeaky coda
+        d = r.uniform(0.035, 0.07); f0 = r.uniform(4800, 6800)
+        s = _syll(r, [f0, f0 * r.uniform(0.8, 1.25)], d, rough=0.25, h2=-14) * 0.22
+        k = n_of(t); out[k:k + len(s)] += s
+        t += d + r.uniform(0.015, 0.05)
+    return out[:n_of(t + 0.05)]
+
+
+def bird_chirps(r):
+    """Sparrows under an eave: short dry chirps, 3.5 to 5.5 kHz, a strong second harmonic, in twos and threes."""
+    out = np.zeros(n_of(2.2)); t = 0.0
+    for _ in range(r.integers(1, 5)):
+        f0 = r.uniform(3600, 4500)
+        s = _syll(r, [f0 * 1.05, f0 * 1.28, f0 * 0.92, f0 * 0.8], r.uniform(0.07, 0.11), rough=0.3, h2=-9, shape=0.9) * r.uniform(0.5, 1.0)
+        k = n_of(t); out[k:k + len(s)] += s
+        t += r.uniform(0.2, 0.46)
+    return out[:n_of(t)]
+
+
+def bird_two_note(r):
+    """A small bird repeating two notes, far off: high, then lower, three or four times."""
+    out = np.zeros(n_of(2.5)); t = 0.0
+    hi = r.uniform(4300, 4900); lo = hi * r.uniform(0.76, 0.82)
+    for _ in range(r.integers(2, 5)):
+        for f0, d in ((hi, 0.10), (lo, 0.13)):
+            s = _syll(r, [f0 * 1.01, f0, f0 * 0.985], d, rough=0.1, h2=-26)
+            k = n_of(t); out[k:k + len(s)] += s
+            t += d + 0.05
+        t += r.uniform(0.04, 0.1)
+    return out[:n_of(t)]
+
+
+def birds(seconds, density):
+    """BIRDS LATE IN THE DAY (stereo), `seconds` long. density(t) in 0..1 thins them (the door at dusk). Three
+    birds at three distances; each sings when it likes. Returns (audio, list of (t, which))."""
+    n = n_of(seconds)
+    out = np.zeros((n + n_of(4.5), 2))
+    log = []
+    plan = [  # name, generator, mean gap s, pan, level dB, distance low-pass Hz, scatter dB
+        ('song', bird_song, 7.5, -0.5, 0.0, 5200, -9.0),
+        ('chirps', bird_chirps, 4.6, 0.55, -7.0, 8000, -15.0),
+        ('two-note', bird_two_note, 11.0, 0.15, -11.0, 4800, -7.0),
+    ]
+    for name, gen, gap, p, lev, cut, sc in plan:
+        r = rng('birds:' + name)
+        ir = scatter_ir('birds:' + name, tail_db=sc)
+        t = r.uniform(0.6, gap)
+        while t < seconds - 0.5:
+            d = float(density(t))
+            if r.random() < d:
+                s = lp(gen(r), cut)
+                y = convolve_st(to_stereo(hp(s, 900, 2), p + r.uniform(-0.06, 0.06)), ir) * amp(lev + r.uniform(-3, 1))
+                k = n_of(t); out[k:k + len(y)] += y[:len(out) - k]
+                log.append((round(t, 3), name))
+            t += gap * r.uniform(0.55, 1.6)
+    return out[:n], sorted(log)
+
+
+def rain(seconds):
+    """RAIN ON GLASS (stereo), heard from inside the car. Three things: the roof drumming (sheet steel, dull,
+    150 to 700 Hz), the hiss of many small drops (cut off above 7 kHz by the cabin), and single drops on the
+    windscreen close to the ear: a tick and a short glassy knock each. It has no tail: it is cut dry at both ends."""
+    r = rng('rain')
+    n = n_of(seconds)
+    out = np.zeros((n, 2))
+    mid = r.standard_normal(n)
+    for c in range(2):
+        x = 0.5 * mid + 0.87 * r.standard_normal(n)
+        roof = bp(tilt(x, -3.0), 150, 750, 2)
+        roof = roof * (1 + 0.25 * slow_noise(r, n, 3.0))
+        hiss = lp(bp(tilt(r.standard_normal(n), 1.5), 1500, 7000, 1), 7000, 4) * (1 + 0.18 * slow_noise(r, n, 5.0))
+        out[:, c] = 1.0 * roof / roof.std() + 0.55 * hiss / hiss.std()
+    out /= out.std()
+    # drops on the glass: about 55 a second, sizes heavy-tailed; the big ones are heard singly
+    k = r.poisson(55 * seconds)
+    times = r.uniform(0, seconds - 0.03, k)
+    size = np.clip(r.pareto(2.2, k) + 0.25, 0.25, 2.6)
+    drops = np.zeros((n + n_of(0.05), 2))
+    glass_f = np.array([1650, 2380, 3150, 4400, 5600])
+    for t, s in zip(times, size):
+        m = n_of(0.03)
+        fr = glass_f * r.uniform(0.7, 1.4, 5) * r.uniform(0.55, 1.6)
+        ir = modal(fr, 0.004 + 0.0015 * s * np.ones(5), r.uniform(0.3, 1, 5) / (1 + np.arange(5) * 0.3), 0.03)
+        d = strike(ir, 0.2 + 0.06 * s)
+        ck = hp(r.standard_normal(m), 2000) * env_ad(m, 0.0001, 0.003)
+        d = d / (np.abs(d).max() + 1e-9) + 0.9 * ck / np.abs(ck).max()
+        d = d / (np.abs(d).max() + 1e-9) * s
+        l, rr = pan_lr(r.uniform(-0.75, 0.75))
+        j = n_of(t)
+        drops[j:j + m, 0] += d * l; drops[j:j + m, 1] += d * rr
+    drops = drops[:n] / drops.std()
+    out += 5.0 * np.tanh(drops / 5.0) * 0.5                                      # the largest drops are heard singly, not as shots
+    out = hp(out, 110, 4)
+    return fade(out / out.std(), n_in=96, n_out=96)                               # 2 ms: a cut, not a fade
+
+
+# =============================================================== the paper
+
+def paper_move(name, dur, weight=1.0, bright=1.0, skew=0.6):
+    """Paper flexing (mono): a sheet lifted or turned. The crackle is many tiny buckling events, each a click
+    coloured by the sheet (broad peaks, 1.5 to 6 kHz); under it the hush of the surface moving through air and
+    the low flutter of the sheet. Heavier stock (weight > 1) is lower and slower."""
+    r = rng('paper:' + name)
+    n = n_of(dur)
+    u = np.arange(n) / n
+    e = np.sin(np.pi * u ** skew) ** 1.6
+    rate = 520 * e * (0.6 + 0.4 * (1 + slow_noise(r, n, 7)) / 2)
+    imp = (r.random(n) < rate / SR) * np.clip(r.pareto(2.6, n) + 0.2, 0, 7) * r.choice([-1, 1], n)
+    c = bp(imp, 1100 / weight, 7800 * bright, 1)
+    c = c + 0.8 * reson(imp, 2150 / weight, 2.2) + 0.6 * reson(imp, 3500 / weight, 2.5) + 0.35 * reson(imp, 5400 * bright, 3)
+    sw = bp(r.standard_normal(n), 2200, 9000 * bright, 1) * e * (1 + 0.5 * slow_noise(r, n, 22))
+    bo = bp(r.standard_normal(n), 130 / weight, 520 / weight, 1) * e ** 2 * (1 + 0.6 * slow_noise(r, n, 12))
+    y = c / (c.std() + 1e-9) + 0.30 * sw / sw.std() + 0.38 * bo / bo.std()
+    return fade(y, n_in=n_of(0.01), n_out=n_of(0.03))
+
+
+def paper_pat(name, soft=1.0, low=1.0):
+    """Paper coming to rest on paper (mono): no ring at all. A dull knock from the stack and a breath of air."""
+    r = rng('pat:' + name)
+    n = n_of(0.09)
+    body = strike(modal(np.array([210, 330, 470]) * low, [0.035, 0.028, 0.02], [1, 0.7, 0.4], 0.09), 2.5 * soft)
+    air = bp(r.standard_normal(n), 600, 3800 / soft, 2) * env_ad(n, 0.001, 0.035 * soft)
+    y = body / np.abs(body).max() + 0.45 * air / np.abs(air).max()
+    return y / np.abs(y).max()
+
+
+def folder_lands():
+    """The folder set on the bonnet (mono): a flat slap of card, and under it the bonnet, damped by the folder
+    lying on it. The bonnet's modes are the ones the keys will find at the end."""
+    r = rng('folder')
+    n = n_of(0.35)
+    slap = bp(r.standard_normal(n), 350, 4200, 1) * env_ad(n, 0.002, 0.07)
+    bon = np.zeros(n); _put(bon, strike(bonnet_ir(0.5), 6.0), 0)
+    settle = np.zeros(n); k = n_of(0.16)
+    s2 = paper_move('folder-settle', 0.18, weight=1.4, bright=0.7)
+    _put(settle, s2, k, 0.25)
+    y = slap / np.abs(slap).max() + 0.55 * bon / np.abs(bon).max() + settle / (np.abs(s2).max() + 1e-9) * 0.25
+    return y / np.abs(y).max()
+
+
+def folder_pages():
+    """PAPER LIFTING (mono, 9.4 s, the folder shot's own clock). The folder lands; the cover lifts in the breeze
+    and lies open; three pages turn on their own. Returns (audio, [(local t, what)])."""
+    n = n_of(9.4)
+    y = np.zeros(n)
+    marks = []
+
+    def put(t, x, g, what):
+        k = n_of(t); y[k:k + len(x)] += x[:n - k] * g; marks.append((t, what))
+
+    put(0.42, folder_lands(), 0.9, 'folder lands on the bonnet')
+    cov = paper_move('cover', 1.25, weight=1.5, bright=0.75, skew=0.8)
+    put(2.20, cov / np.abs(cov).max(), 0.62, 'cover lifts')
+    put(3.38, paper_pat('cover', soft=1.3, low=0.85), 0.42, 'cover lies open')
+    for i, (t, d) in enumerate([(4.35, 0.62), (5.72, 0.55), (7.05, 0.66)]):
+        pg = paper_move(f'page{i}', d, weight=1.0, bright=1.0, skew=0.55)
+        put(t, pg / np.abs(pg).max(), 0.5 + 0.06 * i, f'page {i + 1} turns')
+        put(t + d - 0.03, paper_pat(f'page{i}', soft=1.0), 0.26, f'page {i + 1} falls')
+    return hp(y, 85, 4), marks
+
+
+def card_on_paper():
+    """THE CARD ON PAPER (mono, 0.3 s): a small stiff card laid on the folder. The edge touches (a dry tick,
+    1 to 4 kHz), the face follows (the stack's dull knock), and it slides a millimetre. Soft. One recording,
+    used twice."""
+    r = rng('card')
+    n = n_of(0.30)
+    y = np.zeros(n)
+    edge = bp(r.standard_normal(n), 900, 3600, 2) * env_ad(n, 0.0004, 0.012)
+    y += 0.4 * edge / np.abs(edge).max()
+    k = n_of(0.024)
+    pat = paper_pat('card', soft=0.9, low=1.25)
+    y[k:k + len(pat)] += pat
+    j = n_of(0.05)
+    sl = bp(r.standard_normal(n - j), 1200, 4500, 2) * np.sin(np.pi * np.linspace(0, 1, n - j) ** 0.5) ** 2 * env_ad(n - j, 0.01, 0.16)
+    y[j:] += 0.10 * sl / np.abs(sl).max()
+    y = hp(y, 120, 2)
+    return y / np.abs(y).max()
+
+
+def card_slides(dur=2.0):
+    """The card sliding back a hand's width on the folder (mono): dry friction, card on paper. Its loudness and
+    brightness follow its speed (ease in, ease out); the grain is the paper's tooth catching and letting go."""
+    r = rng('card-slide')
+    n = n_of(dur)
+    u = np.arange(n) / n
+    v = np.sin(np.pi * u) ** 1.5                                                   # speed
+    x = r.standard_normal(n)
+    lo = bp(x, 700, 2400, 2); hi = bp(x, 1800, 5500, 2)
+    tooth = 1 + 0.55 * slow_noise(r, n, 55) + 0.25 * slow_noise(r, n, 9)
+    y = (lo / lo.std() * (1 - 0.6 * v) + hi / hi.std() * 0.9 * v) * v * np.clip(tooth, 0.1, 3)
+    return y / np.abs(y).max()
+
+
+def tag_tick(i):
+    """A TAG TICKING AGAINST GLASS (mono): the corner of a card tag touching the inside of a windscreen. Card
+    gives a tiny dry click; laminated glass answers with two or three high, quickly damped partials."""
+    r = rng(f'tag:{i}')
+    n = n_of(0.06)
+    g = np.array([2350, 3720, 5180, 7400]) * r.uniform(0.985, 1.015, 4)
+    ir = modal(g, [0.028, 0.02, 0.014, 0.009], [1, 0.7, 0.5, 0.3] * r.uniform(0.6, 1.0, 4), 0.06)
+    y = strike(ir, 0.18)
+    click = hp(r.standard_normal(n), 3000) * env_ad(n, 0.0001, 0.003)
+    y = hp(y / np.abs(y).max() + 0.6 * click / np.abs(click).max(), 1200, 2)
+    return y / np.abs(y).max() * r.uniform(0.55, 1.0)
+
+
+def paper_tap(i):
+    """One light stopping against the paper weir (mono, 30 ms): the softest knock there is. No ring: paper."""
+    r = rng(f'tap:{i}')
+    n = n_of(0.03)
+    f = r.uniform(380, 900)
+    body = strike(modal([f, f * 1.7, f * 2.6], [0.006, 0.005, 0.004], [1, 0.7, 0.45], 0.03), r.uniform(0.9, 1.8))
+    air = bp(r.standard_normal(n), 350, r.uniform(1700, 2800), 2) * env_ad(n, 0.0007, 0.010)
+    y = hp(0.6 * body / np.abs(body).max() + air / np.abs(air).max(), 220, 2)
+    return y / np.abs(y).max()
+
+
+# =============================================================== the metal
+
+# The keys: one object. Two house keys and a small one on a split ring. A key is a small brass bar, free at both
+# ends: its bending modes are inharmonic (a uniform bar gives 1 : 2.76 : 5.40; a key, with its wide head, a
+# little less). They lie between 3 and 14 kHz and die in a tenth of a second or less.
+KEYS = {
+    # bending 1, torsion 1, bending 2, torsion 2, bending 3        time to fall 60 dB, hanging free
+    'a': (np.array([3120.0, 5650.0, 7860.0, 10900.0, 13900.0]), np.array([0.13, 0.07, 0.075, 0.04, 0.035])),
+    'b': (np.array([3890.0, 6480.0, 9420.0, 12050.0, 16100.0]), np.array([0.11, 0.06, 0.065, 0.035, 0.03])),
+    'c': (np.array([5240.0, 8350.0, 12300.0]), np.array([0.08, 0.045, 0.04])),
+    'ring': (np.array([4410.0, 6730.0, 11050.0]), np.array([0.045, 0.035, 0.025])),
+}
+
+
+def _keys_ir(weights, damp=1.0, dur=0.5, name='keys', contact_ms=0.09):
+    r = rng('keys-ir:' + name)
+    y = np.zeros(n_of(dur))
+    for k, w in weights.items():
+        f, d = KEYS[k]
+        a = w * np.array([1.0, 0.45, 0.8, 0.3, 0.5])[:len(f)] * r.uniform(0.8, 1.0, len(f)) * contact_gain(f, contact_ms)
+        y += modal(f, d * damp, a, dur, phase=r.uniform(0, 2 * np.pi, len(f)))
+    return y
+
+
+def key_touch():
+    """THE KEY SOUND (mono, dry): two keys on a ring touch once. Brass on brass: a contact of a fifth of a
+    millisecond, both keys ring, the ring and the third key answer through the ring 1.5 ms later, and the keys
+    chatter once more, much softer, 9 ms on (they always do)."""
+    r = rng('key-touch')
+    n = n_of(0.5)
+    main = _keys_ir({'a': 1.0, 'b': 0.85}, name='main', contact_ms=0.085)
+    symp = _keys_ir({'c': 0.3, 'ring': 0.4}, name='symp', contact_ms=0.2)
+    chat = _keys_ir({'a': 0.5, 'b': 0.6, 'ring': 0.25}, name='chat', contact_ms=0.12)
+    y = np.zeros(n)
+    _put(y, main, 0)
+    _put(y, symp, n_of(0.0015))
+    _put(y, chat, n_of(0.009), 0.24)
+    tick = hp(r.standard_normal(n), 5000) * env_ad(n, 0.00005, 0.0012)
+    y += 0.12 * np.abs(y).max() * tick / np.abs(tick).max()
+    y = hp(y, 1500, 2)
+    return y / np.abs(y).max()
+
+
+def bonnet_ir(damp=1.0, dur=0.3):
+    """The bonnet: a painted, braced steel sheet. A handful of low, well-damped modes, 115 to 640 Hz."""
+    f = np.array([118.0, 171.0, 236.0, 322.0, 437.0, 590.0, 810.0])
+    d = np.array([0.11, 0.10, 0.085, 0.07, 0.055, 0.045, 0.03]) * damp
+    a = np.array([0.7, 1.0, 0.85, 0.7, 0.5, 0.35, 0.2])
+    return modal(f, d, a, dur)
+
+
+def keys_on_metal():
+    """KEY SOUND 3 (mono, dry): the same keys let go onto the bonnet. They land together (three contacts inside
+    16 ms), the bonnet answers low and short, the keys cannot ring because they are lying on steel (their decay
+    is a quarter of what it was), and the ring settles once."""
+    r = rng('keys-metal')
+    n = n_of(0.6)
+    y = np.zeros(n)
+    hits = [(0.0, {'a': 1.0, 'ring': 0.5}, 1.0), (0.0065, {'b': 0.9, 'c': 0.4}, 0.8), (0.0155, {'c': 0.7, 'a': 0.3}, 0.55),
+            (0.031, {'b': 0.5, 'ring': 0.6}, 0.3), (0.118, {'ring': 0.8, 'b': 0.3}, 0.14), (0.171, {'a': 0.4, 'ring': 0.3}, 0.06)]
+    for i, (t, w, g) in enumerate(hits):
+        k = n_of(t)
+        s = _keys_ir(w, damp=0.25, name=f'm{i}', contact_ms=0.11)
+        _put(y, s / np.abs(s).max(), k, g)
+        pt = hp(r.standard_normal(n_of(0.004)), 2500) * env_ad(n_of(0.004), 0.00005, 0.002)       # metal on paint
+        y[k:k + len(pt)] += 0.35 * g * pt / np.abs(pt).max()
+        b = strike(bonnet_ir(0.8), 0.8)
+        _put(y, b / np.abs(b).max(), k, 0.42 * g)
+    y = hp(y, 95, 4)                                                               # nothing of the bonnet lives below its first mode
+    return y / np.abs(y).max()
+
+
+def release(i, partial=False):
+    """A LAMP RELEASING (mono, 60 ms): the ballast's relay dropping out as the lamp goes dark. A small steel
+    armature springs back against its stop: a click of three high partials (2.4 to 7 kHz, 10 ms), and the can
+    of the ballast knocks once, lower (700 to 1100 Hz). Every lamp's relay is a little different. A partial
+    release (the lamp that falls to a quarter) is the armature alone, half as hard: it does not seat."""
+    r = rng(f'release:{i}')
+    s = r.uniform(0.74, 1.36)
+    arm = strike(modal(np.array([2450, 4120, 6700]) * s, [0.012, 0.010, 0.007], [1, 0.8, 0.5] * r.uniform(0.6, 1, 3), 0.06), 0.2)
+    can = strike(modal(np.array([760, 1090]) * r.uniform(0.9, 1.12), [0.03, 0.022], [1, 0.6], 0.06), 0.7)
+    y = hp(arm / np.abs(arm).max(), 500, 2)
+    if partial:
+        return 0.5 * y
+    k = n_of(0.0012)
+    _put(y, can / np.abs(can).max(), k, 0.13)
+    return y / np.abs(y).max() * r.uniform(0.7, 1.0)
+
+
+STEEL = np.array([1730.0, 2410.0, 3120.0, 4380.0, 5290.0, 6850.0, 8100.0])
+
+
+def steel_tick(light, touch):
+    """A LIGHT TICKING AGAINST STEEL (mono, 0.25 s): something very small touching a thick steel door. The door
+    barely notices: a few of its high partials ring for a tenth of a second. Each light touches at its own
+    place, so each has its own voice (weights fixed per light); each touch differs only a little."""
+    r0 = rng(f'steel:{light}')
+    w = r0.uniform(0.15, 1.0, len(STEEL)) / (1 + 0.25 * np.arange(len(STEEL)))
+    r = rng(f'steel:{light}:{touch}')
+    ir = modal(STEEL * r0.uniform(0.995, 1.005), 0.13 / (1 + 0.35 * np.arange(len(STEEL))), w * r.uniform(0.85, 1.0, len(STEEL)), 0.25)
+    y = strike(ir, 0.14)
+    n = len(y)
+    click = hp(r.standard_normal(n), 4000) * env_ad(n, 0.00005, 0.0015)
+    y = hp(y / np.abs(y).max() + 0.3 * click / np.abs(click).max(), 900, 2)
+    return y / np.abs(y).max() * r.uniform(0.75, 1.0)
+
+
+# =============================================================== the ground
+
+def stone(i):
+    """A STONE LAID (mono, 0.12 s). Stone on paving: the contact lasts a sixth of a millisecond, so the click is
+    broad and bright; a stone has almost no ring (two partials, 8 ms); the ground gives a short dull knock; and
+    the stone rocks once as it settles. Twenty stones, twenty sizes."""
+    r = rng(f'stone:{i}')
+    size = r.uniform(0.82, 1.22)                                                  # bigger stone: lower, longer contact
+    n = n_of(0.12)
+    f = np.array([2650.0, 4300.0, 6900.0]) / size * r.uniform(0.95, 1.05, 3)
+    ir = modal(f, np.array([0.009, 0.007, 0.004]) * size, [1.0, 0.75, 0.4], 0.12)
+    gnd = modal(np.array([330.0, 540.0]) / size ** 0.5, [0.022, 0.016], [1.0, 0.5], 0.12)
+    y = modal(f, np.array([0.009, 0.007, 0.004]) * size, np.array([1.0, 0.75, 0.4]) * contact_gain(f, 0.15 * size), 0.12)
+    g = strike(gnd, 0.6 * size)
+    click = hp(r.standard_normal(n), 2500) * env_ad(n, 0.00005, 0.0016)
+    y = y / np.abs(y).max() + 0.22 * g / np.abs(g).max() + 0.8 * click / np.abs(click).max()
+    k = n_of(r.uniform(0.024, 0.042))                                              # it rocks, and is still
+    y2 = np.zeros(n); y2[k:] = y[:n - k] * r.uniform(0.18, 0.32)
+    y = hp(y + lp(y2, 5000), 160, 2)
+    return y / np.abs(y).max() * r.uniform(0.8, 1.0)
+
+
+def footstep(i, side):
+    """A FOOTSTEP ON WET PAVEMENT (mono, 0.5 s). The heel lands (a low knock, 110 to 220 Hz, and the hard click
+    of the heel's edge), the sole rolls down a tenth of a second later (softer, broader, 400 Hz to 2 kHz), and
+    both press a film of water out from under the shoe: a short bright hiss with small bubbles in it."""
+    r = rng(f'step:{i}')
+    n = n_of(0.5)
+    y = np.zeros(n)
+    s = 1.0 if side == 0 else 1.07                                                # two feet are not one foot
+    heel = strike(modal(np.array([112.0, 163.0, 221.0]) * s * r.uniform(0.96, 1.04), [0.07, 0.055, 0.04], [0.8, 1.0, 0.6], 0.2), 3.0)
+    _put(y, heel / np.abs(heel).max(), 0, 1.7)
+    edge = bp(r.standard_normal(n), 600, 2400 * s, 2) * env_ad(n, 0.0003, 0.012)
+    y += 0.32 * edge / np.abs(edge).max()
+    k = n_of(r.uniform(0.095, 0.125))
+    sole = bp(r.standard_normal(n - k), 300, 1500, 2) * env_ad(n - k, 0.004, 0.05)
+    y[k:] += 0.5 * sole / np.abs(sole).max()
+    for at, g, d in ((0.002, 0.15, 0.07), (k / SR + 0.004, 0.24, 0.11)):         # the water
+        j = n_of(at)
+        m = n - j
+        w = bp(r.standard_normal(m), 2400, 7500, 2) * env_ad(m, 0.003, d) * (1 + 0.7 * slow_noise(r, m, 90))
+        bub = np.zeros(m)
+        for _ in range(r.integers(2, 5)):
+            b0 = int(r.uniform(0.005, 0.05) * SR); fb = r.uniform(2200, 5200)
+            tt = np.arange(m - b0) / SR
+            bub[b0:] += r.uniform(0.3, 1) * np.sin(2 * np.pi * fb * (1 + 0.1 * tt / 0.01) * tt) * np.exp(-tt / 0.004)
+        y[j:] += g * (w / np.abs(w).max() + 0.25 * bub / (np.abs(bub).max() + 1e-9))
+    y = hp(y, 85, 4)
+    return y / np.abs(y).max() * r.uniform(0.82, 1.0)

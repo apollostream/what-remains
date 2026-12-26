@@ -5,7 +5,7 @@
 //      tools/still.cjs --scene river --t ... --opts '{"type":false}') and compares it with state(t).blueEdge.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { makeRiver, LP, DECISION_GAIN } from './state.js';
+import { makeRiver, LP, DECISION_GAIN, FUNNEL } from './state.js';
 import { LIGHTS, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, levelX } from '../../truth/lights.mjs';
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
 const R = makeRiver(events), out = new Float32Array(R.N * 8), fails = []; let n = 0;
@@ -33,6 +33,17 @@ for (const [t, lvl] of [[229, 1], [290, 2], [299, 2], [356, 3], [372, 3]]) {
   R.lights(t, out); let far = 0, s = 0, n = 0;
   for (let i = 0; i < R.N; i++) { if (out[i * 8 + 2] < 0.5) continue; const d = out[i * 8] - levelX(i, lvl); far = Math.max(far, Math.abs(d)); if (Math.abs(levelX(i, lvl) - BLUE_EDGE_X[lvl]) < 60) { s += d; n++; } }
   ok(far <= WANDER && Math.abs(s / n) <= 2, `t ${t}: lights against their true places: farthest ${far.toFixed(1)} px, mean beside the blue edge ${(s / n).toFixed(2)} px over ${n} lights`);
+}
+// the water is not pulled apart upstream of a gate: a light moves across the valley only within FUNNEL px of where
+// it passes or stops (the stopped lie in a drift up to DRIFT px deep against the face); above that every lit light is
+// still in its levelled place (within the current's wander). And no lit light is ever below a face it does not pass.
+const DRIFT = 60;
+for (const [t, g] of [[253, 2], [255.5, 2], [257, 2], [258.5, 2], [331, 3], [333, 3], [334.5, 3]]) {
+  R.lights(t, out); let far = 0, wrong = 0;
+  for (let i = 0; i < R.N; i++) { if (out[i * 8 + 2] < 0.5) continue; const x = out[i * 8], y = out[i * 8 + 1];
+    if (y < R.GATE_Y[g] - FUNNEL - DRIFT) far = Math.max(far, Math.abs(x - levelX(i, g - 1)));
+    if (LIGHTS.gates[i] < g && y > R.GATE_Y[g]) wrong++; }
+  ok(far <= WANDER && wrong === 0, `t ${t}: upstream of gate ${g} beyond ${FUNNEL + DRIFT} px a light is ${far.toFixed(1)} px from its place; ${wrong} lit lights below a face they do not pass`);
 }
 let mono = true, prev = 1e9; for (let t = 128; t < 376; t += 0.25) { const L = R.lights(t, out).lightSum; if (L > prev + 1e-9 && Math.abs(t - 189) > 1.5) mono = false; prev = L; }
 ok(mono, 'the light of the frame never rises before the exposure opens (the blue pulse at 188.5 apart)');

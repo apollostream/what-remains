@@ -27,17 +27,21 @@ void main(){
   o = vec4(sdPR(q), sdDL(q), 0.0, 1.0);
 }`;
 
-export const WORLD_GLSL = NOISE => `
+export const WORLD_GLSL = (NOISE, prop = null, mainKind = 'picture') => `
+${prop ? '#define HAS_PROP 1' : ''}
 uniform vec3 uEye, uRight, uUp, uFwd; uniform vec2 uTan;
 uniform float uFocus, uAperture, uT;
 uniform int uSample, uSeed, uSteps, uShadowSteps, uHazeSteps, uReflSteps;
 uniform float uInvSamples;
 uniform sampler2D uProf;
 uniform vec3 uSkyZen, uSkyHor, uSkyGlow, uGlowDir;          // the dome
-uniform vec3 uSunDir, uSunCol;                              // low sun (irradiance at normal incidence)
-uniform vec3 uLampCol; uniform vec2 uLampCone; uniform float uLampSpill;   // radiant intensity; cos of the outer and inner edge of the beam; the lantern's wide skirt
-uniform float uFog, uHaze, uWet, uNear;                      // uNear: how high the dark houses on the camera's side stand (tan of elevation)
-uniform float uCarLamp; uniform int uDebug, uTop;            // uCarLamp: 1; 0 takes the car out of all light (NIGHT, a declared cheat). uTop 1: the plan view of the lot
+uniform vec3 uSunDir, uSunCol, uBounce; uniform float uSunSize;   // low sun (irradiance at normal incidence); the warm light the road sends back up; the sun's radius in radians (soft shadows)
+uniform vec3 uLampCol; uniform vec2 uLampCone; uniform float uLampSpill, uLampHead, uLampGlare, uGlow;   // radiant intensity; cos of the outer and inner edge of the beam; the lantern's wide skirt
+uniform float uFog, uHaze, uWet, uNear, uSkyline, uTrees, uDapple, uDappleShift, uAureole;                      // uNear: how high the dark houses on the camera's side stand (tan of elevation)
+uniform float uCarLamp, uCarFlag;
+uniform vec4 uFigA0, uFigB0, uFigA1, uFigB1;                             // figures that only cast shadows: (x, z, heading, height; 0 = none), (arm raise, arm azimuth, lean, stride)
+uniform vec3 uPropC, uPropH;                                 // the prop's bounding box
+${prop && prop.uniforms || ''} uniform int uDebug, uTop;            // uCarLamp: 1; 0 takes the car out of all light (NIGHT, a declared cheat). uTop 1: the plan view of the lot
 
 ${NOISE}
 const float PI = 3.14159265;
@@ -45,11 +49,12 @@ const float CL = ${f(CAR.L)}, HW = ${f(CAR.halfW)}, RW = ${f(CAR.H / 2.3 / 2)}, 
 const float ZW = ${f(CAR.track)}, TW = ${f(CAR.tyreHalfW)}, RIM = ${f(CAR.rimR)}, RA = RW + 0.05;
 const float KZ = ${f(STREET.kerbZ)}, KH = ${f(STREET.kerbH)}, KW = ${f(STREET.kerbW)};
 const float HZ = ${f(STREET.hedgeZ)}, HH = ${f(STREET.hedgeH)}, HD = ${f(STREET.hedgeD)}, SLAB = ${f(STREET.slab)};
-const vec3 LAMP = vec3(${f(LAMP.x)}, ${f(LAMP.headY)}, ${f(LAMP.headZ)});
+const vec3 LAMP_K = vec3(${f(LAMP.x)}, ${f(LAMP.headY)}, ${f(LAMP.headZ)}), LAMP_PLAN = vec3(${f(LAMP.x)}, ${f(LAMP.planY)}, ${f(LAMP.headZ)});
+#define LAMP (uTop == 1 ? LAMP_PLAN : LAMP_K)
 const vec3 POST = vec3(${f(LAMP.x)}, 0.0, ${f(LAMP.postZ)}); const float POST_R = ${f(LAMP.postR)};
 const float PILLAR_B = ${f(PILLAR_B)};
 
-ivec2 gPix;
+ivec2 gPix; vec3 gSun;                                    // gSun: this sample's point on the sun's disc (shadow rays go there)
 vec2 rnd2(int dim){                                         // a low-discrepancy pair per pixel, per sample, per use
   uint h = hashu(uint(gPix.x) + hashu(uint(gPix.y) + hashu(uint(dim) + 77u + uint(uSeed) * 7919u)));
   vec2 b = vec2(float(h >> 8), float(hashu(h) >> 8)) / 16777216.0;
@@ -99,12 +104,20 @@ float sdBody(vec3 p){
   float lip = max(length(vec2(rr - (RA + 0.014), skin + 0.006)) - 0.013, 0.60 - az);                 // their rolled edge, on the outer skin
   return p.y > 0.21 ? smin(d, lip, 0.03) : d;
 }
+const float NSPOKE = 7.0;
 float sdWheel(vec3 p){
-  vec2 wc = vec2(p.x > 0.0 ? XF : XR, RW);
-  float rr = length(p.xy - wc), tz = abs(p.z) - ZW;
+  vec2 wc = vec2(p.x > 0.0 ? XF : XR, RW), q = p.xy - wc;
+  float rr = length(q), tz = abs(p.z) - ZW;
   float tyre = smax(rr - RW, abs(tz) - TW, 0.07);                                   // a round shoulder
-  float dish = max(rr - RIM, 0.062 - tz);                                           // the rim sits in from the tyre wall
-  return max(tyre, -dish);
+  tyre = max(tyre, -(length(vec2(rr - (RIM + 0.030), tz - TW - 0.004)) - 0.012));   // the groove where the wall meets the rim guard
+  if (rr > RIM + 0.05 || tz < -0.02) return tyre;                                   // the face of the wheel is worked out only near it
+  float cavity = max(rr - (RIM - 0.014), 0.012 - tz);                               // the wheel is a barrel, open to the road side
+  float da = (fract(atan(q.y, q.x) / (2.0 * PI) * NSPOKE + 0.5) - 0.5) * 2.0 * PI / NSPOKE;
+  float face = 0.088 - 0.030 * smoothstep(0.04, RIM, rr);                           // the spokes fall back from the hub to the rim
+  float spoke = max(smax(abs(da) * rr - (0.017 + 0.050 * rr), tz - face, 0.012), rr - RIM + 0.004);
+  float hub = smax(rr - 0.058, tz - 0.094, 0.012);
+  float disc = max(rr - 0.150, tz - 0.030);                                         // the brake disc behind them
+  return min(max(tyre, -cavity), min(min(spoke, hub), disc));
 }
 float sdMirror(vec3 p){
   vec3 q = vec3(p.x - (CL * 0.5 - 1.335), p.y - 1.005, abs(p.z) - 0.925) / vec3(0.085, 0.062, 0.105);
@@ -137,14 +150,47 @@ bool glassAt(vec3 p, vec3 n){
   if (n.x < -0.15) return sc.x > 3.59 && sc.x < 3.865 && az < w - 0.095 && sc.y > 0.99;
   return false;
 }
+float sdBowl(vec3 p){                                        // the lantern's glass: a shallow bowl under the luminaire
+  vec3 q = (p - vec3(LAMP.x, LAMP.y + 0.012, LAMP.z - 0.03)) / vec3(0.115, 0.095, 0.26);
+  return (length(q) - 1.0) * 0.085;
+}
+// the same three panes, for a ray leaving the cabin: told by place alone (the normal of the inner skin is not to be trusted)
+bool glassFar(vec3 p){
+  float az = abs(p.z), u = CL * 0.5 - p.x, w = halfWidth(u, p.y); vec2 sc = sideCoord(p).xy;
+  if (az > w - 0.11) return prof(vec2(u, p.y)).y < 0.0 && abs(u - PILLAR_B) > 0.05;
+  return (sc.x > 1.115 && sc.x < 1.765 && sc.y > 0.93) || (sc.x > 3.59 && sc.x < 3.865 && sc.y > 0.99);
+}
 float sdPost(vec3 p){
   float post = max(length(p.xz - POST.xz) - (POST_R - 0.004 * p.y), p.y - (LAMP.y + 0.25));
   float base = max(length(p.xz - POST.xz) - (POST_R + 0.028 + 0.02 * smoothstep(0.25, 0.0, p.y)), p.y - 1.1);     // the base section with its door
   vec3 a = p - vec3(POST.x, LAMP.y + 0.2, 0.0); a.z = a.z - clamp(a.z, POST.z, LAMP.z);          // the arm
   vec3 h = abs(p - vec3(LAMP.x, LAMP.y + 0.10, LAMP.z - 0.05)) - vec3(0.14, 0.035, 0.32);        // the luminaire
-  return min(min(min(post, base), length(a) - 0.035), length(max(h, 0.0)) - 0.03);
+  return min(min(min(min(post, base), length(a) - 0.035), length(max(h, 0.0)) - 0.03), sdBowl(p));
 }
 
+// A standing figure, for its shadow only (no figure is ever seen): two legs, a trunk, a head, two arms.
+// One arm can be raised (b.x: 0 hanging, 1 level) toward b.y (radians from its own right side, round to the front).
+float sdCap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r; }
+float sdFigure(vec3 p, vec4 a, vec4 b){
+  vec3 q = p - vec3(a.x, 0.0, a.y); float c = cos(a.z), s = sin(a.z);
+  q = vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z) / (a.w / 1.75);            // x: its right, z: its front; scaled to its height
+  q.z -= b.z * 0.25 * max(q.y - 0.9, 0.0);                                          // lean
+  float st = 0.5 * b.w;                                                              // stride: the feet apart along its front
+  float d = min(sdCap(q, vec3(0.10, 0.0, st), vec3(0.09, 0.92, 0.0), 0.075), sdCap(q, vec3(-0.10, 0.0, -st), vec3(-0.09, 0.92, 0.0), 0.075));
+  d = min(d, sdCap(vec3(q.x * 0.78, q.y, q.z), vec3(0.0, 0.98, 0.0), vec3(0.0, 1.40, 0.0), 0.150));
+  d = min(d, length(q - vec3(0.0, 1.635, 0.01)) - 0.108);
+  d = min(d, sdCap(q, vec3(0.0, 1.44, 0.0), vec3(0.0, 1.56, 0.0), 0.055));
+  vec3 sh = vec3(0.215, 1.43, 0.0);
+  d = min(d, sdCap(q, vec3(-sh.x, sh.y, 0.0), vec3(-0.26, 0.86, 0.04), 0.048));
+  float ph = b.x * 1.75; vec3 out_ = vec3(cos(b.y), 0.0, sin(b.y));
+  vec3 hand = sh + 0.60 * (out_ * sin(ph) - vec3(0.0, 1.0, 0.0) * cos(ph)) + vec3(0.04, 0.0, 0.04) * (1.0 - b.x);
+  d = min(d, sdCap(q, sh, hand, 0.048));
+  return d * (a.w / 1.75);
+}
+#ifdef HAS_PROP
+${prop ? prop.sdf : ''}
+${prop ? prop.surface : ''}
+#endif
 // ray against an axis-aligned box: (near, far), far < near when missed
 vec2 boxSpan(vec3 ro, vec3 rd, vec3 c, vec3 h){
   vec3 inv = 1.0 / (rd + vec3(equal(rd, vec3(0.0))) * 1e-9), t0 = (c - h - ro) * inv, t1 = (c + h - ro) * inv;
@@ -152,7 +198,7 @@ vec2 boxSpan(vec3 ro, vec3 rd, vec3 c, vec3 h){
   return vec2(max(max(a.x, a.y), max(a.z, 0.0)), min(b.x, min(b.y, b.z)));
 }
 const vec3 CAR_C = vec3(0.0, 0.72, 0.0), CAR_H = vec3(2.12, 0.76, 1.08);
-const vec3 POST_C = vec3(${f(LAMP.x)}, 3.0, ${f((LAMP.postZ + LAMP.headZ) / 2 - 0.1)}), POST_H = vec3(0.2, 3.05, ${f((LAMP.headZ - LAMP.postZ) / 2 + 0.45)});
+const vec3 POST_C = vec3(${f(LAMP.x)}, ${f((LAMP.headY + 0.4) / 2)}, ${f((LAMP.postZ + LAMP.headZ) / 2 - 0.1)}), POST_H = vec3(0.2, ${f((LAMP.headY + 0.4) / 2 + 0.05)}, ${f((LAMP.headZ - LAMP.postZ) / 2 + 0.45)});
 
 // nearest object along the ray before tmax. obj: 1 car, 2 post.
 float marchObj(vec3 ro, vec3 rd, float tmax, int steps, out int obj){
@@ -167,6 +213,18 @@ float marchObj(vec3 ro, vec3 rd, float tmax, int steps, out int obj){
       if (t > s.y || t > best) break;
     }
   }
+#ifdef HAS_PROP
+  s = boxSpan(ro, rd, uPropC, uPropH);
+  if (s.x < s.y && s.x < best) {
+    float t = s.x;
+    for (int i = 0; i < 96; i++) {
+      float d = sdProp(ro + rd * t);
+      if (d < 0.0002 * (1.0 + t)) { if (t < best) { best = t; obj = 3; } break; }
+      t += d * 0.9;
+      if (t > s.y || t > best) break;
+    }
+  }
+#endif
   if (uTop == 1) return best;
   s = boxSpan(ro, rd, POST_C, POST_H);
   if (s.x < s.y && s.x < best) {
@@ -185,12 +243,15 @@ float shadow(vec3 ro, vec3 rd, float tmax, float k){
   float res = 1.0;
   vec2 s = boxSpan(ro, rd, CAR_C, CAR_H);
   if (s.x < s.y && s.x < tmax) {
-    float t = max(s.x, 0.02), end = min(s.y, tmax);
+    float t = max(s.x, 0.02), end = min(s.y, tmax), ph = 1e9;
     for (int i = 0; i < uShadowSteps && t < end; i++) {
       float d = sdCar(ro + rd * t);
-      res = min(res, k * d / t);
+      if (d < 0.0005) { res = 0.0; break; }
+      float y = d * d / (2.0 * ph), dd = sqrt(max(d * d - y * y, 0.0));          // the nearest the ray came between this step and the last: no bands in the soft edge
+      res = min(res, k * dd / max(t - y, 1e-3));
+      ph = d;
       if (res < 0.004) break;
-      t += clamp(d * 0.8, 0.012, 0.35);
+      t += clamp(d * 0.8, 0.006, 0.35);
     }
   }
   s = boxSpan(ro, rd, POST_C, POST_H);
@@ -204,15 +265,61 @@ float shadow(vec3 ro, vec3 rd, float tmax, float k){
       t += clamp(d, 0.01, 0.5);
     }
   }
+  for (int f = 0; f < 2; f++) {
+    vec4 fa = f == 0 ? uFigA0 : uFigA1, fb = f == 0 ? uFigB0 : uFigB1;
+    if (fa.w <= 0.0) continue;
+    vec2 fs = boxSpan(ro, rd, vec3(fa.x, 0.95, fa.y), vec3(1.0, 1.0, 1.0));
+    if (fs.x < fs.y && fs.x < tmax) {
+      float t = max(fs.x, 0.02), end = min(fs.y, tmax);
+      for (int i = 0; i < 28 && t < end; i++) {
+        float d = sdFigure(ro + rd * t, fa, fb);
+        res = min(res, k * d / t);
+        if (res < 0.004) break;
+        t += clamp(d, 0.012, 0.3);
+      }
+    }
+  }
+#ifdef HAS_PROP
+  s = boxSpan(ro, rd, uPropC, uPropH);
+  if (s.x < s.y && s.x < tmax) {
+    float t = max(s.x, 0.004), end = min(s.y, tmax);
+    for (int i = 0; i < 40 && t < end; i++) {
+      float d = sdProp(ro + rd * t);
+      res = min(res, k * d / t);
+      if (res < 0.004) break;
+      t += clamp(d, 0.003, 0.1);
+    }
+  }
+#endif
   res = clamp(res, 0.0, 1.0);
   return res * res * (3.0 - 2.0 * res);
 }
+// The low sun comes through the trees and gardens across the road (never in frame): trunks, and crowns with gaps.
+// 1 where a ray of sun gets through. The pattern lies long across the road and moves a little, as leaves do.
+float dapple(vec3 p){
+  if (uDapple <= 0.0 || gSun.z < 0.05) return 1.0;
+  vec3 q = p + gSun * ((12.0 - p.z) / gSun.z);
+  float x = q.x + uDappleShift, sway = 0.10 * sin(uT * 0.8 + x * 0.6) + 0.05 * sin(uT * 1.9 + x * 2.3);
+  float cell = floor(x / 7.3), tx = (fract(x / 7.3) - 0.5 - 0.25 * (hash11(cell + 40.0) - 0.5)) * 7.3;
+  float trunk = smoothstep(0.20, 0.12, abs(tx)) * smoothstep(5.5, 4.5, q.y);
+  float top = 7.5 + 3.0 * vnoise(vec2(x * 0.15, 1.0));
+  vec2 g = vec2(x * 0.20 + sway, q.y * 0.34) + 13.0;
+  float dens = 0.55 * vnoise(g) + 0.28 * vnoise(g * 2.3 + 7.0) + 0.17 * vnoise(g * 5.9 + 3.0);
+  float crown = smoothstep(0.57, 0.67, dens) * smoothstep(2.0, 3.0, q.y) * smoothstep(top, top - 2.0, q.y);
+  return 1.0 - uDapple * clamp(max(trunk, crown), 0.0, 1.0);
+}
+float shadow(vec3 ro, vec3 rd, float tmax, float k);
+float sunShade(vec3 p, float tmax){ float d = dapple(p); return d > 0.004 ? d * shadow(p, gSun, tmax, 72.0) : 0.0; }
 float occl(vec3 p, vec3 n){                                  // how much of the sky a point sees past the car
   if (length(max(abs(p - CAR_C) - CAR_H, 0.0)) > 0.8) return 1.0;
   float o = 0.0, sca = 1.0;
   for (int i = 0; i < 6; i++) {
     float h = 0.015 + 0.105 * float(i);
-    o += max(h - sdCar(p + n * h), 0.0) * sca; sca *= 0.82;
+    float dd = sdCar(p + n * h);
+#ifdef HAS_PROP
+    if (all(lessThan(abs(p - uPropC), uPropH + 0.25))) dd = min(dd, sdProp(p + n * h));
+#endif
+    o += max(h - dd, 0.0) * sca; sca *= 0.82;
   }
   return clamp(1.0 - 1.35 * o, 0.0, 1.0);
 }
@@ -226,13 +333,15 @@ vec3 sky(vec3 d){
   vec3 hor = uSkyHor + uSkyGlow * az * az * exp(-e * 1.5);
   vec3 c = mix(hor, uSkyZen, 1.0 - exp(-e * 2.4));
   float s = max(dot(d, uSunDir), 0.0);
+  c *= 1.0 + uAureole * pow(0.5 + 0.5 * dot(d, uSunDir), 3.0);                     // the whole sky is brighter toward a low sun
   c += uSunCol * (0.05 * pow(s, 24.0) + 0.012 * pow(s, 3.0));                      // the sun's glow; its disc is the specular term
-  float nr = max(uNear, 1e-3), wall = (1.0 - smoothstep(nr * 0.88, nr * 1.12, d.y / hl)) * smoothstep(0.05, 0.30, d.z / hl) * step(2e-3, uNear);
+  float azn = atan(d.x, d.z), roofs = 0.55 + 0.9 * vnoise(vec2(azn * 5.0, 3.0)) + 0.35 * vnoise(vec2(azn * 17.0, 8.0));          // gardens and trees across the road: a soft, uneven line
+  float nr = max(uNear, 1e-3) * mix(1.0, roofs, uSkyline), wall = (1.0 - smoothstep(nr * mix(0.88, 0.75, uSkyline), nr * mix(1.12, 1.25, uSkyline), d.y / hl)) * smoothstep(0.05, 0.30, d.z / hl) * step(2e-3, uNear);
   return c * (1.0 - 0.94 * wall);
 }
 vec3 skyAmb(vec3 n){                                         // the dome's light on a surface facing n, over pi
   vec3 up = uSkyZen * 0.5 + uSkyHor * 0.42 + uSkyGlow * (0.10 + 0.22 * max(dot(n, uGlowDir), 0.0));
-  return mix(up * 0.05, up, 0.5 + 0.5 * n.y) * (1.0 - 0.6 * min(uNear * 2.5, 1.0) * max(n.z, 0.0) * (1.0 - max(n.y, 0.0)));
+  return mix(up * 0.05, up, 0.5 + 0.5 * n.y) * (1.0 - 0.6 * min(uNear * 2.5, 1.0) * max(n.z, 0.0) * (1.0 - max(n.y, 0.0))) + uBounce * (0.5 - 0.5 * n.y);
 }
 float gSpill = 1.0;                                          // the haze is given less of the skirt than surfaces are
 vec3 lampAt(vec3 p, out vec3 l){                              // the lamp's irradiance toward p, and the way to it
@@ -296,7 +405,7 @@ vec3 hedgeCol(vec3 p, vec3 n){
   vec3 nn = normalize(n + vec3(0.0, 0.35, 0.0) + 1.1 * vec3(clump - 0.5, mass - 0.5, 0.0));
   vec3 l; vec3 Li = lampAt(p, l);
   vec3 Ls = uSunCol;
-  if (dot(Ls, vec3(1.0)) > 1e-4) Ls *= shadow(p + n * 0.02, uSunDir, 40.0, 40.0);       // the car's long shadow climbs the hedge
+  if (dot(Ls, vec3(1.0)) > 1e-4) Ls *= sunShade(p + n * 0.02, 40.0);       // the car's long shadow climbs the hedge
   if (dot(Li, vec3(1.0)) > 1e-4) Li *= shadow(p + n * 0.02, l, length(LAMP - p), 10.0);
   return alb * (Li * max(dot(nn, l), 0.0) / PI + Ls * max(dot(nn, uSunDir), 0.0) / PI + skyAmb(nn) * smoothstep(-0.2, 0.9, p.y / HH));
 }
@@ -304,11 +413,20 @@ vec3 hedgeCol(vec3 p, vec3 n){
 vec3 backdrop(vec3 ro, vec3 rd){
   vec3 n; float edge; float t = hedgeHit(ro, rd, n, edge);
   vec3 s = sky(rd);
-  if (rd.z < -1e-4 && uTop == 0) {                            // beyond the field a bank of mist: no tips, no edge
+  if (rd.z < -1e-4 && uTop == 0 && uTrees < 1.0) {            // beyond the field a bank of mist: no tips, no edge
     float tt = (-34.0 - ro.z) / rd.z; vec3 q = ro + rd * tt;
     float top = 4.6 + 1.6 * (vnoise(vec2(q.x * 0.02, 1.0)) - 0.5);
     float k = 0.8 * smoothstep(-2.0, 4.5, top - q.y);
-    s = mix(s, mix(fogged(skyAmb(vec3(0.0, 0.3, 1.0)) * 0.05, ro, rd, tt), fogCol(rd), 0.65), k);
+    s = mix(s, mix(fogged(skyAmb(vec3(0.0, 0.3, 1.0)) * 0.05, ro, rd, tt), fogCol(rd), 0.65), k * (1.0 - uTrees));
+  }
+  if (rd.z < -1e-4 && uTrees > 0.0) {                         // a line of trees across the field, taking the low sun full on
+    float tt = (-30.0 - ro.z) / rd.z; vec3 q = ro + rd * tt;
+    float crown = vnoise(vec2(q.x * 0.11, 5.0)), top = 5.0 + 9.0 * crown * crown + 1.6 * vnoise(vec2(q.x * 0.45, 2.0)) + 0.7 * vnoise(vec2(q.x * 1.7, 8.0));
+    float leaf = fbm(q.xy * vec2(0.55, 0.7) + 3.0), fine = vnoise(q.xy * 2.6);
+    float cover = smoothstep(-0.6, 2.4, top - q.y - 2.4 * (leaf - 0.5)) * smoothstep(0.18, 0.40, leaf + 0.6 * smoothstep(0.5, 4.0, top - q.y));
+    float sunny = smoothstep(0.30, 0.75, leaf + 0.25 * (fine - 0.5) + 0.25 * smoothstep(3.0, 0.0, top - q.y));        // the crowns' outsides take the sun; their insides are deep
+    vec3 lit = vec3(0.085, 0.070, 0.056) * (0.6 + 0.8 * fine) * (uSunCol * max(uSunDir.z, 0.0) * sunny * sunny / PI + 0.6 * skyAmb(vec3(0.0, 0.4, 1.0)));
+    s = mix(s, fogged(lit, ro, rd, tt), cover * uTrees);
   }
   if (t > 1e8) return s;
   return mix(s, fogged(hedgeCol(ro + rd * t, n), ro, rd, t), edge);
@@ -323,16 +441,16 @@ void roadMat(vec3 p, out vec3 alb, out float alpha, out float water){
   float damp = smoothstep(2.0, 0.2, dk) * (1.0 - float(uTop));                        // by the kerb the road is damp, not flooded
   float film = 0.050 + 0.016 * (fine - 0.5) + 0.008 * agg + 0.05 * damp;             // one wet film
   alpha = mix(mix(0.36, film, uWet), 0.012, water);
-  alb = mix(vec3(0.058, 0.059, 0.061) * (0.85 + 0.3 * fine) * (0.9 + 0.2 * agg) * mix(2.0, 1.0, uWet) * (1.0 + 0.35 * damp), vec3(0.022, 0.023, 0.024), water);
+  alb = mix(vec3(0.058, 0.059, 0.061) * (0.85 + 0.3 * fine) * (0.9 + 0.2 * agg) * mix(2.4, 1.0, uWet) * (1.0 + 0.35 * damp), vec3(0.022, 0.023, 0.024), water);
 }
 void paveMat(vec3 p, out vec3 alb, out float alpha, out float water){
   float kerb = step(KZ - KW, p.z);
-  vec2 g = kerb > 0.5 ? vec2(p.x / 0.915, 0.5) : vec2(p.x + 0.3 * floor((p.z - KZ) / SLAB), p.z - KZ + KW) / SLAB;
+  vec2 g = kerb > 0.5 ? vec2(p.x / 0.915, 0.5) : vec2(p.x + 0.37 * SLAB * floor((p.z - KZ + KW) / SLAB), p.z - KZ + KW) / SLAB;   // each course of slabs set off from the last
   vec2 c = floor(g), fr = abs(fract(g) - 0.5);
   float joint = kerb > 0.5 ? smoothstep(0.494, 0.499, fr.x) : smoothstep(0.487, 0.497, max(fr.x, fr.y));
   float tone = 0.86 + 0.28 * hash21(c + vec2(11.0, kerb * 40.0));
   float mott = fbm(p.xz * 6.0);
-  alb = mix(vec3(0.105, 0.105, 0.103), vec3(0.135, 0.135, 0.133), kerb) * tone * (0.8 + 0.4 * mott) * (1.0 - 0.7 * joint);
+  alb = mix(vec3(0.105, 0.105, 0.103), vec3(0.135, 0.135, 0.133), kerb) * tone * (0.8 + 0.4 * mott) * (1.0 - 0.7 * joint) * mix(1.8, 1.0, uWet);   // dry stone is paler
   water = smoothstep(0.56, 0.70, fbm(p.xz * 0.9 + 21.0) + 0.1 * (mott - 0.5)) * (1.0 - kerb) * uWet;
   alpha = mix(0.24 + 0.12 * mott, 0.035, water);
   alb *= mix(1.0, 0.6, water);
@@ -348,12 +466,25 @@ vec3 groundLite(vec3 p, int m, vec3 n, vec3 v){
   float F = schlick(dot(n, v), 0.022);
   vec3 c = alb * (Li * sh * max(dot(n, l), 0.0) / PI + skyAmb(n) * occl(p, n)) + Li * sh * ggx(n, v, l, max(alpha, 0.08), 0.022);
   float ss = 1.0;
-  if (dot(uSunCol, vec3(1.0)) > 1e-4) { ss = shadow(p + n * 0.01, uSunDir, 40.0, 40.0); c += uSunCol * ss * (alb * max(dot(n, uSunDir), 0.0) / PI + ggx(n, v, uSunDir, max(alpha, 0.08), 0.022)); }
-  return c + F * mix(0.45, 1.0, water) * sky(reflect(-v, n)) * mix(0.5, 1.0, ss);
+  if (dot(uSunCol, vec3(1.0)) > 1e-4) { ss = sunShade(p + n * 0.01, 40.0); c += uSunCol * ss * (alb * max(dot(n, uSunDir), 0.0) / PI + ggx(n, v, uSunDir, max(alpha, 0.08), 0.022)); }
+  return c + F * mix(0.45, 0.7, water) * sky(reflect(-v, n)) * mix(0.5, 1.0, ss);
 }
 vec3 lampHaze(vec3 ro, vec3 rd, float tmax, int steps, float xi);
+vec3 shadeProp(vec3 p, vec3 v);
 // the surroundings as a mirror on the car sees them: ground or backdrop, the lit air, no objects
 vec3 envLite(vec3 p, vec3 r){
+#ifdef HAS_PROP
+  vec2 ps = boxSpan(p, r, uPropC, uPropH);                      // a thing laid on the car is seen in its lacquer
+  if (ps.x < ps.y) {
+    float tp = ps.x;
+    for (int i = 0; i < 40; i++) {
+      float d = sdProp(p + r * tp);
+      if (d < 0.0006) return shadeProp(p + r * tp, -r);
+      tp += d;
+      if (tp > ps.y) break;
+    }
+  }
+#endif
   int m; vec3 n; float t = groundHit(p, r, m, n);
   vec3 hn; float edge; float th = hedgeHit(p, r, hn, edge);
   vec3 c;
@@ -379,24 +510,25 @@ vec3 envRough(vec3 p, vec3 r){
 }
 // ---------------------------------------------------------------- the car's surfaces
 vec3 carNormal(vec3 p){
-  const vec2 e = vec2(0.0025, -0.0025);
+  const vec2 e = vec2(0.0045, -0.0045);
   return normalize(e.xyy * sdCar(p + e.xyy) + e.yyx * sdCar(p + e.yyx) + e.yxy * sdCar(p + e.yxy) + e.xxx * sdCar(p + e.xxx));
 }
 // Through the cabin: the far windows show what is beyond the car; the seats stand against it. Nothing inside is lit.
+vec3 trim(vec3 q){ return 0.6 * vec3(0.030, 0.028, 0.027) * (0.25 * skyAmb(vec3(0.0, 1.0, 0.0)) + uSunCol * 0.025); }   // cloth and trim, in whatever comes through the glass
 vec3 throughCabin(vec3 p, vec3 rd){
   float t = 0.02; vec3 q = p;
   float tin = t;
-  for (int i = 0; i < 48; i++) {
+  for (int i = 0; i < 56; i++) {
     q = p + rd * t;
     float dc = sdBody(q);
     if (dc > 0.0) break;
     float ds = sdCabin(q);
-    if (ds < 0.004 || i == 47) return vec3(0.0);
-    tin = t; t += max(min(-dc, ds) * 0.9, 0.014);
+    if (ds < 0.004 || i == 55) return trim(q);
+    tin = t; t += max(min(-dc, ds) * 0.9, 0.016);
   }
   for (int i = 0; i < 5; i++) { float tm = 0.5 * (tin + t); if (sdBody(p + rd * tm) > 0.0) t = tm; else tin = tm; }   // land on the far skin
   q = p + rd * t;
-  if (!glassAt(q, carNormal(q))) return vec3(0.0);
+  if (sdCabin(q) < 0.012 || !glassFar(q)) return trim(q);                  // the inside of a panel: the same dark trim, so no edge shows where the march gave up
   return 0.36 * envLite(q, rd);                                   // two panes of tinted glass, seen aslant
 }
 float box2(vec2 p, vec2 c, vec2 h, float r){ vec2 q = abs(p - c) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -408,17 +540,20 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
   float w = halfWidth(u, p.y);
   // which part
   float dBody = sdBody(p), dWheel = sdWheel(p), dMir = sdMirror(p);
-  vec3 alb = vec3(0.050, 0.052, 0.054);                        // silver: metal flake under lacquer, little of it diffuse
-  float flake = 0.56, alphaB = 0.40, coatF0 = 0.045, alphaC = 0.085;
+  vec3 alb = vec3(0.095, 0.096, 0.099);                        // steel grey: what the flakes scatter every way
+  float flake = 0.10, alphaB = 0.26, coatF0 = 0.05, alphaC = 0.085, catchK = 0.0;
   bool glass = false;
   if (dWheel < dBody && dWheel < dMir) {
     vec2 wc = vec2(p.x > 0.0 ? XF : XR, RW); vec2 q = p.xy - wc; float rr = length(q);
-    if (rr > RIM + 0.004) { alb = vec3(0.012); flake = 0.0; coatF0 = 0.010; alphaC = 0.6; }            // tyre
-    else {                                                     // a plain wheel: ten slim spokes, steel, dark between
-      float a = atan(q.y, q.x) / (2.0 * PI) * 10.0, sp = abs(fract(a + 0.25) - 0.5) * rr / RIM;
-      float spoke = smoothstep(0.17, 0.13, sp) * smoothstep(0.050, 0.062, rr);
-      float metal = max(max(spoke, smoothstep(RIM - 0.030, RIM - 0.020, rr)), smoothstep(0.058, 0.048, rr));
-      alb = mix(vec3(0.006), vec3(0.07, 0.074, 0.078), metal); flake = 0.22 * metal; alphaB = 0.35; coatF0 = 0.02 * metal; alphaC = 0.3;
+    float tz = az - ZW;
+    if (rr > RIM + 0.002) {                                    // tyre: black rubber, a ring of raised lettering on the wall
+      alb = vec3(0.011) * (1.0 + 0.5 * smoothstep(0.012, 0.006, abs(rr - (RIM + 0.055))) * step(0.45, vnoise(vec2(atan(q.y, q.x) * 26.0, 3.0))));
+      flake = 0.0; coatF0 = 0.012; alphaC = 0.45;
+    } else if (tz < 0.034 && rr < 0.152) { alb = vec3(0.05); flake = 0.35 * (0.8 + 0.4 * vnoise(vec2(rr * 400.0, 1.0))); alphaB = 0.25; coatF0 = 0.0; alphaC = 0.4; }   // the disc, turned steel
+    else if (tz < 0.02) { alb = vec3(0.006); flake = 0.0; coatF0 = 0.01; alphaC = 0.6; }                                // the barrel behind the spokes
+    else { alb = vec3(0.05, 0.052, 0.055); flake = 0.50; alphaB = 0.24; coatF0 = 0.04; alphaC = 0.06;                 // alloy, lacquered
+      if (rr < 0.022) { alb = vec3(0.01); flake = 0.0; }                                                               // the cap's badge
+      else if (rr < 0.058 && abs(length(vec2(abs(fract(atan(q.y, q.x) / (2.0 * PI) * 4.0) - 0.5) * 2.0 * PI / 4.0 * rr, rr - 0.041)) ) < 0.007) { alb = vec3(0.01); flake = 0.1; }   // four bolts
     }
   } else if (dMir < dBody) {
     if (n.x < -0.25) { alb = vec3(0.004); flake = 0.0; coatF0 = 0.6; alphaC = 0.02; }   // the mirror glass faces back
@@ -434,20 +569,24 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
     else if (side > 0.5 && dl < 0.02) { alb = vec3(0.010); flake = 0.0; alphaC = 0.12; }                    // its rubber and the B pillar: black
     else if (ue < 0.72 && n.y < 0.93 && yq < 0.80) {                                                                     // the face
       float t = clamp((az - 0.40) / 0.44, 0.0, 1.0);
-      float lampLo = 0.628 + 0.030 * t, lampHi = 0.742 + 0.058 * t;
-      bool inLamp = az > 0.385 && yq > lampLo && yq < lampHi && n.y < 0.93 && ue < 0.21 + 0.50 * smoothstep(0.60, 0.86, az) * smoothstep(lampLo, lampHi, yq + 0.03);
+      float lampLo = 0.612 + 0.050 * t - 0.03 * t * t, lampHi = 0.752 + 0.070 * t;
+      bool inLamp = az > 0.36 && yq > lampLo && yq < lampHi && n.y < 0.93 && ue < 0.21 + 0.62 * smoothstep(0.55, 0.86, az) * smoothstep(lampLo, lampHi, yq + 0.02);
       float plate = box2(vec2(p.z, yq), vec2(0.0, 0.49), vec2(0.26, 0.056), 0.008);
       if (inLamp) {                                             // head lamps, unlit: a clear lens over a bright bowl and one dark projector
-        float pr = length(vec2(az - 0.565, yq - 0.692));
-        float edge = min(min(yq - lampLo, lampHi - yq), az - 0.385);
-        alb = vec3(0.20) * (0.88 + 0.24 * step(0.5, fract(az * 42.0))); flake = 0.42; alphaB = 0.30; coatF0 = 0.09; alphaC = 0.035;
-        if (pr < 0.036) { alb = vec3(0.012); flake = 0.10 + 0.5 * smoothstep(0.024, 0.034, pr); alphaB = 0.12; }
-        if (edge < 0.007) { alb = vec3(0.012); flake = 0.0; }
-      } else if (ue < 0.3 && az < 0.375 && yq > 0.655 && yq < 0.698 && n.x > 0.2) {                         // the slot between them
-        alb = vec3(0.008) + 0.012 * step(0.5, fract(yq * 80.0)); flake = 0.0; alphaC = 0.3; coatF0 = 0.03;
-      } else if (ue < 0.3 && n.x > 0.3 && box2(vec2(az, yq), vec2(0.0, 0.325), vec2(0.50 + 0.25 * (0.385 - yq), 0.058), 0.03) < 0.0) {   // one lower intake
-        alb = vec3(0.007) + 0.010 * step(0.6, fract(yq * 36.0)); flake = 0.0; alphaC = 0.4; coatF0 = 0.02;
-      } else if (ue < 0.45 && box2(vec2(az, yq), vec2(0.70, 0.335), vec2(0.075, 0.035), 0.02) < 0.0) {       // fog lamp recesses
+        float pr = length(vec2(az - 0.565, yq - 0.697));
+        float edge = min(min(yq - lampLo, lampHi - yq), az - 0.36);
+        float rib = 0.75 + 0.5 * step(0.5, fract(az * 42.0));                                              // the bowl is fluted: it gathers what light there is
+        alb = vec3(0.06) * rib; flake = 0.30; alphaB = 0.30; coatF0 = 0.07; alphaC = 0.03; catchK = 0.36 * rib * smoothstep(0.0, 0.03, edge);
+        if (pr < 0.040) { alb = vec3(0.010); flake = 0.0; catchK = 0.9 * smoothstep(0.030, 0.036, pr) + 0.25 * smoothstep(0.016, 0.0, length(vec2(az - 0.573, yq - 0.702))); }   // one projector: a bright ring, a dark eye, a point of light in it
+        if (edge < 0.006) { alb = vec3(0.010); flake = 0.0; catchK = 0.0; }
+      } else if (ue < 0.3 && az < 0.352 && yq > 0.635 && yq < 0.722 && n.x > 0.2 && length(vec2(az, yq - 0.679)) < 0.052) {   // the badge: a bright ring on black
+        alb = vec3(0.008); flake = 0.0; alphaC = 0.05; coatF0 = 0.05; catchK = 0.7 * smoothstep(0.008, 0.004, abs(length(vec2(az, yq - 0.679)) - 0.040));
+      } else if (ue < 0.3 && az < 0.352 && yq > 0.635 && yq < 0.722 && n.x > 0.2) {                         // the grille between them
+        alb = vec3(0.008); flake = 0.0; alphaC = 0.04; coatF0 = 0.05;                                       // black gloss
+        catchK = 0.10 * step(0.55, fract(yq * 46.0)) + 0.55 * smoothstep(0.0040, 0.0018, abs(yq - 0.716));   // slats, and one bright strip along its top
+      } else if (ue < 0.3 && n.x > 0.3 && box2(vec2(az, yq), vec2(0.0, 0.335), vec2(0.50 + 0.45 * (0.40 - yq), 0.075), 0.03) < 0.0) {   // one lower intake
+        alb = vec3(0.007); flake = 0.0; alphaC = 0.2; coatF0 = 0.03; catchK = 0.07 * step(0.6, fract(yq * 36.0));
+      } else if (ue < 0.45 && box2(vec2(az, yq), vec2(0.735, 0.345), vec2(0.065, 0.040), 0.02) < 0.0) {       // fog lamp recesses
         alb = vec3(0.008); flake = 0.0; alphaC = 0.3; coatF0 = 0.03;
       } else if (ue < 0.2 && n.x > 0.3 && plate < 0.012) {                                                  // the plate: blank, in a dark surround
         if (plate < 0.0) { alb = vec3(0.46, 0.47, 0.46); flake = 0.0; alphaC = 0.5; coatF0 = 0.015; }
@@ -505,31 +644,55 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
   if (dot(Li, vec3(1.0)) > 1e-4 && dot(n, l) > 0.0) sh = shadow(p + n * 0.012, l, length(LAMP - p), 14.0);
   Li *= sh;
   vec3 Ls = uSunCol;
-  if (dot(Ls, vec3(1.0)) > 1e-4 && dot(n, uSunDir) > 0.0) Ls *= shadow(p + n * 0.012, uSunDir, 30.0, 48.0);
+  if (dot(Ls, vec3(1.0)) > 1e-4 && dot(n, uSunDir) > 0.0) Ls *= sunShade(p + n * 0.012, 30.0);
   if (uDebug == 5) return vec3(lum(Li) * ggx(n, v, l, alphaC, coatF0), sh, lum(Li) * 0.1);
   vec3 r = reflect(-v, n);
   if (uDebug == 6) return vec3(lum(Ls) / max(lum(uSunCol), 1e-6), ao, flake * lum(envRough(p, r)) * 4.0);
-  vec3 c = alb * (Li * max(dot(n, l), 0.0) / PI + Ls * max(dot(n, uSunDir), 0.0) / PI + skyAmb(n) * ao);
+  vec3 c = alb * (Li * uCarFlag * max(dot(n, l), 0.0) / PI + Ls * max(dot(n, uSunDir), 0.0) / PI + skyAmb(n) * ao);
   // flake: a broad metallic lobe under the lacquer
-  if (flake > 0.0) c += flake * (Li * ggx(n, v, l, alphaB, 0.6) + Ls * ggx(n, v, uSunDir, alphaB, 0.6) + 0.62 * envRough(p, r) * ao);
+  // the flakes that lie flat: a tight metallic lobe under the lacquer
+  if (flake > 0.0) c += flake * (Li * uCarFlag * ggx(n, v, l, alphaB, 0.6) + Ls * ggx(n, v, uSunDir, alphaB, 0.6) + 0.62 * envRough(p, r) * ao);
   // lacquer or glass: a mirror
   float F = schlick(nv, coatF0);
   vec3 env = lite ? sky(vec3(r.x, abs(r.y), r.z)) * (r.y > 0.0 ? 1.0 : 0.25) : (alphaC > 0.15 ? envRough(p, r) : envLite(p + n * 0.01, r));   // a dull surface mirrors no picture
   float aoS = clamp(ao + 0.35 * (ao + nv) * (ao + nv) - 0.35, 0.0, 1.0);
   if (glass && !lite) c += throughCabin(p - n * 0.01, -v);
-  // the lantern is half a metre long: its image in the lacquer is never a point
-  c = c * (1.0 - F) + F * env * mix(aoS, 1.0, 0.25) + Li * ggx(n, v, l, max(alphaC, 0.24), coatF0) + Ls * ggx(n, v, uSunDir, max(alphaC, 0.05), coatF0);
+  if (catchK > 0.0) c += catchK * ao * sky(normalize(vec3(v.x, 0.55, v.z)));           // bright metal behind glass: it finds the sky wherever the sky is
+  // the lantern's glass is half a metre long: the lacquer holds it as a short bright line wherever a panel turns to it
+  vec3 dl = LAMP - p; vec3 Lg = uLampCol * (uLampGlare * 4.0 * sh / max(dot(dl, dl), 1.0));
+  c = c * (1.0 - F) + F * env * mix(aoS, 1.0, 0.25) + Li * uCarFlag * ggx(n, v, l, max(alphaC, 0.24), coatF0) + Lg * ggx(n, v, l, max(alphaC, 0.06), max(coatF0, 0.03))
+    + Ls * ggx(n, v, uSunDir, clamp(alphaC * 0.55, 0.03, 0.2), coatF0);
   return c * uCarLamp;
 }
 vec3 shadePost(vec3 p){
   const vec2 e = vec2(0.002, -0.002);
   vec3 n = normalize(e.xyy * sdPost(p + e.xyy) + e.yyx * sdPost(p + e.yyx) + e.yxy * sdPost(p + e.yxy) + e.xxx * sdPost(p + e.xxx));
   vec3 l; vec3 Li = lampAt(p, l);
+  if (sdBowl(p) < 0.004) return uLampCol * uLampHead * (0.55 + 0.45 * max(-n.y, 0.0)) + 0.04 * skyAmb(n);   // the lit glass of the lantern
   vec3 alb = vec3(0.045, 0.047, 0.050);                         // galvanised steel gone grey
   if (p.y < 1.1 && p.y > 0.45 && abs(p.y - 0.75) > 0.24 && p.z > POST.z) alb *= 0.5;                // the seam of the door in the base
-  float ss = dot(uSunCol, vec3(1.0)) > 1e-4 ? shadow(p + n * 0.02, uSunDir, 30.0, 48.0) : 1.0;
+  Li *= 0.30 * smoothstep(0.2, 2.6, LAMP.y - p.y);                // the luminaire shades its own column: lit low down, dark under the arm
+  float ss = dot(uSunCol, vec3(1.0)) > 1e-4 ? sunShade(p + n * 0.02, 30.0) : 1.0;
   return alb * (Li * max(dot(n, l), 0.0) / PI + uSunCol * ss * max(dot(n, uSunDir), 0.0) / PI + skyAmb(n));
 }
+
+#ifdef HAS_PROP
+// A prop in the same light as everything else: lamp, sun (with every shadow), dome, a sheen. thin: how much sun
+// comes through it from behind (paper: 0.5; card, metal: 0).
+vec3 shadeProp(vec3 p, vec3 v){
+  const vec2 e = vec2(0.0005, -0.0005);
+  vec3 n = normalize(e.xyy * sdProp(p + e.xyy) + e.yyx * sdProp(p + e.yyx) + e.yxy * sdProp(p + e.yxy) + e.xxx * sdProp(p + e.xxx));
+  vec3 alb; float rough, F0, thin; propSurface(p, n, alb, rough, F0, thin);
+  vec3 l; vec3 Li = lampAt(p, l);
+  if (dot(Li, vec3(1.0)) > 1e-4) Li *= shadow(p + n * 0.003, l, length(LAMP - p), 14.0);
+  float nls = dot(n, uSunDir);
+  vec3 Ls = uSunCol;
+  if (dot(Ls, vec3(1.0)) > 1e-4) Ls *= sunShade(p + n * (nls > 0.0 ? 0.003 : -0.003), 30.0);
+  float ao = occl(p, n), F = schlick(max(dot(n, v), 0.0), F0);
+  vec3 c = alb * (Li * max(dot(n, l), 0.0) / PI + Ls * (max(nls, 0.0) + thin * max(-nls, 0.0)) / PI + skyAmb(n) * ao);
+  return c * (1.0 - F) + F * envRough(p, reflect(-v, n)) * ao + Li * ggx(n, v, l, max(rough, 0.05), F0) + Ls * step(0.0, nls) * ggx(n, v, uSunDir, max(rough, 0.05), F0);
+}
+#endif
 
 // the lamp's light scattered toward the eye by the haze between 0 and tmax along the ray
 vec3 lampHaze(vec3 ro, vec3 rd, float tmax, int steps, float xi){
@@ -555,6 +718,14 @@ vec3 lampHaze(vec3 ro, vec3 rd, float tmax, int steps, float xi){
   return sum;
 }
 
+// The lantern seen through damp air: a small halo round the glass, brightest at the glass and gone within a metre.
+// It is light scattered by the haze (it goes with uHaze), not a blur of the picture.
+vec3 lampGlow(vec3 ro, vec3 rd, float tmax){
+  if (uGlow <= 0.0 || uTop == 1) return vec3(0.0);
+  vec3 oc = LAMP_K + vec3(0.0, -0.03, -0.03) - ro; float tc = clamp(dot(oc, rd), 0.0, tmax), d = length(oc - rd * tc);
+  return uLampCol * (uGlow * uHaze * 0.0028 / (d * d + 0.0022)) * smoothstep(1.5, 0.0, d);
+}
+
 // ---------------------------------------------------------------- the ground under a camera ray
 vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
   vec3 alb; float alpha, water;
@@ -567,13 +738,23 @@ vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
   float sh = 1.0;
   if (dot(Li, vec3(1.0)) > 1e-4) sh = shadow(p + n * 0.01, l, length(LAMP - p), 10.0);
   float ss = 1.0;
-  if (dot(uSunCol, vec3(1.0)) > 1e-4) ss = shadow(p + n * 0.01, uSunDir, 40.0, 40.0);
+  if (dot(uSunCol, vec3(1.0)) > 1e-4) ss = sunShade(p + n * 0.01, 40.0);
   float ao = occl(p, n);
   vec3 c = alb * (Li * sh * max(dot(nb, l), 0.0) / PI + uSunCol * ss * max(dot(nb, uSunDir), 0.0) / PI + skyAmb(n) * ao);
   float F0 = 0.022;
   float gloss = m == 1 ? mix(0.6, 1.0, water) : 1.0;            // the stones of a wet road shade part of its sheen
   if (uTop == 1) return c;                                      // no glint of the lantern in a plan
   c += (Li * sh * ggx(nb, v, l, max(alpha, 0.03), F0) + uSunCol * ss * ggx(nb, v, uSunDir, max(alpha, 0.03), F0)) * gloss;
+  if (m == 1 && uLampGlare > 0.0) {                              // the lantern's glass lying in the wet road: a long streak toward the eye
+    vec3 dl = LAMP - p; float r2 = dot(dl, dl);
+    // Declared: the lobe is drawn out toward the eye (0.035 across, 0.30 along), as a road polished along its length holds a lamp.
+    vec3 ax = normalize(vec3(l.x, 0.0, l.z)), ay = vec3(-ax.z, 0.0, ax.x), h = normalize(v + l);
+    float grain = 0.75 + 0.5 * vnoise(p.xz * vec2(3.0, 3.0) + 5.0) + 0.25 * (vnoise(p.xz * 30.0) - 0.5);
+    vec2 sl = vec2(dot(h, ay) / 0.035, dot(h, ax) / 0.30) / max(h.y, 1e-3);
+    float D = 1.0 / (PI * 0.035 * 0.30 * pow(1.0 + dot(sl, sl), 2.0));
+    float Fs = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(v, h), 0.0, 1.0), 5.0);
+    c += uLampCol * (uLampGlare * sh / max(r2, 4.0)) * D * Fs * 0.25 / max(v.y, 0.03) * grain * mix(1.0, 0.25, water);
+  }
   if (m == 4) return c;
   // the mirror ray: a microfacet normal sampled from GGX at this roughness
   vec2 xi = rnd2(3);
@@ -589,10 +770,14 @@ vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
   vec3 rc;
   if (obj == 1) rc = shadeCar(q + r * tr, -r, true);
   else if (obj == 2) rc = shadePost(q + r * tr);
+#ifdef HAS_PROP
+  else if (obj == 3) rc = shadeProp(q + r * tr, -r);
+#endif
   else { rc = envLite(q, r); tr = 0.0; }
   if (tr > 0.0) rc += lampHaze(q, r, tr, uHazeSteps / 4, rnd2(5).x);
+  rc += lampGlow(q, r, obj == 0 ? 60.0 : tr);
   float rough = smoothstep(0.07, 0.16, am);                     // a film this rough shows no picture, only where the light is
-  if (rough > 0.0) { vec3 r0 = reflect(-v, nb); rc = mix(rc, envRough(p, normalize(vec3(r0.x, max(r0.y, 0.03), r0.z))) * (obj == 1 ? 0.5 : 1.0), rough); F = mix(F, schlick(dot(v, nb), F0) * 0.55, rough); }
+  if (rough > 0.0) { vec3 r0 = reflect(-v, nb); rc = mix(rc, envRough(p, normalize(vec3(r0.x, max(r0.y, 0.03), r0.z))) * (obj == 1 ? 0.5 : 1.0), rough); F = mix(F, schlick(dot(v, nb), F0) * mix(0.16, 0.55, uWet), rough); }
   float top = 0.7 * max(lum(uLampCol) / 300.0, 0.0) + 4.0 * lum(uSkyHor + uSkyGlow) + 0.4 * lum(uSunCol);     // no one sample of the mirror may outshine the pool
   rc *= min(1.0, top / max(lum(rc), 1e-6));
   return c * (1.0 - F) + F * rc;
@@ -606,12 +791,27 @@ vec3 radiance(vec3 ro, vec3 rd){
   if (uDebug == 4) return vec3(th / 40.0, tg / 40.0, float(obj) * 0.5);
   if (obj == 1) { t = to; c = fogged(shadeCar(ro + rd * t, -rd, false), ro, rd, t); }
   else if (obj == 2) { t = to; c = fogged(shadePost(ro + rd * t), ro, rd, t); }
+#ifdef HAS_PROP
+  else if (obj == 3) { t = to; c = fogged(shadeProp(ro + rd * t, -rd), ro, rd, t); }
+#endif
   else if (th < tg) { t = th; c = backdrop(ro, rd); }
   else if (m != 0) { t = tg; c = fogged(shadeGround(ro + rd * t, m, n, -rd, t), ro, rd, t); }
-  else { t = 400.0; c = backdrop(ro, rd); }
-  return c + lampHaze(ro, rd, t, uHazeSteps, rnd2(4).x);
+  else { t = 400.0; c = backdrop(ro, rd) + uSunCol * 60.0 * smoothstep(0.99985, 0.99995, dot(rd, uSunDir)); }   // the sun's own disc, for a lens that looks at it
+  return c + lampHaze(ro, rd, t, uHazeSteps, rnd2(4).x) + lampGlow(ro, rd, t);
 }
 
+${mainKind === 'sunvis' ? `
+// How much of the sun's disc the lens itself can see (for the flare): one value, drawn into a single pixel.
+void main(){
+  gPix = ivec2(0); float vis = 0.0;
+  vec3 s1 = normalize(cross(uSunDir, vec3(0.0, 1.0, 0.0))), s2 = cross(s1, uSunDir);
+  for (int i = 0; i < 24; i++) {
+    float a = 2.39996 * float(i), r = sqrt((float(i) + 0.5) / 24.0) * max(uSunSize, 0.006);
+    gSun = normalize(uSunDir + (s1 * cos(a) + s2 * sin(a)) * r);
+    vis += sunShade(uEye, 80.0) / 24.0;
+  }
+  o = vec4(vis);
+}` : `
 void main(){
   gPix = ivec2(gl_FragCoord.xy);
   vec2 uv = (vec2(gPix) + rnd2(0)) / uRes;
@@ -619,8 +819,11 @@ void main(){
   vec2 lx = rnd2(1); lx = sqrt(lx.x) * vec2(cos(2.0 * PI * lx.y), sin(2.0 * PI * lx.y)) * uAperture;
   vec3 ro = uEye + uRight * lx.x + uUp * lx.y;
   vec3 rd = normalize(uEye + d0 * uFocus - ro);
+  vec2 ss = rnd2(7); float sr = sqrt(ss.x) * uSunSize, sa = 2.0 * PI * ss.y;
+  vec3 s1 = normalize(cross(uSunDir, vec3(0.0, 1.0, 0.0))), s2 = cross(s1, uSunDir);
+  gSun = normalize(uSunDir + (s1 * cos(sa) + s2 * sin(sa)) * sr);
   vec3 c = radiance(ro, rd);
   if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);            // one bad sample would poison the bloom of the whole frame
   o = vec4(clamp(c, vec3(0.0), vec3(8.0)) * uInvSamples, uInvSamples);
-}
+}`}
 `;

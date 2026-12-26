@@ -37,7 +37,7 @@ const PROFILE_CTRL = [
   [3.80, 0.985], [3.985, 0.905], [4.085, 0.70], [4.10, 0.45], [4.05, 0.235], [3.86, 0.185],   // glass, tail, bumper, chin
 ];
 export const PROFILE = (() => {
-  const c = chaikin(PROFILE_CTRL, 3);
+  const c = chaikin(PROFILE_CTRL, 4);          // four cuts: sixteen facets to a corner, short enough that the lacquer's reflections do not step
   const u0 = Math.min(...c.map(p => p[0])), u1 = Math.max(...c.map(p => p[0])), y1 = Math.max(...c.map(p => p[1]));
   return c.map(([u, y]) => [(u - u0) / (u1 - u0) * CAR.L, y / y1 * CAR.H]);
 })();
@@ -59,7 +59,8 @@ export const STREET = {
 };
 export const LAMP = {
   x: -6.5, postZ: -1.6, postR: 0.07,                         // 4.45 m behind the car's tail: its pool reaches the car
-  headZ: -0.75, headY: 5.0,                                  // the luminaire, on an arm over the gutter
+  headZ: -0.75, headY: 4.2,                                  // the luminaire, on an arm over the gutter: a side-street column
+  planY: 5.0,                                                // the height the plan of the lot (S04) is drawn with: its pool is the bar chart's unit and does not change
 };
 
 // One kerb cell of the lot (S04), seen from straight above: 96 by 160.8 pixels at lot scale (ruling 1). The lamp's

@@ -30,6 +30,9 @@ export const ROOM = FRAME.H - LP;                   // dark water ahead of the p
 // facts about the car: they belong in truth/lights.mjs once the director has signed them.
 export const DECISION_GAIN = (2 * LIT[3] - COUNT[3][0]) / (LIT[3] - COUNT[3][0]);   // 2.128
 export const BLOOM_PEAK = 0.5;
+// The water is not pulled apart far upstream of a gate (director, round two): a light keeps its place across the
+// valley until it is within FUNNEL px of the face, then slides along the face to its opening, or to where it stops.
+export const FUNNEL = 84;
 export const HORIZON_Y = FRAME.H / 3;               // the low view: the water's vanishing line on the upper third
 export const FOCAL = 35, SENSOR = 24.89;
 export const H0 = FOCAL / SENSOR * FRAME.W;         // camera height at which a valley px is a design px (2700)
@@ -40,7 +43,7 @@ const F8 = 8 / FRAME.FPS, F20 = 20 / FRAME.FPS, TAU = 6.283185307179586;
 const clamp01 = x => Math.min(1, Math.max(0, x));
 // A pack with no ruled ends: where a light stands along the pack, from an even share u. The density rises from
 // nothing over the first fifth (the tail) and the last twelfth (the head), so both ends thin out into stragglers.
-const TAIL = 0.2, HEAD = 0.08, PLAT = 1 / (1 - (TAIL + HEAD) / 2);
+const TAIL = 0.2, HEAD = 0.10, PLAT = 1 / (1 - (TAIL + HEAD) / 2);
 const feather = u => u < PLAT * TAIL / 2 ? Math.sqrt(2 * u * TAIL / PLAT) : u > 1 - PLAT * HEAD / 2 ? 1 - Math.sqrt(2 * (1 - u) * HEAD / PLAT) : TAIL + (u - PLAT * TAIL / 2) / PLAT;
 const PHI = 0.6180339887498949;
 const sstep = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -118,7 +121,7 @@ export function makeRiver(events) {
     for (let c = 0; c < n; c += m) {
       const run = Array.from(byRank.subarray(c, Math.min(n, c + m))), len = run.length;
       const off = seeded(run[0], 3);                // each run starts its levels somewhere else, so rows do not line up
-      run.slice().sort((a, b) => seeded(a, 2) - seeded(b, 2)).forEach((i, j) => { ys[s][i] = (14 + (LP - 20) * feather(frac((j + off + 0.15 + 0.7 * seeded(i, 1)) / len))) * (1 - 0.085 * front(levelX(i, s), s)); });
+      run.slice().sort((a, b) => seeded(a, 2) - seeded(b, 2)).forEach((i, j) => { ys[s][i] = (14 + (LP - 20) * feather(frac((j + off + 0.15 + 0.7 * seeded(i, 1)) / len))) * (1 - 0.10 * front(levelX(i, s), s) - 0.04 * front(3.7 * levelX(i, s) + 500, s)); });
     }
   }
   const strikeT = i => ev.strike.t0 + LAMPS[lamp[i]].strike * (F20 - F8);   // every lamp is out inside the 20 frames
@@ -210,7 +213,7 @@ export function makeRiver(events) {
       t, packTop: P, packLen: mix(FRAME.H, LP, runY(t)), level: e, edges, blueEdge: edges[1],
       lit, light, counter: counter(t), count: count(t),
       exposure: Math.pow(EXPOSURE.gain, w),         // the one exposure change, even in stops
-      resolve: resolve(t), running: t >= r.t0,
+      resolve: resolve(t), running: t >= r.t0, runU: runY(t),
       haze: mix(HAZE[s0], HAZE[s0 + 1], stage - s0) * sstep(r.t0, r.t1, t),
       stonesLaid: STONES.groups * span(t, ev.stones.t0, ev.stones.t1 - ev.stones.t0),
       gates: [2, 3].map(g => ({ g, y: GATE_Y[g], deep: GATE_DEEP[g], x0: GATES[g - 1].x0, px: GATES[g - 1].px, figures: GATES[g - 1].figures })),
@@ -262,8 +265,8 @@ export function makeRiver(events) {
             X += a * dX; Y += a * dY;
           }
           for (let q = 2; q <= 3; q++) {            // the funnel: late and ragged upstream of the face; below it the strand opens out again in three seconds
-            if (g >= q) { const d = GATE_Y[q] - Y; X = d > 0 ? mix(X, gx[q][i], 1 - sstep(6, Math.min(260, Math.max(fun[i], 1.6 * Math.abs(gx[q][i] - X) + 0.3 * fun[i])), d))   /* the farther it must go across, the sooner it turns: the water converges on an opening in a V, never faster across than down */ : mix(gx[q][i], X, Math.max(sstep(0.1, 3.4, t - passT[q][i]), e[q])); }
-            else if (g === q - 1) X = mix(X, gx[q][i], 1 - sstep(4, Math.min(260, Math.max(40 + fun[i], 1.6 * Math.abs(gx[q][i] - X) + 0.3 * fun[i])), stopY[i] - Y));   // one that will stop drifts toward the face it will lie against by the same law as one that will pass
+            if (g >= q) { const d = GATE_Y[q] - Y; X = d > 0 ? mix(X, gx[q][i], 1 - sstep(3, FUNNEL * (0.55 + 0.45 * fun[i] / 120), d))   /* the farther it must go across, the sooner it turns: the water converges on an opening in a V, never faster across than down */ : mix(gx[q][i], X, Math.max(sstep(0.1, 3.4, t - passT[q][i]), e[q])); }
+            else if (g === q - 1) X = mix(X, gx[q][i], 1 - sstep(2, FUNNEL * (0.45 + 0.4 * fun[i] / 120), stopY[i] - Y));   // one that will stop drifts toward the face it will lie against by the same law as one that will pass
           }
         }
         if (k === 0 && g >= 1 && pulse > 0 && l.lit === 1) level *= 1 + pulse;

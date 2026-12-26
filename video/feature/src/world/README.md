@@ -1,0 +1,203 @@
+# The kerb world
+
+One car, one kerb, one street lamp, a hedge, a wet or dry road, a sky. Every shot at the kerb (S01, S02, S03's
+rewind, the lot of S04, the tiles of S10, S11) draws this one world, so the car is the same car in every one of
+them. The owner is the kerb lead. Shot teams import it read-only; if you need something changed here, say so.
+
+```text
+src/world/world.js    createWorld: draw, flare, cameras, focus, rigs, the lot bake      (the API: read this file's comments)
+src/world/rigs.js     the lighting setups: DUSK, NIGHT, LOW_SUN, NEUTRAL, and the two table rigs
+src/world/bonnet.js   the bonnet set: where the paint is, where the camera stands, a worked prop
+src/world/dims.js     every length, in metres
+src/world/glsl.js     the shader: car, street, light
+src/scenes/kerb.js    the worked example of everything below; shotK.js is Shot K; kerbCell.js is the lot
+```
+
+Look at anything with `kerb.js` before writing a shot:
+
+```bash
+node tools/still.cjs --scene kerb --t 0 --opts '{"rig":"LOW_SUN","view":"threeQuarter","flare":1,"quality":"preview"}'
+node tools/still.cjs --scene kerb --t 0 --opts '{"rig":"LOW_SUN_TABLE","view":"bonnetTable","prop":true,"flare":1}'
+```
+
+## 1. Axes and the car
+
+Metres. The car stands at the origin with its nose toward **+x**; **y** is up; the road and (usually) the camera
+are on **+z**; the kerb face is at z = -1.15 and the pavement, the lamp post and the hedge are beyond it.
+The car does not move and cannot be placed: the street is built round it. To "place the car" in a frame, place the
+camera. The car is 4.09 long, 1.77 wide, 1.43 high; wheels are 0.62 across with centres at x = +1.24 and -1.30,
+z = ±0.735. The bonnet runs from the cowl (x 1.0) to the nose (x 1.9), about 0.81 to 0.92 high. The lantern is at
+(-6.5, 4.2, -0.75). `world.CAR` and `dims.js` have the rest.
+
+Compass used by the rigs and by `world.dirFrom(azimuth, elevation)`: azimuth in degrees from the nose (+x) round
+toward the road (+z). 0 is dead ahead of the car, 90 is square to the road-side flank, 180 is behind the tail.
+
+## 2. A shot, in full
+
+```js
+import { createWorld } from '../world/world.js';
+export const id = 's02a'; export const duration = 6.5;
+let world;
+export async function init(ctx) { world = await createWorld(ctx); }
+export function draw(ctx, t, opts) {
+  const u = ctx.ease.glide(ctx.ease.span(t, 0, 6.5));
+  const cam = world.camera({ eye: [12.5 - 1.5 * u, 0.9, 10.3 + 1.2 * u], target: [0.2, 0.7, 0], focal: 85, fstop: 2.8, focusAt: [1.3, 0.7, 0.8] });
+  world.draw(ctx, { cam, rig: world.rigs.LOW_SUN, t, quality: 'standard', seed: Math.round(t * 24) });
+  world.flare(ctx, { cam, rig: world.rigs.LOW_SUN, t });
+}
+```
+
+`world.draw` adds scene-linear light into the current target. It does not grade, bloom or grain: exposure, bloom
+and halation are the shot's `opts.look` in the timeline (ENGINE.md section 6).
+
+## 3. Rigs
+
+A rig is light only: `world.rigs.DUSK | NIGHT | LOW_SUN | NEUTRAL | LOW_SUN_TABLE | NEUTRAL_TABLE`.
+`world.mixRig(a, b, u)` goes from one to another in linear light (S01's drift from dusk to low sun, S11's close).
+A rig is a plain object: `{ ...world.rigs.LOW_SUN, dappleShift: 3 }` is a rig.
+
+| Rig | What it is |
+|---|---|
+| `DUSK` | Shot K. One neutral lantern, its beam, its halo and its long image in the wet road; a trace of dusk behind the camera. The lantern's skirt is flagged off the paint (`carFlag`), so the car keeps a thin line of the lantern along its roof and no lit roof (ruling 13). |
+| `NIGHT` | S11: the sky closed, the beam drawn in, the car out of all light (`carLamp: 0`, a declared cheat). |
+| `LOW_SUN` | The first telling (ruling 14). The sun 9 degrees up at azimuth 140: over the road and behind the car's tail. From a three-quarter front view on the road side it is 65 degrees off the lens: the flank is raked, the sun lies along its shoulder as a hot band, the face is in open shade, shadows go long toward the kerb and the hedge. Peach-rose key from the token; a neutral dome that is brighter toward the sun; warm bounce from the road; a soft line of gardens across the road that the lacquer mirrors; trees beyond the field. The sun comes through unseen trees (`dapple`): long soft shadows lie across the road and move a little. Dry road with a few puddles. |
+| `NEUTRAL` | The same sun without its colour or its trees' shadows: the regraded reuses (S05, S07, S08) and the keys of S10. |
+| `LOW_SUN_TABLE`, `NEUTRAL_TABLE` | The bonnet set only (section 8). The sun cheated round to azimuth 100 and up to 13 degrees so that it rakes the bonnet. Do not cut a wide shot of the car in these. |
+
+Fields you may want to change: `sunDir` (use `world.dirFrom(az, el)`, and set `glowDir` to its horizontal part),
+`sunCol`, `sunSize` (radians; shadow softness, 0.02), `dapple` (0 to 1) and `dappleShift` (metres along the road:
+slides the tree shadows, to put a pool of sun where you need it), `bounce`, `wet`, `fog`, `near` and `skyline`
+(the unseen far side of the road, as the paint mirrors it), `trees`, `aureole`.
+
+Exposure. LOW_SUN is set so that the sunlit car sits right at exposure 0. A low sun puts little on level ground:
+a frame that is all pavement or road wants `look.exposure` about +1; a frame that looks toward the sun (the
+bonnet's `edge` view, anything with the sun's image in the lacquer) wants -0.5 to -1. Bloom up to 0.25 and a
+little halation are allowed in LOW_SUN (rulings 14, 16) and make the hot edges glow; set them in the timeline.
+
+## 4. Camera, focus, depth of field
+
+```js
+const cam = world.camera({ eye, target, focal, fstop, focusAt });   // focal: 18, 25, 35, 50, 85, 100 or 135 only
+world.cameras.shotK()         // Shot K, exactly
+world.cameras.threeQuarter()  // and lowCorner(), flank(), wheel(): the four views LOW_SUN was lit for (world.js VIEWS)
+world.cameras.bonnetTable()   // and bonnetWide(), bonnetEdge(): the bonnet set
+```
+
+`cam` is the engine's camera (so `cam.project(p)` gives design pixels) plus `focus` (metres along the axis),
+`aperture`, `fstop`, `focal`. Depth of field is real: every pass draws the frame through another point of the
+lens, so blur discs are round, occlude properly and grow with distance. The helpers:
+
+| Call | Gives |
+|---|---|
+| `world.focus(cam, at, fstop)` | The same camera focused on a point or at a distance in metres (a new object). A focus pull is `world.focus(cam, ctx.math.v3.mix(a, b, ctx.ease.glide(u)))`. |
+| `world.coc(cam, at)` | The diameter in design pixels of the blur disc of a point (or a distance). Use it to check a pull before rendering, and to soften a 2D element by the same amount. |
+| `world.sharp(cam, px = 2)` | `[near, far]` in metres between which the blur disc is under `px` pixels. |
+
+Rule of thumb, 85 mm at f/2.8 focused at 2 m: sharp (2 px) from 1.97 to 2.03 m; a thing 1 m behind is a 45 px
+disc. The blur needs samples: at `standard` (8 passes) a disc over about 12 px shows its eight samples as noise;
+use `close` (24) for shallow-focus close-ups.
+
+## 5. Quality and what it costs
+
+`quality` is a tier's name or an object `{ samples, steps, shadow, haze, refl, scale }`.
+
+| Tier | Passes | For | Seconds a frame, 1920 by 804 |
+|---|---|---|---|
+| `hero` | 40 | Shot K only | 28 |
+| `close` | 24 | shallow-focus close-ups | 16 |
+| `standard` | 8 | every other kerb shot | 5.6 |
+| `preview` | 8 at half size | judging light and framing | 1.9 |
+| `draft` | 2 at half size | blocking | 0.5 |
+
+Measured on the three-quarter view in LOW_SUN with the machine shared (load average 10 on 6 cores); Shot K at `hero` measured 15 to 25 s. Expect about half on an idle machine. Add 40 to 70 s once per render for the shader to compile. Cost goes with how much of the frame the car fills: a bonnet close-up at `close` is 15 to 22 s. A six-second shot at `standard` is about 14 minutes; at `close`, about 40.
+
+**Seed.** Sample patterns are fixed per pixel for a given `seed`. With the default seed 0 the noise does not move,
+which is right for a locked frame (Shot K) and wrong for a moving one, where it reads as dirt on the glass. Moving
+shots pass `seed: Math.round(t * 24)` so that what is left of the noise behaves like grain.
+
+## 6. A prop in the same light
+
+A prop is a few lines of GLSL compiled into the world, so that it is lit by the same sun, lamp and dome, takes
+the car's shadow and the figures' shadows, throws its own on the paint and the road, is seen in the lacquer and
+in the wet road, and is in or out of focus like everything else.
+
+```js
+const prop = {
+  uniforms: 'uniform vec3 uO, uX, uY, uZ;',                       // your own uniforms
+  sdf: `float sdProp(vec3 p){ ... }`,                               // metres, world axes, negative inside; keep it a true distance
+  surface: `void propSurface(vec3 p, vec3 n, out vec3 alb, out float rough, out float F0, out float thin){ ... }`,
+  box: { c: [1.42, 0.90, 0.05], h: [0.3, 0.08, 0.3] },             // world-space bounds: centre and half-size. Rays outside it pay nothing.
+};
+world = await createWorld(ctx, { prop });
+world.draw(ctx, { cam, rig, t, prop: { uO: f.o, uX: f.ux, uY: f.uy, uZ: f.uz, box: { c, h } } });   // per frame: uniform values, and the box if it moved
+```
+
+`alb` is scene-linear albedo (`ctx.colour.hexLin('#e9e2d0')` for a token); `rough` 0.05 to 1; `F0` 0.04 for paper
+and card, 0.6 for metal; `thin` is how much sun comes through from behind (paper 0.4 to 0.6, anything else 0):
+that is the tag "lit from behind". The shader's noise (`fbm`, `vnoise`, `hash21`) is in scope for fibres and print.
+One prop per world: several objects are one `sdProp` (a `min` of them) and one `propSurface` that tells them apart
+by position. A second world with another prop is a second `createWorld` (and a second compile, 10 to 40 s).
+`bonnet.js` holds a complete example (`demoProp`: a board folder with a card on it); `kerb.js` drives it.
+
+A flat, sharp-edged prop under 2 mm thick aliases at `standard`: give sheets 0.3 mm of rounding, as the example does.
+
+## 7. The shadow of someone who is never seen
+
+```js
+world.draw(ctx, { cam, rig, t, figures: [
+  { at: [2.5, -2.0], facing: 0 },                                   // you: standing on the pavement
+  { at: [3.0 - 2.0 * u, -0.2], facing: -30, arm: 0.6, armTo: 60 },  // the seller: walking in, an arm coming up
+] });
+```
+
+Up to two figures. `at: [x, z]` is where the feet are; `facing` in degrees on the compass of section 1; `height`
+in metres (1.75); `arm` 0 (hanging) to 1 (level), `armTo` degrees round from the figure's right side toward its
+front; `lean`; `stride` (metres between the feet). A figure is never drawn and never reflected: it only shades
+the sun and the lamp, on the ground, the kerb, the hedge, the car and any prop, with the same soft edge as every
+other shadow. Pass the same `figures` to `world.flare` so that a figure standing in the sun dims the flare.
+
+Where shadows fall in LOW_SUN: away from azimuth 140, so toward the car's nose and the kerb, 6.3 times as long as
+the thing is high. The pavement beside the car is in the car's own shadow; the sunlit pavement is ahead of the
+nose (x > 2.5). On the bonnet (table rigs) a figure at the road-side wing, about `[1.2, 1.7]`, shades the bonnet
+from the right of the `table` view.
+
+## 8. The bonnet set
+
+`world.bonnet` (bonnet.js): the bonnet as a table top.
+
+| | |
+|---|---|
+| `bonnet.at(x, z)` | `{ p, n }`: the point of the paint under (x, z) and its normal. |
+| `bonnet.frame(x, z, yaw)` | `{ o, ux, uy, uz }`: a frame lying on the paint, `uy` the normal, `ux` turned `yaw` degrees from the nose toward the road. Give it to your prop as uniforms and work in its coordinates. |
+| `bonnet.area` | The usable table: x 1.05 to 1.80, z -0.60 to 0.60. The bonnet is crowned (2 cm lower at the sides) and falls 10 degrees to the nose. |
+| `world.cameras.bonnetTable()` | 35 mm, the buyer's look down from the pavement by the kerb-side wing. The sun is ahead and to the right: shadows come long toward the lower left, paper is rimmed, the far (road-side) edge of the bonnet takes the sun. |
+| `world.cameras.bonnetWide()` | 25 mm, the whole table from over the kerb-side wing. |
+| `world.cameras.bonnetEdge()` | 50 mm from the nose, low over the paint, into the sun: the sun lies in the lacquer and flares on the bonnet's edge (S02 items 1 and 5). Light this one with `LOW_SUN` or `NEUTRAL`, not the table rigs: it was placed for the real sun. Expose -0.7. |
+
+Light `table` and `wide` with `LOW_SUN_TABLE` (first telling) or `NEUTRAL_TABLE` (the counted reuses): the bonnet lies
+almost edge-on to the real sun, so for these two views the sun is cheated round and up until it rakes the paint.
+
+## 9. Lens flare
+
+`world.flare(ctx, { cam, rig, t, amount, figures, prop })`, after `world.draw`. LOW_SUN only (ruling 14). It works
+out where the sun is in or beside the frame and how much of its disc the lens can see past the car, the unseen
+trees and any figure, then adds a veil on the sun's side when the sun is just out of frame, and a core, an
+eighteen-point star and four faint ghosts when it is in. Nothing is blurred. When the sun is more than about 75
+degrees off the lens it draws nothing.
+
+## 10. The lot (S04) and Shot K
+
+`world.bakeCell(ctx)` and `world.drawCell(...)` are unchanged in use (see `kerbCell.js`). The plan keeps the
+lantern at 5 m and unflagged paint, so the pool is the size it was. Shot K is `src/scenes/shotK.js`: 120 frames at
+`hero`, no opts, so its four uses hash equal. Its camera is `world.cameras.shotK()`; a live continuation (S01,
+S04, S11) starts from that camera and `rigs.DUSK` at `t = 5` with `seed: 0`, at `hero` for the first frame if the
+join must be invisible (a `standard` frame differs from the `hero` frame only in noise).
+
+## 11. Known limits
+
+- The car's face, plate (blank) and tail are painted on, not modelled: fine at three-quarter distance, thin in a
+  close-up of the nose. The wheels, arches, mirrors, glass, seats and wheel are geometry.
+- Reflections in the paint show the street, the sky, the unseen far side of the road and a prop. They do not show
+  the car itself (a mirror does not show the door) or a figure.
+- Glass: the cabin is seen through it (seats, wheel, the far windows), tinted; it is not refracted.
+- Haze glows only round the lantern. LOW_SUN has distance haze but no shafts of light.

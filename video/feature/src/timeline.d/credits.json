@@ -1,0 +1,13 @@
+{
+  "_": "The title designer's shots, in the format of src/timeline.json, for the editor to merge. Times are those of src/events.json after the edit lock (each scene reads its own from there through src/type/type.js; offset is always 0 because every scene's local time 0 is its start). endcard runs to the rewind at 107.0; from 107.0 to 115.0 the picture is the first telling reversed (the kerb team's), and its type hook calls endcard.typeAt(ctx, g, filmTime, { on: 'light' | 'dark' }) for the dimmed credit and the counter. holmes starts on S11's first frame (black, then the sentence at 508.375). The page footage is graded to land on its own code values, so those shots turn the look's vignette, bloom and halation off; lastcard follows them so that the delta falls to the card's ground without a visible cut.",
+  "fps": 24,
+  "shots": [
+    { "id": "S02-endcard", "scene": "endcard", "start": 85.5, "end": 107.0 },
+    { "id": "S11-holmes", "scene": "holmes", "start": 502.5, "end": 538.5 },
+    { "id": "S12-credits", "scene": "credits", "start": 557.5, "end": 566.0 },
+    { "id": "S12-figure", "scene": "cr_figure", "start": 566.0, "end": 573.5 },
+    { "id": "S12-page", "scene": "cr_page", "start": 573.5, "end": 583.5, "opts": { "look": { "vignette": 0, "bloom": 0, "halation": 0 } } },
+    { "id": "S12-cases", "scene": "cr_cases", "start": 583.5, "end": 601.0, "opts": { "look": { "vignette": 0, "bloom": 0, "halation": 0 } } },
+    { "id": "S12-lastcard", "scene": "lastcard", "start": 601.0, "end": 605.0, "opts": { "look": { "vignette": 0 } } }
+  ]
+}

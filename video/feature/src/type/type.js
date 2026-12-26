@@ -5,9 +5,10 @@
 //     import * as Type from '../type/type.js';
 //     export function type(ctx, g, t, opts) { const T = START + t;        // T is FILM time in seconds
 //       Type.counter(ctx, g, T, { lit: litOnThisFrame });  Type.groupLabels(ctx, g, T);  ... }
-// Every component takes (ctx, g, T, o). It draws nothing outside its own time. Times default to the script's
-// (CUE, below, film seconds); the editor moves them there, or a scene passes other values in `o`. Positions
-// default to the grid below; a scene that knows where its picture is passes x and y in `o`.
+// Every component takes (ctx, g, T, o) and draws nothing outside its own time. Its strings and its times are read
+// from src/events.json (CUE, below, film seconds), so when the edit moves the type moves; a scene never passes a
+// time. Positions default to the grid below; a scene that knows where its picture is passes x and y in `o`.
+// One function per text event: src/type/README.md is the list.
 //
 // Rules kept here so that no scene has to remember them:
 //   - Three faces, three jobs. Bodoni Moda italic is judgement, Hanken Grotesk statement, Spline Sans Mono measurement.
@@ -25,6 +26,7 @@
 //   - "Exposed with the frame" (script rule 4): see exposed(). It never falls under 4.5 to 1 as measured on the river.
 //   - A component multiplies g.globalAlpha (the engine sets it for dissolves and fades); it never overwrites it.
 import { HYP, PRIOR_PCT, CLUES, BAR_PCT, STAGE, SURVIVAL, WALK_AWAY_PCT, CARS, WORLDS } from '../../truth/facts.mjs';
+import EV from '../events.json' with { type: 'json' };      // the film's one clock and its strings
 
 /* ------------------------------------------------------------------ tokens (src/tokens.json is the authority) */
 export const C = {
@@ -59,51 +61,67 @@ export const GRID = {
 };
 const Y = y1080 => y1080 * 804 / 1080;                // the director's ruling 1: keep x, scale y
 
-/* ------------------------------------------------------------------ cues: film seconds, from the locked script */
-// Two cues depart from src/events.json on purpose (src/type/check.mjs lists them): the credits leave on the cut at
-// 566.0, not by 565.5, and the attributions arrive at 599.75, under the delta, not with the address at 601.0.
-export const CUE = {
-  endCard:   { in: 85.5, out: 107.0, outDur: 0.5 },                         // gone in the first half second of the rewind
-  credit:    { rise: 88.5, halt: 90.0, dim: 107.0, cut: 115.0, speed: Y(120), yHalt: Y(900),          // 89.33 px/s; 670
-               again: 559.5, yEnd: Math.round(Y(500)), second: 562.833, ySecond: Math.round(Y(560)), out: 566.0 },
-  counter: [                                                                // the holds; between them the scene supplies lit
-    { t0: 92.5,  t1: 115.0, lit: 1, of: 1, stage: 0, fadeIn: true },
-    { t0: 128.5, t1: 175.5, lit: CARS, of: CARS, stage: 0, fadeIn: true, hidden: [[130.5, 142.0, 'fade'], [160, 163.5]] },   // out while the four names stand
-    { t0: 175.5, t1: 176.333, lit: null, of: CARS, stage: 0, to: 1 },       // the strike: lamps lit on this frame
-    { t0: 176.333, t1: 211.5, lit: Math.round(SURVIVAL[1] * CARS), of: CARS, stage: 1 },
-    { t0: 211.5, t1: 212.25, run: true, stage: 1 },                         // 37 OF 100 to 3,725 OF 10,000 in 18 frames
-    { t0: 212.25, t1: 254.5, lit: Math.round(SURVIVAL[1] * WORLDS), of: WORLDS, stage: 1, hidden: [[230, 236]] },
-    { t0: 254.5, t1: 260.0, lit: null, of: WORLDS, stage: 1, to: 2 },       // the paper gate
-    { t0: 260.0, t1: 332.5, lit: Math.round(SURVIVAL[2] * WORLDS), of: WORLDS, stage: 2, hidden: [[300, 317]] },
-    { t0: 332.5, t1: 335.5, lit: null, of: WORLDS, stage: 2, to: 3 },       // the door
-    { t0: 335.5, t1: 375.0, lit: Math.round(SURVIVAL[3] * WORLDS), of: WORLDS, stage: 3, fadeOut: true },
-  ],
-  groups:    { in: [130.5, 132.5, 134.5, 136.5], namesOut: 142.0, countsOut: 150.0 },
-  stonesTag: { in: 146.5, out: 150.0 },
-  rule:      { in: [152.8, 155.8], out: 160.0 },                            // clears on the cut
-  listed:    { in: 160.5, out: 163.5 },                                     // cut out with the picture
-  plate:     { in: 165.0, out: 172.5 },
-  openings:  { in: 245.0, out: 254.0 },
-  readout:   { in: 275.0, stop: 286.0, out: 296.0 },
-  oneHalf:   { in: 394.5, out: 407.5 },
-  verdict:   { in: 427.0, out: 434.0 },
-  holmes:    { in: [508.4, 511.8, 514.1, 516.4], attribution: 518.5, strike: [521.5, 525.0, 528.0],
-               title: 532.0, titleCut: 533.25, titleSet: 534.5, out: 538.5 },
-  assumption:{ in: 566.0, out: 573.5 },
-  pageTag:   { in: 573.5, out: 583.5 },
-  cases:     { in: 583.5, each: 1.25 },
-  attributions: { in: 599.75, end: 605.0 },                                 // five seconds: all the film has left
-  lastCard:  { in: 601.0, fade: 604.5, end: 605.0 },
-};
-export const CASES = ['Bank text scam', 'DNA match', 'Screening test', 'K2-18b life', 'Amelia Earhart', 'Rookie quarterback',
-  'Silent recruiter', 'Layoffs', 'Quiet friend', 'Government shutdown', 'Walnut headline', 'AI essay', 'El Ni\u00f1o'];
-export const CREDITS = ['CONCEIVED AND DIRECTED BY MICHAEL L. THOMPSON', 'DESIGNED, ANIMATED, SCORED AND VOICED BY CLAUDE'];
-const CREDIT2_LINES = ['DESIGNED, ANIMATED, SCORED', 'AND VOICED BY CLAUDE'];
-if (CREDIT2_LINES.join(' ') !== CREDITS[1]) throw new Error('type.js: the second credit and its two lines differ');
-export const ADDRESS = 'github.com/apollostream/what-remains';
-// The wording src/music/ATTRIBUTION.md says the film owes, one clause a line; only the Salamander clause is compelled
-// by a licence, and its address has a line of its own, in lower case as an address is. The last line names the
-// synthetic voice (titles' ninth non-negotiable); its wording is the title designer's and wants the voice director's eye.
+/* ------------------------------------------------------------------ cues: film seconds, from src/events.json */
+// Nothing here is typed: every time and every string is read from src/events.json, which after the edit lock
+// follows the recorded voice. Change the film's clock there (truth/events.build.mjs) and the type follows.
+// Times are put on whole frames. What the kit adds of its own is said beside it.
+const fr = t => Math.round(t * FPS) / FPS;
+const onFrames = e => ({ ...e, ...(e.f0 !== undefined && { t0: e.f0 / FPS }), ...(e.f1 !== undefined && { t1: e.f1 / FPS }), ...(e.f !== undefined && { t: e.f / FPS }) });   // events.json's own frame numbers
+const TX = Object.fromEntries(EV.text.map(e => [e.id, onFrames(e)])), PIC = Object.fromEntries(EV.picture.map(e => [e.id, onFrames(e)])), SHOTS = EV.shots.map(onFrames);
+const tx = id => { const e = TX[id]; if (!e) throw new Error(`type.js: src/events.json has no text event ${id}`); return e; };
+const pic = id => { const e = PIC[id]; if (!e) throw new Error(`type.js: src/events.json has no picture event ${id}`); return e; };
+const shotAt = id => { const e = SHOTS.find(s => s.id === id); if (!e) throw new Error(`type.js: src/events.json has no shot ${id}`); return e; };
+// the counter is never laid over an object or Shot K (rule 9): hidden for every such shot inside a hold
+const covered = (t0, t1) => SHOTS.filter(s => /^object|^shotK/.test(s.kind) && s.t0 < t1 && s.t1 > t0).map(s => [fr(s.t0), fr(s.t1)]);
+const CASE_IDS = Array.from({ length: 13 }, (_, i) => `T${26 + i}a`);
+export const CUE = (() => {
+  const [T04, T05, T11, T12, T14, T16] = ['T04', 'T05', 'T11', 'T12', 'T14', 'T16'].map(tx), run = pic('counter-runs');
+  const hold = (e, t0, t1, lit, of, stage, more = {}) => ({ t0: fr(t0), t1: fr(t1), lit, of, stage, id: e.id, ...more });
+  return {
+    endCard:   { in: fr(tx('T02').t0), out: fr(pic('rewind').t0), outDur: fr(tx('T02').t1) - fr(pic('rewind').t0) },      // gone in the first half second of the rewind
+    credit:    { rise: fr(tx('T03').t0), halt: fr(pic('the-stop').t0), dim: fr(pic('rewind').t0), cut: fr(tx('T03').t1), speed: Y(120), yHalt: Y(pic('the-stop').y_1080),   // 89.33 px/s; 670
+                 again: fr(tx('T22').t0), yEnd: Math.round(Y(500)), second: fr(tx('T23').t0), ySecond: Math.round(Y(500)) + 48,       // 372, and one line of 48 under it
+                 out: fr(shotAt('S12.3').t0) },                                                                            // both hold to the cut to the figure (dailies: the half second goes to the second credit)
+    counter: [                                                                // the holds; between them the scene supplies lit
+      hold(T04, T04.t0, T04.t1, 1, 1, 0, { fadeIn: true }),
+      hold(T05, T05.t0, T05.t1, CARS, CARS, 0, { fadeIn: true, hidden: [[fr(tx('T06a').t0), fr(tx('T06e').t1), 'fade'], ...covered(T05.t0, T05.t1)] }),   // out while the four names stand
+      hold(T11, T05.t1, T11.t0, null, CARS, 0, { to: 1 }),                    // the strike: lamps lit on this frame
+      hold(T11, T11.t0, run.t0, Math.round(SURVIVAL[1] * CARS), CARS, 1),
+      { t0: fr(run.t0), t1: fr(run.t1), run: true, stage: 1 },                // 37 OF 100 to 3,725 OF 10,000 in 18 frames
+      hold(T12, run.t1, T12.t1, Math.round(SURVIVAL[1] * WORLDS), WORLDS, 1, { hidden: covered(run.t1, T12.t1) }),
+      hold(T14, T12.t1, T14.t0, null, WORLDS, 1, { to: 2 }),                  // the paper gate
+      hold(T14, T14.t0, T14.t1, Math.round(SURVIVAL[2] * WORLDS), WORLDS, 2, { hidden: covered(T14.t0, T14.t1) }),
+      hold(T16, T14.t1, T16.t0, null, WORLDS, 2, { to: 3 }),                  // the door
+      hold(T16, T16.t0, T16.t1, Math.round(SURVIVAL[3] * WORLDS), WORLDS, 3, { fadeOut: true }),
+    ],
+    groups:    { in: ['T06a', 'T06b', 'T06c', 'T06d'].map(id => fr(tx(id).t0)), namesOut: fr(tx('T06e').t1), countsOut: fr(tx('T06a').t1) },
+    stonesTag: { in: fr(tx('T07').t0), out: fr(tx('T07').t1) },
+    rule:      { in: [fr(tx('T08a').t0), fr(tx('T08b').t0)], out: fr(tx('T08a').t1) },      // clears on the cut
+    listed:    { in: fr(tx('T09').t0), out: fr(tx('T09').t1) },               // cut out with the picture
+    plate:     { in: fr(tx('T10a').t0), out: fr(tx('T10a').t1) },
+    openings:  { in: fr(tx('T13a').t0), out: fr(tx('T13a').t1) },
+    readout:   { in: fr(tx('T15').t0), stop: fr(pic('level-2').t1), out: fr(tx('T15').t1) },
+    oneHalf:   { in: fr(tx('T17').t0), out: fr(tx('T17').t1) },
+    verdict:   { in: fr(tx('T18').t0), out: fr(tx('T18').t1) },
+    holmes:    { in: ['T19a', 'T19b', 'T19c', 'T19d'].map(id => fr(tx(id).t0)), attribution: fr(tx('T20').t0),
+                 strike: ['ember-wave-1', 'ember-wave-2', 'ember-wave-3'].map(id => fr(pic(id).t)),
+                 title: fr(tx('T21').t0), closed: fr(tx('T21').t0) + 18 * F, titleCut: fr(tx('T21').t0) + 1.25, titleSet: fr(tx('T21').t0) + 2.5, out: fr(tx('T21').t1) },   // the kit's own: the gap closed after 18 frames; W and R 30 frames in, inside the fourth shade; set after 60
+    assumption:{ in: fr(tx('T24').t0), out: fr(tx('T24').t1) },
+    pageTag:   { in: fr(tx('T25').t0), out: fr(tx('T25').t1) },
+    cases:     { in: fr(tx('T26a').t0), each: fr(tx('T26a').t1) - fr(tx('T26a').t0), at: CASE_IDS.map(id => [fr(tx(id).t0), fr(tx(id).t1)]) },
+    delta:     { in: fr(pic('delta').t0), out: fr(pic('delta').t1) },
+    attributions: { in: fr(tx('T40').t0), end: fr(tx('T40').t1) },
+    lastCard:  { in: fr(tx('T39').t0), fade: fr(pic('final-fade').t0), end: fr(tx('T39').t1) },
+  };
+})();
+// Strings. The one departure from events.json: case 13 is spelled as the page itself spells it.
+export const CASES = CASE_IDS.map(id => tx(id).string === 'El Nino' ? 'El Ni\u00f1o' : tx(id).string);
+export const CREDITS = [tx('T03').string, tx('T23').string];
+if (tx('T22').string !== CREDITS[0]) throw new Error('type.js: the halted credit (T03) and the credit that finishes its rise (T22) differ');
+export const ADDRESS = tx('T39').string;
+// The wording src/music/ATTRIBUTION.md says the film owes, one clause a line (src/type/check.mjs compares them with
+// that file); only the Salamander clause is compelled by a licence, and its address has a line of its own, in lower
+// case as an address is. The last line names the synthetic voice (titles' ninth non-negotiable).
 export const ATTRIBUTIONS = [
   'ORCHESTRAL SAMPLES: VSCO-2 COMMUNITY EDITION AND VCSL, VERSILIAN STUDIOS (CC0)',
   'SALAMANDER GRAND PIANO V3 BY ALEXANDER HOLM, CC BY 3.0, ADAPTED',
@@ -111,12 +129,14 @@ export const ATTRIBUTIONS = [
   'UNIVERSITY OF IOWA MUSICAL INSTRUMENT SAMPLES, LAWRENCE FRITTS',
   'THE VOICE IS SYNTHETIC: KOKORO V1.0',
 ];
-export const HOLMES = ['When you have eliminated the impossible', 'whatever remains,', 'however improbable,', 'must be the truth.'];
-export const ATTRIBUTION = 'ARTHUR CONAN DOYLE \u00b7 THE SIGN OF THE FOUR \u00b7 1890';
-export const RULE = ['Do not ask what it means.', 'Ask at how many kerbs it would happen.'];
-export const ASSUMPTION = 'ASSUMED: FOR EACH KIND OF CAR, HOW OFTEN A CLUE APPEARS DOES NOT DEPEND ON THE OTHER CLUES';
+export const HOLMES = ['T19a', 'T19b', 'T19c', 'T19d'].map(id => tx(id).string);
+export const ATTRIBUTION = tx('T20').string;
+export const RULE = [tx('T08a').string, tx('T08b').string];
+export const ASSUMPTION = tx('T24').string;
+export const END = tx('T02').string, TITLE = tx('T21').string, PAGE_TAG = tx('T25').string, ONE_HALF = tx('T17').string, PLATE_CAPTION = tx('T10b').string;
+if (TITLE !== 'What Remains' || HOLMES[1] !== 'whatever remains,') throw new Error('type.js: the title is made of the two lit words; the flight in holmes() is written for these letters');
 const NAME_LINES = [['A sound car at a fair price'], ['A fault the seller', 'knows about'], ['Accident damage,', 'covered up'], ['Something', 'else is wrong']];
-NAME_LINES.forEach((l, i) => { if (l.join(' ') !== HYP[i].name) throw new Error('type.js: the name of possibility ' + i + ' has changed in truth/facts.mjs'); });
+NAME_LINES.forEach((l, i) => { if (l.join(' ') !== HYP[i].name || l.join(' ') !== tx('T06' + 'efgh'[i]).string) throw new Error('type.js: the name of possibility ' + i + ' has changed in truth/facts.mjs or src/events.json'); });
 
 /* ------------------------------------------------------------------ small helpers */
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -252,11 +272,13 @@ const onLight = o => o.on === 'light';
 // *The End*, Bodoni at the hero size (the same card as the title), centred on its ink. Opacity only.
 export function endCard(ctx, g, T, o = {}) {
   const c = { ...CUE.endCard, ...o }, f = fade(T, c.in, c.out + c.outDur, { inF: 12, outF: Math.round(c.outDur * FPS) });
-  bodoni(g, 'The End', GRID.centre, midBaseline(SIZE.hero, o.mid), SIZE.hero, { weight: onLight(o) ? 400 : 500, align: 'centre', alpha: f.a, colour: o.colour || (onLight(o) ? C.warmShadow : C.ink) });
+  bodoni(g, END, GRID.centre, midBaseline(SIZE.hero, o.mid), SIZE.hero, { weight: onLight(o) ? 400 : 500, align: 'centre', alpha: f.a, colour: o.colour || (onLight(o) ? C.warmShadow : C.ink) });
 }
 // The director's credit: rises from the bottom edge at 89.33 px a second, halts at y 670 when the film stops,
 // dims for the rewind, cuts with the picture; in S12 re-enters where it halted and finishes its rise to y 372,
-// brightening as it goes. Then the second credit sets under it in two lines. Moving type is placed on whole pixels.
+// brightening as it goes. Then the second credit sets under it on one line, ranged left on the first credit's left
+// edge: the two are 45 and 47 characters, one block with one hard edge. Both hold to the cut. Moving type is placed
+// on whole pixels.
 export function creditLine(ctx, g, T, o = {}) {
   const c = { ...CUE.credit, ...o };
   if (T >= c.rise && T < c.cut) {
@@ -265,12 +287,12 @@ export function creditLine(ctx, g, T, o = {}) {
     mono(g, CREDITS[0], GRID.centre, y, SIZE.tag, { align: 'centre', colour: col, alpha: onLight(o) ? lerp(0.9, 0.55, u) : 1, halo: o.halo ?? 0, haloColour: o.haloColour });
   }
   if (T >= c.again && T < c.out) {
-    const stop = c.again + (c.yHalt - c.yEnd) / c.speed, out = clamp((c.out - T - 0.5 * F) / (8 * F));
+    const stop = c.again + (c.yHalt - c.yEnd) / c.speed;
     const y = Math.round(Math.max(c.yEnd, c.yHalt - c.speed * (T - c.again)));
     const col = mixHex(C.creditHalted, C.stones, span(T, c.again, stop - c.again));
-    mono(g, CREDITS[0], GRID.centre, y, SIZE.tag, { align: 'centre', colour: col, alpha: out });
-    const f = fade(T, c.second, c.out);
-    CREDIT2_LINES.forEach((s, i) => mono(g, s, GRID.centre, c.ySecond + i * 32 + f.rise, SIZE.tag, { align: 'centre', colour: C.ink3, alpha: f.a }));
+    const m = mono(g, CREDITS[0], GRID.centre, y, SIZE.tag, { align: 'centre', colour: col });
+    const f = fade(T, c.second, c.out, { cutOut: true });
+    mono(g, CREDITS[1], m.x, c.ySecond + f.rise, SIZE.tag, { colour: C.ink3, alpha: f.a });
   }
 }
 
@@ -301,7 +323,7 @@ export function counter(ctx, g, T, o = {}) {
   if (lit === null || lit === undefined) throw new Error(`type.counter: at ${T} s the count changes on every frame; pass { lit }`);
   const colour = onLight(o) ? C.warmShadow : exposed(ctx, o.colour || C.ink3, light, { min: o.min });
   mono(g, `WORLDS LIT ${thousands(lit)} OF ${thousands(of)}`, o.x ?? GRID.right, o.y ?? GRID.foot, SIZE.tag,
-    { align: 'right', weight: 500, colour, alpha: alpha * (onLight(o) ? 0.7 : 1), halo: onLight(o) ? 0 : o.halo ?? 0.9, haloColour: o.haloColour });
+    { align: 'right', weight: 500, colour, alpha: alpha * (onLight(o) ? 0.85 : 1), halo: onLight(o) ? 0 : o.halo ?? 0.9, haloColour: o.haloColour });
 }
 
 /* ================================================================== S04 : the lot */
@@ -346,7 +368,7 @@ export function listed(ctx, g, T, o = {}) {
 export function plate(ctx, g, T, o = {}) {
   const c = { ...CUE.plate, ...o }, f = fade(T, c.in, c.out), y = (o.y ?? Math.round(GRID.row - 6)) + f.rise, halo = o.halo ?? 0.9;
   CLUES[0].L_PCT.map(likelihood).forEach((s, i) => mono(g, s, (o.x || GRID.group)[i], y, SIZE.tag, { align: 'centre', colour: C.hue[i], alpha: f.a, track: 0, weight: 600, halo }));
-  mono(g, 'HOW OFTEN THE PRICE IS THIS LOW', o.cx ?? GRID.centre, y + 30, SIZE.small, { align: 'centre', colour: C.ink2, alpha: f.a, halo });
+  mono(g, PLATE_CAPTION, o.cx ?? GRID.centre, y + 30, SIZE.small, { align: 'centre', colour: C.ink2, alpha: f.a, halo });
 }
 
 /* ================================================================== S07 : the folder */
@@ -374,7 +396,7 @@ export function readout(ctx, g, T, o = {}) {
 export function oneHalf(ctx, g, T, o = {}) {
   const c = { ...CUE.oneHalf, ...o }, f = fade(T, c.in, c.out), x = o.x ?? GRID.centre, y0 = o.y0 ?? 96, y1 = o.y1 ?? GRID.foot;
   withAlpha(g, f.a, () => { g.fillStyle = C.ink; g.fillRect(x - 1, y0, 2, y1 - y0); });
-  mono(g, 'ONE HALF', x + 16, y1 + f.rise, SIZE.tag, { colour: C.ink, alpha: f.a, halo: o.halo ?? 0.9 });
+  mono(g, ONE_HALF, x + 16, y1 + f.rise, SIZE.tag, { colour: C.ink, alpha: f.a, halo: o.halo ?? 0.9 });
 }
 // 89: the one figure of the verdict, beside the stones on the foot line, a 16 px gap from them, in ink on its halo
 // (in the low view the foot of the frame beside the stones is dark). Where the scene puts it over the white water
@@ -390,83 +412,119 @@ const HOLMES_LEAD = 94;
 const KERN_WH = 0.014, TITLE_WORD = 0.052;            // em at the title size: W and h a little apart; a word space of about 34 px
 // Flush left on the stems: the capital W's ink starts further right than the lowercase letters under it, so it is
 // hung into the margin by the difference. The axis is placed so that the long first line is centred on the frame.
+// The attribution stands one full line under the sentence.
 export function holmesLayout(g, o = {}) {
   const m = s => bodoni(g, s, 0, 0, SIZE.line, { measure: true }), hang = Math.round(m('W').l - m('w').l), m0 = m(HOLMES[0]);
-  const x = o.x ?? Math.round(GRID.centre + hang - (m0.l + m0.r) / 2), y = o.y ?? 250;
-  return { x, hang, y: [0, 1, 2, 3].map(i => y + i * HOLMES_LEAD), yAttr: y + 3 * HOLMES_LEAD + 74 };
+  const x = o.x ?? Math.round(GRID.centre + hang - (m0.l + m0.r) / 2), y = o.y ?? 236;
+  return { x, hang, ...holmesRows(o) };
+}
+const holmesRows = (o = {}) => { const y = o.y ?? 236; return { y: [0, 1, 2, 3].map(i => y + i * HOLMES_LEAD), yAttr: y + 4 * HOLMES_LEAD }; };
+// The gate's shadow. One straight bar of shade, as wide as the frame and a little out of level (a shadow is never
+// square to what it falls on), comes down the frame at one speed, FOUR times. Everything it covers goes dark while
+// it is covered. Three times it crosses the sentence: lit lines come out the other side lit, struck lines come out as
+// embers (rule 2: 8 frames, linear, and they do not come back). The fourth time it crosses the two lit words as they
+// travel to the centre: they go in as words of the sentence and come out as the title. That pass is deeper and
+// longer than the others, so that for four frames the two first letters are in full shade, and it is there, unseen,
+// that w and r give way to W and R.
+const SHADE = { v: 360, umbra: 84, pen: 44, depth: 0.9, tilt: Math.tan(1.6 * Math.PI / 180), umbra4: 150, depth4: 0.975 };      // px a second; px; px; share of light taken; slope
+const HOLMES_VICTIMS = [[0], [2], [3, 4]], HOLMES_WAVE = [0, null, 1, 2, 2];      // line 4 is the attribution
+const holmesTop = (R, i) => (i === 4 ? R.yAttr - 20 : R.y[i] - 52);
+// the two words in flight at film time T: progress, size and baseline
+function holmesFlight(ctx, T, c, R, o = {}) {
+  const u = ctx.ease.glide(span(T, c.title, c.titleSet - c.title));
+  return { u, px: lerp(SIZE.line, SIZE.hero, u), y: lerp(R.y[1], midBaseline(SIZE.hero, o.mid), u) };
+}
+// holmesShade(ctx, T) -> the bars of shade on the frame at film time T, for a scene that wants the ground under the
+// sentence to lose its light with the letters: [{ y0, y1, pen, depth, tilt }], y0 the upper and y1 the lower outer
+// edge at the frame's centre (x 960), pen the width of each penumbra, depth the share of light taken in the umbra,
+// tilt the slope dy/dx of the bar. holmes() draws the same bars on the letters.
+export function holmesShade(ctx, T, o = {}) {
+  const c = { ...CUE.holmes, ...o }, R = holmesRows(o), bars = [];
+  for (let k = 0; k < 3; k++) { const y1 = holmesTop(R, HOLMES_VICTIMS[k][0]) + SHADE.v * (T - c.strike[k]);
+    bars.push({ y0: y1 - SHADE.umbra - 2 * SHADE.pen, y1, pen: SHADE.pen, depth: SHADE.depth, tilt: SHADE.tilt }); }
+  const f = holmesFlight(ctx, c.titleCut, c, R, o), yc = f.y - 0.36 * f.px, y1 = yc + SHADE.umbra4 / 2 + SHADE.pen + SHADE.v * (T - c.titleCut);     // centred on the first letters on the frame they change
+  bars.push({ y0: y1 - SHADE.umbra4 - 2 * SHADE.pen, y1, pen: SHADE.pen, depth: SHADE.depth4, tilt: SHADE.tilt });
+  return bars.filter(b => b.y1 > -80 && b.y0 < 884);
+}
+function shadeOnInk(ctx, g, T, o) {                   // the bars, on whatever ink is already on the layer and on nothing else
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  for (const b of holmesShade(ctx, T, o)) {
+    // the gradient runs along the bar's normal; its ends are the two outer edges at the frame's centre
+    const n = 1 / Math.hypot(1, b.tilt), nx = -b.tilt * n, ny = n, d = (b.y1 - b.y0) * ny;
+    const gr = g.createLinearGradient(GRID.centre, b.y0, GRID.centre + nx * d, b.y0 + ny * d), p = b.pen / (b.y1 - b.y0);
+    for (let j = 0; j <= 6; j++) { const u = j / 6, a = b.depth * smooth(u);                    // the penumbra: a smooth ramp, as an extended source gives
+      gr.addColorStop(p * u, `rgba(7,9,11,${a.toFixed(4)})`); gr.addColorStop(1 - p * u, `rgba(7,9,11,${a.toFixed(4)})`); }
+    g.fillStyle = gr; g.fillRect(0, b.y0 - 60, 1920, b.y1 - b.y0 + 120);
+  }
+  g.restore();
 }
 // One function for the whole passage 508.4 to 538.5: the four lines arriving with the voice, the attribution,
-// the gate's shadow passing down the type in three waves, and the two lit words becoming the title.
+// the gate's shadow passing down the type, and the two lit words becoming the title.
+// The type layer must hold nothing else when this is called: the shade falls on every letter already on it.
 export function holmes(ctx, g, T, o = {}) {
   const c = { ...CUE.holmes, ...o }, L = holmesLayout(g, o), PX = SIZE.line, TP = SIZE.hero;
   if (T < c.in[0] || T >= c.out) return;
-  const struck = [0, null, 1, 2];                     // which wave takes each line; line 2 is what remains
-  const dead = i => struck[i] === null ? 0 : span(T, c.strike[struck[i]] - 4 * F, 8 * F);     // 8 frames, linear (rule 2)
+  // c.strike[k] is the frame the shade first touches the line that wave strikes
+  const dead = i => HOLMES_WAVE[i] === null ? 0 : span(T, c.strike[HOLMES_WAVE[i]] + (holmesTop(L, i) - holmesTop(L, HOLMES_VICTIMS[HOLMES_WAVE[i]][0])) / SHADE.v, 8 * F);
   const leave = 1 - span(T, c.title, 12 * F);         // the embers go as the title begins to form
   if (T < c.title + 12 * F) {
     for (const i of [0, 2, 3]) bodoni(g, HOLMES[i], L.x - (i === 0 ? L.hang : 0), L.y[i], PX, { align: 'origin', alpha: fade(T, c.in[i], 1e9).a * leave, colour: mixHex(C.ink, C.emberType, dead(i)) });
     const fa = fade(T, c.attribution, 1e9);
-    mono(g, ATTRIBUTION, L.x, L.yAttr + fa.rise, SIZE.tag, { colour: mixHex(C.ink3, C.emberType, span(T, c.strike[2] + 6 * F, 8 * F)), alpha: fa.a * leave });
+    mono(g, ATTRIBUTION, L.x, L.yAttr + fa.rise, SIZE.tag, { colour: mixHex(C.ink3, C.emberType, dead(4)), alpha: fa.a * leave });
   }
-  if (T < c.title) {
-    bodoni(g, HOLMES[1], L.x, L.y[1], PX, { align: 'origin', alpha: fade(T, c.in[1], 1e9).a });
-    // the shadow: a soft dark band that crosses the type from above; what it strikes does not come back
-    const waves = [[c.strike[0], L.y[0] - 24, L.y[0] - 160, L.y[0] + 38], [c.strike[1], L.y[2] - 24, L.y[1] - 160, L.y[2] + 38], [c.strike[2], L.y[3] - 24, L.y[3] - 160, L.yAttr + 60]];
-    g.save(); g.globalCompositeOperation = 'source-atop';
-    for (const [t, yHit, yA, yB] of waves) {
-      const v = 200, t0 = t - (yHit - yA) / v, t1 = t + (yB - yHit) / v;        // 200 px a second, at the phrase on its cue
-      if (T <= t0 || T >= t1) continue;
-      const ys = yA + v * (T - t0), env = smooth(clamp((T - t0) / 0.3)) * smooth(clamp((t1 - T) / 0.3)), h = 70;
-      const gr = g.createLinearGradient(0, ys - h, 0, ys + h);
-      for (let k = 0; k <= 8; k++) { const u = k / 8, p = Math.exp(-Math.pow((u - 0.5) * 4.2, 2)); gr.addColorStop(u, `rgba(7,9,11,${(0.8 * env * p).toFixed(4)})`); }
-      g.fillStyle = gr; g.fillRect(0, ys - h, 1920, 2 * h);
-    }
-    g.restore();
-    return;
-  }
-  // The title. "what" and "remains" travel to the centre and grow; "ever" and the comma dim and go; the gap they
-  // leave closes. w and r give way to W and R on ONE frame, in mid-flight, where the eye is on the move: no doubled
-  // letter is ever on screen. The optical size follows the size, so the hairline stays 1.5 px all the way.
-  const u = ctx.ease.glide(span(T, c.title, c.titleSet - c.title)), out = clamp((c.out - T - 0.5 * F) / (8 * F));
-  const px = lerp(PX, TP, u), wt = lerp(400, 500, u), wsp = lerp(-0.02, TITLE_WORD, u), cap = T >= c.titleCut - 1e-6;
+  if (T < c.title) { bodoni(g, HOLMES[1], L.x, L.y[1], PX, { align: 'origin', alpha: fade(T, c.in[1], 1e9).a }); shadeOnInk(ctx, g, T, o); return; }
+  // The title. "what" and "remains" travel to the centre and grow; "ever" and the comma dim and go, and the gap they
+  // leave closes on one ease, finished before the shade arrives. Nothing but the shade moves on the frame the first
+  // letters change. The optical size follows the size, so the hairline stays 1.5 px all the way.
+  const { u, px, y } = holmesFlight(ctx, T, c, L, o), out = clamp((c.out - T - 0.5 * F) / (8 * F));
+  const wt = lerp(400, 500, u), wsp = lerp(-0.02, TITLE_WORD, u), cap = T >= c.titleCut - 1e-6;
   const w = (s, p = px, weight = wt, word = wsp) => bodoni(g, s, 0, 0, p, { weight, word, measure: true }).w;
   const lead = (a, tail, p = px, weight = wt, word = wsp) => w(a + tail, p, weight, word) - w(tail, p, weight, word) + (a === 'W' ? KERN_WH * p : 0);   // advance of the first letter in its word
   // at rest: What Remains, centred on its ink, x-height middle on the grid's mid line
-  const tw = bodoni(g, 'What Remains', 0, 0, TP, { weight: 500, word: TITLE_WORD, measure: true }), tx = Math.round(GRID.centre - (tw.l + tw.r + KERN_WH * TP) / 2), ty = midBaseline(TP, o.mid);
+  const tw = bodoni(g, TITLE, 0, 0, TP, { weight: 500, word: TITLE_WORD, measure: true }), tx = Math.round(GRID.centre - (tw.l + tw.r + KERN_WH * TP) / 2), ty = midBaseline(TP, o.mid);
   const hatB = tx + Math.round(lead('W', 'hat Remains', TP, 500, TITLE_WORD));
   if (u >= 1) {
     bodoni(g, 'W', tx, ty, TP, { weight: 500, align: 'origin', alpha: out });
-    bodoni(g, 'hat Remains', hatB, ty, TP, { weight: 500, word: TITLE_WORD, align: 'origin', alpha: out }); return; }
+    bodoni(g, 'hat Remains', hatB, ty, TP, { weight: 500, word: TITLE_WORD, align: 'origin', alpha: out }); shadeOnInk(ctx, g, T, o); return; }
   // in flight, each word is carried by its tail ("hat", "emains"), which never jumps; the first letter stands before it
-  const hatA = L.x + lead('w', 'hat', PX, 400, -0.02), xh = lerp(hatA, hatB, u), y = lerp(L.y[1], ty, u);
+  const hatA = L.x + lead('w', 'hat', PX, 400, -0.02), xh = lerp(hatA, hatB, u);
   const dA = (w('whatever remains', PX, 400, -0.02) - w('emains', PX, 400, -0.02) - lead('w', 'hat', PX, 400, -0.02)) / PX;      // em from "hat" to "emains" in the sentence
   const dB = (w('hat Remains', TP, 500, TITLE_WORD) - w('emains', TP, 500, TITLE_WORD)) / TP;                                    // and in the title
-  const xe = xh + px * lerp(dA, dB, smooth(span(u, 0.12, 0.5)));
-  const opt = { weight: wt, word: wsp, snap: false, align: 'origin', alpha: out }, gone = 1 - smooth(span(u, 0, 0.3));
+  const xe = xh + px * lerp(dA, dB, smooth(span(T, c.title + 2 * F, c.closed - c.title - 2 * F)));
+  const opt = { weight: wt, word: wsp, snap: false, align: 'origin', alpha: out }, gone = 1 - smooth(span(T, c.title, 10 * F));
   const first = (xt, lower, upper, tail) => { const a = cap ? upper : lower; bodoni(g, a, xt - lead(a, tail), y, px, opt); return bodoni(g, tail, xt, y, px, opt); };
   const mh = first(xh, 'w', 'W', 'hat'), me = first(xe, 'r', 'R', 'emains');
-  if (gone > 0) { const ember = { ...opt, alpha: gone * out, colour: mixHex(C.ink, C.emberType, span(u, 0, 0.15)) };
+  if (gone > 0) { const ember = { ...opt, alpha: gone * out, colour: mixHex(C.ink, C.emberType, span(T, c.title, 5 * F)) };
     bodoni(g, 'ever', xh + mh.w + px * trackFor(px), y, px, ember); bodoni(g, ',', xe + me.w + px * trackFor(px), y, px, ember); }
+  shadeOnInk(ctx, g, T, o);
 }
 
 /* ================================================================== S12 : the credits */
 export function assumption(ctx, g, T, o = {}) {
-  const c = { ...CUE.assumption, ...o }, f = fade(T, c.in, c.out);
+  const c = { ...CUE.assumption, ...o }, f = fade(T, c.in, c.out, { cutOut: !!o.cutOut });
   mono(g, ASSUMPTION, o.x ?? GRID.left, (o.y ?? GRID.foot) + f.rise, SIZE.small, { colour: C.ink3, alpha: f.a, halo: o.halo ?? 0.9 });
 }
 // THE PAGE, and the thirteen cases: no box. Index and name stand at two fixed x on the foot line, on their halo.
 export function pageTag(ctx, g, T, o = {}) {
   const c = { ...CUE.pageTag, ...o }, f = fade(T, c.in, c.out);
-  mono(g, 'THE PAGE', o.x ?? GRID.left, (o.y ?? GRID.foot) + f.rise, SIZE.tag, { colour: C.ink, alpha: f.a, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground });
+  mono(g, PAGE_TAG, o.x ?? GRID.left, (o.y ?? GRID.foot) + f.rise, SIZE.tag, { colour: C.ink, alpha: f.a, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground });
 }
+// Which of the thirteen cases events.json shows at film time T: 1 to 13, or 0 when none.
+export const caseAt = T => CUE.cases.at.findIndex(([a, b]) => T >= a - 1e-6 && T < b - 1e-6) + 1;
 // The thirteen cases: index in mono (the folio, second voice), name in Hanken 46. They cut with the picture.
 // o.n: the case, 1 to 13; by default the one the script shows at T.
 export function caseName(ctx, g, T, o = {}) {
-  const c = { ...CUE.cases, ...o }, n = o.n ?? Math.floor((T - c.in) / c.each + 1e-6) + 1;
-  if (T < c.in - 1e-6 || n < 1 || n > CASES.length) return;
-  const x = o.x ?? GRID.left, y = o.y ?? GRID.foot, halo = o.halo ?? 0.9, haloColour = o.haloColour ?? C.ground;
-  mono(g, String(n).padStart(2, '0'), x, y, SIZE.tag, { colour: C.ink2, track: 0.06, halo, haloColour });
-  hanken(g, CASES[n - 1], x + 60, y, SIZE.lead, { weight: 500, halo, haloColour });
+  const c = { ...CUE.cases, ...o }, n = o.n ?? caseAt(T);
+  if (n < 1 || n > CASES.length) return;
+  const x = o.x ?? GRID.left, y = o.y ?? GRID.foot, halo = o.halo ?? 0.9, haloColour = o.haloColour ?? C.ground, max = o.maxWidth ?? 372;
+  mono(g, String(n).padStart(2, '0'), x, y, SIZE.tag, { colour: C.ink2, track: 0.06, halo, haloColour });      // the index never moves
+  // the page keeps its left 552 px clear: a name wider than that room is set in two lines, the last on the foot line
+  const words = CASES[n - 1].split(' '), wide = s => hanken(g, s, 0, 0, SIZE.lead, { weight: 500, measure: true }).w;
+  let lines = [CASES[n - 1]];
+  if (wide(lines[0]) > max && words.length > 1) { let best = 1, bw = 1e9;
+    for (let k = 1; k < words.length; k++) { const w = Math.max(wide(words.slice(0, k).join(' ')), wide(words.slice(k).join(' '))); if (w < bw) { bw = w; best = k; } }
+    lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')]; }
+  lines.forEach((s, i) => hanken(g, s, x + 60, y - (lines.length - 1 - i) * 52, SIZE.lead, { weight: 500, halo, haloColour }));
 }
 // The attributions: the fine print, five lines centred at the foot, from the moment the delta falls to the ground
 // until the last fade. Capitals tracked; the licence address in lower case on its own line.
@@ -481,8 +539,8 @@ export function attributions(ctx, g, T, o = {}) {
 export function lastCard(ctx, g, T, o = {}) {
   const c = { ...CUE.lastCard, ...o }; if (T < c.in) return;
   const f = fade(T, c.in, 1e9), y = o.y ?? 372, m = mono(g, ADDRESS, GRID.centre, y + f.rise, SIZE.lead, { align: 'centre', colour: C.ink, alpha: f.a, track: 0, weight: 400 });
-  withAlpha(g, f.a, () => {
-    let x = m.x; const w = Math.round(m.w), yr = Math.round(y - SIZE.lead * 0.727 - 40) + f.rise;
-    STAGE[3].forEach((p, i) => { g.fillStyle = C.hue[i]; g.fillRect(x, yr, p * w, 4); x += p * w; });
+  withAlpha(g, f.a, () => {                           // the rule is drawn from the blue end in 18 frames; its joins are the unrounded shares
+    let x = m.x; const w = Math.round(m.w), yr = Math.round(y - SIZE.lead * 0.727 - 40), drawn = w * settle(span(T, c.in, 18 * F));
+    STAGE[3].forEach((p, i) => { const a = x - m.x, b = Math.min(a + p * w, drawn); if (b > a) { g.fillStyle = C.hue[i]; g.fillRect(x, yr, b - a, 4); } x += p * w; });
   });
 }
