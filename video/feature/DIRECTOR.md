@@ -123,3 +123,46 @@ all read on the contact sheets. Shot K, the night close, the low river and the t
     own framing so the cut at 115.0 matches. The empty stretches at 0 to 5 s and 90.0 to 92.5 s carry room tone; digital zero
     stays twice only. The render tool may copy identical chunks (Shot K's four uses).
 31. **The type kit reads its times from `src/events.json`**, with no copy of its own.
+
+## Rulings after draft 2 (second assembly and jury, 2026-12-26)
+
+The jury (out/dailies/draft2/jury_*.md; scores 6.5, 6.5, 7, 7) agrees: the bookends are a film; the picture book works; S09, S11
+and Shot K are first rank; the middle (lot and river from straight overhead, about 124 to 375 s) is still a diagram. Everyone
+reads all four jury reviews. Owner's approval: the vo3 voice is the narration of record.
+
+32. **The camera never looks straight down again.** Everything the jury loved has a lens, a focal plane and air; everything it
+    did not is a top view. The lot (S04, S05) is seen as a place, from a high oblique crane position like the frame at 2:01.5
+    of draft 2: rows of lamps on posts receding into haze, pools on wet ground, cars that read as cars (Shot K's dark hatchback),
+    near rows sharp and far rows soft, a living hold. The river (S06 to S08) is shot from the low or three-quarter travelling
+    camera of S09's family: we travel downstream with the lights; the stones, the weir and the door are things with height, a
+    lit face and a shadow that we approach at a steady rate and pass through (the approach is the clock). Truth holds in
+    perspective: band order and the widths on a marked near row stay exact (state the row and check it in pixels); counts and
+    exposure levels stay exact. A brief top view is allowed only as a designed insert of under three seconds.
+33. **The numbers the newcomer missed go on screen and into the voice.** (a) In S04 the narrator names the three kinds of wrong
+    as they light, and the captions return on the strands at "A known fault / Hidden damage / Something else" in S09. (b) "Eleven
+    of thirty-seven: about thirty in a hundred" is said and 30 is shown before S07 uses it. (c) 46 falls to 11 as a counting
+    figure, same place and size as 30 to 46. (d) The bar is pointed at once in words when it is set, and reads clearly as a
+    line of stones. (e) Count against share gets its own picture on its sentence: the light thins while the blue visibly widens.
+    (f) The counter uses the spoken word (curbs, then lights), never "worlds"; it is off the End card until after "there's only
+    one car". Narration changes are the minimum words needed, in the same conversational voice; only changed lines are re-recorded.
+34. **Spelling follows the voice:** the narrator is American, so printed words read "curb".
+35. **One car.** Shot K's dark five-door hatchback, same silhouette and stance, in every drawn shot and every lot shot. No drawn
+    face on it (ruling 24).
+36. **The hand-over from real kerb to drawn kerb** (S01 to S02) is one clean designed idea starting on "You've already decided":
+    the dusk exposure opens toward paper white and the drawing is found beneath, shapes registered to Shot K's (lamp post, car,
+    kerb line stay where they are). No torn bands, no thresholds.
+37. **The drained book inserts** (tag, folder, card, keys in the counted telling) are graded to Shot K's night: one cold lamp
+    key, mean level near Shot K's. They are the book's objects under the street lamp, not daylight.
+38. **S10 is the image the audience leaves with.** The hundred with eleven warm holds eight to ten seconds before any move.
+    Stopped tiles are deep umber with a small ember of their hue (a window gone to a coal), never flat colour, never blue-grey.
+    One stopped tile opens for two seconds to show what was spared. Seasons do not repeat and something changes that does not
+    change back. The shadow walks with a real stride. After the push in, pull back so "You'll never find out which afternoon
+    this was" is said over all hundred.
+39. **The ending and credits.** Hold the lamp's pool two seconds after the last line. Credits: the two credit lines, the silent
+    figure, the thirteen cases as river shapes with plain-word names; no interface screenshots; the address small under the
+    licences; the final image is a picture, held. The credit roll before the halt at 90.0 runs four seconds at constant rate.
+    Nothing is printed over Shot K at the end of the rewind.
+40. **The editor's jury trims are adopted** (jury_editor.md: cut at 62.0, keys let go at 447.5, the approaches made to approach,
+    the silence before the door filled by the door's climb, palette warmer). Total stays 605 s.
+41. **The rewind may read stored frames of S02** instead of redrawing, only if a side-by-side check shows the same pixels; any
+    time saved buys more samples. Final renders use full settings everywhere.
