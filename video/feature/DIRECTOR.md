@@ -95,3 +95,31 @@ recognition. A human listens at three points (voice, score excerpts, final mix).
     cast. All takes so far sounded over-dramatized: recited for the stage, not said to a person. The narration is to be written
     and recorded as natural, quick conversation: contractions, flowing sentences, whole lines synthesised in one call at normal
     speed, no portent. This applies to the script's register as well as the recording.
+
+## Rulings after draft 1 (the first assembly, 2026-12-26)
+
+Draft 1 proves the structure: the film stopping at *The End*, the lot, the dark, the opening of the exposure, the hundred endings
+all read on the contact sheets. Shot K, the night close, the low river and the type are the standard. The rest must rise to them.
+
+27. **The first telling becomes a picture book.** The sunlit 3D car, objects and house read as a computer render next to the
+    dusk frames, and no amount of polish will make them photographs. So the weakness becomes the idea: the story you tell
+    yourself (S02) is DRAWN: flat, warm, confident, charming, like the best mid-century illustration (Mary Blair, Charley Harper,
+    Eyvind Earle, Saul Bass, the backgrounds of 101 Dalmatians, Father and Daughter): a limited palette of peach-rose, cream, warm
+    greys and deep umber on paper with grain; long drawn shadows; simple, exact shapes; gentle parallax and cut-out motion with
+    weight. One world, drawn simply. The counted telling (S04 on) stays photographed light in the dark. Shot K stays as it is: the
+    real kerb. On "You've already decided" the real kerb gives way to the drawn one, and the rewind brings us back.
+    Every S02 shot is redrawn in this one style (the car, the door panel, the cluster, the two shadows, the tag, the folder, the
+    card, the keys, the door at home, the rain, the years, the end card), and so are their reuses (the tag, folder and card drained
+    to grey at S05, S07, S08; the keys at S10; the hundred endings, where the eleven warm tiles are picture-book endings).
+    None of the four hues appears in it. No faces: people are long shadows.
+28. **The voice is conversational** (rulings 22, 26). The narration is the rewritten text in `script/narration.json`, spoken at a
+    natural pace. The edit is re-timed to it: line starts may move inside a sequence so that picture and words meet and no dead
+    air opens up that the film does not intend. Intended wordless passages stay (the strike, the levelling, the door, the opening
+    of the exposure, the years in eleven tiles, the title).
+29. **Music is too far under.** Draft 1 is a voice with a faint underscore (20 LU under). The score plays up under speech
+    (target: music 10 to 14 LU under the voice, by orchestration and level, voice always intelligible), and loudness range may
+    reach 16 LU so the lift between passages can come down. The door needs less peak for its loudness.
+30. **Continuity fixes.** The lift from Shot K to the lot (120.0 to about 124) is built as one move. The rewind ends on Shot K's
+    own framing so the cut at 115.0 matches. The empty stretches at 0 to 5 s and 90.0 to 92.5 s carry room tone; digital zero
+    stays twice only. The render tool may copy identical chunks (Shot K's four uses).
+31. **The type kit reads its times from `src/events.json`**, with no copy of its own.
