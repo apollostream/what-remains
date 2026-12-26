@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""c2_tools.py: listen to cue c2 (S04 to S06, 120 to 230 s) by measurement.
+"""c2_tools.py: render and listen to cue c2 (S04 to S06, 120 to 230 s) by measurement. Second pass.
 
-    out/venv/bin/python src/music/c2_tools.py              # balance, loudness curve, strike, seams; draws the curve
-    out/venv/bin/python src/music/c2_tools.py --excerpts   # also write the two excerpts for the director
+    out/venv/bin/python src/music/c2_tools.py --render      # build the score, lint c2, render c2 only
+    out/venv/bin/python src/music/c2_tools.py               # every measurement below; draws the curve
+    out/venv/bin/python src/music/c2_tools.py --pitch       # also the pitch of every note (re-rendered alone, dry)
+    out/venv/bin/python src/music/c2_tools.py --asr         # also: does every line still transcribe over the music
+    out/venv/bin/python src/music/c2_tools.py --excerpts    # also write the two ten-second excerpts for the owner
     out/venv/bin/python src/music/c2_tools.py --zoom 171 182   # a spectrogram of a few seconds
+    out/venv/bin/python src/music/c2_tools.py --score       # the note list as a score
 
-Reads out/music/cues/c2/ (render it first: render_score.py c2). Prints
+--render builds every cue into one note list, as render_score.py does, but a neighbour's cue that does not
+build (its writer may be half way through an edit) is left out with a warning instead of stopping this one.
+
+Reads out/music/cues/c2/ and the placed voice out/vo3/narration.wav. Prints
   balance    the four stems in the held bars of the two belief chords against the shares of truth/facts.mjs
-  loudness   momentary maximum of every half bar, and the voice's sentences beside it
-  strike     where each stem's attack falls against 175.5, the level before and after, the decay
-  voice      1 to 4 kHz, music against voice, per sentence (as check_cue.py), and the worst 400 ms window
+  under      for every sentence: the music's loudness against the voice's (K-weighted, LU) at the mix gain,
+             and the room in 1 to 4 kHz (whole sentence, and the weakest 400 ms window)
+  open       the loudness of every gap of the voice and of the passages where the orchestra is alone
+  hits       where the sound begins against its frame, for the three frame-bound entries
+  strike     level before and after, the decay
+  seams      the three notes that cross 230.0; the joins between the 40 s render pieces
+  space      clicks, correlation, mono loss
 and draws out/music/checks/c2_curve.png: loudness of the four stems over time with the sentences marked.
 """
 import json
@@ -23,20 +34,124 @@ from scipy.signal import butter, sosfilt
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import proof as P                                             # noqa: E402
+import render_score as RS                                     # noqa: E402
 import themes as T                                            # noqa: E402
 from orchestra import SECTIONS                                # noqa: E402
 
 SR = T.SR
-CUE = os.path.join(T.FEATURE, "out", "music", "cues", "c2")
+CID = "c2"
+CUE = os.path.join(T.FEATURE, "out", "music", "cues", CID)
 CHECKS = os.path.join(T.FEATURE, "out", "music", "checks")
 EXC = os.path.join(T.FEATURE, "out", "music", "excerpts")
-VOICE = os.path.join(T.FEATURE, "out", "vo", "narration.wav")
+VOICE = os.path.join(T.FEATURE, "out", "vo3", "narration.wav")
+TIMING = os.path.join(T.FEATURE, "src", "voice", "timing3.json")
+G = T.MIX_GAIN_DB                                             # the gain the mixer puts on the music under speech
+ALONE = [(139.75, 142.5, "Q's fall"), (150.0, 152.0, "Q's leap"), (157.4, 160.5, "Q, four notes"),
+         (161.9, 165.25, "the flute's echo"),
+         (172.0, 175.5, "R's fourth bar"), (175.5, 176.5, "the strike"), (177.0, 181.5, "the decay"),
+         (188.6, 192.0, "A F E"), (198.5, 203.0, "A F, B G"), (205.0, 207.75, "C A; the ground"),
+         (215.85, 220.0, "W and its mirror"), (220.0, 226.0, "W, the flute")]
 
 
 def db(x):
     return 20 * np.log10(max(float(x), 1e-12))
 
 
+# ------------------------------------------------------------------------------------------------ build, render
+def build_score(verbose=True):
+    """Every cue in one orchestra (so legato can cross a seam). Returns (orchestra, module of c2, lint of c2)."""
+    import importlib.util
+    mods = {}
+    for f in sorted(os.listdir(RS.CUES)):
+        if not f.endswith(".py") or f.startswith("_"):
+            continue
+        try:
+            spec = importlib.util.spec_from_file_location("cue_" + f[:-3], os.path.join(RS.CUES, f))
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            mods[f[:-3]] = m
+        except Exception as e:                                # noqa: BLE001
+            if f[:-3] == CID:
+                raise
+            print(f"WARNING: {f} does not load ({type(e).__name__}: {e}); left out of the build")
+    o = RS.ScoreOrchestra(sr=SR, seed=T.SEED)
+    problems = []
+    stops = T.hard_stops()
+    for cid, m in mods.items():
+        if not hasattr(m, "build"):
+            continue
+        k = len(o.notes)
+        try:
+            m.build(o)
+        except Exception as e:                                # noqa: BLE001
+            if cid == CID:
+                raise
+            del o.notes[k:]
+            if verbose:
+                print(f"WARNING: {cid} does not build ({type(e).__name__}: {e}); left out of the build")
+            continue
+        for n in o.notes[k:]:
+            n["x"]["cue"] = cid
+        if cid != CID:
+            continue
+        t0, t1 = m.RANGE
+        for n in o.notes[k:]:
+            where = f"{cid}: {n['inst']} {T.name(n['pitch'])} at {n['start']:.3f}"
+            if not (t0 - 1e-6 <= n["start"] < t1) and not (n["x"].get("cont") and n["start"] >= t0):
+                problems.append(f"{where} starts outside the cue's range {t0}..{t1}")
+            if any(a <= n["start"] < b for a, b in stops):
+                problems.append(f"{where} starts inside a hard stop")
+            top = max(v for _, v in n["dyn"]) if isinstance(n["dyn"], list) else n["dyn"]
+            lim = T.CEILING[T.sequence_of(n["start"])]
+            if n["x"].get("hit"):
+                near = [v for e, v in T.GATE.items() if abs(T.ev(e)[0] - n["start"]) < 0.05]
+                lim = max([lim] + near)
+                if not T.on_frame(n["start"]):
+                    problems.append(f"{where} is a hit and is not on a frame")
+            if top > lim + 1e-6:
+                problems.append(f"{where} is written at {top:.2f}, above the ceiling {lim:.2f} of {T.sequence_of(n['start'])}")
+    return o, mods[CID], problems
+
+
+def lint_more(notes):
+    """The cue's own promises, read from the note list."""
+    out = []
+    for n in notes:                                           # nothing starts in the five seconds after the strike
+        if 176.3 <= n["start"] < 181.5 and not n["x"].get("cont"):
+            out.append(f"{n['inst']} {T.name(n['pitch'])} starts at {n['start']:.3f}, inside the decay (176.3 to 181.5)")
+        if abs(n["pitch"] % 12 - 6) < 0.01:
+            out.append(f"F sharp at {n['start']:.3f} ({n['inst']}): forbidden between 107.0 and the first 'Walk away'")
+        if 120.0 <= n["start"] < 130.45 and n["inst"] not in ("cellos", "basses"):
+            out.append(f"{n['inst']} starts at {n['start']:.3f}, before the lamps take colour")
+    first = {}
+    for n in sorted(notes, key=lambda n: n["start"]):
+        fam = RS.INSTRUMENTS[n["inst"]]["section"] if "section" in RS.INSTRUMENTS[n["inst"]] else None
+        first.setdefault(fam, n["start"])
+    # one player cannot play two notes: sustained notes of one wind voice must not overlap
+    by = {}
+    for n in notes:
+        if n["inst"] in ("flute", "oboe", "clarinet", "bassoon", "horn", "trombone", "tuba") and n["art"] in ("sus", "vib"):
+            by.setdefault((n["inst"], n["x"].get("voice")), []).append(n)
+    for (inst, v), ns in by.items():
+        ns.sort(key=lambda n: n["start"])
+        for a_, b_ in zip(ns, ns[1:]):
+            if a_["start"] + a_["dur"] - b_["start"] > 0.12 and not b_["x"].get("legato"):
+                out.append(f"{inst} {v}: {T.name(a_['pitch'])} from {a_['start']:.2f} still sounds {a_['start'] + a_['dur'] - b_['start']:.2f} s "
+                           f"into {T.name(b_['pitch'])} at {b_['start']:.2f}")
+    return out, first
+
+
+def render():
+    o, m, problems = build_score()
+    notes = RS.cue_notes(o, CID)
+    more, _ = lint_more(notes)
+    for p in problems + more:
+        print("LINT:", p)
+    print(f"{CID}: {len(notes)} notes; lint {'clean' if not problems + more else str(len(problems + more)) + ' problems'}")
+    RS.render_cue(o, CID, m, force="--force" in sys.argv)
+
+
+# ------------------------------------------------------------------------------------------------ measuring
 def load():
     meta = json.load(open(os.path.join(CUE, "meta.json")))
     st = {s: sf.read(os.path.join(CUE, s + ".wav"), dtype="float32")[0] for s in SECTIONS}
@@ -46,6 +161,11 @@ def load():
 def kweight(x):
     k = sosfilt(butter(2, 38.0, "high", fs=SR, output="sos"), x.astype(np.float64), axis=0)
     return k + 0.58 * sosfilt(butter(2, 1500.0, "high", fs=SR, output="sos"), k, axis=0)
+
+
+def lk(k, a, b):
+    """Loudness of a K-weighted stretch, no gate (LUFS)."""
+    return -0.691 + 10 * np.log10(max(float(np.mean(np.sum(k[a:b] ** 2, axis=1))), 1e-14))
 
 
 def momentary(x, hop=0.1):
@@ -69,24 +189,86 @@ def balance(t0, st, a, b, share, label):
     return err
 
 
+def onset(x, i, pre=0.25, post=0.4, band=None):
+    """Milliseconds from sample i to where the 2 ms envelope first stands 10 dB over what came before (and no
+    more than 20 dB under the peak that follows): negative means the sound begins before the frame. band: look
+    only there (the bite of an attack over a chord that is already sounding)."""
+    x = x[i - int(pre * SR):i + int(post * SR)].astype(np.float64)
+    if band:
+        x = sosfilt(butter(4, list(band), "band", fs=SR, output="sos"), x, axis=0)
+    e = np.abs(x).max(axis=1) if x.ndim == 2 else np.abs(x)
+    w = 96
+    env = np.sqrt(np.convolve(e ** 2, np.ones(w) / w, "same"))
+    before = np.sqrt(np.mean(env[int(0.05 * SR):int((pre - 0.03) * SR)] ** 2))
+    peak = env[int(pre * SR):].max()
+    thr = max(3.16 * before, peak * 10 ** (-20 / 20))
+    k0 = int((pre - 0.03) * SR)
+    k = np.argmax(env[k0:] > thr)
+    return 1000 * (k0 + k - int(pre * SR)) / SR, db(before), db(peak)
+
+
 def main(argv):
+    if "--render" in argv:
+        render()
+        return
+    if "--score" in argv:
+        o, m, _ = build_score(verbose=False)
+        RS.print_score(o, CID)
+        return
     t0, st = load()
     mix = sum(st.values())
+    n = len(mix)
     sh0, sh1 = T.shares(0), T.shares(1)
+    rep = {}
     print("stems are (strings, brass, woodwinds, harp_keys_percussion); dB relative to the choir with the largest share")
-    balance(t0, st, 139.0, 142.4, sh0, "S04 complete, before the ground")
-    balance(t0, st, 142.5, 150.0, sh0, "S04 first cycle of R        ")
-    balance(t0, st, 150.0, 160.0, sh0, "S04 second cycle            ")
-    balance(t0, st, 139.0, 165.0, sh0, "S04 the whole chord         ")
-    balance(t0, st, 178.5, 181.5, sh1, "S05 the decay               ")
-    balance(t0, st, 181.5, 192.0, sh1, "S05 under N0503             ")
-    balance(t0, st, 192.0, 202.5, sh1, "S05 under N0504             ")
-    balance(t0, st, 179.0, 202.5, sh1, "S05 the whole chord         ")
+    rep["balance"] = [balance(t0, st, a, b, sh, lab) for a, b, sh, lab in (
+        (137.7, 142.4, sh0, "S04 complete, floor on D     "), (142.5, 150.0, sh0, "S04 first cycle of R        "),
+        (152.0, 157.4, sh0, "S04 under the rule          "), (137.7, 165.0, sh0, "S04 the whole chord         "),
+        (178.5, 181.5, sh1, "S05 the decay               "), (181.5, 188.6, sh1, "S05 under N0503             "),
+        (192.0, 198.5, sh1, "S05 under N0504             "), (179.0, 202.5, sh1, "S05 the whole chord         "))]
 
-    # ---- loudness by half bar
+    # ---- the voice
+    v, _ = sf.read(VOICE, dtype="float32", start=int(t0 * SR), stop=int(t0 * SR) + n)
+    v = v if v.ndim == 2 else np.stack([v, v], axis=1)
+    kv, km = kweight(v), kweight(mix)
+    bp = butter(4, [1000.0, 4000.0], "band", fs=SR, output="sos")
+    mb, vb = sosfilt(bp, mix.astype(np.float64), axis=0), sosfilt(bp, v.astype(np.float64), axis=0)
+    print(f"\nunder the voice, at the mix gain (+{G:g} dB on the music): LU = voice loudness less music loudness over the "
+          f"sentence;\n1 to 4 kHz = the same in that band; least = the weakest 400 ms window in which the voice is within 15 dB of its sentence level")
+    rows = []
+    for s0, s1, sid in T.spoken():
+        if s1 <= 120 or s0 >= 230:
+            continue
+        a, b = int((s0 - t0) * SR), int((s1 - t0) * SR)
+        lu = lk(kv, a, b) - (lk(km, a, b) + G)
+        vd = db(P.rms(vb[a:b]))
+        room = vd - db(P.rms(mb[a:b])) - G
+        hop = int(0.4 * SR)
+        wins = [(db(P.rms(vb[j:j + hop])) - db(P.rms(mb[j:j + hop])) - G, (j / SR) + t0) for j in range(a, b - hop + 1, hop // 2)
+                if db(P.rms(vb[j:j + hop])) > vd - 15]
+        lw = min(wins) if wins else (float("nan"), s0)
+        rows.append(dict(id=sid, t0=s0, t1=s1, voice_lufs=round(lk(kv, a, b), 1), music_lufs=round(lk(km, a, b), 1),
+                         lu_under=round(lu, 1), room_1_4k=round(room, 1), least_400ms=round(lw[0], 1), least_at=round(lw[1], 2)))
+        flag = ("  <-- outside 10..14" if not 10 <= lu <= 14 else "") + ("  <-- band under 12" if room < 12 else "")
+        print(f"  {sid} {s0:7.2f}-{s1:7.2f}  voice {lk(kv, a, b):6.1f}  music {lk(km, a, b):6.1f} (stem)  {lu:5.1f} LU under   "
+              f"1-4 kHz {room:5.1f} dB, least {lw[0]:5.1f} at {lw[1]:.1f}{flag}")
+    rep["under"] = rows
+    lus = [r["lu_under"] for r in rows]
+    print(f"  {len(rows)} sentences: LU under, least {min(lus):.1f}, median {np.median(lus):.1f}, most {max(lus):.1f}; "
+          f"1-4 kHz least {min(r['room_1_4k'] for r in rows):.1f}, median {np.median([r['room_1_4k'] for r in rows]):.1f}; "
+          f"windows under 6 dB: {sum(r['least_400ms'] < 6 for r in rows)}")
+
+    # ---- in the open
     tm, mo = momentary(mix)
     tm = tm + t0
-    print("\nloudness: momentary maximum per half bar (LUFS); v = the voice sounds in it")
+    print("\nin the open (stem level; add the mix gain): loudness of the stretch, and its loudest 400 ms")
+    rep["open"] = []
+    for a, b, lab in ALONE:
+        sel = (tm >= a + 0.2) & (tm < b - 0.2)
+        L = lk(km, int((a - t0) * SR), int((b - t0) * SR))
+        rep["open"].append(dict(what=lab, t0=a, t1=b, lufs=round(L, 1), max_momentary=round(float(mo[sel].max()), 1)))
+        print(f"  {a:7.2f}-{b:7.2f}  {lab:<18} {L:6.1f} LUFS   loudest 400 ms {mo[sel].max():6.1f}")
+    print("\nloudness: momentary maximum per half bar (LUFS, stem); v = the voice sounds in it")
     row = []
     for k in range(int(120 / 1.25), int(232.5 / 1.25)):
         a, b = k * 1.25, (k + 1) * 1.25
@@ -96,43 +278,110 @@ def main(argv):
     for i in range(0, len(row), 8):
         print("  " + "  ".join(row[i:i + 8]))
 
+    # ---- hit points
+    print("\nhits: where the sound begins against its frame")
+    rep["hits"] = []
+    for eid, stem, lab in (("m-section-amber", "harp_keys_percussion", "the E choir, first struck sound"),
+                           ("m-strike", "harp_keys_percussion", "the strike, percussion"), ("m-strike", "strings", "the strike, strings"),
+                           ("m-strike", "brass", "the strike, brass"), ("m-strike", "woodwinds", "the strike, woodwinds"),
+                           ("lights-let-go", "harp_keys_percussion", "the harp, as the lights let go")):
+        t = T.snap(T.ev(eid)[0])
+        ms, before, peak = onset(st[stem], int(round((t - t0) * SR)), band=(2500.0, 9000.0) if eid == "m-strike" else None)
+        rep["hits"].append(dict(event=eid, stem=stem, frame=T.frame(t), t=t, onset_ms=round(ms, 1)))
+        print(f"  {lab:<34} frame {T.frame(t)} ({t:.3f} s): begins {ms:+6.1f} ms; {before:6.1f} dBFS before, peak {peak:6.1f}")
+    for eid, stem, lab in (("m-belief-chord-0", "strings", "upper strings (blue)"), ("m-section-orange", "brass", "brass (orange)"),
+                           ("m-section-green", "woodwinds", "woodwinds (green)")):
+        t = T.snap(T.ev(eid)[0])
+        i = int(round((t - t0) * SR))
+        x = sosfilt(butter(4, [250.0, 1400.0], "band", fs=SR, output="sos"), st[stem].astype(np.float64), axis=0)
+        lv = [db(P.rms(x[i + int(d * SR):i + int((d + 0.25) * SR)])) for d in (-0.3, 0.0, 0.25, 0.5, 1.0, 1.5)]
+        print(f"  {lab:<34} frame {T.frame(t)} ({t:.3f} s): 250 to 1400 Hz in 250 ms windows from -0.3, 0, .25, .5, 1, 1.5 s: " +
+              " ".join(f"{q:6.1f}" for q in lv))
+
     # ---- the strike
     ts = T.ev("m-strike")[0]
     i = int((ts - t0) * SR)
-    print("\nstrike at", ts)
-    for s in SECTIONS:
-        x = np.abs(st[s]).max(axis=1)
-        before = db(P.rms(st[s][i - int(0.4 * SR):i]))
-        peak = db(x[i:i + int(0.5 * SR)].max())
-        env = np.sqrt(np.convolve(x[i - 2400:i + int(0.3 * SR)] ** 2, np.ones(96) / 96, "same"))
-        thr = max(10 ** ((before + 6) / 20) * 1.5, 10 ** ((peak - 14) / 20))
-        on = np.argmax(env[2400:] > thr)
-        print(f"  {s:<22} level in the 0.4 s before {before:6.1f} dBFS, peak after {peak:6.1f} dBFS, attack crosses peak-14 dB at +{1000 * on / SR:.0f} ms")
     sel = (tm >= ts - 0.2) & (tm < ts + 1.0)
-    print(f"  momentary maximum at the strike {mo[sel].max():.1f} LUFS; per second after: " +
-          " ".join(f"{mo[(tm >= ts + k) & (tm < ts + k + 1)].max():.1f}" for k in range(1, 7)))
+    pk = db(np.abs(mix[i:i + SR]).max())
+    print(f"\nstrike at {ts}: momentary maximum {mo[sel].max():.1f} LUFS, sample peak {pk:.1f} dBFS (peak over loudness {pk - mo[sel].max():.1f}); "
+          f"per second after: " + " ".join(f"{mo[(tm >= ts + k) & (tm < ts + k + 1)].max():.1f}" for k in range(1, 7)))
+    rep["strike"] = dict(momentary_max=round(float(mo[sel].max()), 1), sample_peak_dbfs=round(pk, 1))
 
-    # ---- under the voice, worst sentences
-    v, _ = sf.read(VOICE, dtype="float32", start=int(t0 * SR), stop=int(t0 * SR) + len(mix))
-    v = v if v.ndim == 2 else np.stack([v, v], axis=1)
-    bp = butter(4, [1000.0, 4000.0], "band", fs=SR, output="sos")
-    mb, vb = sosfilt(bp, mix.astype(np.float64), axis=0), sosfilt(bp, v.astype(np.float64), axis=0)
-    print("\nvoice: 1 to 4 kHz margin per sentence at the stems' level (least 400 ms window)")
-    worst = []
-    for s0, s1, sid in T.spoken():
-        if s1 <= 120 or s0 >= 230:
-            continue
-        a, b = int((s0 - t0) * SR), int((s1 - t0) * SR)
-        vd = db(P.rms(vb[a:b]))
-        hop = int(0.4 * SR)
-        wins = [(db(P.rms(vb[j:j + hop])) - db(P.rms(mb[j:j + hop])), (j / SR) + t0) for j in range(a, b - hop + 1, hop)
-                if db(P.rms(vb[j:j + hop])) > vd - 15]
-        m = vd - db(P.rms(mb[a:b]))
-        lw = min(wins) if wins else (None, None)
-        worst.append((m, sid, s0, lw))
-    for m, sid, s0, lw in worst:
-        flag = "  <-- under 18" if m < 18 else ""
-        print(f"  {sid} {s0:7.2f}  {m:5.1f} dB   least window {lw[0]:5.1f} at {lw[1]:.1f}{flag}" if lw[0] is not None else f"  {sid} {m:5.1f}")
+    # ---- seams
+    print("\nseams")
+    for a in np.arange(t0 + RS.CHUNK_S, t0 + n / SR - 1, RS.CHUNK_S):
+        j = int(round((a - t0) * SR))
+        d = np.abs(np.diff(mix[j - 2400:j + 2400].mean(axis=1)))
+        print(f"  render join at {a:.1f}: largest sample step within 50 ms {db(d.max()):.1f} dBFS, at the join {db(d[2398:2402].max()):.1f} dBFS, "
+              f"level before/after {db(P.rms(mix[j - 4800:j])):.1f}/{db(P.rms(mix[j:j + 4800])):.1f}")
+    j = int((230.0 - t0) * SR)
+    print("  at 230.0, 1 s before and after: " + "  ".join(f"{s[:7]} {db(P.rms(st[s][j - SR:j])):.1f}/{db(P.rms(st[s][j:j + SR])):.1f}" for s in SECTIONS))
+
+    # ---- space, clicks
+    seg = mix[int((120 - t0) * SR):int((232.5 - t0) * SR)]
+    mono = seg.mean(axis=1)
+    print(f"\nspace: correlation {P.correlation(seg):.2f}; mono loss {db(P.rms(seg)) - db(P.rms(np.stack([mono, mono], 1))):.1f} dB")
+    try:
+        o, m, _ = build_score(verbose=False)
+        notes = RS.cue_notes(o, CID)
+        allow = [nn["start"] - t0 - 120 + t0 for nn in notes]
+        ck = P.clicks(seg, allow=[nn["start"] - 120.0 for nn in notes])
+        print("clicks:", ck if not isinstance(ck, list) else f"{len(ck)} {ck[:6]}")
+    except Exception as e:                                    # noqa: BLE001
+        notes = None
+        print("clicks: not run:", e)
+
+    if "--pitch" in argv and notes is not None:
+        prow = P.check_pitches(None, notes)
+        bad = [r for r in prow if not r["ok"]]
+        cents = [abs(r["cents"]) for r in prow if r.get("cents") is not None]
+        print(f"\npitch: {len(prow)} notes, worst {max(cents):.1f} cents, median {np.median(cents):.1f}, failures {len(bad)}")
+        for r in sorted(prow, key=lambda r: -abs(r["cents"] or 0))[:8]:
+            print("   ", {k: r[k] for k in r if k in ("inst", "name", "start", "cents", "art", "ok", "file", "shift")})
+        rep["pitch"] = dict(notes=len(prow), worst=round(max(cents), 1), median=round(float(np.median(cents)), 1),
+                            failures=[{k: (v if not isinstance(v, np.floating) else float(v)) for k, v in r.items()} for r in bad])
+
+    if "--asr" in argv:
+        from faster_whisper import WhisperModel
+        import re
+        import soxr
+        sys.path.insert(0, os.path.join(T.FEATURE, "casting"))
+        import measure as CM                                  # the casting director's word normaliser
+
+        def words(s):
+            s = re.sub(r"(?<=\d),(?=\d{3})", "", s)
+            s = re.sub(r"\b(\d+)000\b", lambda m: CM.num_words(int(m.group(1))) + " thousand", s)
+            return [{"kerb": "curb", "kerbs": "curbs"}.get(w, w) for w in CM.norm(s)]
+
+        lines = [x for x in json.load(open(TIMING))["lines"] if 120 <= x["start"] < 230]
+        both = v + mix * 10 ** (G / 20)
+        ears = [WhisperModel(nm, device="cpu", compute_type="int8", cpu_threads=3) for nm in ("base.en", "small.en")]
+
+        def hear(ear, x2):
+            y = soxr.resample(x2.mean(axis=1), SR, 16000, quality="HQ").astype(np.float32)
+            y = np.concatenate([np.zeros(6400, np.float32), y, np.zeros(6400, np.float32)])
+            segs, _ = ear.transcribe(y, language="en", beam_size=5, temperature=0.0, condition_on_previous_text=False)
+            return " ".join(sg.text for sg in segs).strip()
+
+        print(f"\nrecogniser, on voice plus music at +{G:g} dB (base.en, then small.en if base misses)")
+        rep["asr"] = []
+        for x in lines:
+            a, b = int((x["start"] - 0.3 - t0) * SR), int((x["end"] + 0.3 - t0) * SR)
+            ok, heard, nm = False, "", ""
+            for ear, nm in zip(ears, ("base.en", "small.en")):
+                heard = hear(ear, both[a:b])
+                ok = words(heard) == words(x["text"])
+                if ok:
+                    break
+            note = ""
+            if not ok:                                        # is it the music? ask about the voice alone
+                alone = [hear(ear, v[a:b]) for ear in ears]
+                note = "  | voice alone: " + "; ".join(f"{n2} {'ok' if words(h) == words(x['text']) else 'MISS: ' + h}"
+                                                       for n2, h in zip(("base.en", "small.en"), alone))
+            rep["asr"].append(dict(id=x["id"], ok=ok, by=nm, heard=heard, note=note))
+            print(f"  {x['id']} {'ok' if ok else 'MISS'} ({nm}): {heard}{note}")
+
+    json.dump(rep, open(os.path.join(CHECKS, "c2_round2.json"), "w"), indent=1, default=float)
 
     # ---- the curve, drawn
     try:
@@ -147,22 +396,25 @@ def main(argv):
         ax[0].plot(tm, mo, color="k", lw=1.2, label="mix")
         tv, mv = momentary(v, hop=0.2)
         ax[1].plot(tv + t0, mv, color="#888", lw=0.8, label="voice")
-        ax[1].plot(tm, mo + T.MIX_GAIN_DB, color="k", lw=1.0, label="music at the mix gain")
+        ax[1].plot(tm, mo + G, color="k", lw=1.0, label=f"music at the mix gain (+{G:g} dB)")
+        ax[1].plot(tv + t0, np.where(mv > -40, mv - 12, np.nan), color="#c33", lw=0.6, label="voice less 12 LU")
         for a_ in ax:
             for s0, s1, sid in T.spoken():
                 if 120 <= s0 < 232:
                     a_.axvspan(s0, s1, color="#ddd", alpha=0.6, lw=0)
             for k in range(48, 94):
                 a_.axvline(k * 2.5, color="#bbb", lw=0.3)
-            a_.set_xlim(128, 232)
+            a_.set_xlim(119, 232)
             a_.grid(axis="y", lw=0.3)
             a_.legend(loc="upper right", fontsize=8)
-        ax[0].set_ylim(-75, -15)
-        ax[1].set_ylim(-70, -10)
+        ax[0].set_ylim(-70, -15)
+        ax[1].set_ylim(-60, -8)
         ax[0].set_ylabel("momentary LUFS, stems")
+        ax[1].set_ylabel("momentary LUFS, as mixed")
         ax[1].set_xlabel("film seconds (grey: the voice; lines: bars)")
         fig.tight_layout()
         fig.savefig(os.path.join(CHECKS, "c2_curve.png"), dpi=80)
+        plt.close(fig)
     except ImportError:
         print("matplotlib not installed: no curve drawn")
 
@@ -174,16 +426,17 @@ def main(argv):
 
     if "--excerpts" in argv:
         os.makedirs(EXC, exist_ok=True)
-        for name, a, b in (("c2_the_strike_170.5_to_181.5", 170.5, 181.5), ("c2_theme_W_216_to_227.5", 216.0, 227.5)):
-            seg = mix[int((a - t0) * SR):int((b - t0) * SR)].astype(np.float64)
+        g = 10 ** (G / 20)
+        for name, a, b in (("c2_r2_the_ground_walks_under_the_voice_140_to_150", 140.0, 150.0),
+                           ("c2_r2_theme_W_and_its_mirror_216_to_226", 216.0, 226.0)):
+            i0, i1 = int((a - t0) * SR), int((b - t0) * SR)
             fade = int(0.05 * SR)
-            seg[:fade] *= np.linspace(0, 1, fade)[:, None]
-            seg[-fade:] *= np.linspace(1, 0, fade)[:, None]
-            g = 10 ** (T.MIX_GAIN_DB / 20)
-            sf.write(os.path.join(EXC, name + "_film_level.wav"), (seg * g).astype(np.float32), SR, subtype="PCM_24")
-            n = 10 ** (-3.0 / 20) / np.abs(seg).max()
-            sf.write(os.path.join(EXC, name + "_raised.wav"), (seg * n).astype(np.float32), SR, subtype="PCM_24")
-            print(f"excerpt {name}: film level (+{T.MIX_GAIN_DB:g} dB) and raised by {db(n):.1f} dB to peak at -3 dBFS")
+            for kind, seg in (("music", mix[i0:i1].astype(np.float64) * g), ("with_voice", mix[i0:i1].astype(np.float64) * g + v[i0:i1])):
+                seg = seg.copy()
+                seg[:fade] *= np.linspace(0, 1, fade)[:, None]
+                seg[-fade:] *= np.linspace(1, 0, fade)[:, None]
+                sf.write(os.path.join(EXC, f"{name}_{kind}.wav"), seg.astype(np.float32), SR, subtype="PCM_24")
+                print(f"excerpt {name}_{kind}.wav: {b - a:g} s, music at +{G:g} dB, peak {db(np.abs(seg).max()):.1f} dBFS")
 
 
 if __name__ == "__main__":

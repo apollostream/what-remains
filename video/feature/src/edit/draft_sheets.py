@@ -1,20 +1,28 @@
-# sheets.py : contact sheets of a rendered draft, read from its lossless chunks (no re-render).
-#   python sheets.py seq      one sheet per sequence, 24 frames, timecoded      -> out/dailies/draft1/S01.png ...
-#   python sheets.py film     the whole film in 60 frames                        -> out/dailies/draft1/film60.png
-#   python sheets.py cuts     every cut as a pair: last frame before | first after -> out/dailies/draft1/cuts_N.png
+# draft_sheets.py : contact sheets of a rendered draft, read from its lossless chunks (no re-render).
+#   DRAFT=draft2 (default) names out/render/<draft>/, out/render/<draft>.timeline.json and out/dailies/<draft>/.
+#   python sheets.py seq      one sheet per sequence, 24 frames, timecoded      -> out/dailies/<draft>/S01.png ...
+#   python sheets.py film     the whole film in 60 frames                        -> out/dailies/<draft>/film60.png
+#   python sheets.py cuts     every cut as a pair: last frame before | first after -> out/dailies/<draft>/cuts_N.png
 #   python sheets.py frames 100,200 name   named frames at full draft size
+#   python sheets.py run 2568 2760 4 8 name    a strip of every 4th frame, 8 across -> out/stills/editor3/name.png
 import sys, os, json, subprocess, io
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-DIR = os.path.join(ROOT, 'out/render/draft1'); OUT = os.path.join(ROOT, 'out/dailies/draft1'); FPS = 24; PER = 48
-TL = json.load(open(os.path.join(ROOT, 'out/render/draft1.timeline.json'))); EV = json.load(open(os.path.join(ROOT, 'src/events.json')))
+DRAFT = os.environ.get('DRAFT', 'draft2')
+DIR = os.path.join(ROOT, 'out/render', DRAFT); OUT = os.path.join(ROOT, 'out/dailies', DRAFT); FPS = 24
+TL = json.load(open(os.path.join(ROOT, 'out/render/%s.timeline.json' % DRAFT))); EV = json.load(open(os.path.join(ROOT, 'src/events.json')))
 FONT = os.path.join(ROOT, 'src/type/fonts/SplineSansMono[wght].ttf')
 os.makedirs(OUT, exist_ok=True)
 def tc(i): return '%d:%02d:%02d' % (i // FPS // 60, i // FPS % 60, i % FPS)
 def grab(frames):
     """frames -> {frame: Image}, one ffmpeg call per chunk"""
+    # chunks are of any length (the render tool cuts them at Shot K's edges): read where each begins from its .json
+    import bisect
+    starts = sorted(int(n[1:7]) for n in os.listdir(DIR) if n.endswith('.json') and n[0] == 'c' and os.path.exists(os.path.join(DIR, n[:-5] + '.mkv')))
     by = {}
-    for f in set(frames): by.setdefault(f // PER * PER, []).append(f)
+    for f in set(frames):
+        k = bisect.bisect_right(starts, f) - 1
+        if k >= 0: by.setdefault(starts[k], []).append(f)
     got = {}
     for c, fs in sorted(by.items()):
         p = os.path.join(DIR, 'c%06d.mkv' % c)
@@ -59,3 +67,6 @@ elif mode == 'frames':
     fr = [int(x) for x in sys.argv[2].split(',')]; got = grab(fr)
     for f in fr:
         if f in got: p = os.path.join(OUT, '%s_%06d.png' % (sys.argv[3] if len(sys.argv) > 3 else 'f', f)); got[f].save(p); print(p)
+elif mode == 'run':                                     # run FIRST LAST STEP COLS NAME [WIDTH]: a strip of frames, to out/stills/editor3/
+    a, b, st, cols, name = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
+    sheet(list(range(a, b, st)), cols, int(sys.argv[7]) if len(sys.argv) > 7 else 1920 // cols, os.path.join(ROOT, 'out/stills/editor3', name + '.png'))

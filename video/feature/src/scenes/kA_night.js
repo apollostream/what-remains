@@ -1,13 +1,17 @@
 // kA_night.js : the live shot that Shot K becomes, the last time (script S11 item 6; cut list S11.6). Local time 0
 // is Shot K's last frame plus one: the world's clock is 5 + t, the camera and the rig are Shot K's, seed 0.
 //   0 to 7    the dusk goes to night, in the script's order. The sky closes evenly, to nothing at 7;
-//             the lantern's line along the roof is out by 4.5; the body is last: from 4.5 it sinks evenly into
+//             the lantern's line along the roof is out by 5.5; the body is last: from 3.2 it sinks evenly into
 //             what is left of the mist behind it, and at 7 neither is there. No half second changes more than the others.
-//   7 to 12   one light on black: the lantern, its beam, and its pool. Only the haze moves.
-// The pool is the pool of the lot (S04): the same lantern, the same white, falling away to nothing at its rim. From
-// 0.75 m up it is seen edge-on, so it is given its near half: the stones of the wet road take the lantern as the
-// paving does (rig.pool), and the lantern's streak in the road is drawn down to half and broken by the road's own
-// ripple (rig.streak: to an eighth, so that its core keeps texture under the ceiling), so that what holds for five seconds is a pool with a reflection in it, not a bar.
+//   7 to 12   one light on black: the lantern, its beam, and its pool. The haze drifts in the beam at Shot K's rate
+//             and the lantern's image in the road moves with the road's ripple (glsl.js, uStreak < 1): a held frame, not a still.
+// The pool is the pool of the lot (S04): the same lantern with the lot's own beam (34 degrees at 4.2 m: the disc the
+// lift shows from above, kA_lift), a heart under the lantern falling away to its rim. From 0.75 m up it is seen
+// edge-on, so it is given its near half: the stones of the wet road take the lantern as the paving does (rig.pool),
+// and it is the brightest ground in the frame (its body near code 212); the lantern's streak in the road is drawn
+// down five stops and broken by the ripple, so its core stays under the pool (about 207).
+// At that size the pool reaches behind the car, which is in no light: the car is not seen, but the beam's edge and the
+// pool's end stop on the curve of its tail. That edge is the car's, not a matte's (opts.beam: 29 clears it).
 import { createWorld } from '../world/world.js';
 import { QUALITY_K } from './shotK.js';
 export const id = 'kA_night';
@@ -21,15 +25,17 @@ export function rigAt(ctx, t, opts = {}) {
   if (t <= 0) return D;
   const u = Math.min(t / T_NIGHT, 1);
   const sky = t >= T_NIGHT ? 0 : Math.pow(1 - u, 0.9);                              // down here the display is nearly linear in light: an even fall to nothing at 7, so that the last second is not empty
-  const rim = Math.pow(1 - e.span(t, 0, 4.5), 2.2);                    // even on the display from the first frame: the lamp's catch on the roof is the brightest thing on the car and has the furthest to fall
+  // The lamp's catch on the roof is the brightest thing on the car and stands well over white, so it has the furthest to
+  // fall: it goes down evenly in stops (S of them in 5.5 s, then nothing: no half second takes more than about 25 codes from it), which on the display is an even fall.
+  const S = opts.rim ?? 6, ur = e.span(t, 0, opts.rimT ?? 5.5), rim = (Math.pow(2, -S * ur) - Math.pow(2, -S)) / (1 - Math.pow(2, -S));
   const body = t >= T_NIGHT ? 0 : Math.pow(1 - m.smoothstep(3.2, T_NIGHT, t), 1.3);
   const beam = e.glide(e.span(t, 1.0, T_NIGHT - 1.5));
-  const cone = opts.cone || [Math.cos(27 * R), Math.cos(8 * R)];        // drawn in short of the car, and soft from its core to its rim
+  const cone = opts.cone || [Math.cos((opts.beam ?? 34) * R), Math.cos(6 * R)];        // the lot's beam, soft from its heart to its rim
   return { ...D,
     skyZen: D.skyZen.map(x => x * sky), skyHor: D.skyHor.map(x => x * sky), skyGlow: D.skyGlow.map(x => x * sky),
     lampSpill: D.lampSpill * (1 - beam), lampCone: D.lampCone.map((x, i) => x + (cone[i] - x) * beam),
     carFlag: D.carFlag * rim, carGlare: rim, carLamp: body,
-    pool: (opts.pool ?? 1.6) * beam, streak: Math.pow(opts.streak ?? 0.12, e.span(t, 0.5, T_NIGHT - 1.0)),      // the streak goes down evenly in stops: three in 6 s
+    pool: (opts.pool ?? 4.6) * beam, streak: Math.pow(opts.streak ?? 0.03, e.span(t, 0.5, T_NIGHT - 1.0)),      // the streak goes down evenly in stops: five in 5.5 s
   };
 }
 export function draw(ctx, t, opts) {

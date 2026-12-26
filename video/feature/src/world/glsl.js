@@ -852,7 +852,7 @@ vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
     // Declared: the lobe is drawn out toward the eye (0.035 across, 0.30 along), as a road polished along its length holds a lamp.
     vec3 ax = normalize(vec3(l.x, 0.0, l.z)), ay = vec3(-ax.z, 0.0, ax.x), h = normalize(v + l);
     float grain = 0.75 + 0.5 * vnoise(p.xz * vec2(3.0, 3.0) + 5.0) + 0.25 * (vnoise(p.xz * 30.0) - 0.5);
-    if (uStreak < 1.0) grain *= uStreak * mix(1.0, 0.25 + 1.5 * vnoise(p.xz * vec2(1.1, 6.0) + 3.0) * vnoise(p.xz * vec2(4.0, 19.0) + 8.0) * 1.6, min((1.0 - uStreak) * 2.0, 1.0));   // drawn down, and broken by the road's own ripple
+    if (uStreak < 1.0) grain *= uStreak * mix(1.0, 0.25 + 1.5 * vnoise(p.xz * vec2(1.1, 6.0) + vec2(3.0, 3.0 + uT * 0.11)) * vnoise(p.xz * vec2(4.0, 19.0) + vec2(8.0, 8.0 - uT * 0.23)) * 1.6, min((1.0 - uStreak) * 2.0, 1.0));   // drawn down, and broken by the road's own ripple, which a breath of air moves (S11: the held frame is not a still)
     vec2 sl = vec2(dot(h, ay) / 0.035, dot(h, ax) / 0.30) / max(h.y, 1e-3);
     float D = 1.0 / (PI * 0.035 * 0.30 * pow(1.0 + dot(sl, sl), 2.0));
     float Fs = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(v, h), 0.0, 1.0), 5.0);

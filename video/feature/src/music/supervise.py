@@ -33,49 +33,54 @@ from orchestra import INSTRUMENTS, SECTIONS, Orchestra        # noqa: E402
 
 SR = T.SR
 OUT = os.path.join(T.FEATURE, "out", "music")
-VOICE = os.path.join(T.FEATURE, "out", "vo", "narration.wav")
+VOICE = os.path.join(T.FEATURE, "out", "vo3", "narration.wav")
 FRAME = 1.0 / T.FPS
 
-# SCORE_PLAN.md section 1, the dynamic plan: (label, t0, t1, lo, hi, how) where how is "max" (the loudest
-# 400 ms in the span must lie in lo..hi) or "below" (everything under hi).
+MUSIC_DB, VOICE_DB = T.MIX_GAIN_DB, -1.5                      # the first mix's static gains: every "under" figure is at these
+UNDER = (10.0, 14.0)                                          # ruling 29: the music this far under the voice where it speaks
 E = lambda k: T.ev(k)[0]                                      # noqa: E731
-PLAN = [
-    ("S01 viola alone", 11.0, 22.5, -44, -41, "max"),
-    ("S02 statement 2", 42.5, 57.5, -38, -33, "max"),
-    ("S02 statement 3", 70.0, 85.0, -34, -30, "max"),
-    ("S02 cadence", 85.5, 90.0, -30, -27, "max"),
-    ("S04 the hundred", 138.8, 165.5, -40, -33, "max"),
-    ("S05 strike", 175.5, 176.5, -26, -22, "max"),
-    ("S05 after", 181.5, 202.5, -46, -36, "max"),
-    ("S06", 205.0, 230.0, -44, -34, "max"),
-    ("S07 opening", 230.0, 252.5, -44, -40, "max"),
-    ("S07 gate 2", 254.5, 255.5, -36, -32, "max"),
-    ("S07 Q in F", 275.0, 286.0, -38, -34, "max"),
-    ("S08 before the door", 307.5, 327.4, -47, -40, "max"),
-    ("S08 THE DOOR", 332.5, 334.0, -17.5, -15, "max"),
-    ("S08 three players", 345.0, 357.5, -99, -48, "below"),
-    ("S09 three players", 357.5, 374.5, -99, -47, "below"),
-    ("S09 forte hold", 389.0, 393.0, -23.5, -21, "max"),
-    ("S09 under the voice", 396.0, 413.0, -42, -37, "max"),
-    ("S09 D major alone", 421.5, 423.5, -32, -28, "max"),
-    ("S09 D major piano", 427.0, 442.5, -42, -35, "max"),
-    ("S10 two players", 453.75, 493.0, -47, -40, "max"),
-    ("S11 horn", 512.0, 531.5, -46, -41, "max"),
-    ("S11 title", 532.0, 538.5, -32, -29, "max"),
-    ("S11 one line", 541.5, 550.0, -48, -42, "max"),
-    ("S12 pizzicato, scherzo", 559.5, 573.5, -42, -32, "max"),
-    ("S12 page", 574.5, 583.5, -44, -36, "max"),
-    ("S12 chaconne end", 597.0, 600.0, -29, -26, "max"),
-    ("S12 last chord", 601.0, 603.5, -34, -30, "max"),
-]
-CUES12 = [("c01", 0.0, 32.5), ("c02", 32.5, 90.0), ("c03", 107.0, 120.0), ("c04", 120.0, 160.0), ("c05", 160.0, 202.5), ("c06", 202.5, 230.0),
+
+# The second pass's dynamic plan (ruling 29). Levels are momentary loudness of the stems as rendered; the mixer adds
+# MUSIC_DB. (label, t0, t1, lo, hi, how): how = "max" (the loudest 400 ms in the span lies in lo..hi) or "below".
+# Under speech the plan is not a box here: it is the 10 to 14 LU of the "under" section, sentence by sentence.
+
+
+def plan():
+    s = lambda k: T.seq(k)[0]                                 # noqa: E731
+    return [
+        ("S01 viola alone", 11.0, 16.0, -40, -34, "max"),
+        ("S02 arms meet", 32.7, 35.9, -32, -27, "max"),
+        ("S02 cadence", E("m-cadence"), 90.0, -28, -24, "max"),
+        ("S03 rewind", 107.0, 112.4, -32, -26, "max"),
+        ("S05 strike", E("m-strike"), E("m-strike") + 1.0, -23.5, -20.5, "max"),
+        ("S06 W alone", 216.5, 226.0, -30, -25, "max"),
+        ("S07 gate 2", E("m-gate-2"), E("m-gate-2") + 3.0, -33, -27, "max"),
+        ("S07 Q in F", 275.0, 286.9, -30, -25, "max"),
+        ("S08 THE DOOR", E("m-door"), E("m-door") + 1.5, -17.5, -15, "max"),
+        ("S09 forte hold", E("m-forte-hold"), E("m-forte-hold") + 7.0, -23.5, -20.5, "max"),
+        ("S09 D major alone", E("m-d-major"), E("m-d-major") + 4.4, -29, -24, "max"),
+        ("S10 the years", 473.0, 487.9, -31, -26, "max"),
+        ("S11 title", E("m-theme-q-complete"), E("m-glock-1") + 1.0, -27, -23, "max"),
+        ("S11 one line", 543.5, 550.0, -36, -30, "max"),
+        ("S12 before the voice", 559.5, 580.6, -31, -26, "max"),
+        ("S12 chaconne end", 597.0, 600.5, -27, -23, "max"),
+        ("S12 last chord", 601.0, 603.5, -34, -29, "max"),
+    ]
+
+
+CUES12 = [("c01", 0.0, 22.5), ("c02", 22.5, 90.0), ("c03", 107.0, 120.0), ("c04", 120.0, 160.0), ("c05", 160.0, 202.5), ("c06", 202.5, 230.0),
           ("c07", 230.0, 305.0), ("c08", 305.0, 357.5), ("c09", 357.5, 442.5), ("c10", 442.5, 502.5), ("c11", 502.5, 557.5), ("c12", 557.5, 605.0)]
-# Hit points: (event, the stems its attack is written in). The counted series as well.
-HITS = [("m-strike", None), ("m-gate-2", None), ("m-harp-286", None), ("m-door", None), ("m-d-major", None),
-        ("m-glock-1", None), ("m-glock-2", None), ("m-walk-away-orange", None), ("m-walk-away-green", None),
-        ("m-walk-away-amber", None)] + [(f"m-variation-{i:02d}", None) for i in range(1, 14)]
-ALONE = [(9.5, 16.0), (17.0, 23.5), (84.6, 90.0), (173.1, 181.5), (216.5, 226.5), (254.0, 260.5), (274.3, 286.5),
-         (327.7, 341.5), (374.8, 393.0), (437.3, 445.0), (467.2, 486.5), (531.7, 539.0), (543.8, 551.0), (554.6, 580.0)]
+# Picture-bound moments that are not struck (bowed or blown entries on a cut or a word): where the stem's level rises.
+SYNC = [("arms meet", 33.0), ("cut to the tag", 35.0), ("cut to the folder", 42.5), ("cut to the card", 52.5), ("statement 3", 70.0),
+        ("end card", 85.5), ("blue group", 130.5), ("orange group", "m-section-orange"), ("green group", "m-section-green"),
+        ("theme R", "m-theme-r"), ("eleven", 187.083), ("W", 215.833), ("Q in F", "m-theme-q-major"), ("three players", "m-three-players"),
+        ("two players", "m-two-players"), ("years", "m-alone-years"), ("horn", "m-horn-q"), ("title", "m-theme-q-complete"),
+        ("pizzicato", "m-pizz"), ("scherzo", "m-scherzo"), ("final chord", "m-final-chord")]
+
+
+def alone(min_s=3.0):
+    """Every stretch of min_s or more with no voice, inside the music's own spans."""
+    return [(round(a + 0.2, 2), round(b - 0.2, 2)) for a, b in T.gaps(min_s) if b > 10.0]
 
 
 def db(x):
@@ -185,14 +190,14 @@ def main(argv):
                    last_sample_before=float(np.abs(mix[a - 1]).max()))
         res["zero"].append(row)
         print(f"zero {t0}..{t1}: max |x| per stem {row['max_abs']}; before {row['last_50ms_before_dbfs']} dBFS, after {row['first_50ms_after_dbfs']} dBFS")
-    a0 = int(round(11.0 * SR))
+    a0 = int(round(10.9 * SR))
     res["before_first_note_max_abs"] = float(np.abs(mix[:a0]).max())
-    print("before 11.0 s: max |x|", res["before_first_note_max_abs"])
+    print("before 10.9 s: max |x|", res["before_first_note_max_abs"])
 
     # ------------------------------------------------------------------ arc
     tt, mo = momentary(mix)
     rows = []
-    for label, t0, t1, lo, hi, how in PLAN:
+    for label, t0, t1, lo, hi, how in plan():
         sel = (tt >= t0 + 0.4) & (tt <= t1)
         mx, mean = float(mo[sel].max()), float(10 * np.log10(np.mean(10 ** (mo[sel] / 10))))
         ok = (lo <= mx <= hi) if how == "max" else (mx <= hi)
@@ -235,8 +240,13 @@ def main(argv):
     # begins (0.3% of its peak) and where it reaches a tenth of its peak, against the frame. A slurred note
     # has no attack: its pitch is tracked in the stem instead (the three "Walk away" turns).
     res["hits"] = []
-    for eid, _ in HITS:
-        t = T.snap(E(eid))
+    named = {}
+    for group in ("music", "picture", "text"):
+        for m in T.events()[group]:
+            named.setdefault(T.frame(m.get("t0", m.get("t"))), m["id"])
+    instants = sorted({T.frame(n["start"]) for n in notes if n["x"].get("hit")})
+    for fr in instants:
+        t = fr / T.FPS
         near = [n for n in notes if -0.08 < n["start"] - t < 0.035]
         rows = []
         for n in near:
@@ -254,20 +264,48 @@ def main(argv):
         marked = [r for r in rows if r["hit"]]
         perc_un = [r for r in rows if r["percussive"] and not r["hit"] and r["written_ms"] < 1.0]
         early = [r for r in rows if r["tenth_ms"] < 0]
-        row = dict(id=eid, t=t, frame=T.frame(t), notes=len(near), slurred=sum(1 for n in near if n["x"].get("legato")), marked=len(marked),
+        # in the stem: the first instant the level stands 6 dB over what was sounding before the frame
+        st_on = onset(mix, t)
+        row = dict(id=named.get(fr, ""), t=t, frame=fr, notes=len(near), slurred=sum(1 for n in near if n["x"].get("legato")), marked=len(marked),
                    first_marked_ms=min((r["first_ms"] for r in marked), default=None), tenth_marked_ms=min((r["tenth_ms"] for r in marked), default=None),
                    latest_tenth_marked_ms=max((r["tenth_ms"] for r in marked), default=None),
                    earliest_first_any_ms=min((r["first_ms"] for r in rows), default=None),
                    early_tenth=[f"{r['inst']} {r['name']} {r['tenth_ms']}" for r in early],
-                   unmarked_percussive=[f"{r['inst']} {r['name']} first {r['first_ms']}" for r in perc_un], rows=rows)
+                   unmarked_percussive=[f"{r['inst']} {r['name']} first {r['first_ms']}" for r in perc_un], rows=rows, stem=st_on,
+                   ok=bool(marked and min(r["first_ms"] for r in marked) >= 0 and min(r["tenth_ms"] for r in marked) <= 1000 * FRAME and not early))
         res["hits"].append(row)
-        print(f"hit  {eid:<20} {t:8.3f} f{T.frame(t):<6} notes {len(near):>3} (slurred {row['slurred']:>2}, marked {len(marked):>2}): marked attacks begin "
-              f"{row['first_marked_ms']} ms, reach a tenth at {row['tenth_marked_ms']} to {row['latest_tenth_marked_ms']} ms; earliest sound of any note "
-              f"{row['earliest_first_any_ms']} ms; a tenth before the frame: {row['early_tenth'] or 'none'}; unmarked struck or plucked: {row['unmarked_percussive'] or 'none'}")
+        print(f"hit  {'ok ' if row['ok'] else 'BAD'} {row['id']:<20} {t:8.3f} f{fr:<6} notes {len(near):>3} (slurred {row['slurred']:>2}, marked {len(marked):>2}): begin "
+              f"{row['first_marked_ms']} ms, a tenth at {row['tenth_marked_ms']} to {row['latest_tenth_marked_ms']} ms; earliest of any note "
+              f"{row['earliest_first_any_ms']}; a tenth before the frame: {row['early_tenth'] or 'none'}; unmarked struck or plucked: {row['unmarked_percussive'] or 'none'}; "
+              f"stem rises at {st_on['rise_ms']}")
+    # picture-bound entries that are bowed or blown: the notes written there, and where the stem's level steps
+    res["sync"] = []
+    for label, k in SYNC:
+        t = T.snap(E(k) if isinstance(k, str) else k)
+        near = [n for n in notes if -0.08 < n["start"] - t < 0.045]
+        rows = []
+        for n in near:
+            if n["x"].get("legato"):
+                continue
+            q = Orchestra(sr=SR, seed=T.SEED)
+            q.notes = [dict(n, idx=0, x=dict(n["x"]))]
+            x = np.abs(q.render(0.8, start_s=t - 0.1, hall=False)["mix"]).max(axis=1)
+            if x.max() > 0:
+                rows.append((round(1000 * (np.argmax(x > 0.003 * x.max()) / SR - 0.1), 1), round(1000 * (np.argmax(x > 0.1 * x.max()) / SR - 0.1), 1),
+                             round(1000 * (np.argmax(x > 0.5 * x.max()) / SR - 0.1), 1), n["inst"], T.name(n["pitch"])))
+        row = dict(label=label, t=t, on_frame=bool(T.on_frame(t)), notes=len(near), slurred=sum(1 for n in near if n["x"].get("legato")),
+                   earliest_written_ms=round(1000 * min((n["start"] - t for n in near), default=0), 1),
+                   first_ms=min((r[0] for r in rows), default=None), tenth_ms=[min((r[1] for r in rows), default=None), max((r[1] for r in rows), default=None)],
+                   half_ms=[min((r[2] for r in rows), default=None), max((r[2] for r in rows), default=None)],
+                   early=[f"{r[3]} {r[4]} {r[1]}" for r in rows if r[1] < 0], stem=onset(mix, t))
+        res["sync"].append(row)
+        print(f"sync {label:<18} {t:8.3f}: {len(near):>2} notes ({row['slurred']} slurred, earliest written {row['earliest_written_ms']} ms); first sound {row['first_ms']} ms; "
+              f"a tenth {row['tenth_ms']}; half {row['half_ms']}; early: {row['early'] or 'none'}")
     # the slurred turns: F4 to F sharp 4 in the brass; D5 appearing in the woodwinds
     from scipy.signal import hilbert, sosfiltfilt
     res["turns"] = []
-    for eid, stem, f_old, f_new in (("m-walk-away-orange", "brass", 349.23, 369.99), ("m-walk-away-green", "woodwinds", 440.0, 587.33)):
+    for eid, stem, f_old, f_new in (("m-walk-away-orange", "brass", 349.23, 369.99),
+                                    ("m-walk-away-green", "woodwinds", 440.0, 587.33)):
         t = T.snap(E(eid))
         x = st[stem][int((t - 0.6) * SR):int((t + 0.6) * SR)].mean(axis=1).astype(np.float64)
         if f_new / f_old < 1.1:                                  # a semitone: track the frequency through the slur
@@ -292,7 +330,7 @@ def main(argv):
 
     # ------------------------------------------------------------------ seams
     res["seams"] = []
-    seams = sorted({m.RANGE[1] for m in mods.values()} | {32.5, 160.0, 202.5, 305.0, 357.5, 502.5, 557.5})
+    seams = sorted({m.RANGE[1] for m in mods.values()} | {22.5, 160.0, 202.5, 305.0, 357.5, 502.5, 557.5})
     for t in seams:
         if t >= T.FILM_S:
             continue
@@ -325,6 +363,29 @@ def main(argv):
     v, vsr = sf.read(VOICE, dtype="float32")
     assert vsr == SR
     v = v if v.ndim == 2 else np.stack([v, v], axis=1)
+    # ruling 29: how far under the voice the music sits, sentence by sentence. K-weighted mean power over the
+    # sentence's own span (no gate), voice at VOICE_DB and music at MUSIC_DB.
+    km, kv = kweight(mix), kweight(v)
+    cm = np.concatenate([[0.0], np.cumsum(np.sum(km ** 2, axis=1))])
+    cv = np.concatenate([[0.0], np.cumsum(np.sum(kv ** 2, axis=1))])
+    del km, kv
+    lk = lambda c, i0, i1: -0.691 + 10 * np.log10(max((c[i1] - c[i0]) / (i1 - i0), 1e-14))    # noqa: E731
+    res["under"] = []
+    for s0, s1, sid in T.spoken():
+        i0, i1 = int(s0 * SR), int(s1 * SR)
+        lv, lm = lk(cv, i0, i1) + VOICE_DB, lk(cm, i0, i1) + MUSIC_DB
+        res["under"].append(dict(id=sid, t0=s0, t1=s1, voice=round(lv, 1), music=round(lm, 1), under=round(lv - lm, 1), tacet=bool(lm < -60)))
+    und = [r for r in res["under"] if not r["tacet"]]
+    inside = [r for r in und if UNDER[0] <= r["under"] <= UNDER[1]]
+    res["under_summary"] = dict(sentences=len(res["under"]), with_music=len(und), inside=len(inside), least=min(r["under"] for r in und),
+                                median=float(np.median([r["under"] for r in und])), most=max(r["under"] for r in und))
+    print(f"under: {len(res['under'])} sentences, {len(und)} with music under them; music under the voice: least {res['under_summary']['least']}, "
+          f"median {res['under_summary']['median']:.1f}, most {res['under_summary']['most']} LU; inside {UNDER[0]:g}..{UNDER[1]:g}: {len(inside)}")
+    for r in res["under"]:
+        if r["tacet"] or not (UNDER[0] <= r["under"] <= UNDER[1]):
+            print(f"   {'tacet' if r['tacet'] else 'OUT  '} {r['id']:<9} {r['t0']:7.2f}-{r['t1']:7.2f} voice {r['voice']:6.1f} music {r['music']:6.1f} under {r['under']:5.1f}")
+    print("   by sequence: " + "  ".join(f"{q['id']}:{np.median([r['under'] for r in und if q['t0'] <= r['t0'] < q['t1']] or [np.nan]):.1f}" for q in T.events()["sequences"]))
+    res["voice_whole"] = P.loudness(v)
     rows = []
     for s0, s1, sid in T.spoken():
         i0, i1 = int((s0 - 0.5) * SR), int((s1 + 0.5) * SR)
@@ -384,7 +445,7 @@ def main(argv):
 
     # ------------------------------------------------------------------ alone
     res["alone"] = []
-    for t0, t1 in ALONE:
+    for t0, t1 in alone():
         inside = [n for n in notes if t0 - 0.3 <= n["start"] < t1]
         sounding = [n for n in notes if n["start"] < t1 and n["start"] + n["dur"] > t0]
         times = sorted({round(n["start"], 2) for n in inside})
@@ -399,9 +460,11 @@ def main(argv):
         row = dict(t0=t0, t1=t1, attacks=len(inside), attack_instants=len(times), pitches=len({n["pitch"] for n in sounding}),
                    instruments=sorted({n["inst"] for n in sounding}), top_line=[(t, T.name(p)) for t, p in tops],
                    tags=sorted({str(n["x"].get("tag")) for n in sounding}), momentary_range=[round(float(mo[sel].min()), 1), round(float(mo[sel].max()), 1)])
+        tm = [t0] + [t for t in times if t >= t0] + [t1]
+        row["longest_without_an_attack_s"] = round(max(b - a for a, b in zip(tm, tm[1:])), 2)
         res["alone"].append(row)
-        print(f"alone {t0:6.1f}-{t1:6.1f}: {len(inside):>3} attacks at {len(times):>3} instants, {row['pitches']:>2} pitches, {len(row['instruments']):>2} instruments, "
-              f"LUFS {row['momentary_range']}, tags {row['tags']}\n      top line: " + " ".join(f"{T.name(p)}@{t:.1f}" for t, p in tops[:40]))
+        print(f"alone {t0:6.1f}-{t1:6.1f} ({t1 - t0:4.1f} s): {len(inside):>3} attacks at {len(times):>3} instants, {row['pitches']:>2} pitches, {len(row['instruments']):>2} instruments, "
+              f"LUFS {row['momentary_range']}, longest stretch with no new note {row['longest_without_an_attack_s']} s, tags {row['tags']}\n      top line: " + " ".join(f"{T.name(p)}@{t:.1f}" for t, p in tops[:60]))
 
     # ------------------------------------------------------------------ rules
     wa = E("m-walk-away-orange")
@@ -436,8 +499,9 @@ def main(argv):
     # the belief chord's balance, as it stands in the stems (amplitude follows share; the E choir is struck, so
     # a short window between strokes reads low), and the S09 crescendo bar by bar
     res["balance"] = []
-    for label, stage, a, b in (("S04 the hundred", 0, 140.8, 142.4), ("S04 the hundred, later", 0, 154.5, 159.5), ("S05 the thirty-seven", 1, 183.0, 201.0),
-                               ("S07 the seventeen", 2, 260.0, 275.0), ("S09 the hundred, forte", 3, 389.3, 391.3),
+    for label, stage, a, b in (("S04 the hundred", 0, 136.6, 139.6), ("S04 the hundred, under the voice", 0, 144.5, 149.5), ("S04 the hundred, later", 0, 154.5, 157.3), ("S05 the thirty-seven", 1, 183.0, 188.5),
+                               ("S05 the thirty-seven, later", 1, 194.0, 198.5),
+                               ("S07 the seventeen", 2, 260.0, 275.0), ("S09 the hundred, forte", 3, 389.5, 395.5),
                                ("S09 the hundred, piano", 3, 400.0, 412.0), ("S12 last chord (over the chaconne's tail)", 3, 601.4, 602.4)):
         lv = [db(P.rms(st[c][int(a * SR):int(b * SR)])) for c in T.CHOIRS]
         want = T.belief_targets(T.shares(stage))
@@ -460,7 +524,7 @@ def main(argv):
                shares_as_measured=[round(100 * x / sum(amp), 2) for x in amp])
     res["balance"].append(row)
     print(f"balance {row['label']:<42} shares {row['shares']} measured as shares {row['shares_as_measured']} error dB {row['error_db']}")
-    cr = [(t, round(float(mo[(tt > t + 0.4) & (tt <= t + 2.5)].max()), 1)) for t in np.arange(372.5, 392.5, 2.5)]
+    cr = [(t, round(float(mo[(tt > t + 0.4) & (tt <= t + 2.5)].max()), 1)) for t in np.arange(372.5, 397.5, 2.5)]
     res["crescendo"] = cr
     print("S09 crescendo, loudest 400 ms per bar: " + "  ".join(f"{t:.1f}:{v}" for t, v in cr) + f"   monotonic: {all(b[1] >= a[1] - 0.5 for a, b in zip(cr, cr[1:]))}")
 
@@ -511,7 +575,7 @@ def main(argv):
                       dc=[float(mix[:, 0].mean()), float(mix[:, 1].mean())])
     print("end of film:", res["end"])
     # silence by writing: the level in each tacet span
-    tac = [(0.0, 11.0), (122.0, 130.7), (336.0, 341.4), (446.0, 452.4), (470.3, 472.9), (495.0, 511.7), (551.5, 559.4)]
+    tac = [(0.0, 10.9), (448.0, 452.4), (470.4, 472.9), (497.0, 511.4), (551.5, 559.4)]
     res["tacet"] = [dict(t0=a, t1=b, max_momentary=round(float(mo[(tt >= a + 0.4) & (tt <= b)].max()), 1)) for a, b in tac]
     print("tacet by writing, loudest 400 ms:", "  ".join(f"{r['t0']:.0f}-{r['t1']:.0f}:{r['max_momentary']}" for r in res["tacet"]))
 
@@ -523,55 +587,113 @@ def main(argv):
         print("score_mix.wav written")
 
 
+def asr():
+    """The whole film's voice with the delivered score under it at the mix's gains, given to the recogniser line by
+    line: word for word against events.json (base.en, then small.en where base.en misses). Writes checks/asr.json."""
+    import re
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+    mix = sf.read(os.path.join(OUT, "stems", "mix.wav"), dtype="float32")[0]
+    v = sf.read(VOICE, dtype="float32")[0]
+    v = v if v.ndim == 2 else np.stack([v, v], axis=1)
+    y = (mix[:len(v)] * 10 ** (MUSIC_DB / 20) + v * 10 ** (VOICE_DB / 20)).mean(axis=1)
+    y0 = (v * 10 ** (VOICE_DB / 20)).mean(axis=1)                    # the voice alone: what the recogniser makes of it without music
+    norm = lambda s_: re.sub(r"[^a-z0-9 ]", "", s_.lower().replace("-", " ").replace("\u2019", "").replace("'", "")).split()    # noqa: E731
+    models, rows = {}, []
+
+    def hear(name, x):
+        if name not in models:
+            models[name] = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=2)
+        return " ".join(t.text for t in models[name].transcribe(x, language="en", beam_size=5)[0]).strip()
+    for n in T.events()["narration"]:
+        a, b = int((n["t0"] - 0.4) * SR), int((n["t1"] + 0.4) * SR)
+        seg = resample_poly(y[max(0, a):b], 1, 3).astype(np.float32)
+        seg0 = resample_poly(y0[max(0, a):b], 1, 3).astype(np.float32)
+        got, heard = None, {}
+        for name in ("base.en", "small.en"):
+            heard[name] = hear(name, seg)
+            if norm(heard[name]) == norm(n["text"]):
+                got = name + ", word for word"
+                break
+            alone = hear(name, seg0)                                   # numbers come back as figures: compare with the voice alone
+            if norm(heard[name]) == norm(alone):
+                got = name + ", the same words as without the music"
+                break
+        rows.append(dict(id=n["id"], result=got, text=n["text"], heard=heard))
+        print(f"   {n['id']}  {got if got else 'DIFFERS: ' + ' | '.join(heard.values())}")
+    ok = sum(r["result"] is not None for r in rows)
+    print(f"recognition, music at +{MUSIC_DB:g} dB under the voice at {VOICE_DB:g} dB: {ok} of {len(rows)} lines heard as written or as without the music "
+          f"({sum(bool(r['result']) and r['result'].startswith('base.en') for r in rows)} on base.en, "
+          f"{sum(bool(r['result']) and 'word for word' in r['result'] for r in rows)} word for word)")
+    json.dump(rows, open(os.path.join(OUT, "checks", "asr.json"), "w"), indent=1)
+
+
 def plot(tt, mo, res, voice):
+    """The arc at the mix's gains (music +MUSIC_DB, voice VOICE_DB), so that what is drawn is what the film plays."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     ink, grid, mut = "#1f2328", "#d9dde3", "#6b7280"
-    c_line, c_plan, c_voice, c_hit, c_zero = "#1f4e8c", "#d97706", "#9aa3ad", "#b42318", "#111111"
-    fig, axes = plt.subplots(3, 1, figsize=(22, 13.5), dpi=110, facecolor="white")
-    spans = [(0, 205), (200, 405), (400, 605)]
+    c_line, c_plan, c_voice, c_hit, c_zero, c_band, c_out = "#1f4e8c", "#d97706", "#8a939e", "#b42318", "#111111", "#2e7d32", "#b42318"
+    fig, axes = plt.subplots(4, 1, figsize=(24, 17), dpi=100, facecolor="white")
+    spans = [(0, 152), (151, 303), (302, 454), (453, 605)]
     seqs = T.events()["sequences"]
     vt, vm = momentary(voice, hop=0.1)
+    top, bot = -6, -62
     for ax, (x0, x1) in zip(axes, spans):
         ax.set_facecolor("white")
         for a, b in T.hard_stops():
             ax.axvspan(a, b, color=c_zero, alpha=0.10, lw=0)
-            if x0 <= a <= x1:
-                ax.text((a + b) / 2, -13.2, "digital zero", ha="center", va="top", fontsize=8, color=c_zero)
-        for s0, s1, _ in T.spoken():
-            ax.plot([s0, s1], [-64.5, -64.5], color=c_voice, lw=5, solid_capstyle="butt")
+            if x0 <= (a + b) / 2 <= x1:
+                ax.text((a + b) / 2, top - 4.2, "digital zero", ha="center", va="top", fontsize=9, color=c_zero)
         sel = (vt >= x0) & (vt <= x1)
-        ax.fill_between(vt[sel], -66, np.clip(vm[sel] - 0, -66, 0), color=c_voice, alpha=0.18, lw=0)
+        ax.fill_between(vt[sel], bot, np.clip(vm[sel] + VOICE_DB, bot, 0), color=c_voice, alpha=0.22, lw=0)
+        for r in res["under"]:
+            if r["t1"] < x0 or r["t0"] > x1:
+                continue
+            ok = r["tacet"] or UNDER[0] <= r["under"] <= UNDER[1]
+            ax.add_patch(plt.Rectangle((r["t0"], r["voice"] - UNDER[1]), r["t1"] - r["t0"], UNDER[1] - UNDER[0], facecolor=c_band if ok else c_out,
+                                       alpha=0.22, edgecolor=c_band if ok else c_out, lw=0.6))
+            ax.plot([r["t0"], r["t1"]], [r["voice"], r["voice"]], color=ink, lw=1.0, alpha=0.6)
+            if not r["tacet"]:
+                ax.plot([r["t0"], r["t1"]], [r["music"], r["music"]], color=c_line, lw=2.6, alpha=0.55, solid_capstyle="butt")
+                ax.text((r["t0"] + r["t1"]) / 2, bot + 1.0, f"{r['under']:.0f}", fontsize=7, ha="center", color=c_band if ok else c_out)
         for s in seqs:
-            ax.axvline(s["t0"], color=ink, lw=0.8, alpha=0.55)
+            ax.axvline(s["t0"], color=ink, lw=0.9, alpha=0.6)
             if x0 <= s["t0"] < x1:
-                ax.text(s["t0"] + 0.6, -11.5, s["id"], fontsize=10, color=ink, va="top", weight="bold")
+                ax.text(s["t0"] + 0.5, top - 0.6, f"{s['id']}  {s['title']}", fontsize=10, color=ink, va="top", weight="bold")
         for r in res["arc"]:
             if r["t1"] < x0 or r["t0"] > x1:
                 continue
-            lo = max(r["lo"], -66)
-            ax.add_patch(plt.Rectangle((r["t0"], lo), r["t1"] - r["t0"], r["hi"] - lo, facecolor=c_plan, alpha=0.20, edgecolor=c_plan, lw=0.8))
+            lo = max(r["lo"], bot - MUSIC_DB)
+            ax.add_patch(plt.Rectangle((r["t0"], lo + MUSIC_DB), r["t1"] - r["t0"], r["hi"] - lo, facecolor=c_plan, alpha=0.16,
+                                       edgecolor=c_plan if r["ok"] else c_out, lw=1.0 if r["ok"] else 2.0))
         for h in res["hits"]:
-            if x0 <= h["t"] <= x1 and not h["id"].startswith("m-variation") or (h["id"] in ("m-variation-01", "m-variation-13") and x0 <= h["t"] <= x1):
-                ax.plot([h["t"]], [-12.2], marker="v", color=c_hit, ms=6)
+            if x0 <= h["t"] <= x1:
+                ax.plot([h["t"]], [top - 3.4], marker="v", color=c_hit, ms=5)
+        for h in res["sync"]:
+            if x0 <= h["t"] <= x1:
+                ax.plot([h["t"]], [top - 3.4], marker="v", color=c_hit, ms=5, mfc="none")
         sel = (tt >= x0) & (tt <= x1)
-        ax.plot(tt[sel], np.clip(mo[sel], -66, 0), color=c_line, lw=1.3)
+        ax.plot(tt[sel], np.clip(mo[sel] + MUSIC_DB, bot, 0), color=c_line, lw=1.3)
         ax.set_xlim(x0, x1)
-        ax.set_ylim(-66, -10)
-        ax.set_yticks(range(-60, -9, 6))
-        ax.set_xticks(range(x0, x1 + 1, 5), minor=True)
-        ax.set_xticks(range(x0, x1 + 1, 10))
+        ax.set_ylim(bot, top)
+        ax.set_yticks(range(-60, top + 1, 6))
+        ax.set_xticks(range(x0, x1 + 1, 2), minor=True)
+        ax.set_xticks(range(x0 - x0 % 10 + (10 if x0 % 10 else 0), x1 + 1, 10))
         ax.grid(True, which="major", color=grid, lw=0.6)
-        ax.grid(True, which="minor", axis="x", color=grid, lw=0.3)
+        ax.grid(True, which="minor", axis="x", color=grid, lw=0.25)
         ax.tick_params(colors=mut, labelsize=9)
         for sp in ax.spines.values():
             sp.set_color(grid)
         ax.set_ylabel("LUFS, momentary (400 ms)", color=mut, fontsize=9)
-    axes[0].set_title("The score as one piece: loudness of the music stems (as rendered, before the mixer's +6 dB) against time.   "
-                      "blue: music   orange boxes: SCORE_PLAN targets   grey: the voice (level and sentence bars)   red marks: hit points",
-                      fontsize=11, color=ink, loc="left")
-    axes[2].set_xlabel("film seconds", color=mut, fontsize=9)
+    u = res["under_summary"]
+    axes[0].set_title(f"The score as one piece, at the mix's gains (music +{MUSIC_DB:g} dB, voice {VOICE_DB:g} dB).  blue line: music   grey: the voice   "
+                      f"orange: the plan where the orchestra is alone   red marks: hit points (filled: struck or plucked; open: bowed or blown)\n"
+                      f"black bar: a sentence's loudness   blue bar: the music under it   shaded band: 10 to 14 LU under the sentence (green: the music is inside it; red: outside; the number is LU under)\n"
+                      f"{u['with_music']} sentences with music under them: {u['inside']} inside 10 to 14 LU; least {u['least']}, median {u['median']:.1f}, most {u['most']}",
+                      fontsize=10, color=ink, loc="left")
+    axes[-1].set_xlabel("film seconds", color=mut, fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "score_arc.png"))
     plt.close(fig)
@@ -579,4 +701,4 @@ def plot(tt, mo, res, voice):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    asr() if "--asr" in sys.argv else main(sys.argv[1:])

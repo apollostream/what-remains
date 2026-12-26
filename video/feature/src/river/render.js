@@ -10,10 +10,12 @@
 //            camera sees them in perspective and stones, paper, steel and banks can ask what light reaches them.
 //   streak   in the low view: its reflection lying on the water toward the camera, broken by the ripples.
 // and the water, the bed under it, the banks, the far haze and the sky show only that light: the surface is a
-// field of ripples that run downstream (their trains cross at small angles); from overhead the glow lies where the
-// lights are thick and dies away to black water between (the pack is filaments and dark reaches: state.js), with
-// a net of caustics on the bed, which lies deeper and slides against the lights as the camera travels, and glints;
-// seen low it mirrors the glow that the far lights put into the haze above the horizon, and mist lies along both
+// field of ripples that run downstream (their trains cross at small angles). From overhead the light on the water
+// is GLITTER (round three): a light's reflection lies under it and the ripples break it into short bright dashes,
+// lying across the current on the level facets of crests and troughs, running downstream with them, thick where
+// the lights are thick and gone to black water between (the pack is filaments and dark reaches: state.js); under
+// it a faint net of caustics on the bed, which lies deeper and slides against the lights as the camera travels;
+// and where the water breaks over the stones a seam of broken light runs down the bed. Seen low it mirrors the glow that the far lights put into the haze above the horizon, and mist lies along both
 // banks. Nothing else gives light (the stones keep a small floor so the bar of 85 can be found in the dark: script
 // rule 4). The descent (S09): the plane of focus stays in the pack until the camera is low, a light's reflection
 // parts from it below 50 degrees and lengthens from nothing, and the door and the embers upstream go into the haze.
@@ -21,7 +23,16 @@
 // finished frame is measured (its mean, exactly, at a quarter size) and scaled so that its mean scene-linear light
 // is M0 * (lights lit / 10,000) * exposure. The gain is a pure function of the frame, so of the time.
 // The lot is the kerb team's cell (src/world, baked once), laid a hundred times: its pool softened and given a hot
-// heart, and part of each lamp's light (SPILL) let fall on the car beside it; the light of a lamp is unchanged.
+// heart, and half of each lamp's light (SPILL) let fall beyond the lantern's cone by the law of a lamp above a road,
+// on the car beside it, the road's grain and the kerbs next door, so the lot is lit ground and not a board of
+// discs, and a kerb whose lamp is out is seen by its neighbours' light. The light of a lamp is unchanged.
+// Round three, revised (dailies): a lamp's spill gives up its hue with distance, so two kinds meet in grey and not
+// at a ruled line; the lantern leans over its car, whose paint answers the lamp and which throws a short shadow;
+// no two pools are alike in width or brightness (the mean is exact) and the road's grain breaks their edge. On the
+// water, thick light gives up its even glow so that its dashes stay apart. The steel door is a girder seen from
+// above. The trace of warmth (S07) lies in the dark water and on the stones, not on the lights. The thin frame
+// round your kerb (S04.3) is drawn in type(), from state.you.
+// The kerb lead's lift (src/scenes/kA_lift.js) reads this scene's frame and state(t).view and lands on it at 124.
 // opts: { only: 'lights' } the possibility light alone, for the meter; { type: false } no type; { norm: false } the
 // frame before it is scaled to its count (to see how far the scaling has to reach: tools/meter.cjs gives its mean).
 import { HYP } from '../../truth/facts.mjs';
@@ -35,9 +46,9 @@ export const duration = Infinity;
 const N = LIGHTS.n;
 export const M0 = 0.10;                             // mean scene-linear level of the lot with every lamp lit
 const L0 = M0 * 1920 * 804 / N;                     // one light's whole output, in design px^2 of scene light
-const SHARE = { core: 0.26, skirt: 0.22, halo: 0.18, pool: 0.21, wide: 0.13 };          // overhead
-const LOW = { flame: 0.31, pool: 0.12, wide: 0.17, streak: 0.22 };                      // the low view: a quarter of the light lies in the reflections
-const SKIRT_K = 3.3, HALO_K = 9.5, D_POOL = 56, D_WIDE = 112;                           // diameters: in cores, and across the valley in px
+const SHARE = { core: 0.32, skirt: 0.22, halo: 0.14, pool: 0.22, wide: 0.10 };          // overhead
+const LOW = { flame: 0.31, pool: 0.12, wide: 0.17, streak: 0.22, halo: 0.18, dPool: 56, dWide: 112 };                      // the low view: a quarter of the light lies in the reflections
+const SKIRT_K = 3.3, HALO_K = 9.5, D_POOL = 40, D_WIDE = 170;                           // diameters: in cores, and across the valley in px
 const ALONG = 1.7;                                  // from overhead a pool of light lies this much longer along the current than across it
 const DUSK_SHARE = 0.10;                            // of the lot's light, the part that is every lamp's scatter over the whole lot
 const P_LOW = 1.0;                                  // low view: a light's share of the frame's light falls as 1 / distance^P_LOW
@@ -47,19 +58,32 @@ const LIFT = 16;                                    // low view: a light rides t
 const OVAL = 0.74;                                  // a scope lens: the out-of-focus light is this wide for its height
 const FALL = 6;                                    // overhead: circle of confusion in the corner of the frame, px
 const WHITE_POOL = 0.3;                             // of the decision light's extra brightness, the part that goes into halo, pools and reflection: the rest stays in the flame, so the white water is still lights
-const EMBER = 0.9, STONE_K = 20.0, STONE_FLOOR = 0.010, PAPER_K = 22.0, STEEL_K = 9.0;
+const EMBER = 0.9, STONE_K = 30.0, STONE_FLOOR = 0.013, PAPER_K = 22.0, STEEL_K = 9.0;
+const GLINT = 8.6;                                  // overhead: how much of the glow on the water is glitter (against the even sheen and the bed's net)
 const THIN = 0.55;                                  // overhead: glow thinner than this share of the even glow dies away to black water, so the glow lies where the lights are thick
-const SPILL = 0.22;                                 // the lot: of a lamp's light, the part that falls beyond its pool, on the car beside it and the road
+const SPILL = 0.50;                                 // the lot: of a lamp's light, the part that falls beyond its lantern's cone, by the law of a lamp LAMP_H above a road: on the car beside it, the road, and the kerbs next door
+const LAMP_H = 28, LAMP_R = 130;                    // that law's height (lot px; (1 + r^2 / h^2)^-1.5) and where it has died away (the 3 by 3 lamps round a place are all that reach it)
+const TOWARD = 0.60;                                // the lantern leans over its car: toward the car a lamp's spill reaches 1 / TOWARD as far, so the car stands in the edge of its light
+const SAT0 = 26, SAT1 = 118;                        // a lamp's spill keeps its hue to SAT0 px from its foot and has given it up by SAT1: far light is thin, and thin light on tarmac is grey. Two kinds meet in a neutral zone, not at a ruled line
+const CAR_K = 1.0, CAR_SH = 0.8, CAR_A = [1.45, 2.3];  // paint throws back more of a lamp than tarmac does; the car's shadow, from its own lamp; and what is paint in the dusk layer (its level against the road's)
+const SHADOW_AT = [5, 10, 16, 22];                  // the shadow is looked for at these distances toward the lamp (lot px): the car is 1.4 m high under a lamp at 5 m
+const JIT_B = 0.16, JIT_S = 0.09;                   // no two lamps alike: brightness (mean exactly 1 among lamps that go out together) and the width of the pool
 const COS_REFL = Math.cos(50 * Math.PI / 180);      // the descent: a light's reflection begins to part from it when the camera is 50 degrees above the water
 const HAZE_K = 0.96;
 const SKY_K = 3.0, AIR = 15000, BANK_K = 17.0;      // low view: the glow over the horizon, the length of the air, the light the banks take
 const EDGE = 12;                 // a lamp's light is faded out over EDGE px at its cell's edge, so that kerbs meet in dark and not at a seam
 const LOT_DY = -36, PLATE_X = [570, 1242, 1626, 1818], PLATE_DY = 6;   // the plate's figures stand in the dark between two cars of their group (the kit's axes fall on a car in the blue and the green group)
                                 // type on the lot: from the kit's lanes (on the row lines) up into the dark of the cell, over its car
+// The trace of warmth (S07, events.json warmth-trace): the grade takes back a little of the first telling for four
+// seconds. It lies where there is no hue to disturb: the empty water lifts toward the first telling's shadow
+// (tokens firstTelling.shadow: red over green over blue) and the stones warm. The lights keep their hue.
+const WARM_VEIL = [0.00560, 0.00110, 0.00020], WARM_STONE = [1.22, 0.99, 0.82];
+const K_OV = 1.23;                                  // overhead: thick water gives up its even glow (the halos, the sheen) so that its dashes stay apart; what it gives up is put back into every light, so the scaling to the count (rule 4) has little to do: measured 0.98 to 1.05
+const HUE_TRIM = [-1.5, 5.8, 1.2, 4.2];                // degrees of OKLCH hue, by kind (blue, orange, green, amber)
 const OV = { rx: 45, ry: 43 };                      // the hundred lights of one lamp stand in an oval about its pool, thick in the middle: no rectangle for the eye
 
 let river, world, bake, cell, sharp, disc, halo, mapS, mapW, lampU, streak, embers, lampEmbers, comp, profProg, meanProg, gainProg, meanBuf, stoneLayer, ovx, ovy;
-let out8, dep, bri, size, flick, pal, emberC, stoneC, paperC, steelC, lampSum, lampCnt;
+let lampB, lampS, out8, dep, bri, size, flick, pal, emberC, stoneC, paperC, steelC, lampSum, lampCnt;
 const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const sstep = (a, b, x) => { const v = Math.min(1, Math.max(0, (x - a) / (b - a))); return v * v * (3 - 2 * v); };
 const mix = (a, b, v) => a + (b - a) * v;
@@ -79,13 +103,22 @@ function measureCell(ctx, bake) {
     L *= win(x + 0.5, y + 0.5); soft[y * w + x] = L; s += L; sx += L * x; sy += L * y; d += sky[y * w + x]; }
   const cx = (sx / s + 0.5) / w * LOT.cellW, cy = (1 - (sy / s + 0.5) / h) * LOT.cellH;         // rows are read bottom first
   s = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x + 0.5) / kx - cx, dy = (h - y - 0.5) / ky - cy; s += soft[y * w + x] * (HOT[0] + HOT[1] * Math.exp(-(dx * dx + dy * dy) / (2 * HOT[2] * HOT[2]))); }   // a hot heart
-  let sp = 0;                                                                                    // the spill: the dusk layer (what the dome shows of car and road) lit by the lamp, falling off from the pool
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x + 0.5) / kx - cx, dy = (h - y - 0.5) / ky - cy; sp += sky[y * w + x] * win(x + 0.5, y + 0.5) * Math.exp(-dx * dx / (2 * SPILL_R[0] * SPILL_R[0]) - dy * dy / (2 * SPILL_R[1] * SPILL_R[1])); }
+  // the spill, as the shader lays it: the dusk layer (what the dome shows of car and road) lit by this lamp and the eight round it, each by the law of a lamp above a road; paint answers more than tarmac, and the car throws its shadow away from its own lamp
+  const sorted = Float32Array.from(sky).sort(), road = sorted[n >> 1];
+  const skyAt = (X, Y) => sky[Math.min(h - 1, Math.max(0, Math.floor(h - Y * ky))) * w + Math.min(w - 1, Math.max(0, Math.floor(X * kx)))];   // at a place in the cell, lot px
+  const paint = (X, Y) => { const v = Math.min(1, Math.max(0, (skyAt(X, Y) / road - CAR_A[0]) / (CAR_A[1] - CAR_A[0]))); return v * v * (3 - 2 * v); };
+  let sp = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { let f = 0; const X = (x + 0.5) / kx, Y = (h - y - 0.5) / ky, dl = Math.hypot(cx - X, cy - Y) + 1e-6;
+    let shd = 0; for (const q of SHADOW_AT) shd = Math.max(shd, paint(X + (cx - X) / dl * q, Y + (cy - Y) / dl * q) * (1 - q / 28));
+    const pa = paint(X, Y); shd *= 1 - pa;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) f += spillLaw(X - cx - i * LOT.cellW, Y - cy - j * LOT.cellH, 1) * (i === 0 && j === 0 ? 1 - CAR_SH * shd : 1);
+    sp += 4 * sky[y * w + x] * f * (1 + CAR_K * pa); }
   const lampMean = s / n, spillK = SPILL / (1 - SPILL) * lampMean / (sp / n);
-  return { lampMean: lampMean / (1 - SPILL), spillK, duskMean: d / n, px: cx, py: cy };
+  return { lampMean: lampMean / (1 - SPILL), spillK, duskMean: d / n, px: cx, py: cy, road };
 }
 // the taps that soften the baked pool into light falling on a road (lot px; weights sum to 1), and the spill's reach
-const SOFT = [[0, 0, 0.2], ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [5 * Math.cos(k * 0.7854), 5 * Math.sin(k * 0.7854), 0.07]), ...[0, 1, 2, 3, 4, 5].map(k => [10 * Math.cos(k * 1.0472 + 0.5), 10 * Math.sin(k * 1.0472 + 0.5), 0.04])], SPILL_R = [19, 44], HOT = [0.62, 1.0, 15];   // the spill's reach across and along the cell (px); the pool: its rim's level, its heart's lift and the heart's radius
+const spillLaw = (dx, dy, sg) => { const ey = dy * sg > 0 ? dy * TOWARD : dy, r2 = dx * dx + ey * ey, v = Math.min(1, Math.max(0, (LAMP_R * LAMP_R - r2) / (LAMP_R * LAMP_R * 0.6))); return Math.pow(1 + r2 / (LAMP_H * LAMP_H), -1.5) * v * v * (3 - 2 * v); };   // sg: -1 for a lamp folded back at the lot's edge
+const SOFT = [[0, 0, 0.2], ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [6 * Math.cos(k * 0.7854), 6 * Math.sin(k * 0.7854), 0.07]), ...[0, 1, 2, 3, 4, 5].map(k => [12 * Math.cos(k * 1.0472 + 0.5), 12 * Math.sin(k * 1.0472 + 0.5), 0.04])], HOT = [0.34, 1.5, 13];   // the spill's reach across and along the cell (px); the pool: its rim's level, its heart's lift and the heart's radius
 
 // The gates, for the picture and for the measure of the light they catch (the same code in both).
 // gates(X, Y, shadow) -> rgb and coverage of paper or steel at a place in the valley; shadow: what it leaves of the water's light just below it.
@@ -123,13 +156,27 @@ const GATES = `
       gy = Y - uGate3.x;
       if (gy > -1.0 && gy < uGate3.y + 30.0) {
         float so = solid(X, uG3x, uG3w);
-        vec3 Lp = lightAt(vec2(X, uGate3.x - 8.0)) + 0.5 * lightAt(vec2(X, uGate3.x - 36.0)) + 0.3 * lightAt(vec2(X, uGate3.x - 110.0)) + 0.3 * lightAt(vec2(X, uGate3.x - 200.0));   // (steel takes less of the glow that is coming: a dark band, but a band)
+        vec3 Lp = lightAt(vec2(X, uGate3.x - 8.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 36.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 110.0)) + 0.7 * lightAt(vec2(X, uGate3.x - 200.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 300.0));   // (steel takes less of the glow that is coming: a dark band, but a band)
         float body = smoothstep(-uPx, uPx, gy) * smoothstep(uGate3.y + uPx, uGate3.y - uPx, gy) * so * uGateK;
-        float brush = 0.55 + 0.6 * vnoise(vec2(X / 70.0, gy * 0.9)) + 0.25 * vnoise(vec2(X / 3.0, gy * 0.15));
-        float seam = 1.0 - 0.7 * smoothstep(1.5, 0.5, abs(fract(X / 147.0) - 0.5) * 147.0);
-        float rail = smoothstep(2.4, 0.7, abs(gy - 1.5)) + 0.12 * smoothstep(1.6, 0.4, abs(gy - uGate3.y + 2.0));
-        shadow = 1.0 - 0.75 * uGateK * so * (1.0 - body) * smoothstep(uGate3.y + 30.0, uGate3.y - 4.0, gy) * step(0.0, gy);
-        r = vec4(uSteel * (uKs * Lp * (1.1 * brush * seam * mix(1.0, 0.12, smoothstep(0.0, uGate3.y, gy)) * (0.6 + 0.8 * vnoise(vec2(X / 2.0, gy * 0.08))) + 1.0 * rail * (0.6 + 0.8 * vnoise(vec2(X / 5.0, 2.0)))) + 0.005 * brush * seam), body);   // (a trace of its own, so the slit can be found in the dark)
+        // A door of plate steel on its edge, seen from above: a girder. Two flanges (the upstream one takes the
+        // light of the water against it, and its lip is the brightest line of the thing), a web sunk between them,
+        // in the upstream flange's shadow, with stiffeners across it at no regular spacing; plates butted at seams;
+        // a row of rivets down each flange. Lit only by the lights against it and the glow of the water coming.
+        float D = uGate3.y, FL = 9.0;
+        float up = smoothstep(FL + 0.7, FL - 0.7, gy), dn = smoothstep(D - FL - 0.7, D - FL + 0.7, gy), web = 1.0 - up - dn;
+        float brush = 0.6 + 0.5 * vnoise(vec2(X / 70.0, gy * 0.9)) + 0.3 * vnoise(vec2(X / 2.2, gy * 0.12));
+        float pid = floor(X / 131.0), px0 = (pid + 0.2 + 0.6 * hash21(vec2(pid, 71.0))) * 131.0;                   // a plate seam somewhere in every 131 px
+        float seam = 1.0 - 0.8 * smoothstep(1.6, 0.5, abs(X - px0)) * (1.0 - web);
+        float rid = floor(X / 58.0), rx0 = (rid + 0.15 + 0.7 * hash21(vec2(rid, 37.0))) * 58.0, rib = smoothstep(2.6, 1.3, abs(X - rx0)) * web * step(0.25, hash21(vec2(rid, 5.0)));   // stiffeners: most cells have one
+        float vid = floor(X / 11.5), vx = (vid + 0.5 + 0.24 * (hash21(vec2(vid, 13.0)) - 0.5)) * 11.5;
+        float rivet = smoothstep(1.7, 0.8, length(vec2(X - vx, gy - 5.2))) + smoothstep(1.7, 0.8, length(vec2(X - vx - 4.0, gy - D + 4.6)));
+        float rvS = smoothstep(1.9, 0.9, length(vec2(X - vx, gy - 6.5))) * up;                                     // each rivet's shadow, away from the light
+        float lip = smoothstep(2.2, 0.6, abs(gy - 1.3));                                                           // the upstream lip
+        float webSh = mix(0.05, 0.22, smoothstep(FL, D - FL, gy));                                                // the web lies in the flange's shadow, deepest against it
+        float shade = up * (0.80 * brush * seam * (1.0 - 0.55 * rvS) + 1.5 * rivet * up) + web * webSh * brush + rib * (0.55 * brush) + dn * (0.30 * brush * seam + 0.5 * rivet)
+                    + 1.9 * lip * (0.6 + 0.8 * vnoise(vec2(X / 5.0, 2.0)));
+        shadow = 1.0 - 0.8 * uGateK * so * (1.0 - body) * smoothstep(uGate3.y + 34.0, uGate3.y - 2.0, gy) * step(0.0, gy);
+        r = vec4(uSteel * (uKs * Lp * shade + 0.0045 * (0.25 + up + 0.5 * dn + 0.6 * rib) * brush * seam), body);   // (a trace of its own, so the slit can be found in the dark)
       }
       return r;
     }`;
@@ -150,6 +197,11 @@ export async function init(ctx) {
   for (let i = 0; i < N; i++) { bri[i] = Math.pow(2, 1.5 * (seeded(i, 0) + seeded(i, 1) + seeded(i, 3) - 1.5)); const k = LIGHTS.kind[i] * 4 + LIGHTS.gates[i], c = cls.get(k) || [0, 0]; c[0] += bri[i]; c[1]++; cls.set(k, c); }
   for (let i = 0; i < N; i++) { const c = cls.get(LIGHTS.kind[i] * 4 + LIGHTS.gates[i]); bri[i] *= c[1] / c[0];
     size[i] = (3.1 + 1.5 * seeded(i, 2)) * Math.pow(bri[i], 0.3); flick[i * 2] = 0.6 + 1.7 * seeded(i, 3); flick[i * 2 + 1] = 6.2831853 * seeded(i, 0); }
+  // (Your kerb keeps the kerb team's cell as they made it: the lift lands on it.)
+  // No two lamps alike either: a few percent in brightness (mean exactly 1 among the lamps of a kind that meet the same end, so the lot's light is still the count) and in the width of the pool.
+  lampB = new Float32Array(LAMPS.length); lampS = new Float32Array(LAMPS.length);
+  { const lc = new Map(); for (const l of LAMPS) { const me = l.you ? 0 : 1; lampB[l.lamp] = 1 + me * JIT_B * (2 * seeded(l.lamp * 100 + 7, 1) - 1); lampS[l.lamp] = 1 + me * JIT_S * (2 * seeded(l.lamp * 100 + 13, 2) - 1); const k = l.kind + '/' + l.lit, c = lc.get(k) || [0, 0]; c[0] += lampB[l.lamp]; c[1]++; lc.set(k, c); }
+    for (const l of LAMPS) { const c = lc.get(l.kind + '/' + l.lit); lampB[l.lamp] *= c[1] / c[0]; } }
   // On the lot a lamp's hundred lights stand in an oval about its pool, thick in the middle and thinning outward
   // (seeded, like everything here). ovx, ovy: from its place in the square to
   // its place in the oval. The oval is narrower than the cell, so no light leaves its own column of the lot.
@@ -161,14 +213,18 @@ export async function init(ctx) {
   }
   // every kind gives the same luminance, so that brightness is count whatever the mix of kinds
   const unit = c => c.map(v => v / lum(c));
-  pal = { hue: HYP.map(h => unit(ctx.sceneFor(h.colour))), lamp: world.lampUnit, white: unit(ctx.colour.hexLin('#fff1d6')) };   // the lamp of Shot K; the decision light at its own chromaticity
+  // The four emitters, trimmed in hue so that the PICTURE lands on the tokens (dailies, round three). A light is
+  // brighter than its token at its core and the look bends it a little as it brightens; measured over whole frames
+  // (tools/meter.cjs) orange stood 3.5 to 5 degrees under its token, amber 3.9 to 4.5 under, blue up to 3.3 over.
+  const turn = (c, deg) => { const [L, a, b] = ctx.colour.oklab(c), r = deg * Math.PI / 180; return ctx.colour.oklabInv([L, a * Math.cos(r) - b * Math.sin(r), a * Math.sin(r) + b * Math.cos(r)]).map(v => Math.max(v, 0)); };
+  pal = { hue: HYP.map((h, k) => unit(turn(ctx.sceneFor(h.colour), HUE_TRIM[k]))), lamp: world.lampUnit, white: unit(ctx.colour.hexLin('#fff1d6')) };   // the lamp of Shot K; the decision light at its own chromaticity
   emberC = ctx.sceneFor('#2c333b'); stoneC = ctx.sceneFor('#c9cfc8'); paperC = ctx.colour.hexLin('#e9e2d0'); steelC = ctx.sceneFor('#8d949b');
   meanBuf = new Float32Array(480 * 201 * 4);
   // the frame's mean, exactly: each of 480 by 201 pixels is the box average of the pixels it covers (4 by 4 at full size, 2 by 2 at half)
   meanProg = ctx.shader(`uniform sampler2D uTex; const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
     void main(){ vec2 d = 0.25 / uRes; vec3 c = texture(uTex, vUv + d).rgb + texture(uTex, vUv - d).rgb + texture(uTex, vUv + vec2(d.x, -d.y)).rgb + texture(uTex, vUv + vec2(-d.x, d.y)).rgb;
       o = vec4(dot(c, LUMA) * 0.25, 0.0, 0.0, 1.0); }`);
-  gainProg = ctx.shader(`uniform sampler2D uTex; uniform float uGain; void main(){ o = vec4(texture(uTex, vUv).rgb * uGain, 1.0); }`);
+  gainProg = ctx.shader(`uniform sampler2D uTex; uniform float uGain; uniform vec3 uVeil; void main(){ o = vec4(texture(uTex, vUv).rgb * uGain + uVeil, 1.0); }`);   // uVeil: the trace of warmth, laid over the frame after it is scaled to its count (it is the grade's, not a light)
   // what the far water gives, across the frame: the halos in a band under the horizon, 64 columns. It lights the haze.
   profProg = ctx.shader(`uniform sampler2D uH; uniform float uHorV;
     void main(){ vec3 s = vec3(0.0); float n = 0.0, h = min(uHorV, 1.0);
@@ -177,10 +233,14 @@ export async function init(ctx) {
       o = vec4(s / n, 1.0); }`);
   comp = ctx.shader(`
     uniform vec3 uEye, uRight, uUp, uFwd, uStone, uStoneAmb; uniform vec2 uTan, uStoneBR, uCen;
-    uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl; uniform vec2 uPoolC;
+    uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uRoad; uniform vec2 uPoolC;
     uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf; uniform vec3 uDusk;
     ${ctx.NOISE}
     ${GATES}
+    // the ripples that carry the glitter: three trains, crests across the valley, all running downstream
+    float ripple(vec2 p){
+      return vnoise((p + vec2(0.0, 0.11 * p.x)) / vec2(34.0, 9.0) + vec2(0.05 * uT, -1.45 * uT)) + 0.5 * vnoise((p - vec2(0.0, 0.085 * p.x)) / vec2(15.0, 4.6) + vec2(-0.1 * uT, -3.4 * uT) + 7.0)
+           + 0.9 * vnoise(p / vec2(78.0, 26.0) + vec2(0.02 * uT, -0.42 * uT) + 19.0); }
     float valleyY(float z){ return uNearY - (uKap > 1e-6 ? log(max(1.0 + z / uSpan * (exp(uKap) - 1.0), 1e-6)) / uKap * uLen : z / uZs); }   // the inverse of depthMap()
     // The water's surface: three trains of ripples, crests across the valley, all running downstream (+y). 0..1, mean 0.5.
     // f: how much of the water one pixel covers; a train finer than that is let go (to its mean), not aliased.
@@ -220,15 +280,38 @@ export async function init(ctx) {
       vec3 lamps = vec3(0.0);                                               // the lot: the kerb team's cell under each lamp, and the scatter of all of them
       if (uLotK > 0.0 && lot > 0.5) {
         vec2 c = vec2(mod(X, 96.0), mod(Y, 160.8)), uv = vec2(c.x / 96.0, 1.0 - c.y / 160.8);
-        vec4 L = uLamp[int(clamp(floor(X / 96.0), 0.0, 19.0)) + 20 * int(clamp(floor(Y / 160.8), 0.0, 4.0))];
+        vec4 L = uLamp[int(clamp(floor(X / 96.0), 0.0, 19.0)) + 20 * int(clamp(floor(Y / 160.8), 0.0, 4.0))];   // rgb: its light; a: the width of its pool (no two alike)
         float wnd = smoothstep(0.0, ${EDGE.toFixed(1)}, min(c.x, 96.0 - c.x)) * smoothstep(0.0, ${EDGE.toFixed(1)}, min(c.y, 160.8 - c.y));
-        vec3 lt = vec3(0.0);                                              // the pool, softened: light falling on a road has no rim
-        ${SOFT.map(([ox, oy, wt]) => `lt += ${wt.toFixed(3)} * texture(uBakeL, uv + vec2(${(ox / 96).toFixed(5)}, ${(oy / 160.8).toFixed(5)})).rgb;`).join(' ')}
-        float dk = dot(texture(uBakeD, uv).rgb, LUMA); vec2 pc = c - uPoolC;
-        lt *= ${HOT[0].toFixed(2)} + ${HOT[1].toFixed(2)} * exp(-dot(pc, pc) / ${(2 * HOT[2] * HOT[2]).toFixed(1)});
-        lamps = uLotK * ((lt + vec3(uSpillK * dk * exp(-pc.x * pc.x / ${(2 * SPILL_R[0] * SPILL_R[0]).toFixed(1)} - pc.y * pc.y / ${(2 * SPILL_R[1] * SPILL_R[1]).toFixed(1)}))) * L.rgb * wnd * (0.86 + 0.28 * fbm(q / 7.0)) + dk * uDusk);   // and beyond the pool it falls on the car beside it: roof and bonnet catch it
+        // the pool, softened: light falling on a road has no rim, and the road's grain breaks its edge
+        vec2 cw = c + 3.6 * (vec2(vnoise(q / 13.0 + 3.0), vnoise(q / 13.0 + 47.0)) - 0.5) + 1.6 * (vec2(vnoise(q / 4.1 + 9.0), vnoise(q / 4.1 + 71.0)) - 0.5);
+        vec2 pc = (cw - uPoolC) / L.a, cp = uPoolC + pc, uvp = vec2(cp.x / 96.0, 1.0 - cp.y / 160.8);
+        vec3 lt = vec3(0.0);
+        ${SOFT.map(([ox, oy, wt]) => `lt += ${wt.toFixed(3)} * texture(uBakeL, uvp + vec2(${(ox / 96).toFixed(5)}, ${(oy / 160.8).toFixed(5)})).rgb;`).join(' ')}
+        float dk = dot(texture(uBakeD, uv).rgb, LUMA);
+        lt *= (${HOT[0].toFixed(2)} + ${HOT[1].toFixed(2)} * exp(-dot(pc, pc) / ${(2 * HOT[2] * HOT[2]).toFixed(1)})) / (L.a * L.a);
+        // Beyond its lantern's cone a lamp still lights the ground, by the law of a lamp above a road: the car beside
+        // it (the lantern leans over the car, so the car stands in the edge of its light, its paint answers more than
+        // the tarmac and it throws a short shadow away from the lamp), the road, the kerbs next door (so a dark kerb is
+        // seen by its neighbours' light). A lamp's light gives up its hue with distance, so two kinds meet in grey and
+        // not at a line. At the lot's edge the light is folded back, so every lamp gives the lot the same light and
+        // the frame's light is the count of lamps.
+        float paint = smoothstep(${CAR_A[0].toFixed(2)}, ${CAR_A[1].toFixed(2)}, dk / uRoad), shd = 0.0; vec2 toL = normalize(uPoolC - c + 1e-4);
+        ${SHADOW_AT.map(q => `shd = max(shd, smoothstep(${CAR_A[0].toFixed(2)}, ${CAR_A[1].toFixed(2)}, dot(texture(uBakeD, vec2((c.x + toL.x * ${q.toFixed(1)}) / 96.0, 1.0 - (c.y + toL.y * ${q.toFixed(1)}) / 160.8)).rgb, LUMA) / uRoad) * ${(1 - q / 28).toFixed(3)});`).join(' ')}
+        shd *= 1.0 - paint;
+        vec3 wide = vec3(0.0); vec2 ci = floor(vec2(X / 96.0, Y / 160.8));
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 cc = ci + vec2(float(i), float(j)), cl = clamp(cc, vec2(0.0), vec2(19.0, 4.0)), P = cl * vec2(96.0, 160.8) + uPoolC; float sg = 1.0;
+          if (cc.x < 0.0) P.x = -P.x; else if (cc.x > 19.0) P.x = 3840.0 - P.x;
+          if (cc.y < 0.0) { P.y = -P.y; sg = -1.0; } else if (cc.y > 4.0) { P.y = 1608.0 - P.y; sg = -1.0; }
+          vec2 d = vec2(X, Y) - P; if (d.y * sg > 0.0) d.y *= ${TOWARD.toFixed(2)}; float r2 = dot(d, d);
+          vec3 lc = uLamp[int(cl.x) + 20 * int(cl.y)].rgb; lc = mix(vec3(dot(lc, LUMA)), lc, 1.0 - smoothstep(${SAT0.toFixed(1)}, ${SAT1.toFixed(1)}, sqrt(r2)));
+          wide += lc * (pow(1.0 + r2 / ${(LAMP_H * LAMP_H).toFixed(1)}, -1.5) * smoothstep(${(LAMP_R * LAMP_R).toFixed(1)}, ${(LAMP_R * LAMP_R * 0.4).toFixed(1)}, r2) * (i == 0 && j == 0 ? 1.0 - ${CAR_SH.toFixed(2)} * shd : 1.0));
+        }
+        wide *= 1.0 + ${CAR_K.toFixed(2)} * paint;
+        float fine = smoothstep(1.2, 0.35, fw), tar = 0.80 + 0.40 * fbm(q / 7.0) + fine * (0.42 * (fbm(q / 0.9) - 0.5) + 0.30 * (vnoise(q / 0.28) - 0.5)), grit = smoothstep(0.74, 0.96, vnoise(q / 0.9)) * smoothstep(0.30, 0.80, vnoise(q / 31.0 + 11.0)) * smoothstep(0.6, 1.4, 1.0 / fw);   // tarmac, and the wet grit in it that throws a lamp back
+        lamps = uLotK * ((lt * L.rgb * wnd + uSpillK * dk * wide) * tar * (1.0 + 0.55 * grit) / 1.005 + dk * uDusk);
       }
-      if (uOnly > 0.5) { o = vec4(dir + rf + gp + gw + lamps, 1.0); return; }
+      if (uOnly > 0.5) { o = vec4(uOnly > 4.5 ? gw : uOnly > 3.5 ? gp : uOnly > 2.5 ? hl : uOnly > 1.5 ? dir - hl : dir + rf + gp + gw + lamps, 1.0); return; }   // (2 to 5: one part of the light alone, for the meter)
 
       vec3 Pm = vec3(0.0);                                                  // the mean of the far glow
       if (uLow > 0.0) { for (int i = 0; i < 6; i++) Pm += texture(uProf, vec2((float(i) + 0.5) / 6.0, 0.5)).rgb / 6.0; }
@@ -264,16 +347,23 @@ export async function init(ctx) {
           vec2 qb = uCen + (qv - uCen) * 1.10;                                // the lines of current are the bed's: it lies deeper, so they slide against the lights as the camera travels
           float cur = 0.5 * fbm(qb * vec2(1.0, 0.16) / 46.0) + 0.5 * fbm(qv * vec2(0.22, 1.0) / 85.0 + vec2(0.0, -0.11 * uT) + 9.0);   // lines of current, long down the valley, and a slow swell across it that travels downstream
           vec2 qr = qv + vec2(0.0, 9.0 * (vnoise(qv / vec2(19.0, 70.0) + 5.0) - 0.5) + 22.0 * (vnoise(qv / vec2(64.0, 170.0) + 2.0) - 0.5));   // no crest is ruled straight across
-          float w0 = wave(qr, fw), sy = (wave(qr + vec2(0.0, 1.3), fw) - w0) / 1.3;                // the face of a ripple that leans upstream carries the glow
-          float rip = clamp(0.55 + 11.0 * sy, 0.0, 2.4), fleck = smoothstep(0.035, 0.06, sy) * smoothstep(0.55, 0.85, vnoise(qv / vec2(5.0, 2.4) + vec2(0.5 * uT, -3.6 * uT)));
-          float caus = pow(1.0 - abs(2.0 * vnoise(qb / vec2(23.0, 31.0) + vec2(0.07 * uT, -0.33 * uT) + 0.35 * w0) - 1.0), 2.5);   // the bed, deeper: light gathered by the ripples lies on it in a net that slides against the lights
-          float Lg = dot(pool, LUMA), thick = 1.75 * Lg / (Lg + ${THIN.toFixed(2)} * uPoolRef + 1e-9);
-          A = (0.20 + 1.5 * smoothstep(0.30, 0.70, cur)) * (0.26 + 0.60 * rip + 0.55 * caus + 1.4 * fleck * keep) * mix(1.0, thick, inX * (1.0 - lot));
+          // GLITTER. Seen from straight above, a light's reflection lies under it, and the ripples break it into
+          // points: the water throws light back to the lens only from the facets that lie level, the tops of crests
+          // and the bottoms of troughs. So the glow on the water is not a mist: it is a swarm of short bright dashes,
+          // lying across the current, that run downstream with the ripples, thick where the lights are thick.
+          float h0 = ripple(qr), hx = ripple(qr + vec2(1.5, 0.0)), hy = ripple(qr + vec2(0.0, 1.0));
+          vec2 sl = vec2((hx - h0) * 6.5, (hy - h0) * 8.0); float s2 = dot(sl, sl);
+          float caus = pow(1.0 - abs(2.0 * vnoise(qb / vec2(23.0, 31.0) + vec2(0.07 * uT, -0.33 * uT) + 0.35 * h0) - 1.0), 2.5);   // the bed, deeper: light gathered by the ripples lies on it in a net that slides against the lights
+          float Lg = dot(pool, LUMA), thickN = Lg / (Lg + ${THIN.toFixed(2)} * uPoolRef + 1e-9), sg = mix(0.15, 0.075, thickN);   // where the light is thick FEWER facets answer, each brighter (dailies, round three: the densest strand had closed into a slab of embers): the dashes stay apart and the water between them stays black
+          float gl = exp(-s2 / (sg * sg)) * (0.13 / sg) * mix(1.0, 0.35, smoothstep(2.0, 5.0, fw)) + 0.10 * smoothstep(2.0, 5.0, fw);
+          float riffle = exp(-(X - ${STONES.x.toFixed(1)}) * (X - ${STONES.x.toFixed(1)}) / 90.0) * uStoneOn;        // the water breaks over the stones: a seam of broken light down the bed
+          A = (0.30 + 1.25 * smoothstep(0.30, 0.70, cur)) * ((0.035 + 0.16 * caus) * (1.0 - 0.9 * thickN * inX * (1.0 - lot)) + ${GLINT.toFixed(1)} * gl * (1.0 + 1.5 * riffle)) * mix(1.0, 0.80 + 0.30 * thickN, inX * (1.0 - lot));
+          hl *= 1.0 - 0.85 * thickN * inX * (1.0 - lot) * (1.0 - uLow); dir = texture(uC, vUv).rgb + hl;   // and the halos do not close over thick water either
           A = mix(A, 0.7 + 0.6 * fbm(q / 37.0), lot);                      // the lot is tarmac, not water
           A = mix(0.25 + 0.5 * fbm(q / vec2(60.0, 200.0)), A, inX);        // (the banks from above: dry ground)
           A = mix(A, 1.0, uFlat);
           vec2 qh = uCen + (qv - uCen) * 0.88;                              // the haze hangs above the water: it slides the other way
-          float hz = min(uHaze * 2.2 * smoothstep(0.22, 0.78, fbm(qh / 300.0 + vec2(uT * 0.021, uT * 0.03))), 0.9);   // it lies in banks, which drift over strand and edge alike   // part of each flame's light goes into the wide veil; none is lost
+          float hz = min(uHaze * 1.1 * smoothstep(0.22, 0.78, fbm(qh / 300.0 + vec2(uT * 0.021, uT * 0.03))), 0.45);   // it lies in banks, which drift over strand and edge alike   // part of each flame's light goes into the wide veil; none is lost
           col = pool * A + gw * (uShareK * hz) + rf;
           dir *= 1.0 - hz * (1.0 - uLow);
         }
@@ -344,7 +434,7 @@ function drawStones(ctx, st, v, cam, low, dm) {
     for (let gi = Math.floor(y0 / 40.2); gi <= Math.floor(y1 / 40.2); gi++) {
       const a = gi < STONES.groups ? Math.min(1, Math.max(0, laid - gi)) : laid >= STONES.groups ? 1 : 0; if (a <= 0) continue;
       for (let j = 0; j < 3; j++) {
-        const hs = hash2(gi, j, 7003), X = STONES.x + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, rad = mix(2.3 + 4.4 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + 2.6 * low);
+        const hs = hash2(gi, j, 7003), X = STONES.x + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + 2.6 * low);
         const p = cam.project([-X, 0, dm.wz(Y)]); if (!(p[2] > 1)) continue;
         const rx = rad * cam.focalPx / p[2], ry = rx * (0.44 + 0.56 * sin), cy = p[1] - 0.5 * ry * low; if (rx < 0.25) continue;
         list.push([p[0], cy, rx, ry, a * Math.min(1, rx / 0.8), hash2(gi, j, 7004)]);
@@ -367,10 +457,12 @@ function drawStones(ctx, st, v, cam, low, dm) {
 }
 
 const ALPHA_V = Math.atan(24.89 / 70 * 804 / 1920);
+/** The frame this scene draws at film time t of the lift, as the kerb world's plan camera takes it (state.js liftFrame). After init. */
+export const liftFrame = t => river.liftFrame(t, world.CELL);
 export function draw(ctx, t, opts) {
   const st = river.lights(t, out8), v = st.view, { camera } = ctx.math;
   const cam = camera({ eye: v.eye, target: v.target, up: v.up, focal: v.focal, near: 20, far: 1e6 });
-  const only = opts.only === 'lights', R = st.resolve, low = v.descent, ex = st.exposure, z = v.zoom, zs = v.zs, runU = st.runU;
+  const part = ['flame', 'halo', 'pool', 'wide'].indexOf(opts.only), only = opts.only === 'lights' || part >= 0, R = st.resolve, low = v.descent, ex = st.exposure, z = v.zoom, zs = v.zs, runU = st.runU;
   const ey = v.eye[1], ez = v.eye[2], fy = v.fwd[1], fz = v.fwd[2], kinds = LIGHTS.kind, lamps = LIGHTS.lamp, ex0 = v.eye[0];
   const dm = depthMap(v), depthOf = Y => (dm.wz(Y) - ez) * fz - ey * fy, E = st.edges;
   // the valley map: the frame itself from overhead; in the low view the pack and its banks
@@ -379,12 +471,13 @@ export function draw(ctx, t, opts) {
   // the descent: from straight above a light hides its own reflection. The reflection parts from it, and lengthens from nothing, as the camera comes down past 50 degrees
   const refl = Math.min(1, Math.max(0, (Math.cos(v.theta) - COS_REFL) / (Math.cos(THETA_LOW) - COS_REFL)));
   const sFlame = mix(SHARE.core + SHARE.skirt, LOW.flame, low) / (SHARE.core + SHARE.skirt), sPool = mix(SHARE.pool, LOW.pool, low), sWide = mix(SHARE.wide, LOW.wide, low), sStreak = LOW.streak * sstep(0, 0.7, refl);
-  const others = SHARE.halo + sPool + sWide + sStreak;
+  const sHalo = mix(SHARE.halo, LOW.halo, low), dPool = mix(D_POOL, LOW.dPool, low), dWide = mix(D_WIDE, LOW.dWide, low), others = sHalo + sPool + sWide + sStreak;   // (the low view keeps the shares it was approved with)
   // 1. how far each light is, and what share of the frame's light a light at that distance gets
   const pw = P_LOW * low; let sw = 0, sg = 0;
   for (let i = 0; i < N; i++) { const d = depthOf(out8[i * 8 + 1]), lv = Math.min(out8[i * 8 + 2], 1); dep[i] = d; if (lv > 0.003 && d > 30) { sw += lv; sg += lv * (pw > 0 ? Math.pow(H0 / d, pw) : 1); } }
   // the plane of focus lies in the middle of the pack until the camera is low; then it settles at FOCUS times the near edge's distance. From high up every light is near that plane and sharp; only as the valley opens out in depth does the near water go soft
   const gn = sg > 0 ? sw / sg : 1, dFocus = mix(depthOf(st.packTop + LP / 2), FOCUS * depthOf(st.packTop + LP), sstep(0.45, 1, low)), farK = 1 - sstep(0.12, 0.5, low);
+  const farHaze = 0.6 * sstep(0.12, 0.45, low) * (1 - sstep(0.75, 1, low));   // (the low view itself keeps the far end it was approved with)
   const sd = sharp.data, dd = disc.data, hd = halo.data, md = mapS.data, wd = mapW.data, kd = streak.data, ed = embers.data;
   let ns = 0, nd = 0, nh = 0, nm = 0, nk = 0, ne = 0;
   lampSum.fill(0); lampCnt.fill(0);
@@ -404,8 +497,8 @@ export function draw(ctx, t, opts) {
     const ti = out8[o + 3], wh = out8[o + 4], h = pal.hue[k];
     let r = pal.lamp[0] + (h[0] - pal.lamp[0]) * ti, g = pal.lamp[1] + (h[1] - pal.lamp[1]) * ti, b = pal.lamp[2] + (h[2] - pal.lamp[2]) * ti;
     if (wh > 0) { r += (pal.white[0] - r) * wh; g += (pal.white[1] - g) * wh; b += (pal.white[2] - b) * wh; }
-    const fl = z * z * (pw > 0 ? Math.pow(sc, pw) : 1) * gn;            // its share of the frame's light: all equal from overhead
-    const F = L0 * lvl * bri[i] * (1 + 0.13 * Math.sin(flick[i * 2] * t + flick[i * 2 + 1])) * ex * fl * R;   // its whole light in the frame, design px^2
+    const fl = z * z * (pw > 0 ? Math.pow(sc, pw) : 1) * gn * (1 - farHaze * (1 - sstep(0, 0.22, (Y - st.packTop) / LP)));            // its share of the frame's light: all equal from overhead; on the way down the far end of the pack goes into the haze
+    const F = L0 * mix(K_OV, 1, low) * lvl * bri[i] * (1 + 0.13 * Math.sin(flick[i * 2] * t + flick[i * 2 + 1])) * ex * fl * R;   // its whole light in the frame, design px^2
     // the decision light is brighter than the hue it replaces: most of what it adds stays in the flame
     const gW = wh > 0 ? 1 + (DECISION_GAIN * (1 + st.bloom) - 1) * wh : 1, Fo = F / gW * (1 + WHITE_POOL * (gW - 1)), Ff = F * (SHARE.core + SHARE.skirt) * sFlame + (F - Fo) * others;
     const hL = LIFT * low, p = cam.project([-X, hL, wz]), pw0 = low > 0 ? cam.project([-X, -hL, wz]) : p, rr2 = ((p[0] - 960) * (p[0] - 960) + (p[1] - 402) * (p[1] - 402)) / (1040 * 1040);
@@ -413,13 +506,13 @@ export function draw(ctx, t, opts) {
     const ds = size[i] * sc;                                            // core diameter on screen
     let q = ns * 8; sd[q] = -X; sd[q + 1] = hL; sd[q + 2] = wz; sd[q + 3] = Math.hypot(ds, 0.6 * coc) / sc; sd[q + 4] = r; sd[q + 5] = g; sd[q + 6] = b; sd[q + 7] = Ff * (1 - m) / (SHARE.core + SHARE.skirt); ns++;
     if (m > 0) { const hgt = Math.max(coc, 1.6 * ds); q = nd * 8; dd[q] = p[0]; dd[q + 1] = p[1]; dd[q + 2] = hgt * mix(1, OVAL, low); dd[q + 3] = hgt; dd[q + 4] = r; dd[q + 5] = g; dd[q + 6] = b; dd[q + 7] = Ff * m; nd++; }
-    q = nh * 8; hd[q] = -X; hd[q + 1] = hL; hd[q + 2] = wz; hd[q + 3] = (HALO_K * ds + coc) / sc; hd[q + 4] = r; hd[q + 5] = g; hd[q + 6] = b; hd[q + 7] = Fo * SHARE.halo; nh++;
+    q = nh * 8; hd[q] = -X; hd[q + 1] = hL; hd[q + 2] = wz; hd[q + 3] = (HALO_K * ds + coc) / sc; hd[q + 4] = r; hd[q + 5] = g; hd[q + 6] = b; hd[q + 7] = Fo * sHalo; nh++;
     // its light lying on the water, into the valley map. J: screen px^2 that one valley px^2 covers at this light.
     // It is kept inside its own strand (two kinds of light on one patch of water would make a third colour).
     const rho = Math.hypot(-X - ex0, ey, wz - ez), J = (H0 / rho) * (H0 / rho) * (ey / rho) * dm.stretch(Y), B = Fo / J * sm * sm * squash;
-    const inK = (m0) => { const a = E[k] + m0 - 14, c = E[k + 1] - m0 + 14; return a < c ? Math.min(c, Math.max(a, X)) : (E[k] + E[k + 1]) / 2; };
-    q = nm * 8; md[q] = (inK(0.24 * D_POOL) - wx0) * sm; md[q + 1] = (Y - wy0) * sm; md[q + 2] = 0; md[q + 3] = squash * sm; md[q + 4] = r; md[q + 5] = g; md[q + 6] = b; md[q + 7] = B;
-    wd[q] = (inK(0.26 * D_WIDE) - wx0) * sm; wd[q + 1] = md[q + 1]; wd[q + 2] = 0; wd[q + 3] = md[q + 3]; wd[q + 4] = r; wd[q + 5] = g; wd[q + 6] = b; wd[q + 7] = B; nm++;
+    const inK = (m0) => { const a = E[k] + m0 - 14 * low, c = E[k + 1] - m0 + 14 * low, mid = (E[k] + E[k + 1]) / 2; return a < c ? mid + (X - mid) * (c - a) / (E[k + 1] - E[k]) : mid; };   // (drawn in toward the strand's middle in proportion, not stopped at a line: lights stopped at a line piled their glow into a ridge along the strand's edge)
+    q = nm * 8; md[q] = (inK(mix(0.22, 0.24, low) * dPool) - wx0) * sm; md[q + 1] = (Y - wy0) * sm; md[q + 2] = 0; md[q + 3] = squash * sm; md[q + 4] = r; md[q + 5] = g; md[q + 6] = b; md[q + 7] = B;
+    wd[q] = (inK(mix(0.20, 0.26, low) * dWide) - wx0) * sm; wd[q + 1] = md[q + 1]; wd[q + 2] = 0; wd[q + 3] = md[q + 3]; wd[q + 4] = r; wd[q + 5] = g; wd[q + 6] = b; wd[q + 7] = B; nm++;
     if (sStreak > 0) {                                                  // seen low, the light lies in the water toward the camera
       const len = sc * (62 + 80 * seeded(i, 1)) * (1 + 0.22 * Math.sin(0.7 * flick[i * 2] * t + 2 * flick[i * 2 + 1])) * refl;
       q = nk * 8; kd[q] = pw0[0]; kd[q + 1] = pw0[1]; kd[q + 2] = Math.max(3, 2.9 * ds, 0.7 * coc); kd[q + 3] = Math.max(len, 2); kd[q + 4] = r; kd[q + 5] = g; kd[q + 6] = b; kd[q + 7] = Fo * sStreak; nk++;
@@ -433,8 +526,8 @@ export function draw(ctx, t, opts) {
   });
   ctx.into(Hq, () => { ctx.clear(); if (nh) halo.draw(nh, { cam, energy: true, minPx: 3 }); });
   ctx.into(Sh, () => { ctx.clear(); streak.draw(nk, ctx.W, ctx.H, 1); });
-  ctx.into(Gm, () => { ctx.clear(); if (nm) mapS.draw(nm, { energy: true, sizeMul: D_POOL, aspect: 1 / squash, brightMul: sPool }); });
-  ctx.into(Gw, () => { ctx.clear(); if (nm) mapW.draw(nm, { energy: true, sizeMul: D_WIDE, aspect: 1 / squash, brightMul: sWide }); });
+  ctx.into(Gm, () => { ctx.clear(); if (nm) mapS.draw(nm, { energy: true, sizeMul: dPool, aspect: 1 / squash, brightMul: sPool }); });
+  ctx.into(Gw, () => { ctx.clear(); if (nm) mapW.draw(nm, { energy: true, sizeMul: dWide, aspect: 1 / squash, brightMul: sWide }); });
   const horV = 1 - cam.project([-960, 0, dm.wz(v.farY)])[1] / 804 + 0.07, Pf = ctx.temp(64, 1);   // the band of the frame where the far end of the water is
   if (low > 0) ctx.pass(profProg, { uH: Hq, uHorV: horV }, { target: Pf });
 
@@ -442,19 +535,19 @@ export function draw(ctx, t, opts) {
   let ar = 0, ag = 0, ab = 0;
   if (R < 1) for (const l of LAMPS) { const lv = lampSum[l.lamp] / lampCnt[l.lamp]; if (lv <= 0) continue; const ti = st.tintOf(l.lamp), h = pal.hue[l.kind];
     ar += lv * mix(pal.lamp[0], h[0], ti); ag += lv * mix(pal.lamp[1], h[1], ti); ab += lv * mix(pal.lamp[2], h[2], ti); }
-  const dusk = [ar, ag, ab].map(c => c / LAMPS.length * (1 - R));        // luminance: the share of lamps lit
-  if (R < 1) for (const l of LAMPS) { const lv = lampSum[l.lamp] / lampCnt[l.lamp] * lvlPulse(l) * M0 * (1 - DUSK_SHARE) / cell.lampMean, ti = st.tintOf(l.lamp), h = pal.hue[l.kind], q = l.lamp * 4;
-    lampU[q] = lv * mix(pal.lamp[0], h[0], ti); lampU[q + 1] = lv * mix(pal.lamp[1], h[1], ti); lampU[q + 2] = lv * mix(pal.lamp[2], h[2], ti); lampU[q + 3] = lv; }
+  const dkL = lum([ar, ag, ab]) / LAMPS.length * (1 - R), dusk = pal.lamp.map(c => c * dkL);        // luminance: the share of lamps lit. Without hue: the scatter of a hundred lamps of four kinds is no kind's colour, and a tint of the whole lot would lie on every kerb (measured at 140 s: it pulled orange and amber about 3 degrees further off their tokens)
+  if (R < 1) for (const l of LAMPS) { const lv = lampSum[l.lamp] / lampCnt[l.lamp] * lvlPulse(l) * lampB[l.lamp] * M0 * (1 - DUSK_SHARE) / cell.lampMean, ti = st.tintOf(l.lamp), h = pal.hue[l.kind], q = l.lamp * 4;
+    lampU[q] = lv * mix(pal.lamp[0], h[0], ti); lampU[q + 1] = lv * mix(pal.lamp[1], h[1], ti); lampU[q + 2] = lv * mix(pal.lamp[2], h[2], ti); lampU[q + 3] = lampS[l.lamp]; }
   if (!only) drawStones(ctx, st, v, cam, low, dm); else { stoneLayer.clear(); stoneLayer.upload(); }
   const gates = st.gates, whiteNow = Math.max(...st.white), lab = figureX(gates[0]);
   const U = { uPaper: paperC, uSteel: steelC, uKp: PAPER_K, uKs: STEEL_K, uGate2: [gates[0].y, gates[0].deep], uGate3: [gates[1].y, gates[1].deep], uPx: 0.7 * v.width / 1920,
     uG2x: gates[0].x0, uG2w: gates[0].px, uG3x: gates[1].x0, uG3w: gates[1].px, uLab: lab, uWin: [wx0, wy0, 1 / (wx1 - wx0), 1 / (wy1 - wy0)], uGm: Gm, uGw: Gw,
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uNearY: v.nearY, uZs: zs, uT: t, uFlat: opts.water === false ? 1 : 0, uCen: [v.cx, v.cy],
-    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: only ? 1 : 0, uLow: low,
+    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low,
     uSkyK: SKY_K, uAir: AIR, uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)), uWs: mix(1, 2.2, low), uWhite: whiteNow, uProf: Pf,
-    uStone: stoneC, uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low)), uStoneBR: [mix(0.5, 0.10, whiteNow), mix(1.1, 1.3, whiteNow)],
+    uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low)), uStoneBR: [mix(0.5, 0.10, whiteNow), mix(1.1, 1.3, whiteNow)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,
-    uLotK: 1 - R, uSpillK: cell.spillK, uPoolC: [cell.px, cell.py], uPoolRef: M0 * st.lightSum * ex * (sPool + sWide), uRefl: refl,
+    uLotK: 1 - R, uSpillK: cell.spillK, uRoad: cell.road, uPoolC: [cell.px, cell.py], uPoolRef: M0 * st.lightSum * ex * (sPool + sWide), uRefl: refl, uStoneOn: st.stonesLaid >= STONES.groups ? 1 : 0,
     uFig: Type.fade(t, Type.CUE.openings.in, Type.CUE.openings.out).a, uGateK: farK, uLamp: lampU, uDusk: dusk.map(c => c / (1 - R || 1) * M0 * DUSK_SHARE / cell.duskMean), uBakeL: bake.lamp, uBakeD: bake.sky };
   // Rule 4, by measurement: once the lights run the frame is the whole valley, and its mean light is the count.
   // (On the lot the light is the lamps' by construction; after the strike the embers and their grey pools are in the frame too, so the whole lot, seen whole, is measured the same way.)
@@ -466,7 +559,7 @@ export function draw(ctx, t, opts) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, Mn.fbo); gl.readPixels(0, 0, 480, 201, gl.RGBA, gl.FLOAT, meanBuf); gl.bindFramebuffer(gl.FRAMEBUFFER, lead ? lead.fbo : null);
     let e = 0; for (let o = 0; o < meanBuf.length; o += 4) e += meanBuf[o];
     const mean = e / (480 * 201), want = M0 * st.lightSum * ex, gain = Math.min(2.5, Math.max(0.4, want / Math.max(mean, 1e-9)));
-    ctx.pass(gainProg, { uTex: Fr, uGain: 1 + (gain - 1) * wN });
+    ctx.pass(gainProg, { uTex: Fr, uGain: 1 + (gain - 1) * wN, uVeil: WARM_VEIL.map(c => c * st.warm) });
   } else ctx.pass(comp, U);
   if (R < 1 && !only && t > river.ev.strike.t0) {                    // each dark kerb keeps a grey ember, where its lamp stands
     let n = 0; const ld = lampEmbers.data;
@@ -487,19 +580,23 @@ const lvlPulse = l => l.kind === 0 && l.lit === 1 ? Math.max(1, out8[l.lamp * 10
 export function type(ctx, g, t, opts) {
   if (opts.type === false) return;
   const st = river.state(t), ev = river.ev, v = st.view, lot = t < ev.run.t0, overhead = v.descent === 0 && v.zoom === 1;
-  if (t < ev.open.t0 && (overhead || lot) && Type.counterAt(t)) Type.counter(ctx, g, t, { lit: st.count.lit, of: st.count.of, light: Math.min(1, st.light), ...(t >= ev.contact[3].t1 && { min: 4.5 }) });   // in the dark below the door it stands at the floor of ruling 17 and no brighter
+  if (t < ev.open.t0 && (overhead || lot) && Type.counterAt(t)) Type.counter(ctx, g, t, { lit: st.count.lit, of: st.count.of, light: Math.min(1, st.light), ...(t >= ev.contact[3].t1 && { min: 5.0 }) });   // in the dark below the door it stands just over the floor of ruling 17 (measured at dailies: 4.5 to 1, on the floor, at the kit's 4.5) and no brighter
+  if (st.you.a > 0) {                                                               // the thin ink frame round your kerb (S04.3, events.json your-kerb): the cell the lift rose from
+    const k = 1920 / v.width, y = st.you, x0 = (y.x - (v.cx - v.width / 2)) * k, y0 = (y.y - v.top) * k;
+    g.save(); g.globalAlpha = y.a; g.strokeStyle = Type.C.ink; g.lineWidth = 2; g.strokeRect(Math.round(x0) + 3, Math.round(y0) + 3, Math.round(y.w * k) - 6, Math.round(y.h * k) - 6); g.restore();
+  }
   if (lot) {                                                                        // the kit's lanes are centred on the lot's row lines; the kerb cell's dark lies LOT_DY above them (its pool is at the top of the cell)
     const G = Type.GRID, S = Type.SIZE;
     Type.groupLabels(ctx, g, t, { yCount: Math.round(G.row + 26) + LOT_DY, yName: Math.round(4 * G.row - 9) + LOT_DY });
     Type.stonesTag(ctx, g, t);
     Type.rule(ctx, g, t, { y: [2, 3].map(r => Type.midBaseline(S.line, r * G.row) + LOT_DY) });
-    Type.plate(ctx, g, t, { x: PLATE_X, y: Math.round(G.row - 6) + LOT_DY + PLATE_DY });
+    Type.plate(ctx, g, t, { x: PLATE_X, y: Math.round(G.row - 6) + LOT_DY + PLATE_DY, halo: 1 });   // (the road between the cars is lit now: the figures stand on the kit's full halo)
   }
   if (t >= Type.CUE.openings.in && t < Type.CUE.openings.out) {                    // the figures on the paper beside each opening, in the strand's hue, exposed with the frame; the paper under them is in shade (render: uFig)
     const G = st.gates[0];
     Type.openingFigures(ctx, g, t, { x: figureX(G), y: Math.round(G.y - v.top + 30), light: st.light, halo: 0.6 });
   }
-  if (t >= Type.CUE.readout.in && t < Type.CUE.readout.out) Type.readout(ctx, g, t, { edgeX: st.blueEdge, light: st.light, halo: 1 });
+  if (t >= Type.CUE.readout.in && t < Type.CUE.readout.out) Type.readout(ctx, g, t, { edgeX: st.blueEdge, light: st.light, halo: 1, min: 6.2 });   // (measured 4.2 to 1 against the water at the kit's default floor: held a little higher over the glitter)
   if (v.descent === 1) {
     const sAt = y => (y - HORIZON_Y) / (804 - HORIZON_Y);                           // how far down the water a screen row is: 1 at the near edge
     Type.oneHalf(ctx, g, t, { y0: Math.round(HORIZON_Y + 60) });

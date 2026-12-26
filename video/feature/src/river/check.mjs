@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { makeRiver, LP, DECISION_GAIN, FUNNEL } from './state.js';
-import { LIGHTS, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, levelX } from '../../truth/lights.mjs';
+import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, levelX } from '../../truth/lights.mjs';
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
 const R = makeRiver(events), out = new Float32Array(R.N * 8), fails = []; let n = 0;
 const ok = (c, what) => { n++; if (!c) fails.push(what); };
@@ -53,12 +53,29 @@ for (const [t, g] of [[253, 2], [255.5, 2], [257, 2], [258.5, 2], [331, 3], [333
   for (const t of [229, 290, 299, 356, 372]) { const s = R.state(t), a = s.packTop - s.view.top, b = s.view.bottom - s.packTop - LP; ok(Math.abs(a - b) < 12 && a > 60, `t ${t}: the pack is not centred: ${a.toFixed(0)} px of water above it, ${b.toFixed(0)} below`); } }
 // the counter reaches 546 on the frame the door's contact ends (events.json T16), and no lit light is one that will stop (the lights that tick against the steel are four of the thread)
 ok(R.state(R.ev.contact[3].t1).counter === COUNTERS[5] && R.state(R.ev.contact[2].t1).counter === COUNTERS[4], `the counter at the end of each contact: ${R.state(R.ev.contact[2].t1).counter}; ${R.state(R.ev.contact[3].t1).counter}`);
-let mono = true, prev = 1e9; for (let t = 128; t < 376; t += 0.25) { const L = R.lights(t, out).lightSum; if (L > prev + 1e-9 && Math.abs(t - 189) > 1.5) mono = false; prev = L; }
-ok(mono, 'the light of the frame never rises before the exposure opens (the blue pulse at 188.5 apart)');
+let mono = true, prev = 1e9; for (let t = 128; t < 376; t += 0.25) { const L = R.lights(t, out).lightSum; if (L > prev + 1e-9 && Math.abs(t - R.ev.pulse - 0.5) > 1.5) mono = false; prev = L; }   // (times from events.json: the edit moves them)
+ok(mono, `the light of the frame never rises before the exposure opens (the blue pulse at ${R.ev.pulse} apart)`);
 { const hold = R.lights(432, out).lightSum * 18.31 / 1, peak = R.lights(422.5, out).lightSum * 18.31;                // times the lot's light, after the exposure has opened
   ok(Math.abs(R.lights(432, out).lightSum / R.lights(400, out).lightSum - 2) < 0.01, `the white water holds at twice the lot's light (${(R.lights(432, out).lightSum / R.lights(400, out).lightSum).toFixed(3)})`);
   ok(R.lights(422.5, out).lightSum / R.lights(400, out).lightSum < 3.05 && R.lights(424.5, out).lightSum / R.lights(400, out).lightSum < 2.02, 'the bloom peaks under 3 times the lot and is gone two seconds later'); }
-for (const [t, want] of [[211.6, 'WORLDS LIT 149 OF 400'], [212.2, 'WORLDS LIT 2,384 OF 6,400']]) ok(R.state(t).counter === want, `counter at ${t}: ${R.state(t).counter}`);
+for (const [dt, want] of [[0.1, 'WORLDS LIT 149 OF 400'], [0.7, 'WORLDS LIT 2,384 OF 6,400']]) { const t = R.ev.counterRuns.t0 + dt; ok(R.state(t).counter === want, `counter at ${t}: ${R.state(t).counter}`); }   // 0.1 and 0.7 s into the counter's run, wherever the edit puts it
+// round three, revised (dailies notes)
+{ const y = R.ev.you, a = t => R.state(t).you.a, s = R.state((y.t0 + y.t1) / 2).you, L = LAMPS[YOU_LAMP], F = 1 / 24;
+  // the thin frame round your kerb (S04.3): drawn inside the event's window and nowhere else, on your kerb's cell, which is the cell the lift rose from
+  ok(a(y.t0 - F) === 0 && a(y.t0) > 0 && a(y.t0 + 6 * F) > 0.99 && a((y.t0 + y.t1) / 2) === 1 && a(y.t1 - F) > 0 && a(y.t1) === 0 && a(y.t1 + 1) === 0 && a(130) === 0 && a(180) === 0, `the frame round your kerb is not drawn exactly inside ${y.t0} to ${y.t1}`);
+  const lf = R.liftFrame(R.ev.lift.t0), v = R.state((y.t0 + y.t1) / 2).view;
+  ok(s.lamp === YOU_LAMP && s.x === L.x && s.y === L.y && L.kind === 0 && L.lit === 1 && lf.lamp === YOU_LAMP && Math.abs(lf.cx - L.cx) < 1e-6 && Math.abs(lf.cy - L.cy) < 1e-6 && v.zoom === 1, 'the framed cell is not your kerb (a blue lamp the price leaves lit), the cell the lift rose from, seen with the whole lot in frame'); }
+// the paper weir stands above the counter's line (baseline 756, cap about 739) from the frame it is cut to until the water meets it, so no type lies on lit paper; the water still only ever approaches it
+{ let worst = 0, back = 0, last = -1e9; for (let t = R.ev.view[2].t0; t <= R.ev.contact[2].t0 + 1e-9; t += 1 / 24) { const s = R.state(t), foot = R.GATE_Y[2] + s.gates[0].deep - s.view.top; worst = Math.max(worst, foot); if (s.packTop < last - 1e-9) back++; last = s.packTop; }
+  ok(worst <= 724 && back === 0, `the paper weir's foot is at y ${worst.toFixed(0)} while the counter stands (must be 724 or above it in the frame)`); }
+// the one exposure change never falls or stalls: after its first half second and before its last its rate stays between 0.12 and 0.45 stops a second (state.js OPEN_RATE: paced so the displayed rise is even), and its ends are exact
+{ const o = R.ev.open, st = t => Math.log2(R.state(t).exposure), rates = []; let mono = true; for (let t = o.t0; t < o.t1 - 1e-9; t += 0.5) { if (st(t + 0.5) < st(t)) mono = false; if (t >= o.t0 + 1 && t + 0.5 <= o.t1 - 1) rates.push((st(t + 0.5) - st(t)) / 0.5); }
+  ok(mono && Math.min(...rates) > 0.12 && Math.max(...rates) < 0.45 && st(o.t0) === 0 && Math.abs(st(o.t1) - EXPOSURE.stops) < 1e-9, `the exposure opens at ${Math.min(...rates).toFixed(3)} to ${Math.max(...rates).toFixed(3)} stops a second`); }
+// at the strike the counter agrees with the picture on any paused frame: it counts the lamps that still give half their light or more
+{ let bad = 0; for (let t = R.ev.strike.t0 - 0.25; t <= R.ev.strike.t1 + 0.25; t += 1 / 24) { R.lights(t, out); let lit = 0; for (const l of LAMPS) if (out[l.lamp * 100 * 8 + 2] >= 0.5) lit++; if (R.count(t).lit !== lit) bad++; }
+  ok(bad === 0 && R.count(R.ev.strike.t1).lit === 37, `the counter and the lamps disagree on ${bad} frames of the strike`); }
+// the trace of warmth: nothing outside its event, whole at its middle
+{ const w = R.ev.warm; ok(R.state(w.t0).warm === 0 && R.state(w.t1).warm === 0 && R.state((w.t0 + w.t1) / 2).warm === 1 && R.state(w.t0 - 5).warm === 0, 'the trace of warmth is not confined to its event'); }
 console.log(fails.length ? `river check FAILED ${fails.length} of ${n}\n  ` + fails.join('\n  ') : `river check: ${n} checks passed`);
 
 const a = process.argv.indexOf('--stills');

@@ -2,7 +2,8 @@
 //   node src/sound/river_export.mjs      -> out/sound/river_track.json
 // Per frame, 120.0 to 442.5: the frame's light, the strand edges, the exposure gain, the lamps' resolve, the three
 // white turns, the camera's zoom and centre. Per event: when each lamp goes out, when and where each light stops
-// against the paper (gate 2) and the steel (gate 3), and every touch of the few lights that tick against the steel.
+// against the paper (gate 2) and the steel (gate 3), and every touch of the few lights that tick against the steel
+// before they find the slit.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { makeRiver } from '../river/state.js';
 import { LIGHTS, LAMPS } from '../../truth/lights.mjs';
@@ -34,13 +35,16 @@ function scan(t0, t1, g) {
 }
 const c2 = pic['gate-2-contact'], c3 = pic['gate-3-contact'];
 const g2 = scan(c2.t0 - 0.5, c2.t1 + 1.5, 2), g3 = scan(c3.t0 - 0.5, c3.t1 + 6.5, 3);
-// ticks: a light that is still lit after the door's contact, and goes out later, touches the steel each time its Y peaks
+// ticks: a few of the blue lights that will pass the door meet the steel beside the slit first: they touch it, back
+// off, touch again, and then find the slit (src/river/state.js, round two). A touch is a moment at which such a
+// light's Y turns back within a pixel of the door's face. Lights that go straight through never turn back.
 const ticks = [];
-g3.out.filter(s => s.t > c3.t1 + 0.5).forEach(s => {
-  const n = g3.watch.indexOf(s.i), y = g3.ys[n], t0 = c3.t0 - 0.5, top = Math.max(...y);
-  for (let j = 1; j < y.length - 1; j++) { const t = t0 + j * STEP;
-    if (t < s.t && y[j] >= y[j - 1] && y[j] > y[j + 1] && y[j] > top - 0.05) ticks.push({ i: s.i, t: r3(t), x: s.x, out: s.t }); }
-});
+{ const GY = river.GATE_Y[3], through = []; for (let i = 0; i < N; i++) if (LIGHTS.kind[i] === 0 && LIGHTS.gates[i] === 3) through.push(i);
+  const ys = through.map(() => []), xs = through.map(() => []), t0 = c3.t0 - 0.5, t1 = c3.t1 + 8;
+  for (let t = t0; t <= t1; t += STEP) { river.lights(t, buf); through.forEach((i, n) => { ys[n].push(buf[i * 8 + 1]); xs[n].push(buf[i * 8]); }); }
+  through.forEach((i, n) => { const y = ys[n];
+    for (let j = 1; j < y.length - 1; j++) if (y[j] >= y[j - 1] && y[j] > y[j + 1] && Math.abs(y[j] - (GY - 2.5)) < 1.0) ticks.push({ i, t: r3(t0 + j * STEP), x: r3(xs[n][j]) }); });
+}
 ticks.sort((a, b) => a.t - b.t);
 const lampsOut = LAMPS.filter(l => l.lit < 1).map(l => ({ lamp: l.lamp, col: l.col, row: l.row, kind: l.kind, cx: l.cx, cy: l.cy, lit: l.lit,
   t: r3(pic['gate-1-strike'].t0 + l.strike * 12 / FPS) })).sort((a, b) => a.t - b.t);

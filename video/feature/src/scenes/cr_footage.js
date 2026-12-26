@@ -43,7 +43,9 @@ export function inflate(src, out) {                      // src: a zlib stream; 
   };
   for (let last = 0; !last;) {
     last = bits(1); const kind = bits(2);
-    if (kind === 0) { buf = 0; cnt = 0; const len = src[pos] | src[pos + 1] << 8; pos += 4; out.set(src.subarray(pos, pos + len), op); op += len; pos += len; continue; }
+    // a stored block starts on the next byte boundary of the STREAM: sym() reads up to two bytes ahead, so the whole
+    // bytes already taken into the bit buffer are given back first (out/credits/page/00070.png has such a block)
+    if (kind === 0) { pos -= cnt >> 3; buf = 0; cnt = 0; const len = src[pos] | src[pos + 1] << 8; pos += 4; out.set(src.subarray(pos, pos + len), op); op += len; pos += len; continue; }
     let lit, dist;
     if (kind === 1) {
       if (!FIXED) { const l = new Uint8Array(288); l.fill(8, 0, 144); l.fill(9, 144, 256); l.fill(7, 256, 280); l.fill(8, 280, 288); FIXED = [huffman(l, 288), huffman(new Uint8Array(30).fill(5), 30)]; }

@@ -7,10 +7,10 @@
 // light comes up under the sentence (half the house ground at its middle, falling away to nothing well inside the
 // frame), so that the black has something to lose: the shadow's bars (Type.holmesShade, the same bars the kit puts
 // on the letters) take it back to black as they pass, and the bar is seen travelling between the lines and not
-// only on them. It goes out with the title.
+// only on them. It stays under the title to the cut to Shot K.
 import * as Type from '../type/type.js';
 export const id = 'holmes';
-export const START = 502.5;
+export const START = Type.sequenceStart('S11');              // the cut to black
 export const duration = Type.CUE.holmes.out - START;
 const POOL = { at: [960, 404], r: [760, 330], level: 0.5 };      // design px; share of the ground's light at the middle
 let prog, ground;
@@ -28,7 +28,7 @@ export function init(ctx) {
 }
 export function draw(ctx, t, opts) {
   const T = START + t, c = Type.CUE.holmes;
-  const on = ctx.ease.settle(ctx.ease.span(T, c.in[0], 1.0)) * (1 - ctx.ease.span(T, c.out - 0.5, 0.5));
+  const on = ctx.ease.settle(ctx.ease.span(T, c.in[0], 1.0));        // it stays under the title to the cut: the title's last frame is the title standing, not a fade
   if (on <= 0) return;                                             // nothing: zero light lands on #07090b
   const bars = Type.holmesShade(ctx, T, opts.holmes || {}), uBar = [], uDepth = [];
   for (let i = 0; i < 4; i++) { const b = bars[i]; uBar.push(...(b ? [b.y0, b.y1, b.pen, b.tilt] : [-9999, -9998, 1, 0])); uDepth.push(b ? b.depth : 0); }

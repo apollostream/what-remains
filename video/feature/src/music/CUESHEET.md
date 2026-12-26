@@ -1,267 +1,336 @@
-# What Remains: the used car. Music cue sheet
+# What Remains: the used car. Music cue sheet, second pass
 
-Score supervisor and music editor. This is the score as delivered to the mix: what each cue is, where it
-starts and stops, what it measured, and what the mixer must not undo. Every number comes from
-`src/music/supervise.py`, run on the delivered stems; its full output is `out/music/checks/score.json`.
+Score supervisor. This is the score as delivered to the second mix: what each cue is, where it starts and
+stops, what it measured, and what the mixer must not undo. It is written to the edit as re-timed to the
+conversational voice (`out/vo3/narration.wav`, `src/voice/timing3.json`, rulings 28 and 29).
+
+Every number comes from `src/music/supervise.py` run on the delivered stems (`out/music/checks/score.json`),
+from `supervise.py --asr` (`out/music/checks/asr.json`), or from `out/tmp/score2/slurs.py` where that is said.
 Nobody has listened to this music. Everything below is measurement and reading of the note lists.
 
-Times are film seconds and timecode (minutes:seconds:frames at 24 frames a second). Levels are momentary
-loudness (400 ms) of the music **as rendered**. The mixer is expected to add 6 dB to the whole music master
-(`themes.MIX_GAIN_DB`); voice margins are quoted at that gain.
+Times are film seconds. Levels are momentary loudness (400 ms) of the music **as rendered**, unless a line says
+"at the mix". "At the mix" means the first mix's static gains: music +6 dB, voice -1.5 dB.
 
 ## 1. What is delivered
 
 | File | What |
 |---|---|
-| `out/music/stems/strings.wav`, `brass.wav`, `woodwinds.wav`, `harp_keys_percussion.wav` | Four stems, each 605.000 s, stereo, 48 kHz, 32-bit float, hall included. The four choirs are the four worlds of the belief chord, so the stems are also the picture's four colours. |
-| `out/music/stems/mix.wav` and `out/music/score_mix.wav` | The sum of the four stems (identical files; the sum was checked to the sample). |
-| `out/music/score_arc.png` | Loudness against time with sequences, narration, the plan's targets and the hit points. |
-| `out/music/cue_sheet.json` | Every one of the 1,562 notes: cue, tag, instrument, pitch, start, length, frame, dynamic. |
-| `out/music/checks/score.json` | Every measurement quoted here. |
+| `out/music/stems/strings.wav`, `brass.wav`, `woodwinds.wav`, `harp_keys_percussion.wav` | Four stems, each 605.000 s (29,040,000 samples), stereo, 48 kHz, 32-bit float, hall included. |
+| `out/music/stems/mix.wav`, `out/music/score_mix.wav` | The sum of the four stems. The two files are identical to the sample. |
+| `out/music/score_arc.png` | Loudness against time at the mix's gains: sequences, the voice, each sentence with the music under it, the plan for the passages where the orchestra is alone, hit points. |
+| `out/music/cue_sheet.json` | Every one of the 2,368 notes. |
+| `out/music/checks/score.json`, `asr.json` | Every measurement quoted here. |
+| `out/music/excerpts/score2_*.wav` | Seven excerpts for the listener, each as music alone and with the voice, at the mix's gains (section 13). |
 
-Whole score: integrated -35.0 LUFS, loudest 400 ms -16.7 LUFS (the door), true peak -6.8 dBTP. Stem peaks:
-strings -17.4, brass -8.3, woodwinds -17.0, harp, keys and percussion -8.3 dBFS. At the mix gain the door peaks
-at -0.8 dBTP, which is above the film's ceiling of -1.5 dBTP (ruling 9): the mixer must hold the music at +5.3 dB
-or less, or limit that one bar. The cue was meant to peak near -7.5 dBFS and peaks at -6.8.
+Whole score: integrated -31.7 LUFS, loudest 400 ms -16.1 LUFS (the door), true peak -8.1 dBTP. Stem peaks:
+strings -12.1, brass -10.6, woodwinds -13.8, harp, keys and percussion -13.8 dBFS. At +6 dB the door peaks at
+-2.1 dBTP, under the film's ceiling of -1.5, so the true-peak guard should not need to act on the music.
 
-To rebuild: `out/venv/bin/python src/music/render_score.py all` (about eight minutes if every cue changed),
-then `out/venv/bin/python src/music/supervise.py --deliver`.
+To rebuild: `out/venv/bin/python src/music/render_score.py all` (about seven minutes if every cue changed),
+then `out/venv/bin/python src/music/supervise.py`, then copy `stems/mix.wav` to `score_mix.wav` (or pass
+`--deliver`). `supervise.py --asr` takes about four minutes.
 
 ## 2. The cues
 
-The plan's twelve cues live in five files: `cues/c01.py` (c01), `c1.py` (c02, c03), `c2.py` (c04 to c06),
-`c3.py` (c07 to c09), `c4.py` (c10 to c12).
+The plan's twelve cues live in four files: `cues/c1.py` (c01 to c03), `c2.py` (c04 to c06), `c3.py` (c07 to
+c09), `c4.py` (c10 to c12). The composer's round-one `cues/c01.py` no longer builds against the re-timed
+events and is superseded by `c1.py`; it is kept as `cues/_c01_round1.py`, which the runner does not load.
 
-| Cue | Title | In | Out | Sequence | Key | Forces | Material | Loudest 400 ms, LUFS | Least voice margin at the mix gain |
-|---|---|---|---|---|---|---|---|---|---|
-| c01 | The question | 11.000 (0:11:00) | 32.5 (0:32:12) | S01, S02 | D, then D major | solo viola; strings from 22.5 | Q on one viola without vibrato; statement 1 in the major begins in six violas | -41.4 alone; -35.0 at 31.6 | 14.5 dB (N0202_2) |
-| c02 | The first telling | 32.5 (0:32:12) | 90.0 (1:30:00), cut | S02 | D major, no minor chord | strings only, to all 64 | statements 2 and 3 of Q in the major; the cadence cut on its dominant seventh | -29.1 at 89.4 | 12.2 dB (N0207_4) |
-| c03 | The rewind | 107.0 (1:47:00) | 119.6 (1:59:14) | S03, S04 | D | the strings stem of 11.0 to 90.0, reversed in 8 s; solo viola | derived audio, then the film's first D begun again | -33.2 at 107.4 | 21.2 dB (N0303_1) |
-| c04 | A hundred kerbs | 130.792 (2:10:19) | 160.0 (2:40:00) | S04 | D minor | 100 players, a choir at a time | the belief chord at 55/20/15/10; R plucked in the basses; Q's leap twice | -35.9 at 159.2 | 15.9 dB (N0404_3) |
-| c05 | The price | 160.0 (2:40:00) | 205.0 (3:25:00) | S05 | D minor | tutti for one beat, then 37 | R closes once; the strike; the chord of 37 at 30/32/22/16 | -23.3 at 175.9 | 16.0 dB (N0501_1) |
-| c06 | Ten thousand | 205.0 (3:25:00) | 230.0 (3:50:00) | S06 | D Dorian | cellos, plucked basses, violas, a few second violins, harp, clarinet, flute, two horns | R bowed; W from clarinet to flute; the tritone F against B left standing | -35.9 at 222.5 | 24.8 dB (N0601_1) |
-| c07 | The folder | 230.0 (3:50:00) | 305.0 (5:05:00) | S07 | F major, no ground | strings (28 at most), harp, vibraphone, flute, clarinet, bassoon, horns, one drum | gate 2; the chord of 17 at 46/25/20/9; Q in F on three violins and a clarinet | -33.8 at 255.0 (gate); -36.5 (Q in F) | 21.0 dB (N0706_1) |
-| c08 | The small thing | 306.25 (5:06:06) | 357.5 (5:57:12) | S08 | D minor | bass clarinet, bassoon, tuba, trombones, cellos, one muted horn; the door; then three players | R; Q darkened; zero; the door; cello, horn and harp on A | -41.9 before; **-16.7 at 333.0**; -48.4 after | 26.8 dB (N0801_1) |
-| c09 | What remains | 357.5 (5:57:12) | 442.5 (7:22:12) | S09 | D minor to D major | 3, then 6, 17, 37, 100 | the belief chord at 11/46/30/12 from three players to forte; three turns to D; R in the major; the one string line | -21.9 at 389.3 | 14.0 dB (N0903_1) |
-| c10 | A hundred endings | 452.5 (7:32:12) | 493.8 (8:13:19) | S10 | D major | solo violin, solo viola | the first telling for two; they stop at 470.0 and resume at 473.0 | -40.9 at 482.3 | 21.5 dB (N1003_1) |
-| c11 | Whatever remains | 511.792 (8:31:19) | 550.0 (9:10:00) | S11 | D major | one horn; then the orchestra at piano; then one violin | Q complete over W in the bass; plagal close; the line stops on E | -30.6 at 537.8 | 14.4 dB (N1103_1) |
-| c12 | The page | 559.5 (9:19:12) | 605.0 (10:05:00) | S12 | D major | pizzicato strings, bassoon, clarinet, flute, piano; thirteen colours over strings growing from 2 to 64; tutti | R rising; the page tune; the chaconne; the last chord at 11.28/46.15/30.21/12.36 | -27.7 at 599.1; last chord -32.2 | 12.7 dB (N1201_3) |
+"Under the voice" is the music's K-weighted loudness under each sentence against the sentence's own, at the
+mix: least, median, most, and how many sentences are inside 10 to 14 LU.
 
-The stems stand above -70 LUFS for 521 of the film's 605 seconds, tails included.
+| Cue | Title | First note | Last release | Key | Forces | Loudest 400 ms, LUFS | Under the voice, LU |
+|---|---|---|---|---|---|---|---|
+| c01 | The question | 11.0 | 22.5 | D | one viola | -35.2 at 16.1 | 13.9 (one sentence) |
+| c02 | The first telling | 22.5 | 90.0, cut | D major, no minor chord | strings only | -25.9 at 89.4 (the cut cadence) | 11.8, 13.2, 14.2; 13 of 15 |
+| c03 | The rewind | 107.0 | 119.6 | D | the strings' stem of 11 to 90 backwards in 8 s; one viola | -29.1 at 107.4 | 13.4 (one sentence) |
+| c04 | A hundred kerbs | 120.0 | 165.8 | D minor | 100 players, a choir at a time; a plucked pulse | -28.7 at 151.7 | 10.9, 12.2, 14.0; 8 of 8 |
+| c05 | The price | 160.0 | 206.5 | D minor | tutti for one beat, then 37 | -21.9 at 175.9 (the strike) | 10.8, 11.8, 12.8; 8 of 8 |
+| c06 | Ten thousand | 202.5 | 232.5 | D Dorian | cellos, plucked basses, violas, harp, clarinet, flute, bassoons, horns | -26.3 at 221.2 (W) | 10.3, 11.3, 12.4; 4 of 4 |
+| c07 | The folder | 230.0 | 307.5 | F major | a waltz for 31 at most; 17 after the gate | -28.1 at 279.7 (Q in F) | 11.1, 12.6, 13.7; 11 of 11 |
+| c08 | The small thing | 305.2 | 358.3 | D minor | low winds and cellos; the door; three players | **-16.1 at 334.9** (the door) | 11.3, 12.1, 13.8; 8 of 8 |
+| c09 | What remains | 357.5 | 442.5 | D minor to D major | 3 growing to 100 | -21.0 at 390.0 (the forte) | 10.6, 12.5, 15.1; 15 of 17 |
+| c10 | A hundred endings | 452.5 | 495.3 | D major | one violin, one viola | -29.0 at 479.3 (the years) | 11.1, 12.3, 13.7; 6 of 6 |
+| c11 | Whatever remains | 511.5 | 550.0 | D major | one horn; the orchestra at piano; one violin | -26.6 at 537.8 (the title) | 11.2, 11.8, 14.6; 8 of 9 |
+| c12 | The page | 559.5 | 605.0 | D major | pizzicato strings, piano, winds; thirteen colours; tutti | -25.8 at 599.1 (variation 13) | 11.3, 11.9, 12.4; 4 of 4 |
 
-## 3. The arc
+## 3. Under the voice (ruling 29)
 
-All 27 passages of the plan's dynamic curve measure inside their targets (the boxes of `score_arc.png`). The
-order of the loudest moments is the order the plan asks for:
+- 102 sentences; 92 have music under them. The other ten are the script's silences (N0101, the four of S03 inside
+  the stop, N1001, N1005, the first two of N1101, N1104).
+- Music under the voice at the mix: least 10.3 LU, median 12.4, most 15.1. **87 of 92 are inside 10 to 14 LU.**
+  The first mix measured a median of 20.
+- The five outside, all on the quiet side:
 
-| Rank | Where | Momentary LUFS | Plan |
+| Sentence | Where | LU under | Why it was left |
 |---|---|---|---|
-| 1 | the door, 333.0 | -16.7 | -16 |
-| 2 | the forte hold of S09, 389.3 | -21.9 | -22 |
-| 3 | the strike of S05, 175.9 | -23.3 | -24 |
-| 4 | the chaconne's last variation, 599.1 | -27.7 | -27 |
-| 5 | D major alone, 422.1 | -28.6 | -30 |
-| 6 | the cut cadence of S02, 89.4 | -29.1 | -28 |
-| 7 | the title, 537.8 | -30.6 | -30 |
+| N0201_1 "You've already decided." | 23.5 | 14.2 | The strings have only just entered under the viola's D. Raised once (14.8 to 14.2); more would make the entry an event. |
+| N0206_1 | 65.0 | 14.1 | A tenth outside. |
+| N0904_2 "A known fault." | 411.7 | 14.8 | The voice says the label 4 to 5 dB louder than the "Walk away" after it (which sits at 11); one held chord cannot be 10 to 14 under both. |
+| N0904_4 "Hidden damage." | 414.1 | 15.1 | The same. |
+| N1103_2 | 541.3 | 14.6 | It already has the least room in 1 to 4 kHz of any sentence (the tutti's upper parts are letting go under it). |
 
-The title is 1.5 dB quieter than the cadence that was cut off, as the plan requires. The S09 crescendo rises
-bar by bar without a step back: -50.6, -46.6, -41.5, -36.7, -30.7, -24.8, -21.9, -22.1. The quietest sounding
-passages are the three players after the door (mean -52.8) and at the start of S09 (mean -51.5).
+- **Recognition.** The whole voice with the delivered score under it at the mix's gains, line by line: all 53 lines
+  are heard either word for word as written (38) or in exactly the words the recogniser hears in the voice alone
+  (15, mostly lines with numbers, which it writes as figures). 52 on the base model; N0504 needs the small one,
+  as it does without music.
+- **Room in 1 to 4 kHz.** Per sentence, music at +6 dB against the voice as recorded: least 11.3 dB (N1103_2),
+  three sentences under 12 dB. Against the voice at -1.5 dB each figure is 1.5 dB less. Round one's rule (no more
+  than 5% of 400 ms windows under 12 dB) is no longer met and cannot be at these levels: 17% of windows are
+  under it. Ruling 29 replaced that rule; recognition is the test that stands.
 
-## 4. Hit points
+## 4. The arc
 
-Each note written on a hit point was performed alone and dry and timed against its frame. "Begins" is the
-first sound (0.3% of the note's peak); "a tenth" is where it reaches a tenth of its peak. One frame is 41.7 ms.
-No marked attack is early, and no note of any kind reaches a tenth of its height before its frame.
+Under speech the score now sits in one band, about -36 to -31 LUFS as rendered, because every sentence asks for
+the same 10 to 14 LU. The shape of the piece is therefore made where nobody speaks. All 17 of those passages
+measure inside the second pass's plan (the orange boxes of `score_arc.png`):
 
-| Event | Time | Frame | Marked attacks | Begin, ms | A tenth, ms |
+| Rank | Where | Loudest 400 ms | Plan |
+|---|---|---|---|
+| 1 | the door, 332.5 (peak of loudness at 334.9) | -16.1 | -17.5 to -15 |
+| 2 | S09, seven seconds of forte, 389.0 to 396.0 | -21.0 | -23.5 to -20.5 |
+| 3 | the strike, 175.5 | -21.9 | -23.5 to -20.5 |
+| 4 | the chaconne's last variation, 599.1 | -25.8 | -27 to -23 |
+| 5 | the cadence that is cut off, 89.4 | -25.9 | -28 to -24 |
+| 6 | Theme W alone, 221.2 | -26.3 | -30 to -25 |
+| 7 | D major alone, 420.1 | -26.5 | -29 to -24 |
+| 8 | the title, 537.8 | -26.6 | -27 to -23 |
+| 9 | the page's first chord, 573.9 | -27.1 | -31 to -26 |
+| 10 | Q in F, 279.7 | -28.1 | -30 to -25 |
+| 11 | the years, two players, 479.3 | -29.0 | -31 to -26 |
+| 12 | the rewind, 107.4 | -29.1 | -32 to -26 |
+
+Also inside: the viola alone (-35.6), the arms meeting (-30.1), gate 2 (-31.4: a harp chord, not a blow), the one
+string line (-31.7), the last chord (-31.8).
+
+- The door stands 5 LU over the forte and 6 over the strike. The title is 0.7 LU under the cadence it answers
+  (the composer's plan: the answer is given more quietly than the promise). Before this pass it was 3.8 over.
+- The S09 crescendo, loudest 400 ms in each bar from 372.5: -33.8, -32.5, -32.0, -29.9, -29.0, -25.4, -21.0,
+  then the hold at -22.3 and -21.6. It does not step back. It leaves forte about a second before the voice
+  returns at 396.0 (-26 in the bar from 395.0).
+- The quietest sounding music is no longer the three players after the door: under ruling 29 they sit 11 to 12
+  LU under the voice like everything else (-37 to -31 as rendered). The quietest are the viola's last D under
+  Shot K (115 to 120, -39 at most) and the horn's held A between sentences (-36).
+
+## 5. Hit points
+
+Every note marked as a hit (39 instants) was performed alone and dry and timed against its frame. "Begins" is
+the first sound (0.3% of the note's peak); "a tenth" is where it reaches a tenth of its peak. One frame is
+41.7 ms. **No marked attack begins before its frame; none reaches a tenth before it.**
+
+| Event | Time | Frame | Marked | Begins, ms | A tenth, ms |
 |---|---|---|---|---|---|
-| `m-strike` | 175.500 | 4212 | 36 | +5.8 | +7.9 to +34.3 |
-| `m-gate-2` | 254.500 | 6108 | 2 (harp, drum) | +5.1 | +7.7 to +10.1 |
-| `m-harp-286` | 286.000 | 6864 | 1 | +7.7 | +12.1 |
-| `m-door` | 332.500 | 7980 | 18 | +5.1 | +7.1 to +32.0 |
-| `m-walk-away-orange` | 413.667 | 9928 | slur, horns F4 to F sharp 4 | | pitch crosses at +9.7 |
-| `m-walk-away-green` | 417.000 | 10008 | slur, woodwinds A to D | | the new pitch overtakes the old at +5.2 |
-| `m-walk-away-amber` | 420.208 | 10085 | 3 (harp, vibraphone, celesta) | +10.2 | +10.6 to +14.5 |
-| `m-d-major` | 421.500 | 10116 | 2 (harp, drum) | +6.5 | +8.3 to +22.1 |
-| `m-glock-1` | 538.500 | 12924 | 3 | +5.7 | +7.6 to +13.7 |
-| `m-variation-01` to `-13` | 583.500 to 598.500, every 1.25 s | 14004 to 14364 | 3 to 5 each | +4.8 to +5.7 | +8.2 to +53.5 |
-| `m-glock-2` | 602.500 | 14460 | 1 | +11.0 | +14.9 |
+| cuts of S02: tag, folder, card, statement 3 (plucked bass) | 35.0, 42.5, 52.5, 70.0 | 840, 1020, 1260, 1680 | 1 each | +6.4 to +9.1 | +10.6 to +17.5 |
+| `season-1` to `-4` (plucked thirds) | 76.5, 78.75, 81.0, 83.25 | 1836 to 1998 | 2 or 3 | +5.0 to +6.9 | +7.3 to +22.7 |
+| `m-section-amber` | 135.667 | 3256 | 6 | +7.1 | +9.6 to +16.9 |
+| `m-theme-r` | 142.5 | 3420 | 2 | +6.1 | +14.5 to +15.3 |
+| `m-strike` | 175.5 | 4212 | 36 | +5.8 | +7.9 to +34.3 |
+| `m-running` (harp, the lights let go) | 213.5 | 5124 | 1 | +5.4 | +10.1 |
+| `m-gate-2` | 254.5 | 6108 | 2 | +5.1 | +7.7 to +10.1 |
+| `m-harp-286` | 286.0 | 6864 | 1 | +7.7 | +12.1 |
+| `m-door` | 332.5 | 7980 | 21 | +6.5 | +9.7 to +38.1 |
+| `m-three-players` (harp) | 341.5 | 8196 | 1 | +7.8 | +12.1 |
+| `m-walk-away-amber` | 417.5 | 10020 | 3 | +10.7 | +13.4 to +14.6 |
+| `m-d-major` (harp, drum) | 419.0 | 10056 | 2 | +5.7 | +8.4 to +11.0 |
+| `tiles-stop` (violin, bowed) | 467.5 | 11220 | 1 | +8.0 | +19.9 |
+| `m-theme-q-complete` (harp) | 532.0 | 12768 | 1 | +11.6 | +17.0 |
+| `m-glock-1` | 538.5 | 12924 | 3 | +5.7 | +7.6 to +13.7 |
+| `m-pizz`, `m-scherzo`, `m-page` | 559.5, 566.0, 573.5 | 13428, 13584, 13764 | 2, 3, 10 | +5.5 to +8.0 | +10.7 to +27.9 |
+| `m-variation-01` to `-13` | 583.5 to 598.5, every 1.25 s | 14004 to 14364 | 3 to 5 each | +4.8 to +5.7 | +8.2 to +53.5 |
+| `m-final-chord` (struck E) | 601.0 | 14424 | 4 | +7.9 | +10.5 to +17.1 |
+| `m-glock-2` | 602.5 | 14460 | 1 | +11.0 | +14.9 |
 
-The latest tenths in the variations (41 to 53 ms) are wind players' soft attacks (clarinets, oboe, horn, solo
-viola); the plucked ground under them is at +9 to +14 ms in every variation.
+The tenths later than a frame (41 to 53 ms) are the soft entries of clarinets, oboe, horn and solo viola in
+variations 2, 3, 5 and 9; the plucked ground under each is at +9 to +14 ms.
 
-## 5. Silences
+**Slurred turns** have no attack; the pitch was tracked.
+
+| Turn | Time | Measured |
+|---|---|---|
+| "Walk away", horns F to F sharp | 412.5 | in the brass stem the pitch crosses the quarter tone 19.5 ms after the frame |
+| "Walk away", woodwinds A to D | 415.0 | in the woodwind stem the new pitch overtakes the old 40.0 ms after the frame |
+| the horn falls to A as "must be the truth." sets | 514.5 | 36 ms after the frame (it was 170 ms: see section 11) |
+| bowed string slurs on the cuts of S02 (33.0, 35.0, 42.5, 52.5, 70.0, 85.5) and at D major (419.0) | | each line alone and dry: the new pitch overtakes the old between about 60 ms before and 50 ms after the frame, most within 20 ms |
+
+The last row is the one place "never early" is not met, and it is by design of the sampler, not of the cues: a
+string slur is a 90 ms crossfade begun 50 ms before the written time, so the new pitch is half arrived about
+8 ms before the frame and complete 40 ms after it. The measure itself smears by about 20 ms. Starting the slurs
+later would put the completed pitch more than a frame late. Left; see section 12.
+
+One coincidence to know about: the pulse's plucked bass falls on the bar line at 135.0, one frame before the
+green lamps light (135.042). The woodwinds' own entry is on the frame.
+
+## 6. Silences
 
 | Span | Kind | Measured |
 |---|---|---|
-| 0 to 11.0 | by writing | below -110 dBFS (2.7e-6 from 10.9: the viola sample's lead-in; not digital zero) |
-| 90.0 to 107.0 | **digital zero**, cut by the runner | every stem exactly 0.0; -33.3 dBFS in the last 50 ms before, -38.9 in the first 50 ms after |
-| 120.0 to 130.79 | by writing | the viola's tail, then under -97 LUFS from 122.0 |
-| 327.5 to 332.5 | **digital zero**, cut by the runner | every stem exactly 0.0; -48.3 dBFS before, the door after |
-| 335.0 to 341.5 | nothing starts | the door's decay; tam-tam damped from 339.0; below -66 LUFS by 340.5 |
-| 442.5 to 452.5 | by writing | tail gone (exact zero) by 446.1 |
-| 470.0 to 473.0 | by writing | hall only, -62 LUFS at most |
-| 493.8 to 511.79 | by writing | -82 LUFS at most |
-| 550.0 to 559.5 | by writing | under -108 LUFS |
+| 0 to 10.9 | by writing | 2e-9 at most |
+| 90.0 to 107.0 | **digital zero**, cut by the runner | every stem exactly 0.0; -30.2 dBFS in the last 50 ms before, -34.8 in the first 50 ms after |
+| 327.5 to 332.5 | **digital zero**, cut by the runner | every stem exactly 0.0; -36.8 dBFS before, the door after |
+| 442.5 to 452.5 | by writing | the D major chord's tail; under -84 LUFS from 448.0 |
+| 470.0 to 473.0 | by writing | the hall only, -50.6 LUFS at most |
+| 495.3 to 511.5 | by writing | under -82 LUFS from 497.0 |
+| 550.0 to 559.5 | by writing | under -97 LUFS from 551.5 |
 
-The dry stems contain no room tone: anything in these spans in the film is the sound department's.
+The music's zero runs from 90.0, not from the editor's 104.917: the stems are empty through the whole stop, and
+the room tone the director asks for at 90.0 to 92.5 and 0 to 5 (ruling 30) is the sound department's.
+The film ends inside the last chord's reverberation; the runner now closes the last frame with a fade, so the
+last sample is exactly 0 (it was 6.5e-4, a step at the end of the file).
 
-## 6. Seams
+## 7. Seams, clicks, stereo
 
-No note is written twice across any seam (same instrument and pitch, overlapping, in two files): checked on the
-note list. Levels are the 1 s either side.
+No note is written twice across any seam. Levels are the second either side.
 
 | Seam | Held across | Level before, after (dBFS) | Pitch classes before, after |
 |---|---|---|---|
-| 32.5 (`c01.py` to `c1.py`) | five voices of `c01.py`, to 33.75; `c1.py` joins each by slur | -40.1, -39.7 | D B F sharp G, the same (G major seventh) |
-| 120.0 (`c1.py` to `c2.py`) | nothing: the viola's D has faded | -54.3, -61.6 | D, D |
-| 160.0 (inside `c2.py`) | the chord of the hundred, 21 voices | -40.0, -38.5 | D with F and A |
-| 202.5 (inside `c2.py`) | the chord of 37, 17 voices | -46.5, -47.7 | D F A E |
-| 230.0 (`c2.py` to `c3.py`) | clarinet F4, flute B4, cellos C3, horn | -48.4, -46.1 | C F G D becomes C G F A: the tritone opens to F over C |
-| 305.0 (inside `c3.py`) | A3, E4, D5 | -52.1, -53.5 | D E A, the same |
-| 357.5 (inside `c3.py`) | cello and horn | -55.1, -52.7 | A becomes F A E (D is the faintest, by design) |
-| 442.5 (`c3.py` to `c4.py`) | nothing: the chord is released | -47.0, tail | F sharp D, then D in the tail |
+| 22.5 (S01 to S02, inside `c1.py`) | the viola's D | -42.4, -41.7 | D; then D with F sharp and A |
+| 120.0 (`c1.py` to `c2.py`) | nothing: the viola's D has thinned | -48.3, -51.3 | D, D |
+| 160.0, 202.5 (inside `c2.py`) | the chord: 21 and 15 voices | -32.5, -34.2; -35.0, -32.9 | F over D and C, then D; D with B, then G (the Dorian) |
+| 230.0 (`c2.py` to `c3.py`) | clarinet F4, flute B4, cellos C3 | -39.3, -39.4 | C A G F becomes C G F A |
+| 305.0, 357.5 (inside `c3.py`) | 4 voices; cello and horn | -37.5, -37.6; -35.9, -37.4 | A D E; A becomes F A E |
+| 442.5 (`c3.py` to `c4.py`) | nothing: the chord is released on the cut | -39.9, -47.7 | D F sharp A, then D in the tail |
 | 502.5, 557.5 (inside `c4.py`) | nothing: silence either side | | |
 
-Cues are rendered in 40 s pieces; the twelve joins between pieces show no step larger than the signal's
-ordinary sample-to-sample movement. No click anywhere in the 605 s; no sample step above 0.2.
+- Clicks: none in 605 s; no sample step above 0.2. The 13 joins between 40 s render pieces show no step larger
+  than the signal's ordinary movement.
+- Stereo, by sequence: correlation 0.50 to 0.71 (S01, one viola: 0.94); mono loss 0.7 to 1.3 dB; below 120 Hz
+  0.74 to 0.95. Lateral balance within 0.21 of centre everywhere. One hall and one seating plan.
 
-## 7. Where the orchestra is alone
+## 8. Where the orchestra is alone, read as a score
 
-Read from the note lists. "Music" means a line that moves; "held" means the passage is a chord or a decay, and
-is meant to be.
+Every stretch of three seconds or more without the voice (37 of them). "Longest" is the longest time in which
+no new note begins.
 
-| Span | What is written | Verdict |
-|---|---|---|
-| 9.5 to 16.0 | viola: D4, A3, F4 | music: Q's first three notes, one voice |
-| 17.0 to 23.5 | viola: F4, E4, D4; strings enter under the last D | music |
-| 84.6 to 90.0 | 43 attacks in 25 pitches: top line B, A, G in three octaves, violas rising E, F sharp, G against it | music: four moving lines over the bass |
-| 173.1 to 181.5 | R's fourth bar with the C sharp at 174.25; the strike; nothing starts after 176.1 | music for 2.4 s, then a decay, by design |
-| 216.5 to 226.5 | clarinet D4, G4; flute B4, C5, D5; clarinet A3 to F4 under the flute's B4; ground C, B, A, D | music: two voices and a bass. The best counterpoint in the count |
-| 254.0 to 260.5 | harp chord and one drum, ringing | a decay, by design |
-| 274.3 to 286.5 | Q in F: C5, G4, E5, D5, C5 with second violins in thirds, harp a note a beat, cello tenor | music |
-| 327.7 to 341.5 | zero, the door (18 attacks on one frame), its decay | one event, by design |
-| 374.8 to 393.0 | 94 entries on D, F, A, E only | held: one chord growing from 3 to 100 players. Nothing else is asked of it |
-| 437.3 to 445.0 | D major held; ground reaches D at 441.5; violin line E5 from 439.0 | held, with one moving voice 19 dB under the chord |
-| 467.2 to 486.5 | violin F sharp 5, E5, D5, C sharp 5, D5 against viola A, G, F sharp, E, G, F sharp, in contrary motion, after 3 s of hall | music: two-part writing, the film's only chamber music |
-| 531.7 to 539.0 | Q complete in 130 attacks: melody, W as bass, plagal close, glockenspiel | music |
-| 543.8 to 551.0 | one violin: F sharp 5, then E5 fading to nothing at 550.0 | two notes. Thin on paper; it is the line that does not finish |
-| 554.6 to 580.0 | 133 attacks: pizzicato walk, the rising scherzo, the page tune on piano | music throughout |
+| Span | What is written | Longest | Verdict |
+|---|---|---|---|
+| 9.9 to 23.3 | viola: D4, A3, F4 leaning in before "Look at it.", E4, D4; strings under the last D | 2.5 s | music: the question, one voice |
+| 32.8 to 35.8 | violins leap A4 to F sharp 5 on the arms meeting, come down E5 C sharp 5 to D5 on the cut | 0.6 s | music |
+| 40.0 to 43.3 | the tune plucked four times as fast; its last note is statement 2's first | 0.6 s | music |
+| 50.1 to 52.8 | the page-turn figure falling and rising into the tune's last D | 0.3 s | music |
+| 61.5 to 64.8 | the violins' dance on the tune's leap, a tone higher the second time | 0.6 s | music |
+| 79.3 to 82.3 | the cellos alone move: the tune's leap and fall; plucked thirds on the seasons | 0.6 s | music |
+| 84.8 to 90.0 | the cadence: top line B A G in octaves, violas rising against it, the seventh standing | 1.3 s | music, cut mid-bow |
+| 107.0 to 115.0 | the first telling backwards (derived audio) | | not notes; nobody has heard its grain |
+| 114.6 to 120.8 | the viola's first D begun again; the low D at 120.0 | 5.0 s | one note, meant |
+| 157.6 to 165.1 | Q without its last note, twice as fast (bassoon and clarinet); the flute's echo F5 E5 | 0.7 s | music |
+| 172.2 to 181.3 | R's fourth bar; the strike; nothing starts after 176.1 | 3.6 s | music, then a decay, meant |
+| 188.8 to 191.8, 198.7 to 202.8 | A F E; then the leap asked a step higher each time, B G, C A | 0.9 s | music |
+| 216.0 to 225.8 | W in clarinet then flute; its mirror, Q, in two bassoons a bar later; they meet on B over F | 0.8 s | music: the best counterpoint in the count |
+| 252.0 to 260.3 | celesta and pizzicato coming down as the lights stop; gate 2 | 0.8 s | music, then a decay |
+| 274.1 to 286.8 | Q in F: C5 G4 E5 D5 C5 in three violins, a cello counter-line in quarters, running harp | 0.8 s | music |
+| 290.2 to 293.4 | the horn's echo of the tune's end | 2.3 s | three notes, meant |
+| 301.4 to 305.3 | the held chord over Shot K; the viola's two notes inside it | 2.0 s | held, as the script asks |
+| 313.7 to 317.3 | the low clarinet's answer over the plucked walk | 0.6 s | music |
+| 324.8 to 341.3 | the approach, zero, the door, its decay | 8.8 s | one event |
+| 356.6 to 369.6 | the three players pass the question between them | 1.2 s | music, thin by design |
+| 373.8 to 395.8 | 222 entries on D, F, A and E only; the top opens E5, A5, E6, A6, E7 | 1.3 s | one chord growing; a pulse in the low brass keeps it moving |
+| 425.7 to 430.8 | R in the major; horn answer beside the violin's line | 0.6 s | music |
+| 435.3 to 444.8 | the chord held, then released on the cut at 442.5 | 4.9 s | held, then the tail, as the script asks |
+| 447.2 to 452.8 | nothing | | the script's silence under the keys (see section 12) |
+| 467.3 to 487.8 | 3 s of hall; then the years: F sharp 5 E5 D5, G5 F sharp 5 E5, A5 G5 F sharp 5 E5 D5 C sharp 5 D5, the viola walking | 3.6 s | music: a tune asked three times, each a step higher |
+| 494.3 to 505.3 | the open fifth dies; nothing | | the script's silence |
+| 516.0 to 519.5 | the horn's A, held | 3.6 s | one note, meant |
+| 529.7 to 539.5 | Q complete, 130 attacks: D5 A4 F sharp 5 E5 D5 F sharp 5 A5 D6, W as the bass, plagal close | 2.3 s | music |
+| 543.5 to 550.8 | one violin: F sharp 5 E5 D5, B4 G5 F sharp 5, E5, stopped | 2.4 s | music; it does not finish |
+| 554.8 to 580.5 | 4.7 s of nothing; pizzicato tune; the scherzo; the page | 0.9 s once begun | music throughout |
+| 587.4 to 593.4, 595.6 to 604.8 | the chaconne's variations 4 to 8 and 10 to 13; the last chord | 2.3 s | music |
 
-## 8. Room for the voice
+## 9. The belief chord, as it stands in the stems
 
-Against `out/vo/narration.wav` (the recording the edit is locked to), 1 to 4 kHz, music at the mix gain:
-
-- All 129 sentences have at least 12.2 dB (the least is N0207_4, "You keep it for years.", under the held
-  F sharp of statement 3).
-- Of 644 windows of 400 ms in which the voice is sounding, 28 (4.3%) have less than 12 dB; the limit is 5%.
-  The worst are 398.7 (5.8 dB), 152.8 (5.9), 47.7 (6.8) and 30.3 (7.5): each is a weak syllable or a breath
-  inside a sentence, not a word.
-- Against the recast narration (`out/vo2/narration.wav` with `timing2.json`, measured for information):
-  every one of 102 sentences has at least 12.1 dB, and 3.7% of windows fall short.
-
-## 9. Stereo and tails
-
-| Sequence | Correlation | Below 120 Hz | Mono loss, dB | Lateral (-1 left, +1 right) |
-|---|---|---|---|---|
-| S01 | 0.94 | 0.95 | 0.2 | +0.20 (one viola, in its seat) |
-| S02 | 0.57 | 0.79 | 1.1 | +0.11 |
-| S04 | 0.62 | 0.69 | 1.0 | +0.14 |
-| S05 | 0.60 | 0.83 | 1.0 | +0.11 |
-| S06 | 0.67 | 0.88 | 0.8 | +0.10 |
-| S07 | 0.51 | 0.72 | 1.3 | -0.21 (three first violins carry the tune) |
-| S08 | 0.67 | 0.85 | 0.8 | +0.15 |
-| S09 | 0.56 | 0.83 | 1.1 | +0.04 |
-| S10 | 0.49 | 0.90 | 1.4 | -0.23 (violin at -0.6, viola at +0.2: the stage is otherwise empty) |
-| S11 | 0.52 | 0.78 | 1.2 | -0.03 |
-| S12 | 0.58 | 0.86 | 1.1 | +0.11 |
-
-One hall and one seating plan for the whole film; nothing was moved. The film ends inside the last chord's
-reverberation, as the script asks: the last 20 ms are at -62 dBFS (-56 at the mix gain), so the mixer should
-close the last frame with a fade of a few milliseconds rather than a cut.
-
-## 10. The belief chord, as it stands in the stems
-
-Amplitude follows share (`themes.belief_targets`). Error is measured level minus target, relative to the
-loudest choir, in dB: strings, brass, woodwinds, struck.
+Error is measured level minus `themes.belief_targets`, relative to the loudest choir, in dB: strings, brass,
+woodwinds, struck. The windows are chosen where no fragment of Q is playing.
 
 | Where | Shares | Error, dB |
 |---|---|---|
-| S04, the hundred (140.8 to 142.4) | 55 / 20 / 15 / 10 | 0.0, 0.0, +0.1, -0.3 |
-| S04, later (154.5 to 159.5) | the same | 0.0, +0.3, 0.0, +0.5 |
-| S05, the thirty-seven (183 to 201) | 29.5 / 32.2 / 22.1 / 16.1 | 0.0, 0.0, -0.1, -0.2 |
-| S07, the seventeen (260 to 275) | 46.1 / 25.1 / 19.8 / 9.0 | 0.0, -0.1, -0.1, -1.1 |
-| S09, the hundred at forte (389.3 to 391.3) | 11.3 / 46.2 / 30.2 / 12.4 | +0.5, 0.0, -0.1, +0.1 |
-| S09, at piano under the voice (400 to 412) | the same | -0.2, 0.0, -0.4, -3.6 (the struck choir plays only in the voice's gaps) |
-| S12, the last chord, performed alone, 0.5 to 2.5 s | 11.28 / 46.15 / 30.21 / 12.36 | measured as shares: 11.26 / 46.17 / 30.25 / 12.33 |
+| S04, the hundred, 136.6 to 139.6 | 55 / 20 / 15 / 10 | 0.0, -0.3, -0.7, -1.3 |
+| S04, under the voice, 144.5 to 149.5 | the same | 0.0, +0.3, +1.0, -0.1 |
+| S05, the thirty-seven, 183.0 to 188.5 | 29.5 / 32.2 / 22.1 / 16.1 | +1.0, 0.0, +0.2, +1.9 (the strike's E is still ringing) |
+| S05, later, 194.0 to 198.5 | the same | +0.7, 0.0, -0.5, +0.6 |
+| S07, the seventeen, 260 to 275 | 46.1 / 25.1 / 19.8 / 9.0 | 0.0, 0.0, 0.0, -0.2 |
+| S09, the hundred at forte, 389.5 to 395.5 | 11.3 / 46.2 / 30.2 / 12.4 | -0.7, 0.0, -0.5, +0.6 |
+| S09, at piano under the voice, 400 to 412 | the same | +0.9, 0.0, -0.6, -2.1 (the struck choir plays only in the voice's gaps) |
+| S12, the last chord, performed alone, 0.5 to 2.5 s | 11.28 / 46.15 / 30.21 / 12.36 | measured as shares: 11.26 / 46.17 / 30.25 / 12.32 |
 
-The three-player voicings (S08, S09) cannot be measured by stem and are not in this table.
+In S04 and S05 the stems now carry more than the chord: the strings' stem has the plucked pulse and the
+woodwinds' stem has the pieces of Q, which stand 9 to 14 dB over the woodwinds' share while they play. The
+stems are the four colours only where the chord stands alone.
 
-## 11. The rules of the piece
+## 10. The rules of the piece
 
-- **F natural and F sharp.** No F sharp is written between 107.0 and the first "Walk away" (413.667); no
-  F natural starts after it, and none is held past it.
-- **The loudest written dynamic** in each sequence is at its ceiling and not above: fff only at the door.
-- **Trumpets, trombones, tuba, bass drum, tam-tam** appear in S04 (trombones only, in the chord), S05, S08, S09
-  (trombones), S11 and S12, where the plan names them.
-- **Players and lit worlds.** After the strike no more than 37 sustain; 28 in S07 before gate 2 and 17 after;
-  9 or fewer in S08 before the door; 3 after it; the growth begins at 375.0.
-- **Pitch.** `check_cue.py` on the re-rendered cues: c1 worst 21.5 cents (one plucked bass), median 2.9;
-  c3 worst 14.3, median 1.6; c4 worst 12.2, median 1.6. Its "failures" are notes with a weak fundamental
-  whose pitch reads within 10 cents.
+- **F natural and F sharp.** No F sharp is written between 107.0 and the first "Walk away" (412.5); no F natural
+  starts after it and none is held past it.
+- **The loudest written dynamic** in each sequence is at its ceiling and not above; fff only at the door. Lint:
+  0 problems in 2,368 notes.
+- **Trumpets, trombones, tuba, bass drum, tam-tam** appear in S04 (trombones in the chord), S05, S08, S09
+  (trombones), S11 and S12 only.
+- **Pitch**, from the writers' own checks, not repeated here: c1 worst 13.0 cents bowed, 6.0 plucked; c2 worst
+  21.7 (one plucked bass D2); c3 worst 14.9; c4 worst 16.1. None of this pass's changes moves a note in time or
+  pitch, so the tuning tables still apply.
 
-## 12. What the supervisor changed
+## 11. What the supervisor changed in this pass
 
-The cue files as the writers left them are in `out/tmp/supervisor/before/`.
+The files as the cue writers left them are in `out/tmp/score2/before/`; round-one copies of `supervise.py`,
+`render_score.py` and this sheet are in `out/tmp/score2/`.
 
-| File | Change | Why (measured before, after) |
+| File | Change | Measured before, after |
 |---|---|---|
-| `cues/c1.py` | The violins stand back further under speech in statement 3 and under two sentences of statement 2, and treat sentences less than a second apart as one span. Cellos, violas and bass unchanged. | Four sentences of S02 had 9.4 to 12.0 dB at the mix gain; all now have 12.2 or more. Windows under 12 dB in the film: 6.1% to 4.3%. |
-| `cues/c3.py` | The slurs of the first two "Walk away" turns start 12 ms before the frame, not 30. | The horns' pitch crossed to F sharp 7 ms before the word's frame; it now crosses 9.7 ms after. |
-| `cues/c3.py` | The third turn's harp, vibraphone and celesta are marked as hits. | The harp sounded 4 ms before the frame; first sound is now +10.2 ms. |
-| `cues/c3.py` | The E choir of the seventeen raised 1.5 dB. | It measured 1.5 dB under its share over the whole chord (a trim had been applied without measuring again); now 1.1 under. |
-| `cues/c4.py` | The first note of each variation's colour is marked as a hit; the strings' chords are tight. | Woodblock 11 ms, snare 8 ms, muted trumpet 18 ms, plucked violas 12 ms before their frames; none is early now. |
-| `cues/c4.py` | The last chord's brass and woodwinds follow the strings' decay in dB, and its trims were measured again on the chord as played. | The chord had been balanced standing still. As it decays in the film it measured 8.0 / 37.6 / 39.4 / 15.0 (woodwinds over the horns); it now measures 11.26 / 46.17 / 30.25 / 12.33. |
-| `cues/c4.py` | Violins of variations 9 and 10 stand back a little further under "A friend who has gone quiet." | Four windows had 8.5 to 10.9 dB and the sentence 13.0. The sentence now has 13.4; its worst window is unchanged at 8.6, so this bought little. |
-| `supervise.py` | New. The bench that made this sheet. | |
+| `cues/c01.py` | Renamed `_c01_round1.py` so the runner skips it; its stale render moved to `out/tmp/score2/`. | The runner crashed on every cue; it now builds and assembles all four. |
+| `render_score.py` | Every digest is computed before the first render. | A cue rendered second in a run looked changed in the next; unchanged cues are now skipped. |
+| `render_score.py` | The last frame of the film is faded. | Last sample 6.5e-4, now 0. |
+| `cues/c1.py` | The cadence (85.5 to 90.0) is brought nearer in three steps: +1.5 dB on the subdominant, +2.5 on the six-four, +3.0 on the dominant. It was already at its ceiling in dynamic. | -28.8, now -25.9; the title had stood 3.8 LU over it. The rewind, made from it, -31.8 to -29.1. |
+| `cues/c1.py` | The opening chord of S02 enters at 0.44 to 0.57, not 0.40 to 0.53. | N0201_1: 14.8 LU under, now 14.2. |
+| `cues/c1.py` | The plucked bass on the four cuts of S02 and on the second season is a hit. | A tenth of its peak 7 to 13 ms before the frame; now 11 to 18 ms after. |
+| `cues/c2.py` | The chord of the hundred stands back a further step under N0404_3 and N0501_1, and the question's hanging E falls sooner. | 9.2 and 8.6 LU under; now 11.6 and 10.8. |
+| `cues/c2.py` | The low D of the lift rises in 2 s, not 3, and a little stronger. | N0401_1: 14.7, now 14.0. |
+| `cues/c2.py` | Chord trims of the hundred: woodwinds +3.2 dB, the other three choirs -1 dB. | The chord's own notes, performed alone, had the woodwinds 3.3 to 4.8 dB under their fifteen in a hundred; now within 1.0. S04's median under the voice 11.4, now 12.2. |
+| `cues/c2.py` | Theme R's first plucked notes (142.5) are a hit. | 9 ms early; now +6 ms. |
+| `cues/c3.py` | Strings of the S09 chord +0.6 dB. | 1.3 dB under their share at forte and 0.3 over at piano; now 0.7 under and 0.9 over. |
+| `cues/c3.py` | Woodwinds of the seventeen +1.5 dB. | 1.5 dB under their share; now 0.0. |
+| `cues/c3.py` | The harp's first note after the door (341.5) is a hit. | First sound 6 ms early; now +8 ms. |
+| `cues/c4.py` | The horn's A begins softer, and its second A leans less and sits 1 dB lower. | N1101_5 9.1 and N1102_3 9.9 LU under; now 11.7 and 11.2. |
+| `cues/c4.py` | The horn's D lets go as a slur does (it had been given a release of 0.3 s, which overrode the slur). | The A overtook the D 170 ms after the frame the words set on; now 36 ms. |
+| `cues/c4.py` | The title -1.5 dB. | -25.1, now -26.6: under the cadence it answers. |
+| `cues/c4.py` | Variations 9 and 10 down 1.5 dB and their held strings 1 dB; variations 11 to 13, where nobody speaks, up 1.0 to 1.5 dB. | N1201_4 9.6 LU under, now 11.8. The chaconne's end -27.3, now -25.8: over the title, as the composer's plan has it. |
+| `cues/c4.py` | Plucked and struck notes on the frames of the title, the pizzicato, the scherzo, the page and the last chord are hits; the page's first chord, now together, is 1.5 dB lower. | Six notes at 573.5 reached a tenth 6 to 13 ms early, the vibraphone at 601.0 9.5 ms early; none now. The page chord, once aligned, had become the fifth loudest moment of the score (-25.7); now -27.1. |
+| `cues/c4.py` | The last chord's struck choir +1.4 dB. | Marking it as a hit moved it to 10.7 in a hundred against 12.36; now 12.32. |
+| `cues/c4.py` | The violin's entry as the eighty-nine stop (467.5) has a quicker bow. | A tenth at 52 ms (more than a frame); now 20 ms. |
+| `supervise.py` | Rewritten for the second pass: reads the new voice; measures the music under every sentence; times every note marked as a hit; finds the alone passages from the voice; draws the arc at the mix's gains; `--asr`. | |
 
-Tried and withdrawn: beginning the S09 diminuendo a second before the voice returns (instead of 0.6 s). It
-gave 1.4 dB under the sentence's first word and cost the forte its level (-20.8 against -22) and its balance
-(woodwinds 1.9 dB over their share), because the sampler chooses a player's recording by the note's mean
-dynamic. The writer's curve is back, and the script's four seconds of forte with it.
+Four rounds of render, measure and fix. Round one found 81 of 92 sentences inside the band, three early
+plucked hits and a cadence under its plan; round four is what this sheet reports.
 
-## 13. What is still below the bar
+## 12. What is still below the bar
 
-1. **Nobody has heard it.** Timbre, the legato joins, the rewind's grain, whether Q in F is as beautiful as
-   its numbers, and whether the violins' standing back in statement 3 is heard as balance or as ducking, are
-   all unmeasured.
-2. **The first word after the forte.** "You still cannot say what is wrong." begins at 393.0 inside the tutti's
-   fall: the sentence has 14.0 dB, its first 400 ms 8.9 dB. The mixer should ride the music down 3 dB from
-   392.6 to 393.6, or the editor should move the line a quarter of a second later.
-3. **Three weak windows in S04** (143.9, 149.8, 152.8: 8.5 to 9.2 dB at the mix gain, 5.9 at the worst) lie under
-   the strings' D of the hundred, which is 55% of the chord by the film's own arithmetic. They were left:
-   lowering the strings there would make the chord untrue.
-4. **The score follows the first recording.** The narration is being recast. When `events.json` is rebuilt on
-   the new voice, every cue re-shapes itself (hairpins and gaps are read from `themes.spoken()`), but the cues
-   must be rendered again and this sheet rebuilt. Two violin dips in `c1.py` are keyed to the sentence ids
-   N0204_2 and N0207_4, which the recast renumbers; they fall back to the general dip if the ids are gone.
-5. **Levels move by about a decibel when a note's start or dynamic changes**, because a different recording
-   is drawn. Any later edit to a cue must be followed by `supervise.py`, not assumed.
-6. **The S10 image leans left** (-0.23): the violin sits at -0.6 and the viola at +0.2 on an otherwise empty
-   stage. It is true to the seating; whether it reads as lopsided over forty seconds needs ears.
-7. **Not digital zero before 11.0**: a residue at -111 dBFS from 10.9 s. Inaudible; listed because the plan
-   says nothing sounds.
-8. **The runner renders unchanged cues again.** `render_score.py` computes a cue's digest after earlier cues
-   in the same run have been performed, and performing shortens slurred notes in the shared list, so a cue
-   rendered second in one run looks changed in the next. The audio is identical each time (the mix hash is
-   stable: `11bca6c7fe5858b8`); it costs minutes. The fix is to compute every digest before the first
-   render. The runner is the music director's file and was left alone.
+1. **Nobody has heard it.** Timbre, the slurs, the rewind's grain, whether the plucked pulse of S04 and S05 reads
+   as pulse or as ticking, and whether a score that sits at one level under speech for ten minutes tires the
+   ear, are all unmeasured.
+2. **The arc is flat under speech.** Ruling 29 asks every sentence for the same 10 to 14 LU, and 41% of the film
+   is speech, so the three players after the door are as loud under the voice as the hundred were before it.
+   The piece's size now reads only in the passages of section 4 and in its colour. If the director wants
+   the players-follow-lit-worlds idea to be heard as level as well, the band has to be allowed to widen (say 10
+   to 17 under) in S08 after the door and at the start of S09.
+3. **Bowed slurs arrive around the frame, not after it** (section 5): half arrived about 8 ms before, complete
+   40 ms after. Changing it means changing the sampler's slur or `themes.phrase`, for every slur in the film.
+4. **The woodwind turn at 415.0** is inside its frame by 1.7 ms only (40.0 of 41.7).
+5. **Five sentences outside the band** (section 3), all between 14.1 and 15.1.
+6. **Six seconds of nothing at 447 to 453**, and N1001 "So you hold out the keys" spoken over an empty music
+   stem. The script names this silence; the editor has flagged the same six seconds as a hole in the rhythm.
+7. **The plucked bass one frame before the green lamps** (135.0 against 135.042).
+8. **Stale files that are not mine to delete:** the round-one c3 excerpts in `out/music/excerpts/`
+   (`c3_Q_in_F…`, `c3_same_notes…`, `c3_walk_away…`), and `SCORE_PLAN.md`, whose dynamic plan and cue names
+   (c01.py, the 32.5 seam, -44 for the viola, the title 2 LU under the cadence at -30) describe round one.
 
-## 14. For the listener
+## 13. For the listener
 
-Five excerpts cut from the delivered stems at the mix gain, each as music alone and with the first recording
-of the voice, in `out/music/excerpts/score_*.wav`: statement 2 under the voice (40 to 58), statement 3 and the
-cut (68 to 90.5), zero, the door and its decay (325 to 345), the three turns into D major (411.5 to 425), the
-chaconne and the last chord (583 to 605). The writers' own excerpts of 40 to 50, 80 to 90.5, 411.5 to 425 and
-583 to 605 in the same folder predate the changes of section 12.
+Seven excerpts cut from the delivered stems at the mix's gains, each as `_music.wav` and `_with_voice.wav`, in
+`out/music/excerpts/`:
+
+| File begins `score2_` | Seconds | Listen for |
+|---|---|---|
+| `statement_3_the_cadence_and_the_cut` | 68 to 91 | whether the violins standing back under speech sounds like balance or like ducking; the cadence cut mid-bow |
+| `the_strike_and_the_thirty_seven` | 164 to 190 | the strike's weight against the voice either side; the pulse coming back on D |
+| `zero_the_door_and_three_players` | 325 to 350 | five seconds of nothing, the door, and three players under the voice |
+| `crescendo_and_seven_seconds_of_forte` | 373 to 400 | one chord growing without a new voice; the fall to piano before "You still can't say what's wrong." |
+| `three_turns_into_D_major` | 410 to 427 | F to F sharp on the first "Walk away"; the two labels that sit 15 LU over the music |
+| `the_horn_and_the_title` | 509 to 541 | the horn's fall to A on "must be the truth."; the title at piano |
+| `chaconne_and_the_last_chord` | 580 to 605 | thirteen colours under the last line; the last chord's decay to the last frame |

@@ -30,7 +30,7 @@ const CHROMIUM = opt("chromium", process.env.CHROMIUM_PATH || "/home/mlthomps/.c
 const FONTS = path.join(FEATURE, "src", "fonts"), INDEX = path.join(REPO, "index.html");
 const STILLS = args.includes("--stills");
 const FPS = 24, STEP = 1000 / FPS, PREROLL = 96, SCALE = 2;
-const PAGE = { css: [1216, 500], handle: 12, frames: 240, holdIn: 14, holdOut: 26, ramp: 40, startAbove: 26, endBelow: 22, match: /used car/i };
+const PAGE = { css: [1216, 522], handle: 12, frames: 240, holdIn: 14, holdOut: 26, ramp: 40, startAbove: 39, endBelow: 100, match: /used car/i };
 const RIVER = { css: [1216, 1400], frames: 30, window: 320, drift: 0.5 };       // CSS px; drift a frame (one canvas pixel)
 const CASES = [
   ["Bank text scam", /bank account is locked/i], ["DNA match", /matched his DNA/i], ["Screening test", /screening test/i],
@@ -50,7 +50,12 @@ const INIT = () => {
   Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   addEventListener("DOMContentLoaded", () => {
     const st = document.createElement("style");
-    st.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; } html { scrollbar-width: none; scroll-behavior: auto !important; } ::-webkit-scrollbar { display: none; }";
+    st.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; } html { scrollbar-width: none; scroll-behavior: auto !important; } ::-webkit-scrollbar { display: none; }"
+      // Two rules of the page's own stylesheet are loosened for the film, and only these (dailies, round 2): the page cuts a
+      // possibility's name short behind its slider and ends a legend entry in an ellipsis when its column is narrow; on a
+      // cinema frame a truncated string reads as a mistake. The name's column takes the room the slider can spare, and
+      // the legend is allowed its whole names. index.html itself is never modified.
+      + " .hyp { grid-template-columns: 20px minmax(0, 4.4fr) minmax(70px, 1fr) 46px 22px !important; } .legend em { max-width: none !important; }";
     document.head.appendChild(st);
   });
 };
@@ -146,6 +151,9 @@ function png(rgba, w, h) {
     const id = String(n + 1).padStart(2, "0"); if (!cases.includes(id)) continue;
     const T = RIVER, { ctx, page } = await openPage(T.css);
     await openCase(page, CASES[n][1]);
+    // the film sets the case's name itself and nothing else: the page's labels (drawn into the canvas with a dark
+    // stroke the kit forbids) and its gate numbers are left out of the river, as they already are for the delta.
+    await page.evaluate(() => { bctx.fillText = () => {}; bctx.strokeText = () => {}; drawBase(); });
     const s = await survey(page), g = s.G;
     if (g.dpr !== SCALE) throw new Error("the page's canvas is not at 2 times: " + g.dpr);
     // the gate where the picture changes most: the largest total movement of the shares across it
@@ -176,7 +184,6 @@ function png(rgba, w, h) {
     }
     if (only.includes("delta")) {
       fs.mkdirSync(path.join(OUT, "delta"), { recursive: true });
-      await page.evaluate(() => { bctx.fillText = () => {}; bctx.strokeText = () => {}; drawBase(); });
       const im = await grab(0, g.h, false); save(path.join(OUT, "delta", id + ".png"), im);
       Object.assign(shot, { whole: { file: "delta/" + id + ".png", width: im.w, height: im.h } });
     }

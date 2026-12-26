@@ -71,7 +71,7 @@ def spec_image(x, title='', w=900, h=220, t0=0.0, floor_db=None, top_db=None, nf
     while k * step <= dur + 1e-9:
         xx = 56 + w * k * step / dur
         d.line([(xx, 18 + h), (xx, 22 + h)], fill=(170, 177, 170))
-        lab = f'{t0 + k * step:.2f}'.rstrip('0').rstrip('.') if step < 1 else f'{t0 + k * step:.0f}'
+        lab = f'{t0 + k * step:.2f}'.rstrip('0').rstrip('.') if step < 1 or t0 != int(t0) else f'{t0 + k * step:.0f}'
         d.text((xx - 10, 22 + h), lab, fill=(170, 177, 170), font=fo)
         k += 1
     for mt, lab in marks:

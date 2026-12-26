@@ -116,11 +116,11 @@ def digest(o, cid, m):
     return h.hexdigest()[:16]
 
 
-def render_cue(o, cid, m, force=False):
+def render_cue(o, cid, m, force=False, dg=None):
     notes = cue_notes(o, cid)
     folder = os.path.join(OUT, "cues", cid)
     meta_path = os.path.join(folder, "meta.json")
-    dg = digest(o, cid, m)
+    dg = dg or digest(o, cid, m)
     if not force and os.path.exists(meta_path) and json.load(open(meta_path)).get("digest") == dg:
         print(f"{cid}: unchanged")
         return
@@ -210,6 +210,10 @@ def assemble(mods):
         for s in SECTIONS:
             stems[s][a - fade:a] *= ramp
             stems[s][a:b] = 0.0
+    # the film ends inside the last chord's reverberation: the last frame closes it, so the file does not end on a step
+    k = int(round(SR / T.FPS))
+    for s in SECTIONS:
+        stems[s][-k:] *= (0.5 * (1 + np.cos(np.linspace(0, np.pi, k, dtype=np.float32))))[:, None]
     folder = os.path.join(OUT, "stems")
     os.makedirs(folder, exist_ok=True)
     mix = np.zeros((N_FILM, 2), np.float32)
@@ -265,8 +269,11 @@ def main(argv):
         return 1 if problems else 0
     if names == ["all"]:
         names = [c for c in mods if hasattr(mods[c], "build")]
+    # every digest before the first performance: performing shortens slurred notes in the shared list, so a
+    # digest taken after another cue has been rendered would not match the one taken on a fresh build
+    digs = {c: digest(o, c, mods[c]) for c in names}
     for c in names:
-        render_cue(o, c, mods[c], force="--force" in flags)
+        render_cue(o, c, mods[c], force="--force" in flags, dg=digs[c])
     if "--assemble" in flags or argv[:1] == ["all"]:
         assemble(mods)
 

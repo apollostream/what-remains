@@ -1,0 +1,194 @@
+{
+ "about": "Where each narration line starts in the film, seconds. THE EDITOR'S (director's ruling 28): the reasons for every start are in src/edit/EDIT_NOTES.md. start: the line's clip (out/vo3/lines/<id>.wav) begins here. pieces (cued lines only): film time at which each later piece begins; leave a piece out and it follows the one before it as the voice said it; leave pieces out altogether and the line plays unbroken. Piece ids, their natural gaps and which are separable: out/vo3/lines.json. Build with: out/venv/bin/python src/voice/place.py && out/venv/bin/python src/edit/voice_words.py && node truth/events.build.mjs && node src/edit/cutlist.mjs",
+ "notes": [
+  "place.py reports a line that starts before the script's earliest_start, or closer to the line before than the script's pause_after, as a MISFIT. Under ruling 28 those are the edit, not faults: the script's starts were planned for a slower voice. Only 'overlaps', 'crowds', 'piece starts before', 'outside its sequence' and 'runs past' are faults here.",
+  "N0207: 'You drive home.' is said over the keys and the cut to the door (69.0) falls in the breath before 'You park it outside your door.'; c2 is left with c1 (one breath).",
+  "N0904: the three pairs are a bar apart, so each Walk away begins on a bar line (412.5, 415.0, 417.5); each name stays with its Walk away (one breath). The verdict that follows is one bar earlier than the script.",
+  "N1101: the attribution, then 'when you have eliminated the impossible,' after 1.15 s, then 'whatever remains, however improbable, must be the truth.' after 0.6 s, unbroken.",
+  "N0302: two seconds are held after the question. N1004: 1.3 s before 'Both are true.' and 3.3 s after it."
+ ],
+ "lines": {
+  "N0101": {
+   "start": 8.0
+  },
+  "N0102": {
+   "start": 16.0
+  },
+  "N0201": {
+   "start": 23.5
+  },
+  "N0202": {
+   "start": 29.0
+  },
+  "N0203": {
+   "start": 36.0
+  },
+  "N0204": {
+   "start": 43.5
+  },
+  "N0205": {
+   "start": 53.0
+  },
+  "N0206": {
+   "start": 65.0
+  },
+  "N0207": {
+   "start": 67.95,
+   "pieces": {
+    "N0207_c3": 73.5,
+    "N0207_c4": 77.5
+   }
+  },
+  "N0208": {
+   "start": 82.5
+  },
+  "N0301": {
+   "start": 94.5
+  },
+  "N0302": {
+   "start": 100.5,
+   "pieces": {
+    "N0302_c2": 103.66
+   }
+  },
+  "N0303": {
+   "start": 112.5
+  },
+  "N0401": {
+   "start": 121.0
+  },
+  "N0402": {
+   "start": 131.0
+  },
+  "N0403": {
+   "start": 142.5
+  },
+  "N0404": {
+   "start": 152.0
+  },
+  "N0501": {
+   "start": 160.5
+  },
+  "N0502": {
+   "start": 165.25
+  },
+  "N0503": {
+   "start": 181.5
+  },
+  "N0504": {
+   "start": 192.0
+  },
+  "N0601": {
+   "start": 203.0
+  },
+  "N0602": {
+   "start": 207.75
+  },
+  "N0603": {
+   "start": 226.0
+  },
+  "N0701": {
+   "start": 230.5
+  },
+  "N0702": {
+   "start": 233.0
+  },
+  "N0703": {
+   "start": 243.0
+  },
+  "N0704": {
+   "start": 260.5
+  },
+  "N0705": {
+   "start": 268.0
+  },
+  "N0706": {
+   "start": 287.0
+  },
+  "N0707": {
+   "start": 293.63
+  },
+  "N0801": {
+   "start": 305.5
+  },
+  "N0802": {
+   "start": 308.5
+  },
+  "N0803": {
+   "start": 317.5
+  },
+  "N0804": {
+   "start": 341.5
+  },
+  "N0805": {
+   "start": 347.5
+  },
+  "N0806": {
+   "start": 351.5
+  },
+  "N0901": {
+   "start": 359.5
+  },
+  "N0902": {
+   "start": 369.75
+  },
+  "N0903": {
+   "start": 396.0
+  },
+  "N0904": {
+   "start": 409.355,
+   "pieces": {
+    "N0904_c4": 414.105,
+    "N0904_c6": 416.66
+   }
+  },
+  "N0905": {
+   "start": 421.0
+  },
+  "N0906": {
+   "start": 431.0
+  },
+  "N1001": {
+   "start": 445.0
+  },
+  "N1002": {
+   "start": 453.0
+  },
+  "N1003": {
+   "start": 459.25
+  },
+  "N1004": {
+   "start": 488.0,
+   "pieces": {
+    "N1004_c2": 492.86
+   }
+  },
+  "N1005": {
+   "start": 497.5
+  },
+  "N1101": {
+   "start": 505.5,
+   "pieces": {
+    "N1101_c2": 508.71,
+    "N1101_c3": 511.46
+   }
+  },
+  "N1102": {
+   "start": 519.75
+  },
+  "N1103": {
+   "start": 539.75
+  },
+  "N1104": {
+   "start": 551.0
+  },
+  "N1201": {
+   "start": 580.75,
+   "pieces": {
+    "N1201_c2": 583.54,
+    "N1201_c3": 586.04,
+    "N1201_c4": 593.54
+   }
+  }
+ }
+}

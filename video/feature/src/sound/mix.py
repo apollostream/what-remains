@@ -1,46 +1,63 @@
-"""The re-recording mix: voice, score, effects and beds into one stereo master, measured, and read back by a recogniser.
+"""The re-recording mix, second mix: voice, the four score stems, effects and beds into one stereo master, measured,
+and read back by a recogniser.
 
 Run from video/feature/:
-    out/venv/bin/python src/sound/mix.py            mix, measure, plot, recognise   (about 6 minutes)
+    out/venv/bin/python src/sound/mix.py            mix, measure, plot, recognise, sheet, excerpts   (about 3 minutes)
     out/venv/bin/python src/sound/mix.py mix        the mix and its measurements only (about 1 minute)
-    out/venv/bin/python src/sound/mix.py plot | asr | sheet | excerpts
-    out/venv/bin/python src/sound/mix.py sync out/what-remains-draft1.mp4     the married file against the mix and the picture
+    out/venv/bin/python src/sound/mix.py plot | asr | sheet | excerpts | halltest
+    out/venv/bin/python src/sound/mix.py marry      out/render/draft2.mp4 + the mix -> out/what-remains-draft2.mp4, then sync
+    out/venv/bin/python src/sound/mix.py sync out/what-remains-draft2.mp4   the married file against the mix and the picture
+    MIX_SET='{"LANE_DB": 0}' MIX_TAG=flat out/venv/bin/python src/sound/mix.py mix    a trial: any constant below, written to out/tmp/mixer2/
 
-Reads   out/vo/narration.wav (the processed voice, mono), src/voice/timing.json (the clock),
-        out/music/stems/mix.wav (the sum of the four score stems, checked equal to them by the score supervisor),
-        out/sound/fx.wav, out/sound/bg.wav, src/events.json (sequences, the two zeros, the cues)
-Writes  out/mix/mix1.wav            605 s, stereo, 48 kHz, 24 bit: the master
-        out/mix/mix1.json, mix1.md  every measurement
-        out/mix/mix1_loudness.png   loudness against time with sequences and narration marked
-        out/mix/mix1_asr.md, .json  what a recogniser hears in every line of the full mix
-        out/mix/music_gain.npy      the one written automation curve (100 values a second, dB)
-        out/mix/excerpts/           thirteen cuts of 15 s for the listening pass; out/stills/mixer/mix1_spectro_sheet.png
+Reads   out/vo3/narration.wav (the conversational voice: mono, dry, -18 LUFS a line), src/voice/timing3.json (the clock),
+        out/music/stems/{strings,woodwinds,brass,harp_keys_percussion}.wav, src/music/hall.npy (the film's hall, read only),
+        out/sound/fx.wav, out/sound/bg.wav, src/events.json (sequences, the two zeros)
+Writes  out/mix/mix2.wav            605 s, stereo, 48 kHz, 24 bit: the master
+        out/mix/mix2.json, mix2.md  every measurement
+        out/mix/mix2_loudness.png   loudness against time with sequences and narration marked
+        out/mix/mix2_asr.md, .json  what a recogniser hears in every line of the full mix
+        out/mix/mix2_music_gain.npy the one written automation curve (100 values a second, dB)
+        out/mix/excerpts2/          thirteen cuts of 15 s for the listening pass; out/stills/mixer/mix2_spectro_sheet.png
+The first mix (mix1.*, excerpts/) is left on disk; the script that made it is out/tmp/mixer2/mix_round1.py.
 
-THE BALANCE. Four numbers and one curve.
-  voice   -1.5 dB, the same in both channels: dry and centred (the first telling's short room is already in the stem)
-  music   +6 dB under speech (the gain the score was written at), up to +11 dB where nobody speaks
+THE BALANCE (rulings 26, 28, 29).
+  voice   -1.5 dB, the same in both channels: centred, and as the voice department delivered it (no room on S02)
+  music   every stem +6 dB under speech, the gain the score was written and measured at: the orchestra now plays up
+          under the voice by orchestration, 10 to 14 LU under it sentence by sentence. The four stems get ONE gain:
+          the belief chord's shares between the sections are a number of the film (truth/facts.mjs) and are not the
+          mixer's to move.
   fx, bg  0 dB, as the sound department balanced them
-  master  whatever static gain gives -16 LUFS integrated (about +1.2 dB), then a true-peak guard at -1.6 dBTP
-The voice is nearly all of the film's integrated loudness (everything else falls under the meter's gate while it
-speaks), so it lands near -15.4 LUFS whatever is done; the choice is how far under it the world sits. With the voice
-at 0 dB the median sentence stood 21 LU over everything else and the range was 15.8 LU; at -1.5 dB it is 20 LU.
-THE CURVE. Where nobody speaks for 7 s or more the music comes up, and it is back under the voice before the first
-word: down over 1.5 s ending 0.3 s before the first syllable, up over 2 s starting 0.4 s after the last, raised
-cosines, 5 dB at most, a dozen moves in ten minutes. It is written from the timing file; no compressor listens to
-anything. The lift is 5 dB except in the stretches named in OPEN_DB_AT:
-  the door     0    its peak is 10 dB over its loudness, so at -16 LUFS it is already against the ceiling; the
-                    guard takes 1.9 dB off its first second, and any lift would only be taken back
-  the forte    1.5  so that it stays 2 LU under the door, as the score has it, and clear of the guard
-  the strike   2.5  so that it stays under the forte
-  543.8-551    0    two notes on one violin between two sentences: nothing to bring up
-  the last chord 0  it follows the chaconne at the chaconne's level and decays; a gain rising under it would bend the decay
-The lift is what brings the loudness range inside 14 LU: without it the music-alone passages sit 13 to 20 LU under
-the voice and the range is 16.
-THE VOICE. One edit: the last sentence of N0803 ("With something wrong, about half.") is slid four frames earlier,
-because as recorded its last consonant hangs 0.155 s into the two bars of digital zero before the door (the lock's
-warning 'voice-over-approach'). The gap before it goes from 0.80 s to 0.63 s. No picture event is cued to it.
+  master  whatever static gain gives -16 LUFS integrated, then a true-peak guard at -1.9 dBTP
+THE LIFT. Where nobody speaks for 7 s or more the music comes up 2.5 dB (it was 5 in the first mix; ruling 29 lets
+the range reach 16 LU), and is back under the voice before the first word: down over 1.5 s ending 0.3 s before the
+first syllable, up over 2 s starting 0.4 s after the last, raised cosines. Written from the timing file; no compressor
+listens to anything. Stretches named in OPEN_DB_AT differ, each for the reason beside it.
+THE STEMS. The four are summed at one gain and nothing is done to any one of them. Two things were tried and
+measured, and both are left in the file switched off (LANE_DB, VOICE_HALL_DB); the figures are in mix2_trials.md.
+  A lane: a broad dip at 2.2 kHz on the stems under speech only. On all four stems at -3 dB it wins a median 1.6 dB
+  for the voice between 1 and 4 kHz, changes no line's reading, and puts ten sentences outside the 10 to 14 LU of
+  ruling 29 (the meter weighs that octave most): it is the orchestra turned down by another name. On the brass alone,
+  the one stem that crowds the consonants in S09, it wins 0.3 to 0.5 dB, because the water's hiss is as near.
+  The hall on the voice: only S02 could take it (the script has the voice dry from S03 on). A send low enough to
+  cost nothing (-30 dB: 0.1 dB of the consonant band) returns 30 LU under the strings and cannot be heard; a send
+  that begins to be heard (-18 dB) costs 1.6 dB of that band in the median sentence and 3.2 in the worst, where S02
+  has 12 to 14 dB to spend. The strings already play in that hall under every S02 sentence. The voice stays dry.
+THE RIDE. One word of the film gets the mixer's hand: "curbs" at 194.96, the falling end of "luck is only eleven of
+these curbs", is 2 dB up for its 0.7 s (80 ms in and out). As recorded, the closure of its b lies level with the
+brass and strings between 150 and 500 Hz and the recogniser hears "curves". The word is at the edge in the voice
+itself (small.en hears "curves" with no music at all), and a trial of thirteen other balances showed the reading
+flips on half a dB of anything; lifting the word reads right at +1, +1.5, +2 and +3 dB.
+THE VOICE'S PEAKS. The stem arrives at -18 LUFS a line with its peaks stopped at -1.6 dBTP: 16.5 dB over its loudness.
+With the orchestra playing up, the film's -16 LUFS puts the voice near -14.2 and those peaks a dB over full scale. A
+guard on the whole mix would then turn the orchestra down on a syllable of the voice some two hundred times (it did,
+in the first trial: 192 places, 10.7% of the film). So the voice department's own peak stop is carried 2.4 dB
+further, to VOICE_STOP_DBTP, on the voice alone and as theirs is made (gain under 1 only within 1 ms of a pulse over
+the ceiling): about 560 places, nine in ten of them single pulses of a loud vowel and the rest sibilants, 7.6 s of
+the film touched at all and 3.0 s by more than 1 dB, 2.4 dB at most. The music never moves for it.
+The guard on the mix is then left with the door (2.4 dB, on its first 2.6 s) and some thirty instants where a voice
+peak and the orchestra add up, 0.75 dB at most.
 THE ZEROS. The two silences are forced to exact zero after everything else, dither included.
-No bus compressor, no multiband, no equaliser on the bus: the shape made in the stems is the shape delivered.
+No bus compressor, no multiband, no equaliser on the bus.
 """
 import json
 import os
@@ -54,30 +71,57 @@ from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-OUT = os.path.join(ROOT, "out", "mix")
 SR, FPS, FILM_S = 48000, 24, 605
 N = SR * FILM_S
+NAME = "mix2"
 
 VOICE_DB = -1.5
-MUSIC_DB = 6.0            # under speech: themes.MIX_GAIN_DB, the gain the score's voice margins were measured at
-MUSIC_OPEN_DB = 5.0       # added where nobody speaks for GAP_S or more
-OPEN_DB_AT = {332.5: 0.0, 389.0: 1.5, 175.5: 2.5, 547.0: 0.0, 600.0: 0.0}   # a time inside the stretch: its lift (see above)
+MUSIC_DB = 6.0            # under speech: the gain the score supervisor measured the 10 to 14 LU at
+STEMS = ["strings", "woodwinds", "brass", "harp_keys_percussion"]
+MUSIC_OPEN_DB = 2.5       # added where nobody speaks for GAP_S or more
+OPEN_DB_AT = {}           # a time inside an open stretch: its lift, where it is not MUSIC_OPEN_DB (filled below)
+LANE_DB = {}              # stem: depth in dB of its dip under speech (filled below)
+LANE_HZ, LANE_Q = 2200.0, 0.7
+VOICE_HALL_DB = {}        # sequence id: send of the voice to the hall, dB (wet energy against dry); absent = dry
 FX_DB, BG_DB = 0.0, 0.0
 GAP_S = 7.0
 DOWN_S, DOWN_BEFORE_S = 1.5, 0.3
 UP_S, UP_AFTER_S = 2.0, 0.4
 TARGET_LUFS = -16.0
-CEILING_DBTP = -1.6       # the ruling is -1.5; a tenth is kept in hand
-SLIDE = dict(sentence="N0803_4", frames=4)
+CEILING_DBTP = -1.9       # the ruling is -1.5; four tenths are kept in hand for the AAC of the married file (it gave back 0.1 at -1.6)
 END_FADE_S = 0.012        # the film ends inside the last chord's reverberation: closed, not cut
+UNDER = (10.0, 14.0)      # ruling 29: the music under the voice, LU
+
+OPEN_DB_AT = {
+    332.5: 0.0,    # the door: it is the film's peak already; any lift would only be taken back by the guard
+    389.0: 0.5,    # the forte: so the door stays the largest thing in the film by 3 LU
+    175.5: 0.5,    # the strike: under the forte, as the score has it
+    547.0: 0.0,    # 5.5 s between two sentences: too short for a move up and a move down
+}                  # (the last stretch is full by 597.8, under variations 11 and 12; the final chord at 601 decays untouched)
+LANE_DB = {}
+VOICE_HALL_DB = {}
+VOICE_RIDES = [
+    (194.9, 195.7, 2.0, "N0504 'curbs'"),   # start, end, dB, what: a ride on the voice's own fader (see THE RIDE)
+]
+VOICE_STOP_DBTP = -4.0    # on the voice stem, before any gain (see THE VOICE'S PEAKS)
+
+if os.environ.get("MIX_SET"):
+    globals().update(json.loads(os.environ["MIX_SET"]))
+    OPEN_DB_AT = {float(k): v for k, v in OPEN_DB_AT.items()}
+TAG = os.environ.get("MIX_TAG")
+OUT = os.path.join(ROOT, "out", "tmp", "mixer2", TAG) if TAG else os.path.join(ROOT, "out", "mix")
 
 EV = json.load(open(os.path.join(ROOT, "src", "events.json")))
-TIMING = json.load(open(os.path.join(ROOT, "src", "voice", "timing.json")))
+TIMING = json.load(open(os.path.join(ROOT, "src", "voice", "timing3.json")))
 ZEROS = [(z["sample0_48k"], z["sample1_48k"]) for z in EV["digital_zero"]]
 
 
+def out(name):
+    return os.path.join(OUT, name)
+
+
 def amp(d):
-    return 10.0 ** (d / 20.0)
+    return 10.0 ** (np.asarray(d) / 20.0)
 
 
 def db(x):
@@ -85,12 +129,8 @@ def db(x):
 
 
 def sentences():
-    """(start, end, id, line) of every spoken sentence, with the one slide applied."""
-    out = []
-    for s in TIMING["sentences"]:
-        d = SLIDE["frames"] / FPS if s["id"] == SLIDE["sentence"] else 0.0
-        out.append((s["start"] - d, s["end"] - d, s["id"], s["line"]))
-    return out
+    """(start, end, id, line) of every spoken sentence."""
+    return [(s["start"], s["end"], s["id"], s["line"]) for s in TIMING["sentences"]]
 
 
 def lines():
@@ -108,26 +148,71 @@ def read(rel):
     return x
 
 
+def seq_window(ids, ramp=0.5):
+    """1 inside the named sequences, 0 outside, with half-second smooth edges (nobody speaks across them)."""
+    w = np.zeros(N, np.float32)
+    for q in EV["sequences"]:
+        if q["id"] in ids:
+            w[int(q["t0"] * SR):int(q["t1"] * SR)] = 1.0
+    k = int(ramp * SR)
+    return uniform_filter1d(uniform_filter1d(w.astype(np.float64), k // 2), k // 2).astype(np.float32) if ids else w
+
+
+def hall_return(v, sends):
+    """The voice in the orchestra's hall: (N,2), the wet only. `sends` is {sequence: dB}; the hall is unit energy,
+    so the dB is the wet's energy against the dry's. High-passed at 250 Hz as the sound department sends to it."""
+    ir = np.load(os.path.join(ROOT, "src", "music", "hall.npy")).astype(np.float64)
+    ir /= np.sqrt((ir ** 2).sum(axis=0).mean())
+    src = np.zeros(N)
+    for d in sorted(set(sends.values())):
+        src += v * seq_window([s for s, x in sends.items() if x == d]) * amp(d)
+    src = signal.sosfilt(signal.butter(2, 250, btype="high", fs=SR, output="sos"), src)
+    return np.stack([signal.fftconvolve(src, ir[:, c])[:N] for c in range(2)], axis=1).astype(np.float32)
+
+
+def peak_stop(v, ceiling_db):
+    """The voice department's stop, carried further: gain under 1 only within 1 ms of a pulse over the ceiling
+    (true peak, four times oversampled). Returns the voice and what was done."""
+    c = float(amp(ceiling_db))
+    up = np.abs(signal.resample_poly(v.astype(np.float64), 4, 1))
+    env = up.reshape(-1, 4).max(axis=1)
+    del up
+    need = np.minimum(1.0, c / np.maximum(env, 1e-9))
+    k = int(0.001 * SR)
+    g = uniform_filter1d(minimum_filter1d(need, 2 * k + 1), k)
+    g = np.minimum(g, need)
+    return (v * g).astype(np.float32), dict(ceiling_dbtp=ceiling_db, ms_touched=round(float((g < amp(-0.05)).sum() / SR * 1000), 1), max_db=round(float(-db(g.min())), 2),
+                                            ms_over_1db=round(float((g < amp(-1.0)).sum() / SR * 1000), 1))
+
+
+VOICE_STOP = {}
+
+
 def voice():
-    v = read("out/vo/narration.wav").copy()
-    s = next(s for s in TIMING["sentences"] if s["id"] == SLIDE["sentence"])
-    prev = max(x["end"] for x in TIMING["sentences"] if x["end"] <= s["start"])
-    k = SLIDE["frames"] * SR // FPS
-    a, b = int((s["start"] - 0.1) * SR), int((s["end"] + 0.25) * SR)
-    assert a - k > int(prev * SR) + 2400 and np.abs(v[int(prev * SR) + 2400:a]).max() < 1e-4, "the slide would cut speech"
-    seg = v[a:b].copy()
-    v[a:b] = 0.0
-    v[a - k:b - k] = seg
+    """The voice as delivered, its peaks stopped, checked silent in the two zeros; its hall return, if any, beside it."""
+    v = read("out/vo3/narration.wav").copy()
+    if VOICE_RIDES:
+        t = np.arange(N, dtype=np.float32) / SR
+        for a, b, d, _ in VOICE_RIDES:
+            i0, i1 = int((a - 0.1) * SR), int((b + 0.1) * SR)
+            w = np.clip(np.minimum((t[i0:i1] - a) / 0.08 + 1, (b - t[i0:i1]) / 0.08 + 1), 0, 1)     # full from a to b, 80 ms either side
+            v[i0:i1] *= amp(d * (0.5 - 0.5 * np.cos(np.pi * w))).astype(np.float32)
+    if VOICE_STOP_DBTP is not None:
+        v, st = peak_stop(v, VOICE_STOP_DBTP)
+        VOICE_STOP.update(st)
     for z0, z1 in ZEROS:                                  # the stem's last bit of quantisation noise, and nothing else
         assert np.abs(v[z0:z1]).max() < 1e-4, "the voice speaks inside a digital zero"
         v[z0:z1] = 0.0
-    return v
+    wet = hall_return(v, VOICE_HALL_DB) if VOICE_HALL_DB else None
+    return v, wet
 
 
 def music_curve():
-    """The written automation, dB against time at 100 values a second: 0 under speech, MUSIC_OPEN_DB in the open."""
+    """The written automation at 100 values a second: the lift in dB (0 under speech), and `open`, 0 under speech
+    and 1 in every open stretch whatever its lift (the lane follows this one)."""
     rate = 100
     g = np.zeros(FILM_S * rate)
+    op = np.zeros(FILM_S * rate)
     sp = sorted((a, b) for a, b, _, _ in sentences())
     edges = [(0.0, sp[0][0])] + [(sp[i][1], sp[i + 1][0]) for i in range(len(sp) - 1)] + [(sp[-1][1], float(FILM_S))]
     t = np.arange(len(g)) / rate
@@ -142,25 +227,60 @@ def music_curve():
         w = 0.5 - 0.5 * np.cos(np.pi * np.minimum(up, dn))
         depth = next((d for t0, d in OPEN_DB_AT.items() if a <= t0 < b), MUSIC_OPEN_DB)
         g = np.maximum(g, depth * w)
+        op = np.maximum(op, w)
         moves.append(dict(db=depth, open_from=round(max(up0, 0), 2), full_from=round(max(up0 + UP_S, 0), 2),
                           down_from=round(dn1 - DOWN_S, 2), under_by=round(min(dn1, FILM_S), 2)))
-    return g, moves
+    return g, op, moves
 
 
-def to_samples(curve_db):
+def to_samples(curve):
     x = np.arange(N) / SR * 100.0
-    return np.interp(x, np.arange(len(curve_db)), curve_db).astype(np.float32)
+    return np.interp(x, np.arange(len(curve)), curve).astype(np.float32)
+
+
+def peaking(f0, gain_db, q):
+    a = 10 ** (gain_db / 40)
+    w = 2 * np.pi * f0 / SR
+    al = np.sin(w) / (2 * q)
+    b = np.array([1 + al * a, -2 * np.cos(w), 1 - al * a])
+    aa = np.array([1 + al / a, -2 * np.cos(w), 1 - al / a])
+    return b / aa[0], aa / aa[0]
+
+
+def music(curve, op):
+    """The four stems at one gain with the lift, each with its lane under speech. Returns the sum and what the lane
+    did to each stem's loudness under speech (dB, K-weighted)."""
+    gain = amp(MUSIC_DB + to_samples(curve))[:, None].astype(np.float32)
+    under = (1.0 - to_samples(op))[:, None]
+    spoken = np.zeros(FILM_S * 10, bool)
+    for a, b, _, _ in sentences():
+        spoken[int(a * 10):int(b * 10) + 1] = True
+    m = np.zeros((N, 2), np.float32)
+    lane = {}
+    for name in STEMS:
+        x = read(f"out/music/stems/{name}.wav")
+        d = LANE_DB.get(name, 0.0)
+        if d:
+            p0 = kpower(x)[spoken].mean()
+            b, a = peaking(LANE_HZ, d, LANE_Q)
+            x += under * (signal.lfilter(b, a, x, axis=0).astype(np.float32) - x)
+            lane[name] = dict(dip_db=d, loudness_change_under_speech_db=round(float(10 * np.log10(kpower(x)[spoken].mean() / p0)), 2))
+        m += x * gain
+        del x
+    return m, lane
 
 
 def parts():
-    """voice (N,), music (N,2) with its curve applied, fx+bg (N,2), the curve in dB and its moves. Pre-master levels."""
-    v = voice() * amp(VOICE_DB)
-    curve, moves = music_curve()
-    m = read("out/music/stems/mix.wav")
-    m *= amp(MUSIC_DB + to_samples(curve))[:, None]
+    """voice (N,), its hall return or None, music (N,2), fx+bg (N,2), the curve and its moves, the lane's report."""
+    v, wet = voice()
+    v *= amp(VOICE_DB)
+    if wet is not None:
+        wet *= amp(VOICE_DB)
+    curve, op, moves = music_curve()
+    m, lane = music(curve, op)
     e = read("out/sound/fx.wav") * amp(FX_DB)
     e += read("out/sound/bg.wav") * amp(BG_DB)
-    return v, m, e, curve, moves
+    return v, wet, m, e, curve, moves, lane
 
 
 # ------------------------------------------------------------------ meters (BS.1770)
@@ -262,18 +382,22 @@ def rms_db(x):
     return float(10 * np.log10(max(float(np.mean(np.square(x, dtype=np.float64))), 1e-24)))
 
 
+
 # ------------------------------------------------------------------ the mix
 
 def mix():
     os.makedirs(OUT, exist_ok=True)
-    v, m, e, curve, moves = parts()
+    v, wet, m, e, curve, moves, lane = parts()
     rest = m + e
+    if wet is not None:
+        rest += wet                                               # the voice's hall is counted with what the voice must be heard over
     y = rest + v[:, None]
-    rep = dict(settings=dict(voice_db=VOICE_DB, music_db_under_speech=MUSIC_DB, music_db_open=MUSIC_DB + MUSIC_OPEN_DB, fx_db=FX_DB, bg_db=BG_DB,
-                             gap_s=GAP_S, down_s=DOWN_S, up_s=UP_S, target_lufs=TARGET_LUFS, ceiling_dbtp=CEILING_DBTP, slide=SLIDE),
-               automation=dict(moves_down=sum(1 for mv in moves if mv["under_by"] < FILM_S and mv["db"] > 0), depth_db=MUSIC_OPEN_DB,
+    rep = dict(settings=dict(voice_db=VOICE_DB, music_db_under_speech=MUSIC_DB, music_open_db=MUSIC_OPEN_DB, open_db_at=OPEN_DB_AT, lane_db=LANE_DB, lane_hz=LANE_HZ, lane_q=LANE_Q,
+                             voice_hall_db=VOICE_HALL_DB, voice_rides=VOICE_RIDES, fx_db=FX_DB, bg_db=BG_DB, gap_s=GAP_S, down_s=DOWN_S, up_s=UP_S, target_lufs=TARGET_LUFS, ceiling_dbtp=CEILING_DBTP),
+               lane=lane, voice_peak_stop=dict(VOICE_STOP),
+               automation=dict(moves_down=sum(1 for mv in moves if mv["under_by"] < FILM_S and mv["db"] > 0), depth_db=max([mv["db"] for mv in moves] + [0]),
                                fastest_db_per_s=round(float(np.abs(np.diff(curve)).max() * 100), 2), moves=moves))
-    np.save(os.path.join(OUT, "music_gain.npy"), curve.astype(np.float32))
+    np.save(out(NAME + "_music_gain.npy"), curve.astype(np.float32))
 
     # master: one static gain, then the guard
     pre = integrated(momentary_power(kpower(y)))
@@ -287,19 +411,25 @@ def mix():
         act = g < amp(-0.1)
         idx = np.flatnonzero(act)
         runs = np.split(idx, np.flatnonzero(np.diff(idx) > SR // 10) + 1) if len(idx) else []
-        rep["master"]["guard"] = dict(max_reduction_db=round(float(-db(g.min())), 2), percent_of_film_over_0p1_db=round(100 * act.mean(), 4),
-                                      where=[dict(t0=round(r[0] / SR, 3), t1=round(r[-1] / SR, 3), db=round(float(-db(g[r].min())), 2)) for r in runs][:40])
+        rep["master"]["guard"] = dict(max_reduction_db=round(float(-db(g.min())), 2), percent_of_film_over_0p1_db=round(100 * act.mean(), 4), places=len(runs),
+                                      where=sorted([dict(t0=round(r[0] / SR, 3), t1=round(r[-1] / SR, 3), db=round(float(-db(g[r].min())), 2)) for r in runs], key=lambda w: -w["db"])[:40])
+    del g
     nf = int(END_FADE_S * SR)
     y[-nf:] *= (0.5 + 0.5 * np.cos(np.pi * np.arange(1, nf + 1) / nf)).astype(np.float32)[:, None]
     y[0] = 0.0
 
-    # silences that are not the two zeros (before dither): the mix should hold something everywhere else
-    quiet = np.abs(y).max(axis=1) < amp(-100)
+    # ruling 30: outside the two zeros the track is never empty. Windows of 50 ms under -85 dBFS (before dither).
+    pk = np.abs(y).max(axis=1)
+    w50 = pk[:N // 2400 * 2400].reshape(-1, 2400).max(axis=1)
+    quiet = w50 < amp(-85)
     for z0, z1 in ZEROS:
-        quiet[z0:z1] = False
+        quiet[z0 // 2400:-(-z1 // 2400) + 2] = False               # and the 0.1 s in which the stems return by a fade
+    quiet[0] = False
     idx = np.flatnonzero(quiet)
-    runs = [r for r in (np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1) if len(idx) else []) if len(r) > SR // 20]
-    rep["empty_outside_the_zeros"] = [dict(t0=round(r[0] / SR, 3), t1=round((r[-1] + 1) / SR, 3)) for r in runs]
+    runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1) if len(idx) else []
+    rep["empty_outside_the_zeros"] = [dict(t0=round(r[0] * 0.05, 3), t1=round((r[-1] + 1) * 0.05, 3)) for r in runs]
+    rep["quietest_50ms_outside_the_zeros_dbfs"] = round(float(db(np.where(quiet | (w50 == 0), 1.0, w50)[1:].min())), 1)
+    del pk
 
     # 24 bit, triangular dither once, then the two zeros made exact
     r = np.random.default_rng(1890)
@@ -309,16 +439,24 @@ def mix():
         y[z0:z1] = 0.0
     y[0] = 0.0
     y[-1] = 0.0
-    path = os.path.join(OUT, "mix1.wav")
-    sf.write(path, y, SR, subtype="PCM_24")
+    sf.write(out(NAME + ".wav"), y, SR, subtype="PCM_24")
     del y
     measure(rep, v * amp(gain), rest * amp(gain), m * amp(gain), e * amp(gain))
     return rep
 
 
+def named_moments():
+    s = sentences()
+    last = max(b for _, b, _, _ in s)
+    nxt = lambda t: min(a for a, _, _, _ in s if a > t)
+    return [("the strike", 175.5, 179.5), ("the door", 332.5, 337.5), ("the forte (S09), before the voice", 385.0, nxt(385.0) - 0.1),
+            ("the one current (S09), between sentences", 419.0, nxt(419.0) - 0.1), ("the title, theme Q complete", 532.2, nxt(532.2) - 0.1),
+            ("the chaconne, under the voice", 580.0, last), ("the last chord", last + 0.5, 605.0)]
+
+
 def measure(rep, v, rest, m, e):
     """Everything is measured on the file as written; the parts (at their master level) are used only for margins."""
-    path = os.path.join(OUT, "mix1.wav")
+    path = out(NAME + ".wav")
     y, _ = sf.read(path, dtype="float32")
     eb = ebur128(path)
     p = kpower(y)
@@ -331,6 +469,10 @@ def measure(rep, v, rest, m, e):
     rep["zeros"] = [dict(t0=z0 / SR, t1=z1 / SR, largest_sample=float(np.abs(y[z0:z1]).max()),
                          last_100ms_before_dbfs=round(float(db(np.abs(y[z0 - 4800:z0]).max())), 1),
                          first_100ms_after_dbfs=round(float(db(np.abs(y[z1:z1 + 4800]).max())), 1)) for z0, z1 in ZEROS]
+    nz = np.abs(y).max(axis=1) == 0
+    idx = np.flatnonzero(nz)
+    runs = [r_ for r_ in (np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1) if len(idx) else []) if len(r_) >= 480]
+    rep["runs_of_exact_zero_10ms_or_more"] = [dict(t0=round(r_[0] / SR, 4), t1=round((r_[-1] + 1) / SR, 4)) for r_ in runs]
 
     # mono
     mono = y.mean(axis=1)
@@ -342,18 +484,20 @@ def measure(rep, v, rest, m, e):
     del lo
     mid, side = y.mean(axis=1), (y[:, 0] - y[:, 1]) / 2
     rep["mono"]["side_under_mid_db"] = round(rms_db(mid) - rms_db(side), 1)
-    worst_corr = 1.0
+    del mid, side
+    worst_corr, worst_at = 1.0, 0.0
     for q in EV["sequences"]:
         a, b = int(q["t0"] * SR), int(q["t1"] * SR)
         s_st, s_mo = rms_db(y[a:b]) + 3.01, rms_db(mono[a:b]) + 3.01
         rep["mono"]["by_sequence"].append(dict(seq=q["id"], correlation=round(float(np.corrcoef(y[a:b, 0], y[a:b, 1])[0, 1]), 2), loss_db=round(s_st - s_mo, 2)))
     for i in range(0, len(y) - 3 * SR, 3 * SR):
         w = y[i:i + 3 * SR]
-        if np.abs(w).max() > amp(-70):
+        if np.abs(w).max() > amp(-40):
             c = float(np.corrcoef(w[:, 0], w[:, 1])[0, 1])
             if c < worst_corr:
                 worst_corr, worst_at = c, i / SR
     rep["mono"]["least_3s_correlation"] = dict(value=round(worst_corr, 2), at=worst_at)
+    del y, mono
 
     # the shape: where the loudest moments are
     t = (np.arange(len(p)) + 1) * 0.1
@@ -361,10 +505,8 @@ def measure(rep, v, rest, m, e):
         k = (t >= a) & (t <= b)
         j = np.flatnonzero(k)[np.argmax(curve[k])]
         return dict(lufs=round(float(curve[j]), 1), at=round(float(t[j]), 1))
-    named = [("the strike", 175.5, 179.5), ("the door", 332.5, 337.5), ("the forte (S09), before the voice", 385.0, 392.9), ("D major alone (S09)", 421.5, 423.4),
-             ("the title, theme Q complete", 532.2, 538.9), ("the chaconne, under the voice", 580.0, 595.6), ("the last chord", 596.1, 605.0)]
     rep["shape"] = dict(loudest_momentary=peak_in(0, FILM_S, mom), loudest_short_term=peak_in(0, FILM_S, st),
-                        named=[dict(what=nm, momentary=peak_in(a + 0.4, b, mom), short_term=peak_in(a + 3.0, b, st) if b - a > 3.5 else None) for nm, a, b in named])
+                        named=[dict(what=nm, momentary=peak_in(a + 0.4, b, mom), short_term=peak_in(a + 3.0, b, st) if b - a > 3.5 else None) for nm, a, b in named_moments()])
     pv = kpower(np.stack([v, v], axis=1))
     vm = sliding(pv, 4)
     rep["shape"]["voice_alone"] = dict(integrated_lufs=round(integrated(momentary_power(pv)), 2), loudest_momentary=peak_in(0, FILM_S, vm))
@@ -373,15 +515,30 @@ def measure(rep, v, rest, m, e):
         k = (t > q["t0"] + 3) & (t <= q["t1"])
         rep["shape"]["by_sequence"].append(dict(seq=q["id"], short_term_max=round(float(st[k].max()), 1), short_term_median=round(float(np.median(st[k])), 1),
                                                 short_term_min=round(float(st[k].min()), 1)))
-    np.save(os.path.join(OUT, "curves.npy"), np.stack([t, mom, st, sliding(pv, 30), sliding(kpower(m), 30), sliding(kpower(e), 30)]).astype(np.float32))
+    pmu, pe = kpower(m), kpower(e)
+    np.save(out(NAME + "_curves.npy"), np.stack([t, mom, st, sliding(pv, 30), sliding(pmu, 30), sliding(pe, 30)]).astype(np.float32))
 
-    # the voice over everything else, sentence by sentence
+    # the step when the voice stops: the programme's 3 s loudness over the last 6 s of speech before each open stretch
+    # against its median while the stretch is fully open
+    steps = []
+    for mv in rep["automation"]["moves"]:
+        a0, a1, b0, b1 = mv["open_from"] - 6.4, mv["open_from"] - 0.4, mv["full_from"] + 3.0, mv["down_from"]
+        if a0 < 0 or b1 - b0 < 1.0:
+            continue
+        ka, kb = (t >= a0) & (t <= a1), (t >= b0) & (t <= b1)
+        steps.append(dict(open_from=mv["open_from"], lift_db=mv["db"], speech_before_lufs=round(float(st[ka].max()), 1), open_median_lufs=round(float(np.median(st[kb])), 1),
+                          open_max_lufs=round(float(st[kb].max()), 1), music_open_median_lufs=round(float(np.median(sliding(pmu, 30)[kb])), 1)))
+        steps[-1]["fall_lu"] = round(steps[-1]["speech_before_lufs"] - steps[-1]["open_median_lufs"], 1)
+    rep["when_the_voice_stops"] = steps
+
+    # the voice over everything else, and the music under the voice, sentence by sentence
     pr = kpower(rest)
     vb, rb = band(v), band(rest)
     rows = []
     for a, b, sid, lid in sentences():
         i0, i1 = int(round(a * 10)), max(int(round(b * 10)), int(round(a * 10)) + 1)
         lu = lk(pv[i0:i1].mean()) - lk(pr[i0:i1].mean())
+        mu = lk(pv[i0:i1].mean()) - lk(pmu[i0:i1].mean())
         s0, s1 = int(a * SR), int(b * SR)
         v14 = rms_db(vb[s0:s1]) + 3.01                               # the voice is in both channels
         r14 = rms_db(rb[s0:s1]) + 3.01
@@ -389,38 +546,53 @@ def measure(rep, v, rest, m, e):
         wins = [(rms_db(vb[j:j + hop]) + 3.01 - rms_db(rb[j:j + hop]) - 3.01, j / SR) for j in range(s0, s1 - hop + 1, hop)
                 if rms_db(vb[j:j + hop]) + 3.01 > v14 - 15]
         least = min(wins) if wins else (None, None)
-        rows.append(dict(id=sid, line=lid, t0=round(a, 2), t1=round(b, 2), over_rest_lu=round(float(lu), 1), over_rest_1_4k_db=round(v14 - r14, 1),
+        rows.append(dict(id=sid, line=lid, t0=round(a, 2), t1=round(b, 2), over_rest_lu=round(float(lu), 1), music_under_lu=round(float(mu), 1) if mu < 40 else None,
+                         over_rest_1_4k_db=round(v14 - r14, 1),
                          least_400ms_1_4k_db=None if least[0] is None else round(least[0], 1), least_at=None if least[1] is None else round(least[1], 2)))
-    rep["voice_margin"] = dict(least_lu=min(r["over_rest_lu"] for r in rows), median_lu=float(np.median([r["over_rest_lu"] for r in rows])),
-                               under_9_lu=[r for r in rows if r["over_rest_lu"] < 9], least_1_4k_db=min(r["over_rest_1_4k_db"] for r in rows),
-                               under_12_db_1_4k=[r for r in rows if r["over_rest_1_4k_db"] < 12],
-                               closest=sorted(rows, key=lambda r: r["over_rest_lu"])[:10], sentences=rows)
-    json.dump(rep, open(os.path.join(OUT, "mix1.json"), "w"), indent=1)
+    und = [r_["music_under_lu"] for r_ in rows if r_["music_under_lu"] is not None]
+    rep["music_under_voice"] = dict(sentences_with_music=len(und), least_lu=min(und), median_lu=float(np.median(und)), most_lu=max(und),
+                                    inside=sum(UNDER[0] <= u <= UNDER[1] for u in und), target=list(UNDER),
+                                    outside=[r_ for r_ in rows if r_["music_under_lu"] is not None and not UNDER[0] <= r_["music_under_lu"] <= UNDER[1]])
+    rep["voice_margin"] = dict(least_lu=min(r_["over_rest_lu"] for r_ in rows), median_lu=float(np.median([r_["over_rest_lu"] for r_ in rows])),
+                               under_9_lu=[r_ for r_ in rows if r_["over_rest_lu"] < 9], least_1_4k_db=min(r_["over_rest_1_4k_db"] for r_ in rows),
+                               median_1_4k_db=float(np.median([r_["over_rest_1_4k_db"] for r_ in rows])),
+                               under_12_db_1_4k=[r_ for r_ in rows if r_["over_rest_1_4k_db"] < 12],
+                               closest=sorted(rows, key=lambda r_: r_["over_rest_1_4k_db"])[:12], sentences=rows)
+    json.dump(rep, open(out(NAME + ".json"), "w"), indent=1)
     write_md(rep)
     return rep
 
 
 def write_md(rep):
-    d, mo, sh, vm = rep["delivery"], rep["mono"], rep["shape"], rep["voice_margin"]
-    L = ["# mix1: the first mix, as measured\n", "Nobody has heard it. Every figure is read from `out/mix/mix1.wav` as written, by `src/sound/mix.py`.\n",
+    d, mo, sh, vm, mu = rep["delivery"], rep["mono"], rep["shape"], rep["voice_margin"], rep["music_under_voice"]
+    L = [f"# {NAME}: the second mix, as measured\n", f"Nobody has heard it. Every figure is read from `{d['file']}` as written, by `src/sound/mix.py`.\n",
          "## Delivery\n", "| | Measured | Wanted |", "|---|---|---|",
          f"| Length | {d['seconds']:.3f} s, {d['samples']} samples | 605 s, 29,040,000 |",
          f"| Integrated loudness (ffmpeg ebur128) | {d['integrated_lufs']:.1f} LUFS (own meter {d['integrated_lufs_own_meter']:.2f}) | -16.0, within 0.5 |",
          f"| True peak | {d['true_peak_dbtp_ffmpeg']:.1f} dBTP (own meter {d['true_peak_dbtp_own']:.2f}) | under -1.5 |",
-         f"| Loudness range | {d['loudness_range_lu']:.1f} LU ({d['lra_low']:.1f} to {d['lra_high']:.1f} LUFS) | 9 to 14 |",
+         f"| Loudness range | {d['loudness_range_lu']:.1f} LU ({d['lra_low']:.1f} to {d['lra_high']:.1f} LUFS) | 16 at most (ruling 29) |",
+         f"| Music under the voice | {mu['sentences_with_music']} sentences with music: least {mu['least_lu']}, median {mu['median_lu']:.1f}, most {mu['most_lu']} LU; {mu['inside']} inside {mu['target'][0]:g} to {mu['target'][1]:g} | 10 to 14 LU (ruling 29) |",
          f"| Mono sum | loses {mo['loss_db']:.2f} dB; correlation {mo['correlation']:.2f} (below 120 Hz {mo['correlation_below_120hz']:.2f}); side {mo['side_under_mid_db']:.1f} dB under mid; least 3 s window {mo['least_3s_correlation']['value']:.2f} at {mo['least_3s_correlation']['at']:.0f} s | loss under 1.5 dB, never below 0 |"]
     for z in rep["zeros"]:
         L.append(f"| Zero {z['t0']:.3f} to {z['t1']:.3f} | largest sample {z['largest_sample']:.1e}; {z['last_100ms_before_dbfs']} dBFS in the 100 ms before, {z['first_100ms_after_dbfs']} in the 100 ms after | exactly 0 |")
     ms = rep["master"]
-    guard = ms["guard"] if isinstance(ms["guard"], str) else f"acts on {ms['guard']['percent_of_film_over_0p1_db']}% of the film, {ms['guard']['max_reduction_db']} dB at most: " + ", ".join(f"{w['t0']:.2f} ({w['db']} dB)" for w in ms["guard"]["where"][:12])
+    guard = ms["guard"] if isinstance(ms["guard"], str) else f"acts in {ms['guard']['places']} places, {ms['guard']['percent_of_film_over_0p1_db']}% of the film, {ms['guard']['max_reduction_db']} dB at most. The deepest: " + ", ".join(f"{w['t0']:.2f} ({w['db']} dB)" for w in ms["guard"]["where"][:8])
     L += [f"| Master gain | {ms['static_gain_db']:+.2f} dB static (the sum measured {ms['sum_integrated_lufs']:.2f} LUFS); peak before the guard {ms['true_peak_before_guard_dbtp']:.2f} dBTP | one static gain |",
-          f"| True-peak guard | {guard} | under 1% of the film, 3 dB at most |",
-          f"| Empty stretches outside the two zeros | {', '.join('%.2f to %.2f' % (r['t0'], r['t1']) for r in rep['empty_outside_the_zeros']) or 'none'} | none after the first sound |", ""]
+          f"| The voice's peak stop (voice only) | at {rep['voice_peak_stop'].get('ceiling_dbtp')} dBTP on the stem: {rep['voice_peak_stop'].get('ms_touched')} ms of the film touched, {rep['voice_peak_stop'].get('ms_over_1db')} ms by more than 1 dB, {rep['voice_peak_stop'].get('max_db')} dB at most | the voice only, 1 ms either side of a pulse |",
+          f"| True-peak guard (whole mix) | {guard} | the door, 3 dB at most; elsewhere under 1 dB |",
+          f"| Runs of exact zero, 10 ms or more | {', '.join('%.3f to %.3f' % (r['t0'], r['t1']) for r in rep['runs_of_exact_zero_10ms_or_more']) or 'none'} | the two zeros only (ruling 30) |",
+          f"| 50 ms windows under -85 dBFS outside the zeros | {', '.join('%.2f to %.2f' % (r['t0'], r['t1']) for r in rep['empty_outside_the_zeros']) or 'none'}; the quietest is {rep['quietest_50ms_outside_the_zeros_dbfs']} dBFS | none |", ""]
+    if rep["lane"]:
+        L += ["## The lane (stems under speech)\n", f"A dip centred on {rep['settings']['lane_hz']:g} Hz, Q {rep['settings']['lane_q']:g}, under speech only.\n", "| Stem | Dip, dB | Its loudness under speech moves by, dB |", "|---|---|---|"]
+        L += [f"| {k} | {x['dip_db']} | {x['loudness_change_under_speech_db']} |" for k, x in rep["lane"].items()] + [""]
     a = rep["automation"]
     L += ["## The one automation curve (music)\n",
-          f"{a['moves_down']} moves down, {a['depth_db']:g} dB at most, the fastest {a['fastest_db_per_s']} dB a second. Music is +{rep['settings']['music_db_under_speech']:g} dB under speech and +{rep['settings']['music_db_open']:g} dB in the open.\n",
+          f"{a['moves_down']} moves down, {a['depth_db']:g} dB at most, the fastest {a['fastest_db_per_s']} dB a second. Music is +{rep['settings']['music_db_under_speech']:g} dB under speech.\n",
           "| Lift, dB | Opens from | Full from | Starts down | Under the voice by |", "|---|---|---|---|---|"]
     L += [f"| +{m_['db']:g} | {m_['open_from']:.2f} | {m_['full_from']:.2f} | {m_['down_from']:.2f} | {m_['under_by']:.2f} |" for m_ in a["moves"]]
+    L += ["", "## When the voice stops\n", "The mix's 3 s loudness at its highest in the last 6 s of speech, against its median once the music is fully open.\n",
+          "| Open from | Lift, dB | Speech before, LUFS | Open: median | Open: most | The fall, LU |", "|---|---|---|---|---|---|"]
+    L += [f"| {s['open_from']:.1f} | {s['lift_db']:g} | {s['speech_before_lufs']} | {s['open_median_lufs']} | {s['open_max_lufs']} | {s['fall_lu']} |" for s in rep["when_the_voice_stops"]]
     L += ["", "## The shape\n", f"Loudest 400 ms of the film: {sh['loudest_momentary']['lufs']} LUFS at {sh['loudest_momentary']['at']} s. Loudest 3 s: {sh['loudest_short_term']['lufs']} LUFS at {sh['loudest_short_term']['at']} s. "
           f"The voice alone: {sh['voice_alone']['integrated_lufs']} LUFS integrated, its loudest 400 ms {sh['voice_alone']['loudest_momentary']['lufs']} LUFS.\n",
           "| Moment | Loudest 400 ms, LUFS | at | Loudest 3 s, LUFS | at |", "|---|---|---|---|---|"]
@@ -429,10 +601,58 @@ def write_md(rep):
     L += [f"| {s['seq']} | {s['short_term_min']} | {s['short_term_median']} | {s['short_term_max']} | {q['correlation']} | {q['loss_db']} |" for s, q in zip(sh["by_sequence"], mo["by_sequence"])]
     L += ["", "## The voice over everything else\n",
           f"K-weighted, over each of the {len(vm['sentences'])} sentences: least {vm['least_lu']} LU, median {vm['median_lu']:.1f} LU; {len(vm['under_9_lu'])} under 9 LU. "
-          f"In 1 to 4 kHz: least {vm['least_1_4k_db']} dB; {len(vm['under_12_db_1_4k'])} sentences under 12 dB.\n",
-          "| LU over the rest | 1 to 4 kHz, dB | weakest 400 ms, dB | Sentence | at |", "|---|---|---|---|---|"]
-    L += [f"| {r['over_rest_lu']} | {r['over_rest_1_4k_db']} | {r['least_400ms_1_4k_db']} at {r['least_at']} | {r['id']} | {r['t0']} |" for r in vm["closest"]]
-    open(os.path.join(OUT, "mix1.md"), "w").write("\n".join(L) + "\n")
+          f"In 1 to 4 kHz: least {vm['least_1_4k_db']} dB, median {vm['median_1_4k_db']:.1f}; {len(vm['under_12_db_1_4k'])} sentences under 12 dB. The twelve tightest in 1 to 4 kHz:\n",
+          "| 1 to 4 kHz, dB | weakest 400 ms, dB | LU over the rest | Music under, LU | Sentence | at |", "|---|---|---|---|---|---|"]
+    L += [f"| {r['over_rest_1_4k_db']} | {r['least_400ms_1_4k_db']} at {r['least_at']} | {r['over_rest_lu']} | {r['music_under_lu']} | {r['id']} | {r['t0']} |" for r in vm["closest"]]
+    for extra in ("trials", "hall", "asr_summary"):
+        pth = out(f"{NAME}_{extra}.md")
+        if os.path.exists(pth):
+            L += ["", open(pth).read().rstrip()]
+    open(out(NAME + ".md"), "w").write("\n".join(L) + "\n")
+
+
+# ------------------------------------------------------------------ the hall on the voice: a trial, not a setting
+
+def halltest(sends=(-30.0, -24.0, -18.0)):
+    """What a send of the voice to the orchestra's hall would do in S02, the only sequence the script leaves open.
+    For each send: clarity C50 of voice plus hall (direct and first 50 ms against the rest); in each S02 sentence
+    the voice's 1 to 4 kHz over everything else with the return counted as something to be heard over; and in the
+    0.6 s after each sentence, the return against the music and effects there (can it be heard at all?)."""
+    assert not VOICE_HALL_DB
+    v, _, m, e, _, _, _ = parts()
+    rest = m + e
+    del m, e
+    q = next(q for q in EV["sequences"] if q["id"] == "S02")
+    a0, a1 = int(q["t0"] * SR), int(q["t1"] * SR)
+    wet0 = hall_return(v, {"S02": 0.0})[a0:a1]
+    v, rest = v[a0:a1], rest[a0:a1]
+    ir = np.load(os.path.join(ROOT, "src", "music", "hall.npy")).astype(np.float64)
+    ir /= np.sqrt((ir ** 2).sum(axis=0).mean())
+    early = float((ir[:int(0.05 * SR)] ** 2).sum(axis=0).mean())
+    vb, rb, wb = band(v), band(rest), band(wet0)
+    pr, pw = kpower(rest), kpower(wet0)
+    rows = []
+    for s_db in sends:
+        g = float(amp(s_db)) ** 2
+        c50 = 10 * np.log10((1 + early * g) / ((1 - early) * g))
+        dm, aud = [], []
+        for a, b, sid, _ in sentences():
+            if not q["t0"] <= a < q["t1"]:
+                continue
+            s0, s1 = int(a * SR) - a0, int(b * SR) - a0
+            pv_, pr_, pw_ = np.mean(vb[s0:s1] ** 2) * 2, np.mean(rb[s0:s1] ** 2) * 2, np.mean(wb[s0:s1] ** 2) * 2 * g
+            dm.append(10 * np.log10(pv_ / pr_) - 10 * np.log10(pv_ / (pr_ + pw_)))
+            i0 = int(round((b - q["t0"]) * 10)) + 1
+            aud.append(lk(pw[i0:i0 + 6].mean() * g) - lk(pr[i0:i0 + 6].mean()))
+        rows.append(dict(send_db=s_db, c50_db=round(float(c50), 1), margin_1_4k_lost_db_worst=round(float(max(dm)), 2), margin_1_4k_lost_db_median=round(float(np.median(dm)), 2),
+                         return_against_rest_after_sentence_lu_median=round(float(np.median(aud)), 1), return_against_rest_after_sentence_lu_most=round(float(max(aud)), 1)))
+    json.dump(rows, open(out(NAME + "_hall.json"), "w"), indent=1)
+    L = ["## The hall on the voice (a trial; the mix has the voice dry)\n",
+         "The voice of S02 sent to the orchestra's hall (the script has it dry from S03 on). The return is counted with what the voice must be heard over.\n",
+         "| Send, dB | Clarity C50, dB | 1 to 4 kHz margin lost: worst sentence, dB | median | Return against music and effects in the 0.6 s after a sentence, LU: median | most |", "|---|---|---|---|---|---|"]
+    L += [f"| {r['send_db']:g} | {r['c50_db']} | {r['margin_1_4k_lost_db_worst']} | {r['margin_1_4k_lost_db_median']} | {r['return_against_rest_after_sentence_lu_median']} | {r['return_against_rest_after_sentence_lu_most']} |" for r in rows]
+    open(out(NAME + "_hall.md"), "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
 
 
 # ------------------------------------------------------------------ the plot
@@ -441,9 +661,9 @@ def plot():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    t, mom, st, v_st, m_st, e_st = np.load(os.path.join(OUT, "curves.npy"))
-    rep = json.load(open(os.path.join(OUT, "mix1.json")))
-    curve = np.load(os.path.join(OUT, "music_gain.npy"))
+    t, mom, st, v_st, m_st, e_st = np.load(out(NAME + "_curves.npy"))
+    rep = json.load(open(out(NAME + ".json")))
+    curve = np.load(out(NAME + "_music_gain.npy"))
     fig, axes = plt.subplots(3, 1, figsize=(26, 13), gridspec_kw=dict(height_ratios=[5, 5, 1.2]), constrained_layout=True)
     for row, (a, b) in enumerate([(0, 302.5), (302.5, 605)]):
         ax = axes[row]
@@ -451,7 +671,7 @@ def plot():
         for s0, s1, _, _ in sentences():
             if s1 > a and s0 < b:
                 ax.axvspan(s0, s1, ymin=0, ymax=0.045, color="#c8553d", lw=0)
-        ax.plot(t[k], m_st[k], color="#3b6ea5", lw=0.8, label="music, 3 s")
+        ax.plot(t[k], m_st[k], color="#3b6ea5", lw=0.9, label="music, 3 s")
         ax.plot(t[k], e_st[k], color="#5a9a5a", lw=0.8, label="effects and beds, 3 s")
         ax.plot(t[k], v_st[k], color="#c8553d", lw=0.8, label="voice, 3 s")
         ax.plot(t[k], mom[k], color="#999999", lw=0.5, label="mix, 400 ms")
@@ -475,56 +695,66 @@ def plot():
         ax.grid(axis="y", lw=0.3)
         if row == 0:
             ax.legend(loc="lower left", ncol=5, fontsize=8, bbox_to_anchor=(0.0, 0.06))
-            d = rep["delivery"]
-            ax.set_title(f"mix1: loudness against time.  Integrated {d['integrated_lufs']:.1f} LUFS, range {d['loudness_range_lu']:.1f} LU, true peak {d['true_peak_dbtp_ffmpeg']:.1f} dBTP.  "
+            d, mu = rep["delivery"], rep["music_under_voice"]
+            ax.set_title(f"{NAME}: loudness against time.  Integrated {d['integrated_lufs']:.1f} LUFS, range {d['loudness_range_lu']:.1f} LU, true peak {d['true_peak_dbtp_ffmpeg']:.1f} dBTP.  "
+                         f"Music under the voice: median {mu['median_lu']:.1f} LU ({mu['least_lu']} to {mu['most_lu']}).  "
                          "Red ticks along the floor: the voice speaking.  Yellow: the two digital zeros.", fontsize=10, loc="left")
     ax = axes[2]
     ax.plot(np.arange(len(curve)) / 100, curve + MUSIC_DB, color="#3b6ea5", lw=1.2)
     ax.set_xlim(0, FILM_S)
+    ax.set_ylim(MUSIC_DB - 0.5, MUSIC_DB + 5.5)
     ax.set_ylabel("music gain, dB")
     ax.set_xlabel("seconds")
-    ax.set_title("the one written automation curve: the music's gain", fontsize=9, loc="left")
+    ax.set_title("the one written automation curve: the music's gain (same scale as the first mix, whose lift was 5 dB)", fontsize=9, loc="left")
     for q in EV["sequences"]:
         ax.axvline(q["t0"], color="k", lw=0.6, ls=":")
-    fig.savefig(os.path.join(OUT, "mix1_loudness.png"), dpi=75)
-    print("plot", os.path.join(OUT, "mix1_loudness.png"))
+    fig.savefig(out(NAME + "_loudness.png"), dpi=75)
+    print("plot", out(NAME + "_loudness.png"))
 
 
 # ------------------------------------------------------------------ the recogniser on the full mix
 
-def asr():
-    sys.path.insert(0, os.path.join(ROOT, "src", "voice"))
-    import record                                                  # read-only: the voice department's ears and word rule
+_models = {}
+
+
+def hear(name, x):
     from faster_whisper import WhisperModel
     import soxr
-    y, _ = sf.read(os.path.join(OUT, "mix1.wav"), dtype="float32")
+    if name not in _models:
+        _models[name] = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=2)
+    pad = np.zeros(int(0.4 * 16000), np.float32)
+    x16 = np.concatenate([pad, soxr.resample(x, SR, 16000, quality="HQ").astype(np.float32), pad])
+    segs, _ = _models[name].transcribe(x16, language="en", beam_size=5, temperature=0.0, condition_on_previous_text=False)
+    return " ".join(s.text for s in segs).strip()
+
+
+def wer(ref, hyp):
+    d = np.arange(len(hyp) + 1)
+    for i, r in enumerate(ref, 1):
+        prev, d[0] = d[0], i
+        for j, h in enumerate(hyp, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (r != h))
+    return int(d[-1])
+
+
+def asr(only=None):
+    """Every line of the full mix through base.en, then small.en where base.en is not word for word; the same for a
+    150 Hz to 8 kHz copy (a small speaker). The voice alone, by the voice department, is the reference for each ear."""
+    sys.path.insert(0, os.path.join(ROOT, "src", "voice"))
+    import record                                                  # read-only: the voice department's word rule
+    y, _ = sf.read(out(NAME + ".wav"), dtype="float32")
     mono = y.mean(axis=1)
     small = signal.sosfilt(signal.butter(4, [150, 8000], btype="band", fs=SR, output="sos"), mono).astype(np.float32)
     del y
-    stem = {l["id"]: l for l in json.load(open(os.path.join(ROOT, "out", "vo", "levels.json")))["lines"]}
-    models = {}
-
-    def hear(name, x):
-        if name not in models:
-            models[name] = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=3)
-        pad = np.zeros(int(0.4 * 16000), np.float32)
-        x16 = np.concatenate([pad, soxr.resample(x, SR, 16000, quality="HQ").astype(np.float32), pad])
-        segs, _ = models[name].transcribe(x16, language="en", beam_size=5, temperature=0.0, condition_on_previous_text=False)
-        return " ".join(s.text for s in segs).strip()
-
-    def wer(ref, hyp):
-        d = np.arange(len(hyp) + 1)
-        for i, r in enumerate(ref, 1):
-            prev, d[0] = d[0], i
-            for j, h in enumerate(hyp, 1):
-                prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (r != h))
-        return int(d[-1])
-
+    lv = json.load(open(os.path.join(ROOT, "out", "vo3", "levels.json")))
+    stem = {l["id"]: l for l in lv["lines"]}
     rows, tot = [], dict(words=0, err_mix=0, err_small=0)
     for a, b, lid, seq, text in lines():
+        if only and lid not in only:
+            continue
         i0, i1 = int(round((a - 0.3) * SR)), int(round((b + 0.3) * SR))
         ref = record.norm_words(text)
-        row = dict(id=lid, seq=seq, t0=round(a, 2), text=text, words=len(ref), stem_ok_base=stem[lid]["ok_base.en"])
+        row = dict(id=lid, seq=seq, t0=round(a, 2), text=text, words=len(ref), stem_ok_base=bool(stem[lid]["ok_base.en"]), stem_heard_base=stem[lid]["heard_base.en"])
         for key, sig in (("mix", mono), ("small_speaker", small)):
             h = hear("base.en", sig[i0:i1])
             row[key + "_base"], row[key + "_base_errors"] = h, wer(ref, record.norm_words(h))
@@ -544,17 +774,20 @@ def asr():
                    stem_lines_exact_base=sum(r["stem_ok_base"] for r in rows),
                    word_errors_mix_best_ear=tot["err_mix"], word_errors_small_speaker_best_ear=tot["err_small"],
                    wer_mix_percent=round(100 * tot["err_mix"] / tot["words"], 2), wer_small_speaker_percent=round(100 * tot["err_small"] / tot["words"], 2))
-    json.dump(dict(summary=summary, lines=rows), open(os.path.join(OUT, "mix1_asr.json"), "w"), indent=1, ensure_ascii=False)
-    L = ["# mix1: what a recogniser hears in the full mix, line by line\n",
-         "Each line is cut from `out/mix/mix1.wav` (voice, music, effects and beds together), 0.3 s either side, summed to mono, and given to "
+    json.dump(dict(summary=summary, lines=rows), open(out(NAME + "_asr.json"), "w"), indent=1, ensure_ascii=False)
+    if only:
+        print(json.dumps(summary))
+        return summary
+    head = [f"- Full mix: {summary['mix_lines_exact_base']} of {summary['lines']} lines word for word on `base.en`, {summary['mix_lines_exact_either']} on either ear; "
+            f"{summary['word_errors_mix_best_ear']} word errors in {summary['words']} words ({summary['wer_mix_percent']}%).",
+            f"- Small speaker: {summary['small_speaker_lines_exact_base']} on `base.en`, {summary['small_speaker_lines_exact_either']} on either; "
+            f"{summary['word_errors_small_speaker_best_ear']} word errors ({summary['wer_small_speaker_percent']}%).",
+            f"- The voice alone (the voice department's figure): {summary['stem_lines_exact_base']} of {summary['lines']} on `base.en`, all on either."]
+    L = [f"# {NAME}: what a recogniser hears in the full mix, line by line\n",
+         f"Each line is cut from `out/mix/{NAME}.wav` (voice, music, effects and beds together), 0.3 s either side, summed to mono, and given to "
          "faster-whisper `base.en`; a line `base.en` does not return word for word is given to `small.en`, as the voice department did on the voice alone. "
          "The second pass is the same mix through a 150 Hz to 8 kHz band (a small speaker). Words are compared after the voice department's rule "
-         "(numerals as words, kerb as curb, case and punctuation dropped).\n",
-         f"- Full mix: {summary['mix_lines_exact_base']} of {summary['lines']} lines word for word on `base.en`, {summary['mix_lines_exact_either']} on either ear; "
-         f"{summary['word_errors_mix_best_ear']} word errors in {summary['words']} words ({summary['wer_mix_percent']}%).",
-         f"- Small speaker: {summary['small_speaker_lines_exact_base']} on `base.en`, {summary['small_speaker_lines_exact_either']} on either; "
-         f"{summary['word_errors_small_speaker_best_ear']} word errors ({summary['wer_small_speaker_percent']}%).",
-         f"- The voice alone (the voice department's figure): {summary['stem_lines_exact_base']} of {summary['lines']} on `base.en`, all on either.\n",
+         "(numerals as words, kerb as curb, case and punctuation dropped).\n"] + head + ["",
          "| Line | at | Full mix | Small speaker | Voice alone, base.en | What was heard where it differs |", "|---|---|---|---|---|---|"]
     for r in rows:
         def cell(k):
@@ -567,28 +800,39 @@ def asr():
             if not (r["mix_ok"] and r["small_speaker_ok"]):
                 heard += " / small.en: " + r.get("mix_small", r.get("small_speaker_small", ""))
         L.append(f"| {r['id']} | {r['t0']} | {cell('mix')} | {cell('small_speaker')} | {'exact' if r['stem_ok_base'] else 'exact on small.en only'} | {heard} |")
-    open(os.path.join(OUT, "mix1_asr.md"), "w").write("\n".join(L) + "\n")
+    open(out(NAME + "_asr.md"), "w").write("\n".join(L) + "\n")
+    open(out(NAME + "_asr_summary.md"), "w").write("## Recognition on the full mix\n\n" + "\n".join(head) + f"\n\nThe table of all {summary['lines']} lines is `{NAME}_asr.md`.\n")
     print(json.dumps(summary, indent=1))
+    return summary
 
 
 # ------------------------------------------------------------------ looking, and a reel for the one who can hear
 
-LISTEN = [("01_first_line", 5.0, "the street bed arrives; 'You have found the car.'"), ("02_first_telling", 40.0, "the first telling: the voice close and warm over the strings"),
-          ("03_rain", 70.0, "the rain shot: the tightest line of the film against effects"), ("04_the_stop", 99.0, "'Keep your answer.', the first zero, the rewind"),
-          ("05_hundred", 140.0, "the hundred ballasts, the stone clicks, the voice dry and centred"), ("06_strike", 170.0, "the strike and the five seconds after it"),
-          ("07_music_alone", 274.0, "the voice stops and the music comes up 5 dB, then goes back under: is the move heard?"), ("08_door", 322.0, "'about half', two bars of zero, the door"),
-          ("09_forte", 383.0, "the crescendo to forte and the first words after it"), ("10_verdict", 414.0, "the three 'Walk away' lines and D major"),
-          ("11_two_players", 466.0, "the two players alone, lifted 5 dB"), ("12_last_line", 547.0, "the last sentence, the street bed, black, the pizzicato"), ("13_end", 590.0, "the chaconne's end, the last chord, the close")]
+LISTEN = [("01_first_line", 5.0, "room tone, the street bed arrives; 'You've found the car.' Is the voice natural and present, said to a person?"),
+          ("02_first_telling", 36.0, "the first telling: the tag and the folder. The strings now play up under the voice: can every word be followed without effort?"),
+          ("03_keys_door_rain", 66.5, "the keys touch (67.5), the door at home, the rain shot (73.0 to 76.5), the years. The tightest effects against the voice"),
+          ("04_the_stop", 96.0, "the dry voice over room tone, 'Keep your answer.', the first zero (104.9 to 107.0), the rewind"),
+          ("05_hundred", 140.0, "the hundred ballasts, the stone clicks, the ground walking under the voice, the rule"),
+          ("06_strike", 168.0, "the strike at 175.5 and the five seconds after it; the voice returns at 181.5"),
+          ("07_music_alone", 272.0, "the voice stops at 273.9 and the music comes up 2.5 dB (it was 5 in the first mix), back under by 286.7: is the move heard as a move?"),
+          ("08_door", 321.0, "'about half', two bars of zero from 327.5, the door at 332.5. Is the door the largest thing in the film?"),
+          ("09_forte", 383.0, "the crescendo to forte with nobody speaking, and the first words over it at 396.0"),
+          ("10_verdict", 409.0, "the three 'Walk away' lines over the brass and the water: the tightest speech of the film in the consonant band"),
+          ("11_two_players", 470.0, "the two players alone with the years, lifted 2.5 dB; the first footsteps at 484.6"),
+          ("12_last_line", 539.5, "'And the car's still on the curb...', the street bed, the last sentence at 551.0"),
+          ("13_end", 590.0, "the chaconne's end under the last words, the last chord, the close")]
 
 
 def excerpts():
     """Thirteen cuts of 15 s from the master, untouched, for the listening pass."""
-    d = os.path.join(OUT, "excerpts")
+    d = out("excerpts2")
     os.makedirs(d, exist_ok=True)
-    L = ["# Listening reel for mix1\n", "Fifteen seconds each, cut from `out/mix/mix1.wav` with nothing done to them. Play them at one volume setting, the one at which `02` is comfortable.\n",
+    L = [f"# Listening reel for {NAME}\n", f"Fifteen seconds each, cut from `out/mix/{NAME}.wav` with nothing done to them. Play them at one volume setting, the one at which `02` is comfortable. "
+         "The first mix's reel is in `out/mix/excerpts/`; 02, 05, 07 and 09 are the ones to compare for ruling 29 (the music under the voice).\n",
          "| File | From | Listen for |", "|---|---|---|"]
     for name, t, why in LISTEN:
-        y, _ = sf.read(os.path.join(OUT, "mix1.wav"), start=int(t * SR), stop=int((t + 15) * SR), dtype="int32")
+        y, _ = sf.read(out(NAME + ".wav"), start=int(t * SR), stop=int((t + 15) * SR), dtype="int32")
+        assert len(y) == 15 * SR
         sf.write(os.path.join(d, name + ".wav"), y, SR, subtype="PCM_24")
         L.append(f"| `{name}.wav` | {int(t // 60)}:{t % 60:04.1f} | {why} |")
     open(os.path.join(d, "README.md"), "w").write("\n".join(L) + "\n")
@@ -600,11 +844,11 @@ def sheet():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    wins = [(22, "S02 the first telling begins"), (68, "the key, the door, the rain (73.4 to 76.5)"), (98, "the stop: zero 105.08 to 107, the rewind"), (168, "the strike at 175.5"),
-            (270, "the voice stops; the music lifts 5 dB (274.7 to 286.2)"), (322, "zero 327.5 to 332.5; the door"), (380, "the forte and the voice at 393"), (590, "the last chord; the close")]
+    wins = [(34, "S02: the tag and the folder; strings under the voice"), (66, "the keys (67.5), the door, the rain (73.0 to 76.5)"), (96, "the stop: zero 104.92 to 107, the rewind"), (168, "the strike at 175.5"),
+            (270, "the voice stops; the music lifts 2.5 dB (274.3 to 286.7)"), (322, "zero 327.5 to 332.5; the door"), (394, "S09: the voice over brass and water (396 on)"), (589, "the chaconne's end; the last chord; the close")]
     fig, axes = plt.subplots(4, 2, figsize=(26, 15), constrained_layout=True)
     for ax, (t0, title) in zip(axes.ravel(), wins):
-        y, _ = sf.read(os.path.join(OUT, "mix1.wav"), start=int(t0 * SR), stop=min(N, int((t0 + 16) * SR)), dtype="float32")
+        y, _ = sf.read(out(NAME + ".wav"), start=int(t0 * SR), stop=min(N, int((t0 + 16) * SR)), dtype="float32")
         f, tt, S = signal.spectrogram(y.mean(axis=1), SR, nperseg=2048, noverlap=1536, window="hann")
         k = (f >= 30) & (f <= 16000)
         ax.pcolormesh(tt + t0, f[k], 10 * np.log10(S[k] + 1e-16), vmin=-125, vmax=-35, cmap="magma", shading="auto", rasterized=True)
@@ -614,16 +858,35 @@ def sheet():
         for a, b, sid, _ in sentences():
             if b > t0 and a < t0 + 16:
                 ax.plot([max(a, t0), min(b, t0 + 16)], [13000, 13000], color="#7fdfff", lw=4, solid_capstyle="butt")
+        ax.set_xlim(t0, t0 + 16)
         ax.set_title(f"{t0} s: {title}", fontsize=10, loc="left")
-    fig.suptitle("mix1, mid channel, 30 Hz to 16 kHz, -125 to -35 dB. Blue bars: the voice speaking.", fontsize=11)
+    fig.suptitle(f"{NAME}, mid channel, 30 Hz to 16 kHz, -125 to -35 dB. Blue bars: the voice speaking.", fontsize=11)
     os.makedirs(os.path.join(ROOT, "out", "stills", "mixer"), exist_ok=True)
-    fig.savefig(os.path.join(ROOT, "out", "stills", "mixer", "mix1_spectro_sheet.png"), dpi=70)
-    print("sheet", os.path.join(ROOT, "out", "stills", "mixer", "mix1_spectro_sheet.png"))
+    pth = os.path.join(ROOT, "out", "stills", "mixer", f"{NAME}_spectro_sheet.png")
+    fig.savefig(pth, dpi=70)
+    print("sheet", pth)
 
 
 # ------------------------------------------------------------------ the married file
 
-SYNC_POINTS = [("the rain shot's cut (rain begins on it)", 1761, "cut"), ("the card comes to rest on the paper", 7374, "rest"), ("the keys land on the bonnet (key sound 3)", 10788, "rest")]
+# what, the event's frame, how the picture frame is found, the stem that carries the sound.
+# "cut" is found by the largest change between frames. A landing is not: in the drawn shots the tag and the shadow go on
+# moving after contact, so the contact frame is read off a strip of ten frames (out/stills/mixer/draft2_*.png) and written here.
+SYNC_POINTS = [("the cut to the rain shot (the rain begins on it)", 1752, "cut", "bg"),
+               ("the card comes to rest on the paper, second time (S08)", 7377, 7377, "fx"),
+               ("the keys meet the ground (key sound 3)", 10788, 10788, "fx")]
+PICTURE = "out/render/draft2.mp4"
+MARRIED = "out/what-remains-draft2.mp4"
+
+
+def marry():
+    """The assembler's silent picture with this mix: the video stream is copied, not encoded again."""
+    dst = os.path.join(ROOT, MARRIED)
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", os.path.join(ROOT, PICTURE), "-i", out(NAME + ".wav"), "-map", "0:v:0", "-map", "1:a:0",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-t", str(FILM_S), "-movflags", "+faststart", dst])
+    assert r.returncode == 0
+    print("married", dst, f"{os.path.getsize(dst) / 1e6:.1f} MB")
+    sync(dst)
 
 
 def sync(mp4):
@@ -633,8 +896,9 @@ def sync(mp4):
     probe = json.loads(run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,duration,start_time,sample_rate,channels",
                             "-of", "json", mp4]))
     dec = np.frombuffer(run(["ffmpeg", "-v", "error", "-i", mp4, "-map", "0:a:0", "-f", "f32le", "-ac", "2", "-ar", "48000", "-"]), np.float32).reshape(-1, 2)
-    ref, _ = sf.read(os.path.join(OUT, "mix1.wav"), dtype="float32")
+    ref, _ = sf.read(out(NAME + ".wav"), dtype="float32")
     eb = ebur128(mp4)
+    eb["true_peak_own"] = round(float(db(true_peak_env(dec).max())), 2)
     rep = dict(file=os.path.relpath(os.path.abspath(mp4), ROOT), streams=probe["streams"], container_seconds=float(probe["format"]["duration"]),
                decoded_audio_samples=len(dec), mix_samples=len(ref), decoded=eb,
                zeros=[dict(t0=z0 / SR, t1=z1 / SR, loudest_dbfs_inside=round(float(db(np.abs(dec[z0 + 2400:z1 - 2400]).max())), 1)) for z0, z1 in ZEROS], lags=[], points=[])
@@ -643,37 +907,37 @@ def sync(mp4):
         x, y = dec[a:a + SR, 0].astype(np.float64), ref[a - 4800:a + SR + 4800, 0].astype(np.float64)
         c = signal.correlate(y, x, mode="valid")
         rep["lags"].append(dict(at=t, decoded_is_late_by_samples=int(4800 - np.argmax(c))))
-    hp = signal.butter(4, 3000, btype="high", fs=SR, output="sos")
-    for what, f, kind in SYNC_POINTS:
-        raw = run(["ffmpeg", "-v", "error", "-i", mp4, "-vf", f"select='between(n\\,{f - 6}\\,{f + 6})',scale=480:270,format=gray", "-vsync", "0", "-f", "rawvideo", "-"])
-        fr = np.frombuffer(raw, np.uint8).reshape(-1, 270, 480)[:, 35:235].astype(np.float64)       # the active picture, frames f-6 .. f+6
-        d = np.abs(np.diff(fr, axis=0))                               # d[i] is the change into frame f-5+i
+    for what, f, kind, stem in SYNC_POINTS:
         if kind == "cut":
-            pic = f - 5 + int(np.argmax(d.mean(axis=(1, 2))))
-        else:                                                         # the frame on which the moving thing arrives: the last frame of strong local motion
-            bm = d.reshape(len(d), 25, 8, 60, 8).mean(axis=(2, 4)).max(axis=(1, 2))[:8]    # changes into frames f-5 .. f+2
-            pic = f - 5 + int(np.flatnonzero(bm > 0.6 * bm.max())[-1])
+            raw = run(["ffmpeg", "-v", "error", "-i", mp4, "-vf", f"select='between(n\\,{f - 6}\\,{f + 6})',scale=480:270,format=gray", "-vsync", "0", "-f", "rawvideo", "-"])
+            fr = np.frombuffer(raw, np.uint8).reshape(-1, 270, 480)[:, 35:235].astype(np.float64)       # the active picture, frames f-6 .. f+6
+            pic, how = f - 5 + int(np.argmax(np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2)))), "largest change between frames"
+        else:
+            pic, how = kind, "read off the strip of frames"
         t = f / FPS
-        a = int((t - 0.2) * SR)
-        h = np.abs(signal.sosfilt(hp, dec[a:a + int(0.4 * SR)], axis=0)).max(axis=1)
-        blk = db(h[:len(h) // 48 * 48].reshape(-1, 48).max(axis=1))    # 1 ms blocks from t - 200 ms
-        base = np.median(blk[40:180])
-        on = next(i for i in range(140, len(blk) - 30) if blk[i] > base + 10 and (blk[i:i + 30] > base + 10).sum() >= 3)
-        onset = t - 0.2 + on / 1000.0
-        rep["points"].append(dict(what=what, event_frame=f, event_s=round(t, 3), picture_frame_found=pic, audio_onset_s=round(onset, 3),
+        a = int((t - 0.1) * SR)
+        x, _ = sf.read(os.path.join(ROOT, "out", "sound", stem + ".wav"), start=a, stop=a + int(0.2 * SR), dtype="float32")
+        blk = db(np.abs(x).max(axis=1).reshape(-1, 48).max(axis=1))    # 1 ms blocks from t - 100 ms, in the stem that carries the sound
+        base = np.median(blk[:80])
+        on = next(i for i in range(80, len(blk)) if blk[i] > max(base + 8, -70))
+        onset = t - 0.1 + on / 1000.0
+        lag = signal.correlate(ref[a - 480:a + 9600 + 480, 0].astype(np.float64), dec[a:a + 9600, 0].astype(np.float64), mode="valid")
+        rep["points"].append(dict(what=what, event_frame=f, event_s=round(t, 3), picture_frame_found=pic, picture_found_by=how, stem=stem, audio_onset_s=round(onset, 3),
+                                  decoded_late_by_samples_here=int(480 - np.argmax(lag)),
                                   audio_after_picture_ms=round((onset - pic / FPS) * 1000, 1), audio_after_picture_frames=round((onset - pic / FPS) * FPS, 2)))
-    json.dump(rep, open(os.path.join(OUT, "draft1_sync.json"), "w"), indent=1)
+    json.dump(rep, open(out("draft2_sync.json"), "w"), indent=1)
     v, au = next(s_ for s_ in probe["streams"] if s_["codec_type"] == "video"), next(s_ for s_ in probe["streams"] if s_["codec_type"] == "audio")
     L = ["# The married draft: " + rep["file"] + "\n", "| | Measured |", "|---|---|",
          f"| Container | {rep['container_seconds']:.3f} s |",
          f"| Video | {v['codec_name']} {v['width']} by {v['height']}, {v['r_frame_rate']} fps, {v['nb_frames']} frames, {float(v['duration']):.3f} s, starts {float(v['start_time']):.3f} |",
          f"| Audio | {au['codec_name']} {au['sample_rate']} Hz, {au['channels']} channels, {float(au['duration']):.3f} s, starts {float(au['start_time']):.3f}; decodes to {rep['decoded_audio_samples']} samples (the mix has {rep['mix_samples']}) |",
-         f"| Decoded audio | {eb['integrated']:.1f} LUFS integrated, range {eb['lra']:.1f} LU, true peak {eb['true_peak']:.1f} dBTP |",
+         f"| Decoded audio | {eb['integrated']:.1f} LUFS integrated, range {eb['lra']:.1f} LU, true peak {eb['true_peak']:.1f} dBTP (own meter {eb['true_peak_own']:.2f}; the mix itself is held to {CEILING_DBTP}) |",
          "| Decoded audio against the mix | " + ", ".join(f"{l['decoded_is_late_by_samples']} samples at {l['at']:.0f} s" for l in rep["lags"]) + " (decoded later than the mix) |"]
     L += [f"| Zero {z['t0']:.3f} to {z['t1']:.3f}, decoded | loudest sample inside (50 ms in from each edge) {z['loudest_dbfs_inside']} dBFS |" for z in rep["zeros"]]
-    L += ["", "| Event | Frame in the event list | Frame found in the picture | Audio onset found, s | Audio after picture |", "|---|---|---|---|---|"]
-    L += [f"| {p_['what']} | {p_['event_frame']} ({p_['event_s']} s) | {p_['picture_frame_found']} | {p_['audio_onset_s']} | {p_['audio_after_picture_ms']} ms ({p_['audio_after_picture_frames']} frame) |" for p_ in rep["points"]]
-    open(os.path.join(OUT, "draft1_sync.md"), "w").write("\n".join(L) + "\n")
+    L += ["", "The sound's onset is read in the effects stem that carries it (under the orchestra a soft onset cannot be read off the mix); the married file's audio is then laid against the mix at that same place.\n",
+          "| Event | Frame in the event list | Frame in the picture | Found by | Onset in the stem, s | Married audio against the mix there | Audio after picture |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {p_['what']} | {p_['event_frame']} ({p_['event_s']} s) | {p_['picture_frame_found']} | {p_['picture_found_by']} | {p_['audio_onset_s']} ({p_['stem']}) | {p_['decoded_late_by_samples_here']} samples | {p_['audio_after_picture_ms']} ms ({p_['audio_after_picture_frames']} frame) |" for p_ in rep["points"]]
+    open(out("draft2_sync.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
 
 
@@ -681,17 +945,26 @@ if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     if what in ("all", "mix"):
         r = mix()
-        print(json.dumps({k: r[k] for k in ("master", "delivery", "zeros", "empty_outside_the_zeros")}, indent=1))
+        print(json.dumps({k: r[k] for k in ("master", "delivery", "zeros", "runs_of_exact_zero_10ms_or_more", "empty_outside_the_zeros", "lane", "voice_peak_stop")}, indent=1))
         print(json.dumps(r["mono"], indent=None))
         print(json.dumps(r["shape"], indent=None))
+        print(json.dumps(r["when_the_voice_stops"], indent=None))
+        print(json.dumps({k: v for k, v in r["music_under_voice"].items()}, indent=None))
         print(json.dumps({k: v for k, v in r["voice_margin"].items() if k != "sentences"}, indent=None))
     if what in ("all", "plot"):
         plot()
     if what in ("all", "asr"):
         asr()
+        write_md(json.load(open(out(NAME + ".json"))))
+    if what == "asr_only":
+        asr(only=sys.argv[2].split(","))
     if what in ("all", "sheet"):
         sheet()
     if what in ("all", "excerpts"):
         excerpts()
+    if what == "halltest":
+        halltest()
+    if what == "marry":
+        marry()
     if what == "sync":
         sync(sys.argv[2])

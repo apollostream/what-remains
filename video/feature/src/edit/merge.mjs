@@ -2,7 +2,7 @@
 // adds the editor's own shots (the rewind), and refuses to write a cut that has a gap, an overlap, a slate, a
 // boundary off the frame grid or a cut that is not a boundary in src/events.json.
 //   node src/edit/merge.mjs            write src/timeline.json
-//   node src/edit/merge.mjs --draft    also write out/render/draft1.timeline.json (lower tiers for the half-size assembly)
+//   node src/edit/merge.mjs --draft    also write out/render/draft2.timeline.json (lower tiers for the half-size assembly)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), FPS = 24;
 const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -12,18 +12,27 @@ let shots = [];
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort())
   for (const s of rd('src/timeline.d/' + f).shots) shots.push({ ...s, _from: f });
 
-// ---- the editor's own shot: the rewind, with S02's shots as its source
+// ---- the editor's own shots: the rewind (ruling 30). Its source is the first telling and the hand-over before it,
+// 90.0 back to 15.0 (where the drift toward the car began: Shot K's own framing), so the cut at 115.0 is matched.
+// Two shots of one take, so that the look can go from the drawn shots' grain to the photograph's as the picture does.
 const snap = t => Math.round(t * FPS) / FPS;
 shots.forEach(s => { s.start = snap(s.start); s.end = snap(s.end); });
-const S02 = shots.filter(s => s.start >= 22.5 - 1e-6 && s.end <= 90 + 1e-6).sort((a, b) => a.start - b.start)
-  .map(({ scene, start, end, offset, speed, opts }) => ({ scene, start, end: Math.min(end, 90), offset: offset || 0, ...(speed !== undefined ? { speed } : {}), opts: opts || {} }));
+const SRC0 = 15, SRC1 = 90, R0 = 107, R1 = 115, RATE = (SRC1 - SRC0) / (R1 - R0);
+const SRC = shots.filter(s => s.start >= SRC0 - 1e-6 && s.end <= SRC1 + 1e-6).sort((a, b) => a.start - b.start)
+  .map(({ scene, start, end, offset, speed, opts }) => ({ scene, start, end, offset: offset || 0, ...(speed !== undefined ? { speed } : {}), opts: opts || {} }));
 // the end card's shot runs on into S03; its S02 part is 85.5 to 90
-const ec = shots.find(s => s.scene === 'endcard'); S02.push({ scene: 'endcard', start: ec.start, end: 90, offset: 0, opts: ec.opts || {} });
-shots.push({ id: 'S03-rewind', scene: 'ed_rewind', start: 107, end: 115, offset: 0, opts: { samples: 8, per: 4, source: S02, look: { bloom: 0.14, halation: 0.03 } }, _from: 'editor' });
+const ec = shots.find(s => s.scene === 'endcard'); SRC.push({ scene: 'endcard', start: ec.start, end: SRC1, offset: 0, opts: ec.opts || {} });
+const RETIRED = SRC.filter(s => !/^(bA_|bB_|bC_|endcard$)/.test(s.scene)).map(s => s.scene);
+const rewOpts = { source: SRC };
+const LAND = snap(R1 - (23.5 - SRC0) / RATE);          // where the source is back at 23.5: before it the take had the photograph's look (bookA.json's own split), so here too
+shots.push({ id: 'S03-rewind', scene: 'ed_rewind', start: R0, end: LAND, offset: 0, opts: { ...rewOpts, look: { grain: 0.6 } }, _from: 'editor' });
+shots.push({ id: 'S03-rewind-land', scene: 'ed_rewind', start: LAND, end: R1, offset: LAND - R0, opts: rewOpts, _from: 'editor' });
 shots.sort((a, b) => a.start - b.start);
 
 // ---- checks
 const bad = [];
+if (RETIRED.length) bad.push('the first telling still holds retired scenes (ruling 27): ' + RETIRED.join(', '));
+for (const s of shots) if (/^k[BC]_/.test(s.scene)) bad.push(`${s.id}: retired scene ${s.scene}`);
 const bounds = new Set(); for (const k of ['shots', 'picture', 'text', 'sequences']) for (const e of ev[k]) { if (e.f0 !== undefined) bounds.add(e.f0); if (e.f1 !== undefined) bounds.add(e.f1); }
 let at = 0;
 for (const s of shots) {
@@ -53,9 +62,9 @@ console.log(`src/timeline.json: ${shots.length} shots, 0 to 605 s, no gaps, no s
 
 if (process.argv.includes('--draft')) {
   // The half-size assembly only: fewer passes where a scene costs more than about 3 s a frame at 960 by 402.
-  const tiers = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/edit/draft1.tiers.json'), 'utf8'));
+  const tiers = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/edit/draft2.tiers.json'), 'utf8'));
   const list = shots.map(clean).map(s => { const t = tiers[s.id] || tiers[s.scene]; if (!t || typeof t === 'string') return s;
     const { subframes, scene, ...o } = t; return { ...s, ...(scene ? { scene } : {}), ...(subframes ? { subframes } : {}), opts: { ...(s.opts || {}), ...o } }; });
-  write('out/render/draft1.timeline.json', list);
-  console.log('out/render/draft1.timeline.json written with draft tiers for: ' + Object.keys(tiers).filter(k => k !== '_').join(', '));
+  write('out/render/draft2.timeline.json', list);
+  console.log('out/render/draft2.timeline.json written with draft tiers for: ' + Object.keys(tiers).filter(k => k !== '_').join(', '));
 }

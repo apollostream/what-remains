@@ -200,13 +200,39 @@ trees and any figure, then adds a veil on the sun's side when the sun is just ou
 eighteen-point star and four faint ghosts when it is in. Nothing is blurred. When the sun is more than about 75
 degrees off the lens it draws nothing.
 
-## 10. The lot (S04) and Shot K
+## 10. The lot (S04), Shot K and the shots round it
 
 `world.bakeCell(ctx)` and `world.drawCell(...)` are unchanged in use (see `kerbCell.js`). The plan keeps the
-lantern at 5 m and unflagged paint, so the pool is the size it was. Shot K is `src/scenes/shotK.js`: 120 frames at
-`QUALITY_K`, no opts, so its four uses hash equal. Its camera is `world.cameras.shotK()`; a live continuation (S01,
-S04, S11) starts from that camera and `rigs.DUSK` at `t = 5` with `seed: 0`, at Shot K's own quality if the
-join must be invisible. `shotK.js` exports `QUALITY_K`; `kA_open.js` (S01, S02 shot 1) and `kA_night.js` (S11) draw their locked frames with it. `QUALITY_K` is now `'close'` (24 passes; ruling 23 allows it), so Shot K and both continuations are drawn alike and every join is exact: at the same quality nothing differs by more than 3 codes after a 4 pixel blur.
+lantern at 5 m and unflagged paint, so the pool is the size it was.
+
+**Shot K** is `src/scenes/shotK.js`: 120 frames at `QUALITY_K` (`'close'`, 24 passes; ruling 23), no opts, so its
+four uses hash equal. Its camera is `world.cameras.shotK()`. Its frames are drawn once (ruling 30):
+
+```bash
+node src/world/bakeK.cjs --scale 0.5            # all 120 at half size, a few minutes
+node src/world/bakeK.cjs --from 0 --to 30       # full size: 16 s a frame, so four runs of thirty; runs add up
+node src/world/bakeK.cjs --check                # reads three back in a fresh page and compares hashes with the live frames
+node src/world/bakeK.cjs --rekey                # after a source change that should not change Shot K: draws three live, and if they are the baked bits keeps the bake under the new key
+```
+
+The bake keeps each frame as the scene-linear picture it is (`out/cache/shotK/s<scale>/`, half floats, about
+9 MB a frame at full size) under a key of every source it depends on and of the browser and driver that drew it. `shotK.js` lays a baked frame down in place
+of drawing it when the key is this build's, the time is on the 24 fps grid and there are no opts: the same bits as
+the live frame (checked by hash), in a tenth of a second. Anything else is drawn live. Change the world and the
+bake is stale: the scene goes back to drawing until it is baked again.
+
+**The shots round it** all start from Shot K's camera, `rigs.DUSK` and seed 0 at Shot K's own quality, so every
+join is exact (nothing differs by more than grain):
+
+| Scene | What it is |
+|---|---|
+| `kA_open.js` | Shot K carried on (S01, 7.5 to 15.0), and the kerb as Shot K has it for anyone: `ctx.renderScene(kA, 0, { clock, push })`, where `clock` is the world's own time (Shot K is 0 to 5; before 0 is the same kerb a moment earlier) and `push` is metres along the lens's axis. With no push, a clock on the frame grid inside 0 to 5 is Shot K's own baked frame. The rewind's landing is `clock: film - 115`. |
+| `kA_lift.js` | The lift (S04, 120.0 to `T_LAND`, now 124.0; ruling 30): one move from Shot K's frame to straight down on the kerb, landing on the river's own picture. Its camera is `cameraAt(t)` (an arm: the tilt is three overlapping glides, 35 degrees a second at its peak over four seconds, 23 over six). The lot it rises over is this world drawn once for each nearby kerb through a lens moved one cell over (`block`), under one rig (`rigAt`), each pixel given to the kerb whose car, hedge, post or ground the ray meets first; the scissor keeps each to its own part of the frame. The plan's light is measured from the river's picture in `init`; the far end is read from `src/river/state.js` at every instant. Declared: the iris is ridden one stop (`iris`), measured on stills so the frame's level rises once (42 at 120.0, 56 at 121.0, 63 at 121.5, 67 at 122.0, 76 at 122.5, 73 at the landing). `opts.land` lands later. |
+| `kA_night.js` | The night close (S11). The pool is the lot's (the lift's beam, 34 degrees), the brightest ground in frame; the streak moves with the road's ripple (`uStreak < 1` in `glsl.js`). |
+
+The sunlit kerb is retired from the film (ruling 27: the first telling is drawn, `src/book/`). `LOW_SUN`, `GOLDEN`,
+the table rigs, the bonnet set, the figures and `kA_shadows.js` still work and are used by nothing but the look
+scene `kerb.js` and the editor's old rewind list.
 
 ## 11. Known limits
 

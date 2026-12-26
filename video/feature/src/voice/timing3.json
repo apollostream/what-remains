@@ -1,0 +1,9109 @@
+{
+ "film_seconds": 605.0,
+ "sample_rate": 48000,
+ "about": "Built by src/voice/place.py from src/edit/placement.json and out/vo3/lines.json. A take is a piece of a line (the whole line unless it is cued): start..end is where its samples lie, sound_start..sound_end where it is heard. Sentence and take ids are those of timing2.json; was_start and was_end are the line in timing2.json. A sentence starts where its sound starts (the first of a line: where the clip starts, 20 ms earlier). Word times are a recogniser's, good to about 0.1 s; the first and last word of every sentence are set on the waveform.",
+ "summary": {
+  "words": 787,
+  "calls": 53,
+  "pieces": 71,
+  "sentences": 102,
+  "lines": 53,
+  "voiced_seconds": 248.17,
+  "percent_of_film": 41.0,
+  "words_per_minute_while_speaking": 190.3,
+  "words_per_minute_inside_pieces": 179.6,
+  "words_per_minute_over_lines": 166.3,
+  "seconds_in_voice_free_blocks_of_8s_or_more": 175.5
+ },
+ "voice_free_blocks": [
+  {
+   "from": 0.0,
+   "to": 8.0,
+   "seconds": 8.0
+  },
+  {
+   "from": 84.65,
+   "to": 94.5,
+   "seconds": 9.85
+  },
+  {
+   "from": 171.97,
+   "to": 181.5,
+   "seconds": 9.53
+  },
+  {
+   "from": 215.82,
+   "to": 226.0,
+   "seconds": 10.18
+  },
+  {
+   "from": 251.79,
+   "to": 260.5,
+   "seconds": 8.71
+  },
+  {
+   "from": 273.88,
+   "to": 287.0,
+   "seconds": 13.12
+  },
+  {
+   "from": 324.59,
+   "to": 341.5,
+   "seconds": 16.91
+  },
+  {
+   "from": 373.57,
+   "to": 396.0,
+   "seconds": 22.43
+  },
+  {
+   "from": 435.13,
+   "to": 445.0,
+   "seconds": 9.87
+  },
+  {
+   "from": 467.07,
+   "to": 488.0,
+   "seconds": 20.93
+  },
+  {
+   "from": 529.49,
+   "to": 539.75,
+   "seconds": 10.26
+  },
+  {
+   "from": 554.6,
+   "to": 580.75,
+   "seconds": 26.15
+  },
+  {
+   "from": 595.4,
+   "to": 605.0,
+   "seconds": 9.6
+  }
+ ],
+ "misfits": [
+  {
+   "id": "N0202",
+   "kind": "starts before the script's earliest_start",
+   "start": 29.0,
+   "earliest_start": 29.5
+  },
+  {
+   "id": "N0203",
+   "kind": "starts before the script's earliest_start",
+   "start": 36.0,
+   "earliest_start": 36.5
+  },
+  {
+   "id": "N0204",
+   "kind": "starts before the script's earliest_start",
+   "start": 43.5,
+   "earliest_start": 44.5
+  },
+  {
+   "id": "N0207",
+   "kind": "starts before the script's earliest_start",
+   "start": 67.95,
+   "earliest_start": 68.8
+  },
+  {
+   "id": "N0302",
+   "kind": "starts before the script's earliest_start",
+   "start": 100.5,
+   "earliest_start": 101.2
+  },
+  {
+   "id": "N0703",
+   "kind": "starts before the script's earliest_start",
+   "start": 243.0,
+   "earliest_start": 244.0
+  },
+  {
+   "id": "N0905",
+   "kind": "starts before the script's earliest_start",
+   "start": 421.0,
+   "earliest_start": 423.5
+  },
+  {
+   "id": "N1005",
+   "kind": "starts before the script's earliest_start",
+   "start": 497.5,
+   "earliest_start": 498.0
+  },
+  {
+   "id": "N0207",
+   "kind": "closer than the script's pause_after",
+   "silence": 1.21,
+   "pause_after": 1.5
+  },
+  {
+   "id": "N0702",
+   "kind": "closer than the script's pause_after",
+   "silence": 0.93,
+   "pause_after": 1.0
+  }
+ ],
+ "lines": [
+  {
+   "id": "N0101",
+   "seq": "S01",
+   "text": "You've found the car.",
+   "start": 8.0,
+   "end": 9.69,
+   "duration": 1.69,
+   "script_start": 8.0,
+   "script_est_duration": 1.36,
+   "pause_after": 5.0,
+   "clip_duration": 1.69,
+   "speed": 0.85,
+   "was_start": 8.0,
+   "was_end": 9.445,
+   "silence_after": 6.31
+  },
+  {
+   "id": "N0102",
+   "seq": "S01",
+   "text": "Look at it.",
+   "start": 16.0,
+   "end": 17.12,
+   "duration": 1.12,
+   "script_start": 16.0,
+   "script_est_duration": 1.08,
+   "pause_after": 2.0,
+   "clip_duration": 1.12,
+   "speed": 0.85,
+   "was_start": 16.0,
+   "was_end": 16.965,
+   "silence_after": 6.38
+  },
+  {
+   "id": "N0201",
+   "seq": "S02",
+   "text": "You've already decided. You only came to make sure.",
+   "start": 23.5,
+   "end": 27.045,
+   "duration": 3.545,
+   "script_start": 23.5,
+   "script_est_duration": 3.2,
+   "pause_after": 1.0,
+   "clip_duration": 3.545,
+   "speed": 0.85,
+   "was_start": 23.5,
+   "was_end": 26.735,
+   "silence_after": 1.955
+  },
+  {
+   "id": "N0202",
+   "seq": "S02",
+   "text": "It's clean, the miles are low, and the seller's friendly.",
+   "start": 29.0,
+   "end": 32.62,
+   "duration": 3.62,
+   "script_start": 29.5,
+   "script_est_duration": 3.03,
+   "pause_after": 0.8,
+   "clip_duration": 3.62,
+   "speed": 0.85,
+   "was_start": 29.5,
+   "was_end": 32.655,
+   "silence_after": 3.38
+  },
+  {
+   "id": "N0203",
+   "seq": "S02",
+   "text": "And it's priced fifteen percent under the others, so you're in luck.",
+   "start": 36.0,
+   "end": 39.855,
+   "duration": 3.855,
+   "script_start": 36.5,
+   "script_est_duration": 3.58,
+   "pause_after": 1.5,
+   "clip_duration": 3.855,
+   "speed": 0.85,
+   "was_start": 37.025,
+   "was_end": 40.54,
+   "silence_after": 3.645
+  },
+  {
+   "id": "N0204",
+   "seq": "S02",
+   "text": "There's even a folder, with every service and every receipt in order. Somebody cared for this car.",
+   "start": 43.5,
+   "end": 49.925,
+   "duration": 6.425,
+   "script_start": 44.5,
+   "script_est_duration": 5.42,
+   "pause_after": 0.6,
+   "clip_duration": 6.425,
+   "speed": 0.85,
+   "was_start": 44.5,
+   "was_end": 50.305,
+   "silence_after": 3.075
+  },
+  {
+   "id": "N0205",
+   "seq": "S02",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's a small thing.",
+   "start": 53.0,
+   "end": 61.295,
+   "duration": 8.295,
+   "script_start": 52.5,
+   "script_est_duration": 8.65,
+   "pause_after": 1.0,
+   "clip_duration": 8.295,
+   "speed": 0.85,
+   "was_start": 53.37,
+   "was_end": 60.93,
+   "silence_after": 3.705
+  },
+  {
+   "id": "N0206",
+   "seq": "S02",
+   "text": "So you take the keys.",
+   "start": 65.0,
+   "end": 66.74,
+   "duration": 1.74,
+   "script_start": 65.0,
+   "script_est_duration": 1.64,
+   "pause_after": 1.5,
+   "clip_duration": 1.74,
+   "speed": 0.85,
+   "was_start": 65.0,
+   "was_end": 66.53,
+   "silence_after": 1.21
+  },
+  {
+   "id": "N0207",
+   "seq": "S02",
+   "text": "You drive home. You park it outside your door. You drive it to work in the rain. And you keep it for years.",
+   "start": 67.95,
+   "end": 79.125,
+   "duration": 11.175,
+   "script_start": 68.8,
+   "script_est_duration": 10.65,
+   "pause_after": 2.0,
+   "clip_duration": 6.575,
+   "speed": 0.85,
+   "was_start": 68.8,
+   "was_end": 79.245,
+   "silence_after": 3.375
+  },
+  {
+   "id": "N0208",
+   "seq": "S02",
+   "text": "It feels like a good car.",
+   "start": 82.5,
+   "end": 84.65,
+   "duration": 2.15,
+   "script_start": 82.5,
+   "script_est_duration": 1.92,
+   "pause_after": 5.0,
+   "clip_duration": 2.15,
+   "speed": 0.85,
+   "was_start": 82.5,
+   "was_end": 84.41,
+   "silence_after": 9.85
+  },
+  {
+   "id": "N0301",
+   "seq": "S03",
+   "text": "That's how the day felt. But in that telling there's only one car.",
+   "start": 94.5,
+   "end": 98.75,
+   "duration": 4.25,
+   "script_start": 94.5,
+   "script_est_duration": 4.31,
+   "pause_after": 0.7,
+   "clip_duration": 4.25,
+   "speed": 0.85,
+   "was_start": 94.5,
+   "was_end": 98.28,
+   "silence_after": 1.75
+  },
+  {
+   "id": "N0302",
+   "seq": "S03",
+   "text": "Would you have bought it? Keep your answer.",
+   "start": 100.5,
+   "end": 104.885,
+   "duration": 4.385,
+   "script_start": 101.2,
+   "script_est_duration": 3.42,
+   "pause_after": 1.7,
+   "clip_duration": 2.605,
+   "speed": 0.85,
+   "was_start": 101.205,
+   "was_end": 104.645,
+   "silence_after": 7.615
+  },
+  {
+   "id": "N0303",
+   "seq": "S03",
+   "text": "Now go back to the curb.",
+   "start": 112.5,
+   "end": 114.385,
+   "duration": 1.885,
+   "script_start": 111.0,
+   "script_est_duration": 1.92,
+   "pause_after": 1.5,
+   "clip_duration": 1.885,
+   "speed": 0.85,
+   "was_start": 111.0,
+   "was_end": 112.765,
+   "silence_after": 6.615
+  },
+  {
+   "id": "N0401",
+   "seq": "S04",
+   "text": "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
+   "start": 121.0,
+   "end": 128.77,
+   "duration": 7.77,
+   "script_start": 120.0,
+   "script_est_duration": 6.64,
+   "pause_after": 0.7,
+   "clip_duration": 7.77,
+   "speed": 0.85,
+   "was_start": 120.0,
+   "was_end": 127.16,
+   "silence_after": 2.23
+  },
+  {
+   "id": "N0402",
+   "seq": "S04",
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.",
+   "start": 131.0,
+   "end": 139.745,
+   "duration": 8.745,
+   "script_start": 131.0,
+   "script_est_duration": 8.2,
+   "pause_after": 0.7,
+   "clip_duration": 8.745,
+   "speed": 0.85,
+   "was_start": 131.32,
+   "was_end": 139.335,
+   "silence_after": 2.755
+  },
+  {
+   "id": "N0403",
+   "seq": "S04",
+   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.",
+   "start": 142.5,
+   "end": 150.01,
+   "duration": 7.51,
+   "script_start": 142.5,
+   "script_est_duration": 6.53,
+   "pause_after": 0.8,
+   "clip_duration": 7.51,
+   "speed": 0.85,
+   "was_start": 142.67,
+   "was_end": 149.505,
+   "silence_after": 1.99
+  },
+  {
+   "id": "N0404",
+   "seq": "S04",
+   "text": "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
+   "start": 152.0,
+   "end": 157.4,
+   "duration": 5.4,
+   "script_start": 150.5,
+   "script_est_duration": 5.87,
+   "pause_after": 1.0,
+   "clip_duration": 5.4,
+   "speed": 0.85,
+   "was_start": 151.625,
+   "was_end": 156.685,
+   "silence_after": 3.1
+  },
+  {
+   "id": "N0501",
+   "seq": "S05",
+   "text": "First, the price.",
+   "start": 160.5,
+   "end": 161.905,
+   "duration": 1.405,
+   "script_start": 160.5,
+   "script_est_duration": 1.08,
+   "pause_after": 1.5,
+   "clip_duration": 1.405,
+   "speed": 0.86,
+   "was_start": 160.84,
+   "was_end": 162.175,
+   "silence_after": 3.345
+  },
+  {
+   "id": "N0502",
+   "seq": "S05",
+   "text": "How often is a sound car priced like that? One in five. But with something wrong, it's more than half.",
+   "start": 165.25,
+   "end": 171.975,
+   "duration": 6.725,
+   "script_start": 164.5,
+   "script_est_duration": 6.71,
+   "pause_after": 3.0,
+   "clip_duration": 6.725,
+   "speed": 0.85,
+   "was_start": 164.5,
+   "was_end": 170.715,
+   "silence_after": 9.525
+  },
+  {
+   "id": "N0503",
+   "seq": "S05",
+   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.",
+   "start": 181.5,
+   "end": 188.56,
+   "duration": 7.06,
+   "script_start": 181.5,
+   "script_est_duration": 6.26,
+   "pause_after": 1.0,
+   "clip_duration": 7.06,
+   "speed": 0.85,
+   "was_start": 181.5,
+   "was_end": 188.02,
+   "silence_after": 3.44
+  },
+  {
+   "id": "N0504",
+   "seq": "S05",
+   "text": "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.",
+   "start": 192.0,
+   "end": 198.525,
+   "duration": 6.525,
+   "script_start": 191.5,
+   "script_est_duration": 5.98,
+   "pause_after": 2.0,
+   "clip_duration": 6.525,
+   "speed": 0.85,
+   "was_start": 192.79,
+   "was_end": 198.745,
+   "silence_after": 4.475
+  },
+  {
+   "id": "N0601",
+   "seq": "S06",
+   "text": "One lamp isn't quite out.",
+   "start": 203.0,
+   "end": 205.0,
+   "duration": 2.0,
+   "script_start": 203.0,
+   "script_est_duration": 1.64,
+   "pause_after": 1.0,
+   "clip_duration": 2.0,
+   "speed": 0.85,
+   "was_start": 203.61,
+   "was_end": 205.4,
+   "silence_after": 2.75
+  },
+  {
+   "id": "N0602",
+   "seq": "S06",
+   "text": "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.",
+   "start": 207.75,
+   "end": 215.82,
+   "duration": 8.07,
+   "script_start": 207.0,
+   "script_est_duration": 7.09,
+   "pause_after": 10.0,
+   "clip_duration": 8.07,
+   "speed": 0.85,
+   "was_start": 207.0,
+   "was_end": 214.47,
+   "silence_after": 10.18
+  },
+  {
+   "id": "N0603",
+   "seq": "S06",
+   "text": "You know more than you did, and you're less sure.",
+   "start": 226.0,
+   "end": 228.86,
+   "duration": 2.86,
+   "script_start": 226.0,
+   "script_est_duration": 3.03,
+   "pause_after": 0.6,
+   "clip_duration": 2.86,
+   "speed": 0.85,
+   "was_start": 226.51,
+   "was_end": 228.94,
+   "silence_after": 1.64
+  },
+  {
+   "id": "N0701",
+   "seq": "S07",
+   "text": "Now the folder.",
+   "start": 230.5,
+   "end": 232.07,
+   "duration": 1.57,
+   "script_start": 230.5,
+   "script_est_duration": 1.08,
+   "pause_after": 1.0,
+   "clip_duration": 1.57,
+   "speed": 0.85,
+   "was_start": 230.5,
+   "was_end": 231.92,
+   "silence_after": 0.93
+  },
+  {
+   "id": "N0702",
+   "seq": "S07",
+   "text": "You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one?",
+   "start": 233.0,
+   "end": 240.33,
+   "duration": 7.33,
+   "script_start": 233.0,
+   "script_est_duration": 6.81,
+   "pause_after": 1.2,
+   "clip_duration": 7.33,
+   "speed": 0.85,
+   "was_start": 233.0,
+   "was_end": 239.675,
+   "silence_after": 2.67
+  },
+  {
+   "id": "N0703",
+   "seq": "S07",
+   "text": "And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+   "start": 243.0,
+   "end": 251.79,
+   "duration": 8.79,
+   "script_start": 244.0,
+   "script_est_duration": 7.92,
+   "pause_after": 5.0,
+   "clip_duration": 8.79,
+   "speed": 0.85,
+   "was_start": 244.0,
+   "was_end": 252.295,
+   "silence_after": 8.71
+  },
+  {
+   "id": "N0704",
+   "seq": "S07",
+   "text": "A clue can only ever put lights out, so even the sound cars lose some.",
+   "start": 260.5,
+   "end": 265.37,
+   "duration": 4.87,
+   "script_start": 260.5,
+   "script_est_duration": 4.42,
+   "pause_after": 0.9,
+   "clip_duration": 4.87,
+   "speed": 0.85,
+   "was_start": 260.5,
+   "was_end": 264.73,
+   "silence_after": 2.63
+  },
+  {
+   "id": "N0705",
+   "seq": "S07",
+   "text": "But the others lose more, and what you believe doesn't go by the count. It goes by the share.",
+   "start": 268.0,
+   "end": 273.88,
+   "duration": 5.88,
+   "script_start": 267.0,
+   "script_est_duration": 5.98,
+   "pause_after": 10.0,
+   "clip_duration": 5.88,
+   "speed": 0.85,
+   "was_start": 267.0,
+   "was_end": 272.47,
+   "silence_after": 13.12
+  },
+  {
+   "id": "N0706",
+   "seq": "S07",
+   "text": "Thirty out of a hundred becomes forty-six.",
+   "start": 287.0,
+   "end": 289.975,
+   "duration": 2.975,
+   "script_start": 286.5,
+   "script_est_duration": 2.19,
+   "pause_after": 2.0,
+   "clip_duration": 2.975,
+   "speed": 0.85,
+   "was_start": 286.5,
+   "was_end": 289.12,
+   "silence_after": 3.655
+  },
+  {
+   "id": "N0707",
+   "seq": "S07",
+   "text": "Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
+   "start": 293.63,
+   "end": 301.15,
+   "duration": 7.52,
+   "script_start": 291.0,
+   "script_est_duration": 6.53,
+   "pause_after": 3.0,
+   "clip_duration": 7.52,
+   "speed": 0.85,
+   "was_start": 291.755,
+   "was_end": 298.515,
+   "silence_after": 4.35
+  },
+  {
+   "id": "N0801",
+   "seq": "S08",
+   "text": "Then the small thing.",
+   "start": 305.5,
+   "end": 307.32,
+   "duration": 1.82,
+   "script_start": 305.5,
+   "script_est_duration": 1.36,
+   "pause_after": 0.8,
+   "clip_duration": 1.82,
+   "speed": 0.85,
+   "was_start": 305.5,
+   "was_end": 307.035,
+   "silence_after": 1.18
+  },
+  {
+   "id": "N0802",
+   "seq": "S08",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't.",
+   "start": 308.5,
+   "end": 313.5,
+   "duration": 5.0,
+   "script_start": 308.0,
+   "script_est_duration": 5.42,
+   "pause_after": 2.0,
+   "clip_duration": 5.0,
+   "speed": 0.85,
+   "was_start": 308.005,
+   "was_end": 312.57,
+   "silence_after": 4.0
+  },
+  {
+   "id": "N0803",
+   "seq": "S08",
+   "text": "Be fair: the seller of a sound car can say that. Eight out of a hundred do, but with something wrong it's about half.",
+   "start": 317.5,
+   "end": 324.59,
+   "duration": 7.09,
+   "script_start": 317.0,
+   "script_est_duration": 7.37,
+   "pause_after": 13.0,
+   "clip_duration": 7.09,
+   "speed": 0.85,
+   "was_start": 317.0,
+   "was_end": 323.115,
+   "silence_after": 16.91
+  },
+  {
+   "id": "N0804",
+   "seq": "S08",
+   "text": "The seller is still friendly, and the folder is still full.",
+   "start": 341.5,
+   "end": 345.13,
+   "duration": 3.63,
+   "script_start": 341.5,
+   "script_est_duration": 3.31,
+   "pause_after": 1.2,
+   "clip_duration": 3.63,
+   "speed": 0.85,
+   "was_start": 341.5,
+   "was_end": 344.765,
+   "silence_after": 2.37
+  },
+  {
+   "id": "N0805",
+   "seq": "S08",
+   "text": "But forty-six falls to eleven.",
+   "start": 347.5,
+   "end": 349.94,
+   "duration": 2.44,
+   "script_start": 347.5,
+   "script_est_duration": 1.64,
+   "pause_after": 1.5,
+   "clip_duration": 2.44,
+   "speed": 0.85,
+   "was_start": 347.77,
+   "was_end": 349.88,
+   "silence_after": 1.56
+  },
+  {
+   "id": "N0806",
+   "seq": "S08",
+   "text": "It was the shortest moment of the day, and it moved you further than anything else.",
+   "start": 351.5,
+   "end": 356.37,
+   "duration": 4.87,
+   "script_start": 351.0,
+   "script_est_duration": 4.69,
+   "pause_after": 1.0,
+   "clip_duration": 4.87,
+   "speed": 0.85,
+   "was_start": 351.655,
+   "was_end": 356.055,
+   "silence_after": 3.13
+  },
+  {
+   "id": "N0901",
+   "seq": "S09",
+   "text": "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen.",
+   "start": 359.5,
+   "end": 365.305,
+   "duration": 5.805,
+   "script_start": 358.5,
+   "script_est_duration": 5.7,
+   "pause_after": 1.5,
+   "clip_duration": 5.805,
+   "speed": 0.85,
+   "was_start": 358.5,
+   "was_end": 363.665,
+   "silence_after": 4.445
+  },
+  {
+   "id": "N0902",
+   "seq": "S09",
+   "text": "Let your eyes adjust, because what's left is all there is.",
+   "start": 369.75,
+   "end": 373.57,
+   "duration": 3.82,
+   "script_start": 369.5,
+   "script_est_duration": 3.31,
+   "pause_after": 18.0,
+   "clip_duration": 3.82,
+   "speed": 0.85,
+   "was_start": 369.5,
+   "was_end": 372.955,
+   "silence_after": 22.43
+  },
+  {
+   "id": "N0903",
+   "seq": "S09",
+   "text": "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.",
+   "start": 396.0,
+   "end": 406.445,
+   "duration": 10.445,
+   "script_start": 393.0,
+   "script_est_duration": 9.76,
+   "pause_after": 1.5,
+   "clip_duration": 10.445,
+   "speed": 0.85,
+   "was_start": 393.0,
+   "was_end": 402.695,
+   "silence_after": 2.91
+  },
+  {
+   "id": "N0904",
+   "seq": "S09",
+   "text": "So ask each one: what would you do? A known fault. Walk away. Hidden damage. Walk away. Something else. Walk away.",
+   "start": 409.355,
+   "end": 418.32,
+   "duration": 8.965,
+   "script_start": 408.5,
+   "script_est_duration": 12.21,
+   "pause_after": 2.0,
+   "clip_duration": 7.98,
+   "speed": 0.85,
+   "was_start": 408.5,
+   "was_end": 421.515,
+   "silence_after": 2.68
+  },
+  {
+   "id": "N0905",
+   "seq": "S09",
+   "text": "Three problems, but one thing to do. That's eighty-nine out of a hundred.",
+   "start": 421.0,
+   "end": 425.48,
+   "duration": 4.48,
+   "script_start": 423.5,
+   "script_est_duration": 4.31,
+   "pause_after": 1.5,
+   "clip_duration": 4.48,
+   "speed": 0.85,
+   "was_start": 423.5,
+   "was_end": 427.745,
+   "silence_after": 5.52
+  },
+  {
+   "id": "N0906",
+   "seq": "S09",
+   "text": "You don't know what's wrong with this car. But you know what to do about it.",
+   "start": 431.0,
+   "end": 435.135,
+   "duration": 4.135,
+   "script_start": 430.5,
+   "script_est_duration": 5.35,
+   "pause_after": 6.0,
+   "clip_duration": 4.135,
+   "speed": 0.82,
+   "was_start": 430.935,
+   "was_end": 434.665,
+   "silence_after": 9.865
+  },
+  {
+   "id": "N1001",
+   "seq": "S10",
+   "text": "So you hold out the keys.",
+   "start": 445.0,
+   "end": 447.005,
+   "duration": 2.005,
+   "script_start": 445.0,
+   "script_est_duration": 1.92,
+   "pause_after": 4.0,
+   "clip_duration": 2.005,
+   "speed": 0.82,
+   "was_start": 445.0,
+   "was_end": 446.68,
+   "silence_after": 5.995
+  },
+  {
+   "id": "N1002",
+   "seq": "S10",
+   "text": "You kept an answer. This is what leaving costs.",
+   "start": 453.0,
+   "end": 456.5,
+   "duration": 3.5,
+   "script_start": 452.5,
+   "script_est_duration": 3.2,
+   "pause_after": 1.0,
+   "clip_duration": 3.5,
+   "speed": 0.82,
+   "was_start": 452.5,
+   "was_end": 455.575,
+   "silence_after": 2.75
+  },
+  {
+   "id": "N1003",
+   "seq": "S10",
+   "text": "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.",
+   "start": 459.25,
+   "end": 467.075,
+   "duration": 7.825,
+   "script_start": 458.5,
+   "script_est_duration": 6.81,
+   "pause_after": 15.0,
+   "clip_duration": 7.825,
+   "speed": 0.82,
+   "was_start": 458.5,
+   "was_end": 465.39,
+   "silence_after": 20.925
+  },
+  {
+   "id": "N1004",
+   "seq": "S10",
+   "text": "You were right to walk, and you may have walked away from a good car. Both are true.",
+   "start": 488.0,
+   "end": 494.135,
+   "duration": 6.135,
+   "script_start": 486.5,
+   "script_est_duration": 6.41,
+   "pause_after": 3.0,
+   "clip_duration": 5.31,
+   "speed": 0.82,
+   "was_start": 486.5,
+   "was_end": 492.275,
+   "silence_after": 3.365
+  },
+  {
+   "id": "N1005",
+   "seq": "S10",
+   "text": "You'll never find out which afternoon this was.",
+   "start": 497.5,
+   "end": 500.52,
+   "duration": 3.02,
+   "script_start": 498.0,
+   "script_est_duration": 2.52,
+   "pause_after": 3.0,
+   "clip_duration": 3.02,
+   "speed": 0.82,
+   "was_start": 498.0,
+   "was_end": 500.535,
+   "silence_after": 4.98
+  },
+  {
+   "id": "N1101",
+   "seq": "S11",
+   "text": "A detective in a story once said: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   "start": 505.5,
+   "end": 515.78,
+   "duration": 10.28,
+   "script_start": 505.0,
+   "script_est_duration": 12.81,
+   "pause_after": 1.2,
+   "clip_duration": 9.36,
+   "speed": 0.82,
+   "was_start": 505.0,
+   "was_end": 517.825,
+   "silence_after": 3.97
+  },
+  {
+   "id": "N1102",
+   "seq": "S11",
+   "text": "But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on.",
+   "start": 519.75,
+   "end": 529.49,
+   "duration": 9.74,
+   "script_start": 519.5,
+   "script_est_duration": 9.55,
+   "pause_after": 6.5,
+   "clip_duration": 9.74,
+   "speed": 0.82,
+   "was_start": 519.5,
+   "was_end": 528.085,
+   "silence_after": 10.26
+  },
+  {
+   "id": "N1103",
+   "seq": "S11",
+   "text": "You came to make sure. You leave knowing how sure you are.",
+   "start": 539.75,
+   "end": 543.28,
+   "duration": 3.53,
+   "script_start": 539.0,
+   "script_est_duration": 4.11,
+   "pause_after": 5.0,
+   "clip_duration": 3.53,
+   "speed": 0.82,
+   "was_start": 539.0,
+   "was_end": 542.13,
+   "silence_after": 7.72
+  },
+  {
+   "id": "N1104",
+   "seq": "S11",
+   "text": "About one time in nine, it's the car you hoped for.",
+   "start": 551.0,
+   "end": 554.6,
+   "duration": 3.6,
+   "script_start": 551.0,
+   "script_est_duration": 3.37,
+   "pause_after": 1.5,
+   "clip_duration": 3.6,
+   "speed": 0.82,
+   "was_start": 551.0,
+   "was_end": 554.23,
+   "silence_after": 26.15
+  },
+  {
+   "id": "N1201",
+   "seq": "S12",
+   "text": "It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
+   "start": 580.75,
+   "end": 595.405,
+   "duration": 14.655,
+   "script_start": 580.0,
+   "script_est_duration": 15.42,
+   "pause_after": 2.0,
+   "clip_duration": 7.13,
+   "speed": 0.85,
+   "was_start": 580.0,
+   "was_end": 595.42,
+   "silence_after": 9.595
+  }
+ ],
+ "takes": [
+  {
+   "id": "N0101_c1",
+   "line": "N0101",
+   "text": "You've found the car.",
+   "file": "lines/N0101.wav",
+   "from": 0.0,
+   "to": 1.69,
+   "start": 8.0,
+   "end": 9.69,
+   "sound_start": 8.0,
+   "sound_end": 9.69,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0102_c1",
+   "line": "N0102",
+   "text": "Look at it.",
+   "file": "lines/N0102.wav",
+   "from": 0.0,
+   "to": 1.12,
+   "start": 16.0,
+   "end": 17.12,
+   "sound_start": 16.0,
+   "sound_end": 17.12,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0201_c1",
+   "line": "N0201",
+   "text": "You've already decided. You only came to make sure.",
+   "file": "lines/N0201.wav",
+   "from": 0.0,
+   "to": 3.545,
+   "start": 23.5,
+   "end": 27.045,
+   "sound_start": 23.5,
+   "sound_end": 27.045,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0202_c1",
+   "line": "N0202",
+   "text": "It's clean, the miles are low, and the seller's friendly.",
+   "file": "lines/N0202.wav",
+   "from": 0.0,
+   "to": 3.62,
+   "start": 29.0,
+   "end": 32.62,
+   "sound_start": 29.0,
+   "sound_end": 32.62,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0203_c1",
+   "line": "N0203",
+   "text": "And it's priced fifteen percent under the others, so you're in luck.",
+   "file": "lines/N0203.wav",
+   "from": 0.0,
+   "to": 3.855,
+   "start": 36.0,
+   "end": 39.855,
+   "sound_start": 36.0,
+   "sound_end": 39.855,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0204_c1",
+   "line": "N0204",
+   "text": "There's even a folder, with every service and every receipt in order. Somebody cared for this car.",
+   "file": "lines/N0204.wav",
+   "from": 0.0,
+   "to": 6.425,
+   "start": 43.5,
+   "end": 49.925,
+   "sound_start": 43.5,
+   "sound_end": 49.925,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0205_c1",
+   "line": "N0205",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's a small thing.",
+   "file": "lines/N0205.wav",
+   "from": 0.0,
+   "to": 8.295,
+   "start": 53.0,
+   "end": 61.295,
+   "sound_start": 53.0,
+   "sound_end": 61.295,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0206_c1",
+   "line": "N0206",
+   "text": "So you take the keys.",
+   "file": "lines/N0206.wav",
+   "from": 0.0,
+   "to": 1.74,
+   "start": 65.0,
+   "end": 66.74,
+   "sound_start": 65.0,
+   "sound_end": 66.74,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0207_c1",
+   "line": "N0207",
+   "text": "You drive home.",
+   "file": "lines/N0207.wav",
+   "from": 0.0,
+   "to": 1.061,
+   "start": 67.95,
+   "end": 69.011,
+   "sound_start": 67.95,
+   "sound_end": 68.96,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0207_c2",
+   "line": "N0207",
+   "text": "You park it outside your door.",
+   "file": "lines/N0207.wav",
+   "from": 1.061,
+   "to": 2.705,
+   "start": 69.011,
+   "end": 70.655,
+   "sound_start": 69.045,
+   "sound_end": 70.575,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0207_c3",
+   "line": "N0207",
+   "text": "You drive it to work in the rain.",
+   "file": "lines/N0207.wav",
+   "from": 2.955,
+   "to": 4.81,
+   "start": 73.5,
+   "end": 75.355,
+   "sound_start": 73.54,
+   "sound_end": 75.275,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N0207_c4",
+   "line": "N0207",
+   "text": "And you keep it for years.",
+   "file": "lines/N0207.wav",
+   "from": 4.95,
+   "to": 6.575,
+   "start": 77.5,
+   "end": 79.125,
+   "sound_start": 77.54,
+   "sound_end": 79.125,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N0208_c1",
+   "line": "N0208",
+   "text": "It feels like a good car.",
+   "file": "lines/N0208.wav",
+   "from": 0.0,
+   "to": 2.15,
+   "start": 82.5,
+   "end": 84.65,
+   "sound_start": 82.5,
+   "sound_end": 84.65,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0301_c1",
+   "line": "N0301",
+   "text": "That's how the day felt. But in that telling there's only one car.",
+   "file": "lines/N0301.wav",
+   "from": 0.0,
+   "to": 4.25,
+   "start": 94.5,
+   "end": 98.75,
+   "sound_start": 94.5,
+   "sound_end": 98.75,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0302_c1",
+   "line": "N0302",
+   "text": "Would you have bought it?",
+   "file": "lines/N0302.wav",
+   "from": 0.0,
+   "to": 1.305,
+   "start": 100.5,
+   "end": 101.805,
+   "sound_start": 100.5,
+   "sound_end": 101.725,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0302_c2",
+   "line": "N0302",
+   "text": "Keep your answer.",
+   "file": "lines/N0302.wav",
+   "from": 1.38,
+   "to": 2.605,
+   "start": 103.66,
+   "end": 104.885,
+   "sound_start": 103.7,
+   "sound_end": 104.885,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N0303_c1",
+   "line": "N0303",
+   "text": "Now go back to the curb.",
+   "file": "lines/N0303.wav",
+   "from": 0.0,
+   "to": 1.885,
+   "start": 112.5,
+   "end": 114.385,
+   "sound_start": 112.5,
+   "sound_end": 114.385,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0401_c1",
+   "line": "N0401",
+   "text": "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
+   "file": "lines/N0401.wav",
+   "from": 0.0,
+   "to": 7.77,
+   "start": 121.0,
+   "end": 128.77,
+   "sound_start": 121.0,
+   "sound_end": 128.77,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0402_c1",
+   "line": "N0402",
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.",
+   "file": "lines/N0402.wav",
+   "from": 0.0,
+   "to": 8.745,
+   "start": 131.0,
+   "end": 139.745,
+   "sound_start": 131.0,
+   "sound_end": 139.745,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0403_c1",
+   "line": "N0403",
+   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.",
+   "file": "lines/N0403.wav",
+   "from": 0.0,
+   "to": 7.51,
+   "start": 142.5,
+   "end": 150.01,
+   "sound_start": 142.5,
+   "sound_end": 150.01,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0404_c1",
+   "line": "N0404",
+   "text": "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
+   "file": "lines/N0404.wav",
+   "from": 0.0,
+   "to": 5.4,
+   "start": 152.0,
+   "end": 157.4,
+   "sound_start": 152.0,
+   "sound_end": 157.4,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0501_c1",
+   "line": "N0501",
+   "text": "First, the price.",
+   "file": "lines/N0501.wav",
+   "from": 0.0,
+   "to": 1.405,
+   "start": 160.5,
+   "end": 161.905,
+   "sound_start": 160.5,
+   "sound_end": 161.905,
+   "speed": 0.86,
+   "cued": false
+  },
+  {
+   "id": "N0502_c1",
+   "line": "N0502",
+   "text": "How often is a sound car priced like that? One in five. But with something wrong, it's more than half.",
+   "file": "lines/N0502.wav",
+   "from": 0.0,
+   "to": 6.725,
+   "start": 165.25,
+   "end": 171.975,
+   "sound_start": 165.25,
+   "sound_end": 171.975,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0503_c1",
+   "line": "N0503",
+   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.",
+   "file": "lines/N0503.wav",
+   "from": 0.0,
+   "to": 7.06,
+   "start": 181.5,
+   "end": 188.56,
+   "sound_start": 181.5,
+   "sound_end": 188.56,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0504_c1",
+   "line": "N0504",
+   "text": "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.",
+   "file": "lines/N0504.wav",
+   "from": 0.0,
+   "to": 6.525,
+   "start": 192.0,
+   "end": 198.525,
+   "sound_start": 192.0,
+   "sound_end": 198.525,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0601_c1",
+   "line": "N0601",
+   "text": "One lamp isn't quite out.",
+   "file": "lines/N0601.wav",
+   "from": 0.0,
+   "to": 2.0,
+   "start": 203.0,
+   "end": 205.0,
+   "sound_start": 203.0,
+   "sound_end": 205.0,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0602_c1",
+   "line": "N0602",
+   "text": "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.",
+   "file": "lines/N0602.wav",
+   "from": 0.0,
+   "to": 8.07,
+   "start": 207.75,
+   "end": 215.82,
+   "sound_start": 207.75,
+   "sound_end": 215.82,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0603_c1",
+   "line": "N0603",
+   "text": "You know more than you did, and you're less sure.",
+   "file": "lines/N0603.wav",
+   "from": 0.0,
+   "to": 2.86,
+   "start": 226.0,
+   "end": 228.86,
+   "sound_start": 226.0,
+   "sound_end": 228.86,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0701_c1",
+   "line": "N0701",
+   "text": "Now the folder.",
+   "file": "lines/N0701.wav",
+   "from": 0.0,
+   "to": 1.57,
+   "start": 230.5,
+   "end": 232.07,
+   "sound_start": 230.5,
+   "sound_end": 232.07,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0702_c1",
+   "line": "N0702",
+   "text": "You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one?",
+   "file": "lines/N0702.wav",
+   "from": 0.0,
+   "to": 7.33,
+   "start": 233.0,
+   "end": 240.33,
+   "sound_start": 233.0,
+   "sound_end": 240.33,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0703_c1",
+   "line": "N0703",
+   "text": "And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+   "file": "lines/N0703.wav",
+   "from": 0.0,
+   "to": 8.79,
+   "start": 243.0,
+   "end": 251.79,
+   "sound_start": 243.0,
+   "sound_end": 251.79,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0704_c1",
+   "line": "N0704",
+   "text": "A clue can only ever put lights out, so even the sound cars lose some.",
+   "file": "lines/N0704.wav",
+   "from": 0.0,
+   "to": 4.87,
+   "start": 260.5,
+   "end": 265.37,
+   "sound_start": 260.5,
+   "sound_end": 265.37,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0705_c1",
+   "line": "N0705",
+   "text": "But the others lose more, and what you believe doesn't go by the count. It goes by the share.",
+   "file": "lines/N0705.wav",
+   "from": 0.0,
+   "to": 5.88,
+   "start": 268.0,
+   "end": 273.88,
+   "sound_start": 268.0,
+   "sound_end": 273.88,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0706_c1",
+   "line": "N0706",
+   "text": "Thirty out of a hundred becomes forty-six.",
+   "file": "lines/N0706.wav",
+   "from": 0.0,
+   "to": 2.975,
+   "start": 287.0,
+   "end": 289.975,
+   "sound_start": 287.0,
+   "sound_end": 289.975,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0707_c1",
+   "line": "N0707",
+   "text": "Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
+   "file": "lines/N0707.wav",
+   "from": 0.0,
+   "to": 7.52,
+   "start": 293.63,
+   "end": 301.15,
+   "sound_start": 293.63,
+   "sound_end": 301.15,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0801_c1",
+   "line": "N0801",
+   "text": "Then the small thing.",
+   "file": "lines/N0801.wav",
+   "from": 0.0,
+   "to": 1.82,
+   "start": 305.5,
+   "end": 307.32,
+   "sound_start": 305.5,
+   "sound_end": 307.32,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0802_c1",
+   "line": "N0802",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't.",
+   "file": "lines/N0802.wav",
+   "from": 0.0,
+   "to": 5.0,
+   "start": 308.5,
+   "end": 313.5,
+   "sound_start": 308.5,
+   "sound_end": 313.5,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0803_c1",
+   "line": "N0803",
+   "text": "Be fair: the seller of a sound car can say that. Eight out of a hundred do, but with something wrong it's about half.",
+   "file": "lines/N0803.wav",
+   "from": 0.0,
+   "to": 7.09,
+   "start": 317.5,
+   "end": 324.59,
+   "sound_start": 317.5,
+   "sound_end": 324.59,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0804_c1",
+   "line": "N0804",
+   "text": "The seller is still friendly, and the folder is still full.",
+   "file": "lines/N0804.wav",
+   "from": 0.0,
+   "to": 3.63,
+   "start": 341.5,
+   "end": 345.13,
+   "sound_start": 341.5,
+   "sound_end": 345.13,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0805_c1",
+   "line": "N0805",
+   "text": "But forty-six falls to eleven.",
+   "file": "lines/N0805.wav",
+   "from": 0.0,
+   "to": 2.44,
+   "start": 347.5,
+   "end": 349.94,
+   "sound_start": 347.5,
+   "sound_end": 349.94,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0806_c1",
+   "line": "N0806",
+   "text": "It was the shortest moment of the day, and it moved you further than anything else.",
+   "file": "lines/N0806.wav",
+   "from": 0.0,
+   "to": 4.87,
+   "start": 351.5,
+   "end": 356.37,
+   "sound_start": 351.5,
+   "sound_end": 356.37,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0901_c1",
+   "line": "N0901",
+   "text": "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen.",
+   "file": "lines/N0901.wav",
+   "from": 0.0,
+   "to": 5.805,
+   "start": 359.5,
+   "end": 365.305,
+   "sound_start": 359.5,
+   "sound_end": 365.305,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0902_c1",
+   "line": "N0902",
+   "text": "Let your eyes adjust, because what's left is all there is.",
+   "file": "lines/N0902.wav",
+   "from": 0.0,
+   "to": 3.82,
+   "start": 369.75,
+   "end": 373.57,
+   "sound_start": 369.75,
+   "sound_end": 373.57,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0903_c1",
+   "line": "N0903",
+   "text": "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.",
+   "file": "lines/N0903.wav",
+   "from": 0.0,
+   "to": 10.445,
+   "start": 396.0,
+   "end": 406.445,
+   "sound_start": 396.0,
+   "sound_end": 406.445,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0904_c1",
+   "line": "N0904",
+   "text": "So ask each one: what would you do?",
+   "file": "lines/N0904.wav",
+   "from": 0.0,
+   "to": 2.24,
+   "start": 409.355,
+   "end": 411.595,
+   "sound_start": 409.355,
+   "sound_end": 411.515,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0904_c2",
+   "line": "N0904",
+   "text": "A known fault.",
+   "file": "lines/N0904.wav",
+   "from": 2.27,
+   "to": 3.152,
+   "start": 411.625,
+   "end": 412.507,
+   "sound_start": 411.665,
+   "sound_end": 412.505,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0904_c3",
+   "line": "N0904",
+   "text": "Walk away.",
+   "file": "lines/N0904.wav",
+   "from": 3.152,
+   "to": 3.965,
+   "start": 412.507,
+   "end": 413.32,
+   "sound_start": 412.51,
+   "sound_end": 413.24,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0904_c4",
+   "line": "N0904",
+   "text": "Hidden damage.",
+   "file": "lines/N0904.wav",
+   "from": 4.295,
+   "to": 5.193,
+   "start": 414.105,
+   "end": 415.003,
+   "sound_start": 414.145,
+   "sound_end": 415.0,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N0904_c5",
+   "line": "N0904",
+   "text": "Walk away.",
+   "file": "lines/N0904.wav",
+   "from": 5.193,
+   "to": 6.02,
+   "start": 415.003,
+   "end": 415.83,
+   "sound_start": 415.005,
+   "sound_end": 415.75,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0904_c6",
+   "line": "N0904",
+   "text": "Something else.",
+   "file": "lines/N0904.wav",
+   "from": 6.32,
+   "to": 7.163,
+   "start": 416.66,
+   "end": 417.503,
+   "sound_start": 416.7,
+   "sound_end": 417.5,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N0904_c7",
+   "line": "N0904",
+   "text": "Walk away.",
+   "file": "lines/N0904.wav",
+   "from": 7.163,
+   "to": 7.98,
+   "start": 417.503,
+   "end": 418.32,
+   "sound_start": 417.505,
+   "sound_end": 418.32,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0905_c1",
+   "line": "N0905",
+   "text": "Three problems, but one thing to do. That's eighty-nine out of a hundred.",
+   "file": "lines/N0905.wav",
+   "from": 0.0,
+   "to": 4.48,
+   "start": 421.0,
+   "end": 425.48,
+   "sound_start": 421.0,
+   "sound_end": 425.48,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N0906_c1",
+   "line": "N0906",
+   "text": "You don't know what's wrong with this car. But you know what to do about it.",
+   "file": "lines/N0906.wav",
+   "from": 0.0,
+   "to": 4.135,
+   "start": 431.0,
+   "end": 435.135,
+   "sound_start": 431.0,
+   "sound_end": 435.135,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1001_c1",
+   "line": "N1001",
+   "text": "So you hold out the keys.",
+   "file": "lines/N1001.wav",
+   "from": 0.0,
+   "to": 2.005,
+   "start": 445.0,
+   "end": 447.005,
+   "sound_start": 445.0,
+   "sound_end": 447.005,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1002_c1",
+   "line": "N1002",
+   "text": "You kept an answer. This is what leaving costs.",
+   "file": "lines/N1002.wav",
+   "from": 0.0,
+   "to": 3.5,
+   "start": 453.0,
+   "end": 456.5,
+   "sound_start": 453.0,
+   "sound_end": 456.5,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1003_c1",
+   "line": "N1003",
+   "text": "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.",
+   "file": "lines/N1003.wav",
+   "from": 0.0,
+   "to": 7.825,
+   "start": 459.25,
+   "end": 467.075,
+   "sound_start": 459.25,
+   "sound_end": 467.075,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1004_c1",
+   "line": "N1004",
+   "text": "You were right to walk, and you may have walked away from a good car.",
+   "file": "lines/N1004.wav",
+   "from": 0.0,
+   "to": 3.665,
+   "start": 488.0,
+   "end": 491.665,
+   "sound_start": 488.0,
+   "sound_end": 491.585,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1004_c2",
+   "line": "N1004",
+   "text": "Both are true.",
+   "file": "lines/N1004.wav",
+   "from": 4.035,
+   "to": 5.31,
+   "start": 492.86,
+   "end": 494.135,
+   "sound_start": 492.9,
+   "sound_end": 494.135,
+   "speed": 0.82,
+   "cued": true
+  },
+  {
+   "id": "N1005_c1",
+   "line": "N1005",
+   "text": "You'll never find out which afternoon this was.",
+   "file": "lines/N1005.wav",
+   "from": 0.0,
+   "to": 3.02,
+   "start": 497.5,
+   "end": 500.52,
+   "sound_start": 497.5,
+   "sound_end": 500.52,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1101_c1",
+   "line": "N1101",
+   "text": "A detective in a story once said:",
+   "file": "lines/N1101.wav",
+   "from": 0.0,
+   "to": 2.18,
+   "start": 505.5,
+   "end": 507.68,
+   "sound_start": 505.5,
+   "sound_end": 507.6,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1101_c2",
+   "line": "N1101",
+   "text": "when you have eliminated the impossible,",
+   "file": "lines/N1101.wav",
+   "from": 2.685,
+   "to": 4.98,
+   "start": 508.71,
+   "end": 511.005,
+   "sound_start": 508.75,
+   "sound_end": 510.925,
+   "speed": 0.82,
+   "cued": true
+  },
+  {
+   "id": "N1101_c3",
+   "line": "N1101",
+   "text": "whatever remains,",
+   "file": "lines/N1101.wav",
+   "from": 5.04,
+   "to": 6.573,
+   "start": 511.46,
+   "end": 512.993,
+   "sound_start": 511.5,
+   "sound_end": 512.99,
+   "speed": 0.82,
+   "cued": true
+  },
+  {
+   "id": "N1101_c4",
+   "line": "N1101",
+   "text": "however improbable,",
+   "file": "lines/N1101.wav",
+   "from": 6.573,
+   "to": 8.054,
+   "start": 512.993,
+   "end": 514.474,
+   "sound_start": 512.995,
+   "sound_end": 514.42,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1101_c5",
+   "line": "N1101",
+   "text": "must be the truth.",
+   "file": "lines/N1101.wav",
+   "from": 8.054,
+   "to": 9.36,
+   "start": 514.474,
+   "end": 515.78,
+   "sound_start": 514.51,
+   "sound_end": 515.78,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1102_c1",
+   "line": "N1102",
+   "text": "But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on.",
+   "file": "lines/N1102.wav",
+   "from": 0.0,
+   "to": 9.74,
+   "start": 519.75,
+   "end": 529.49,
+   "sound_start": 519.75,
+   "sound_end": 529.49,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1103_c1",
+   "line": "N1103",
+   "text": "You came to make sure. You leave knowing how sure you are.",
+   "file": "lines/N1103.wav",
+   "from": 0.0,
+   "to": 3.53,
+   "start": 539.75,
+   "end": 543.28,
+   "sound_start": 539.75,
+   "sound_end": 543.28,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1104_c1",
+   "line": "N1104",
+   "text": "About one time in nine, it's the car you hoped for.",
+   "file": "lines/N1104.wav",
+   "from": 0.0,
+   "to": 3.6,
+   "start": 551.0,
+   "end": 554.6,
+   "sound_start": 551.0,
+   "sound_end": 554.6,
+   "speed": 0.82,
+   "cued": false
+  },
+  {
+   "id": "N1201_c1",
+   "line": "N1201",
+   "text": "It doesn't care what the question is.",
+   "file": "lines/N1201.wav",
+   "from": 0.0,
+   "to": 1.96,
+   "start": 580.75,
+   "end": 582.71,
+   "sound_start": 580.75,
+   "sound_end": 582.63,
+   "speed": 0.85,
+   "cued": false
+  },
+  {
+   "id": "N1201_c2",
+   "line": "N1201",
+   "text": "A message from your bank.",
+   "file": "lines/N1201.wav",
+   "from": 2.325,
+   "to": 3.785,
+   "start": 583.54,
+   "end": 585.0,
+   "sound_start": 583.58,
+   "sound_end": 584.92,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N1201_c3",
+   "line": "N1201",
+   "text": "A test result.",
+   "file": "lines/N1201.wav",
+   "from": 3.905,
+   "to": 5.115,
+   "start": 586.04,
+   "end": 587.25,
+   "sound_start": 586.08,
+   "sound_end": 587.17,
+   "speed": 0.85,
+   "cued": true
+  },
+  {
+   "id": "N1201_c4",
+   "line": "N1201",
+   "text": "A friend who has gone quiet.",
+   "file": "lines/N1201.wav",
+   "from": 5.265,
+   "to": 7.13,
+   "start": 593.54,
+   "end": 595.405,
+   "sound_start": 593.58,
+   "sound_end": 595.405,
+   "speed": 0.85,
+   "cued": true
+  }
+ ],
+ "sentences": [
+  {
+   "id": "N0101_1",
+   "line": "N0101",
+   "take": "N0101_c1",
+   "text": "You've found the car.",
+   "start": 8.0,
+   "end": 9.69
+  },
+  {
+   "id": "N0102_1",
+   "line": "N0102",
+   "take": "N0102_c1",
+   "text": "Look at it.",
+   "start": 16.0,
+   "end": 17.12
+  },
+  {
+   "id": "N0201_1",
+   "line": "N0201",
+   "take": "N0201_c1",
+   "text": "You've already decided.",
+   "start": 23.5,
+   "end": 24.995
+  },
+  {
+   "id": "N0201_2",
+   "line": "N0201",
+   "take": "N0201_c1",
+   "text": "You only came to make sure.",
+   "start": 25.35,
+   "end": 27.045
+  },
+  {
+   "id": "N0202_1",
+   "line": "N0202",
+   "take": "N0202_c1",
+   "text": "It's clean, the miles are low, and the seller's friendly.",
+   "start": 29.0,
+   "end": 32.62
+  },
+  {
+   "id": "N0203_1",
+   "line": "N0203",
+   "take": "N0203_c1",
+   "text": "And it's priced fifteen percent under the others, so you're in luck.",
+   "start": 36.0,
+   "end": 39.855
+  },
+  {
+   "id": "N0204_1",
+   "line": "N0204",
+   "take": "N0204_c1",
+   "text": "There's even a folder, with every service and every receipt in order.",
+   "start": 43.5,
+   "end": 47.67
+  },
+  {
+   "id": "N0204_2",
+   "line": "N0204",
+   "take": "N0204_c1",
+   "text": "Somebody cared for this car.",
+   "start": 48.21,
+   "end": 49.925
+  },
+  {
+   "id": "N0205_1",
+   "line": "N0205",
+   "take": "N0205_c1",
+   "text": "You ask if you can take it to your own mechanic.",
+   "start": 53.0,
+   "end": 55.77
+  },
+  {
+   "id": "N0205_2",
+   "line": "N0205",
+   "take": "N0205_c1",
+   "text": "The seller would rather you didn't.",
+   "start": 56.27,
+   "end": 57.905
+  },
+  {
+   "id": "N0205_3",
+   "line": "N0205",
+   "take": "N0205_c1",
+   "text": "But they say it kindly, and it's a small thing.",
+   "start": 58.195,
+   "end": 61.295
+  },
+  {
+   "id": "N0206_1",
+   "line": "N0206",
+   "take": "N0206_c1",
+   "text": "So you take the keys.",
+   "start": 65.0,
+   "end": 66.74
+  },
+  {
+   "id": "N0207_1",
+   "line": "N0207",
+   "take": "N0207_c1",
+   "text": "You drive home.",
+   "start": 67.95,
+   "end": 68.96
+  },
+  {
+   "id": "N0207_2",
+   "line": "N0207",
+   "take": "N0207_c2",
+   "text": "You park it outside your door.",
+   "start": 69.045,
+   "end": 70.575
+  },
+  {
+   "id": "N0207_3",
+   "line": "N0207",
+   "take": "N0207_c3",
+   "text": "You drive it to work in the rain.",
+   "start": 73.54,
+   "end": 75.275
+  },
+  {
+   "id": "N0207_4",
+   "line": "N0207",
+   "take": "N0207_c4",
+   "text": "And you keep it for years.",
+   "start": 77.54,
+   "end": 79.125
+  },
+  {
+   "id": "N0208_1",
+   "line": "N0208",
+   "take": "N0208_c1",
+   "text": "It feels like a good car.",
+   "start": 82.5,
+   "end": 84.65
+  },
+  {
+   "id": "N0301_1",
+   "line": "N0301",
+   "take": "N0301_c1",
+   "text": "That's how the day felt.",
+   "start": 94.5,
+   "end": 95.855
+  },
+  {
+   "id": "N0301_2",
+   "line": "N0301",
+   "take": "N0301_c1",
+   "text": "But in that telling there's only one car.",
+   "start": 96.205,
+   "end": 98.75
+  },
+  {
+   "id": "N0302_1",
+   "line": "N0302",
+   "take": "N0302_c1",
+   "text": "Would you have bought it?",
+   "start": 100.5,
+   "end": 101.725
+  },
+  {
+   "id": "N0302_2",
+   "line": "N0302",
+   "take": "N0302_c2",
+   "text": "Keep your answer.",
+   "start": 103.7,
+   "end": 104.885
+  },
+  {
+   "id": "N0303_1",
+   "line": "N0303",
+   "take": "N0303_c1",
+   "text": "Now go back to the curb.",
+   "start": 112.5,
+   "end": 114.385
+  },
+  {
+   "id": "N0401_1",
+   "line": "N0401",
+   "take": "N0401_c1",
+   "text": "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
+   "start": 121.0,
+   "end": 128.77
+  },
+  {
+   "id": "N0402_1",
+   "line": "N0402",
+   "take": "N0402_c1",
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong.",
+   "start": 131.0,
+   "end": 136.55
+  },
+  {
+   "id": "N0402_2",
+   "line": "N0402",
+   "take": "N0402_c1",
+   "text": "You're at one of these curbs, and you don't know which.",
+   "start": 137.16,
+   "end": 139.745
+  },
+  {
+   "id": "N0403_1",
+   "line": "N0403",
+   "take": "N0403_c1",
+   "text": "Before anything happens, decide how sure you need to be.",
+   "start": 142.5,
+   "end": 145.92
+  },
+  {
+   "id": "N0403_2",
+   "line": "N0403",
+   "take": "N0403_c1",
+   "text": "Say eighty-five out of a hundred, to buy or to leave.",
+   "start": 146.5,
+   "end": 150.01
+  },
+  {
+   "id": "N0404_1",
+   "line": "N0404",
+   "take": "N0404_c1",
+   "text": "There's just one rule.",
+   "start": 152.0,
+   "end": 153.26
+  },
+  {
+   "id": "N0404_2",
+   "line": "N0404",
+   "take": "N0404_c1",
+   "text": "Don't ask what it means.",
+   "start": 153.605,
+   "end": 154.895
+  },
+  {
+   "id": "N0404_3",
+   "line": "N0404",
+   "take": "N0404_c1",
+   "text": "Ask at how many curbs it would happen.",
+   "start": 155.365,
+   "end": 157.4
+  },
+  {
+   "id": "N0501_1",
+   "line": "N0501",
+   "take": "N0501_c1",
+   "text": "First, the price.",
+   "start": 160.5,
+   "end": 161.905
+  },
+  {
+   "id": "N0502_1",
+   "line": "N0502",
+   "take": "N0502_c1",
+   "text": "How often is a sound car priced like that?",
+   "start": 165.25,
+   "end": 167.835
+  },
+  {
+   "id": "N0502_2",
+   "line": "N0502",
+   "take": "N0502_c1",
+   "text": "One in five.",
+   "start": 168.29,
+   "end": 169.32
+  },
+  {
+   "id": "N0502_3",
+   "line": "N0502",
+   "take": "N0502_c1",
+   "text": "But with something wrong, it's more than half.",
+   "start": 169.625,
+   "end": 171.975
+  },
+  {
+   "id": "N0503_1",
+   "line": "N0503",
+   "take": "N0503_c1",
+   "text": "So sixty-three go dark, and you're not at any of those.",
+   "start": 181.5,
+   "end": 184.79
+  },
+  {
+   "id": "N0503_2",
+   "line": "N0503",
+   "take": "N0503_c1",
+   "text": "Thirty-seven are left, and eleven of them are sound.",
+   "start": 185.385,
+   "end": 188.56
+  },
+  {
+   "id": "N0504_1",
+   "line": "N0504",
+   "take": "N0504_c1",
+   "text": "You called it luck, but luck is only eleven of these curbs.",
+   "start": 192.0,
+   "end": 195.605
+  },
+  {
+   "id": "N0504_2",
+   "line": "N0504",
+   "take": "N0504_c1",
+   "text": "The other twenty-six have this price too.",
+   "start": 196.16,
+   "end": 198.525
+  },
+  {
+   "id": "N0601_1",
+   "line": "N0601",
+   "take": "N0601_c1",
+   "text": "One lamp isn't quite out.",
+   "start": 203.0,
+   "end": 205.0
+  },
+  {
+   "id": "N0602_1",
+   "line": "N0602",
+   "take": "N0602_c1",
+   "text": "So step back, until each lamp is a hundred lights, ten thousand in all.",
+   "start": 207.75,
+   "end": 212.575
+  },
+  {
+   "id": "N0602_2",
+   "line": "N0602",
+   "take": "N0602_c1",
+   "text": "Then let them run downhill and find their level.",
+   "start": 213.195,
+   "end": 215.82
+  },
+  {
+   "id": "N0603_1",
+   "line": "N0603",
+   "take": "N0603_c1",
+   "text": "You know more than you did, and you're less sure.",
+   "start": 226.0,
+   "end": 228.86
+  },
+  {
+   "id": "N0701_1",
+   "line": "N0701",
+   "take": "N0701_c1",
+   "text": "Now the folder.",
+   "start": 230.5,
+   "end": 232.07
+  },
+  {
+   "id": "N0702_1",
+   "line": "N0702",
+   "take": "N0702_c1",
+   "text": "You wanted this to be true.",
+   "start": 233.0,
+   "end": 234.54
+  },
+  {
+   "id": "N0702_2",
+   "line": "N0702",
+   "take": "N0702_c1",
+   "text": "Notice that, and ask anyway: at how many curbs is there a folder like this one?",
+   "start": 235.025,
+   "end": 240.33
+  },
+  {
+   "id": "N0703_1",
+   "line": "N0703",
+   "take": "N0703_c1",
+   "text": "And here the first telling was right.",
+   "start": 243.0,
+   "end": 244.88
+  },
+  {
+   "id": "N0703_2",
+   "line": "N0703",
+   "take": "N0703_c1",
+   "text": "Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+   "start": 245.49,
+   "end": 251.79
+  },
+  {
+   "id": "N0704_1",
+   "line": "N0704",
+   "take": "N0704_c1",
+   "text": "A clue can only ever put lights out, so even the sound cars lose some.",
+   "start": 260.5,
+   "end": 265.37
+  },
+  {
+   "id": "N0705_1",
+   "line": "N0705",
+   "take": "N0705_c1",
+   "text": "But the others lose more, and what you believe doesn't go by the count.",
+   "start": 268.0,
+   "end": 271.9
+  },
+  {
+   "id": "N0705_2",
+   "line": "N0705",
+   "take": "N0705_c1",
+   "text": "It goes by the share.",
+   "start": 272.405,
+   "end": 273.88
+  },
+  {
+   "id": "N0706_1",
+   "line": "N0706",
+   "take": "N0706_c1",
+   "text": "Thirty out of a hundred becomes forty-six.",
+   "start": 287.0,
+   "end": 289.975
+  },
+  {
+   "id": "N0707_1",
+   "line": "N0707",
+   "take": "N0707_c1",
+   "text": "Forty-six isn't enough to buy, and it isn't enough to leave.",
+   "start": 293.63,
+   "end": 297.355
+  },
+  {
+   "id": "N0707_2",
+   "line": "N0707",
+   "take": "N0707_c1",
+   "text": "It's an uncomfortable place to stand, and you stand there.",
+   "start": 297.935,
+   "end": 301.15
+  },
+  {
+   "id": "N0801_1",
+   "line": "N0801",
+   "take": "N0801_c1",
+   "text": "Then the small thing.",
+   "start": 305.5,
+   "end": 307.32
+  },
+  {
+   "id": "N0802_1",
+   "line": "N0802",
+   "take": "N0802_c1",
+   "text": "You ask if you can take it to your own mechanic.",
+   "start": 308.5,
+   "end": 311.295
+  },
+  {
+   "id": "N0802_2",
+   "line": "N0802",
+   "take": "N0802_c1",
+   "text": "The seller would rather you didn't.",
+   "start": 311.77,
+   "end": 313.5
+  },
+  {
+   "id": "N0803_1",
+   "line": "N0803",
+   "take": "N0803_c1",
+   "text": "Be fair: the seller of a sound car can say that.",
+   "start": 317.5,
+   "end": 320.485
+  },
+  {
+   "id": "N0803_2",
+   "line": "N0803",
+   "take": "N0803_c1",
+   "text": "Eight out of a hundred do, but with something wrong it's about half.",
+   "start": 321.13,
+   "end": 324.59
+  },
+  {
+   "id": "N0804_1",
+   "line": "N0804",
+   "take": "N0804_c1",
+   "text": "The seller is still friendly, and the folder is still full.",
+   "start": 341.5,
+   "end": 345.13
+  },
+  {
+   "id": "N0805_1",
+   "line": "N0805",
+   "take": "N0805_c1",
+   "text": "But forty-six falls to eleven.",
+   "start": 347.5,
+   "end": 349.94
+  },
+  {
+   "id": "N0806_1",
+   "line": "N0806",
+   "take": "N0806_c1",
+   "text": "It was the shortest moment of the day, and it moved you further than anything else.",
+   "start": 351.5,
+   "end": 356.37
+  },
+  {
+   "id": "N0901_1",
+   "line": "N0901",
+   "take": "N0901_c1",
+   "text": "Almost all of it is dark now.",
+   "start": 359.5,
+   "end": 361.655
+  },
+  {
+   "id": "N0901_2",
+   "line": "N0901",
+   "take": "N0901_c1",
+   "text": "But the dark isn't a warning, it's just what didn't happen.",
+   "start": 362.105,
+   "end": 365.305
+  },
+  {
+   "id": "N0902_1",
+   "line": "N0902",
+   "take": "N0902_c1",
+   "text": "Let your eyes adjust, because what's left is all there is.",
+   "start": 369.75,
+   "end": 373.57
+  },
+  {
+   "id": "N0903_1",
+   "line": "N0903",
+   "take": "N0903_c1",
+   "text": "You still can't say what's wrong.",
+   "start": 396.0,
+   "end": 397.795
+  },
+  {
+   "id": "N0903_2",
+   "line": "N0903",
+   "take": "N0903_c1",
+   "text": "A known fault is at forty-six, right where the sound car stood.",
+   "start": 398.355,
+   "end": 402.55
+  },
+  {
+   "id": "N0903_3",
+   "line": "N0903",
+   "take": "N0903_c1",
+   "text": "That wasn't enough to buy, and it isn't enough to name the fault.",
+   "start": 403.095,
+   "end": 406.445
+  },
+  {
+   "id": "N0904_1",
+   "line": "N0904",
+   "take": "N0904_c1",
+   "text": "So ask each one: what would you do?",
+   "start": 409.355,
+   "end": 411.515
+  },
+  {
+   "id": "N0904_2",
+   "line": "N0904",
+   "take": "N0904_c2",
+   "text": "A known fault.",
+   "start": 411.665,
+   "end": 412.505
+  },
+  {
+   "id": "N0904_3",
+   "line": "N0904",
+   "take": "N0904_c3",
+   "text": "Walk away.",
+   "start": 412.51,
+   "end": 413.24
+  },
+  {
+   "id": "N0904_4",
+   "line": "N0904",
+   "take": "N0904_c4",
+   "text": "Hidden damage.",
+   "start": 414.145,
+   "end": 415.0
+  },
+  {
+   "id": "N0904_5",
+   "line": "N0904",
+   "take": "N0904_c5",
+   "text": "Walk away.",
+   "start": 415.005,
+   "end": 415.75
+  },
+  {
+   "id": "N0904_6",
+   "line": "N0904",
+   "take": "N0904_c6",
+   "text": "Something else.",
+   "start": 416.7,
+   "end": 417.5
+  },
+  {
+   "id": "N0904_7",
+   "line": "N0904",
+   "take": "N0904_c7",
+   "text": "Walk away.",
+   "start": 417.505,
+   "end": 418.32
+  },
+  {
+   "id": "N0905_1",
+   "line": "N0905",
+   "take": "N0905_c1",
+   "text": "Three problems, but one thing to do.",
+   "start": 421.0,
+   "end": 423.25
+  },
+  {
+   "id": "N0905_2",
+   "line": "N0905",
+   "take": "N0905_c1",
+   "text": "That's eighty-nine out of a hundred.",
+   "start": 423.715,
+   "end": 425.48
+  },
+  {
+   "id": "N0906_1",
+   "line": "N0906",
+   "take": "N0906_c1",
+   "text": "You don't know what's wrong with this car.",
+   "start": 431.0,
+   "end": 433.1
+  },
+  {
+   "id": "N0906_2",
+   "line": "N0906",
+   "take": "N0906_c1",
+   "text": "But you know what to do about it.",
+   "start": 433.55,
+   "end": 435.135
+  },
+  {
+   "id": "N1001_1",
+   "line": "N1001",
+   "take": "N1001_c1",
+   "text": "So you hold out the keys.",
+   "start": 445.0,
+   "end": 447.005
+  },
+  {
+   "id": "N1002_1",
+   "line": "N1002",
+   "take": "N1002_c1",
+   "text": "You kept an answer.",
+   "start": 453.0,
+   "end": 454.21
+  },
+  {
+   "id": "N1002_2",
+   "line": "N1002",
+   "take": "N1002_c1",
+   "text": "This is what leaving costs.",
+   "start": 454.53,
+   "end": 456.5
+  },
+  {
+   "id": "N1003_1",
+   "line": "N1003",
+   "take": "N1003_c1",
+   "text": "Here are a hundred afternoons that went exactly like this one.",
+   "start": 459.25,
+   "end": 463.045
+  },
+  {
+   "id": "N1003_2",
+   "line": "N1003",
+   "take": "N1003_c1",
+   "text": "In eleven of them, the car is good, and stays good.",
+   "start": 463.695,
+   "end": 467.075
+  },
+  {
+   "id": "N1004_1",
+   "line": "N1004",
+   "take": "N1004_c1",
+   "text": "You were right to walk, and you may have walked away from a good car.",
+   "start": 488.0,
+   "end": 491.585
+  },
+  {
+   "id": "N1004_2",
+   "line": "N1004",
+   "take": "N1004_c2",
+   "text": "Both are true.",
+   "start": 492.9,
+   "end": 494.135
+  },
+  {
+   "id": "N1005_1",
+   "line": "N1005",
+   "take": "N1005_c1",
+   "text": "You'll never find out which afternoon this was.",
+   "start": 497.5,
+   "end": 500.52
+  },
+  {
+   "id": "N1101_1",
+   "line": "N1101",
+   "take": "N1101_c1",
+   "text": "A detective in a story once said:",
+   "start": 505.5,
+   "end": 507.6
+  },
+  {
+   "id": "N1101_2",
+   "line": "N1101",
+   "take": "N1101_c2",
+   "text": "when you have eliminated the impossible,",
+   "start": 508.75,
+   "end": 510.925
+  },
+  {
+   "id": "N1101_3",
+   "line": "N1101",
+   "take": "N1101_c3",
+   "text": "whatever remains,",
+   "start": 511.5,
+   "end": 512.99
+  },
+  {
+   "id": "N1101_4",
+   "line": "N1101",
+   "take": "N1101_c4",
+   "text": "however improbable,",
+   "start": 512.995,
+   "end": 514.42
+  },
+  {
+   "id": "N1101_5",
+   "line": "N1101",
+   "take": "N1101_c5",
+   "text": "must be the truth.",
+   "start": 514.51,
+   "end": 515.78
+  },
+  {
+   "id": "N1102_1",
+   "line": "N1102",
+   "take": "N1102_c1",
+   "text": "But none of the four was ever ruled out.",
+   "start": 519.75,
+   "end": 522.295
+  },
+  {
+   "id": "N1102_2",
+   "line": "N1102",
+   "take": "N1102_c1",
+   "text": "Each lost lights, and none lost them all.",
+   "start": 522.82,
+   "end": 525.3
+  },
+  {
+   "id": "N1102_3",
+   "line": "N1102",
+   "take": "N1102_c1",
+   "text": "So what remains isn't the truth.",
+   "start": 525.545,
+   "end": 527.675
+  },
+  {
+   "id": "N1102_4",
+   "line": "N1102",
+   "take": "N1102_c1",
+   "text": "It's enough to act on.",
+   "start": 528.02,
+   "end": 529.49
+  },
+  {
+   "id": "N1103_1",
+   "line": "N1103",
+   "take": "N1103_c1",
+   "text": "You came to make sure.",
+   "start": 539.75,
+   "end": 540.96
+  },
+  {
+   "id": "N1103_2",
+   "line": "N1103",
+   "take": "N1103_c1",
+   "text": "You leave knowing how sure you are.",
+   "start": 541.33,
+   "end": 543.28
+  },
+  {
+   "id": "N1104_1",
+   "line": "N1104",
+   "take": "N1104_c1",
+   "text": "About one time in nine, it's the car you hoped for.",
+   "start": 551.0,
+   "end": 554.6
+  },
+  {
+   "id": "N1201_1",
+   "line": "N1201",
+   "take": "N1201_c1",
+   "text": "It doesn't care what the question is.",
+   "start": 580.75,
+   "end": 582.63
+  },
+  {
+   "id": "N1201_2",
+   "line": "N1201",
+   "take": "N1201_c2",
+   "text": "A message from your bank.",
+   "start": 583.58,
+   "end": 584.92
+  },
+  {
+   "id": "N1201_3",
+   "line": "N1201",
+   "take": "N1201_c3",
+   "text": "A test result.",
+   "start": 586.08,
+   "end": 587.17
+  },
+  {
+   "id": "N1201_4",
+   "line": "N1201",
+   "take": "N1201_c4",
+   "text": "A friend who has gone quiet.",
+   "start": 593.58,
+   "end": 595.405
+  }
+ ],
+ "words": [
+  {
+   "line": "N0101",
+   "take": "N0101_c1",
+   "word": "You've",
+   "start": 8.0,
+   "end": 8.46,
+   "exact": true
+  },
+  {
+   "line": "N0101",
+   "take": "N0101_c1",
+   "word": "found",
+   "start": 8.46,
+   "end": 8.72,
+   "exact": true
+  },
+  {
+   "line": "N0101",
+   "take": "N0101_c1",
+   "word": "the",
+   "start": 8.72,
+   "end": 8.98,
+   "exact": true
+  },
+  {
+   "line": "N0101",
+   "take": "N0101_c1",
+   "word": "car",
+   "start": 8.98,
+   "end": 9.69,
+   "exact": true
+  },
+  {
+   "line": "N0102",
+   "take": "N0102_c1",
+   "word": "Look",
+   "start": 16.0,
+   "end": 16.36,
+   "exact": true
+  },
+  {
+   "line": "N0102",
+   "take": "N0102_c1",
+   "word": "at",
+   "start": 16.36,
+   "end": 16.74,
+   "exact": true
+  },
+  {
+   "line": "N0102",
+   "take": "N0102_c1",
+   "word": "it",
+   "start": 16.74,
+   "end": 17.12,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "You've",
+   "start": 23.5,
+   "end": 23.86,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "already",
+   "start": 23.86,
+   "end": 24.18,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "decided",
+   "start": 24.18,
+   "end": 24.995,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "You",
+   "start": 25.35,
+   "end": 25.46,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "only",
+   "start": 25.46,
+   "end": 25.76,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "came",
+   "start": 25.76,
+   "end": 26.04,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "to",
+   "start": 26.04,
+   "end": 26.22,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "make",
+   "start": 26.22,
+   "end": 26.42,
+   "exact": true
+  },
+  {
+   "line": "N0201",
+   "take": "N0201_c1",
+   "word": "sure",
+   "start": 26.42,
+   "end": 27.045,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "It's",
+   "start": 29.0,
+   "end": 29.2,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "clean",
+   "start": 29.2,
+   "end": 29.54,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "the",
+   "start": 29.76,
+   "end": 29.8,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "miles",
+   "start": 29.8,
+   "end": 30.14,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "are",
+   "start": 30.14,
+   "end": 30.38,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "low",
+   "start": 30.38,
+   "end": 30.76,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "and",
+   "start": 31.2,
+   "end": 31.34,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "the",
+   "start": 31.34,
+   "end": 31.46,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "seller's",
+   "start": 31.46,
+   "end": 31.96,
+   "exact": true
+  },
+  {
+   "line": "N0202",
+   "take": "N0202_c1",
+   "word": "friendly",
+   "start": 31.96,
+   "end": 32.62,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "And",
+   "start": 36.0,
+   "end": 36.2,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "it's",
+   "start": 36.2,
+   "end": 36.4,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "priced",
+   "start": 36.4,
+   "end": 36.6,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "fifteen",
+   "start": 36.6,
+   "end": 37.14,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "percent",
+   "start": 37.14,
+   "end": 37.58,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "under",
+   "start": 37.58,
+   "end": 37.84,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "the",
+   "start": 37.84,
+   "end": 38.02,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "others",
+   "start": 38.02,
+   "end": 38.36,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "so",
+   "start": 38.74,
+   "end": 38.96,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "you're",
+   "start": 38.96,
+   "end": 39.22,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "in",
+   "start": 39.22,
+   "end": 39.32,
+   "exact": true
+  },
+  {
+   "line": "N0203",
+   "take": "N0203_c1",
+   "word": "luck",
+   "start": 39.32,
+   "end": 39.855,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "There's",
+   "start": 43.5,
+   "end": 43.74,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "even",
+   "start": 43.74,
+   "end": 44.0,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "a",
+   "start": 44.0,
+   "end": 44.14,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "folder",
+   "start": 44.14,
+   "end": 44.64,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "with",
+   "start": 44.64,
+   "end": 45.1,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "every",
+   "start": 45.1,
+   "end": 45.44,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "service",
+   "start": 45.44,
+   "end": 45.94,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "and",
+   "start": 45.94,
+   "end": 46.22,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "every",
+   "start": 46.22,
+   "end": 46.54,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "receipt",
+   "start": 46.54,
+   "end": 46.96,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "in",
+   "start": 46.96,
+   "end": 47.2,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "order",
+   "start": 47.2,
+   "end": 47.67,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "Somebody",
+   "start": 48.21,
+   "end": 48.58,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "cared",
+   "start": 48.58,
+   "end": 48.94,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "for",
+   "start": 48.94,
+   "end": 49.18,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "this",
+   "start": 49.18,
+   "end": 49.36,
+   "exact": true
+  },
+  {
+   "line": "N0204",
+   "take": "N0204_c1",
+   "word": "car",
+   "start": 49.36,
+   "end": 49.925,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "You",
+   "start": 53.0,
+   "end": 53.22,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "ask",
+   "start": 53.22,
+   "end": 53.54,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "if",
+   "start": 53.54,
+   "end": 53.76,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "you",
+   "start": 53.76,
+   "end": 53.92,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "can",
+   "start": 53.92,
+   "end": 54.06,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "take",
+   "start": 54.06,
+   "end": 54.32,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "it",
+   "start": 54.32,
+   "end": 54.48,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "to",
+   "start": 54.48,
+   "end": 54.62,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "your",
+   "start": 54.62,
+   "end": 54.74,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "own",
+   "start": 54.74,
+   "end": 55.0,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "mechanic",
+   "start": 55.0,
+   "end": 55.77,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "The",
+   "start": 56.27,
+   "end": 56.36,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "seller",
+   "start": 56.36,
+   "end": 56.68,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "would",
+   "start": 56.68,
+   "end": 56.98,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "rather",
+   "start": 56.98,
+   "end": 57.22,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "you",
+   "start": 57.22,
+   "end": 57.48,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "didn't",
+   "start": 57.48,
+   "end": 57.905,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "But",
+   "start": 58.195,
+   "end": 58.44,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "they",
+   "start": 58.44,
+   "end": 58.66,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "say",
+   "start": 58.66,
+   "end": 58.9,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "it",
+   "start": 58.9,
+   "end": 59.08,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "kindly",
+   "start": 59.08,
+   "end": 59.56,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "and",
+   "start": 59.56,
+   "end": 60.04,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "it's",
+   "start": 60.04,
+   "end": 60.22,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "a",
+   "start": 60.22,
+   "end": 60.34,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "small",
+   "start": 60.34,
+   "end": 60.64,
+   "exact": true
+  },
+  {
+   "line": "N0205",
+   "take": "N0205_c1",
+   "word": "thing",
+   "start": 60.64,
+   "end": 61.295,
+   "exact": true
+  },
+  {
+   "line": "N0206",
+   "take": "N0206_c1",
+   "word": "So",
+   "start": 65.0,
+   "end": 65.3,
+   "exact": true
+  },
+  {
+   "line": "N0206",
+   "take": "N0206_c1",
+   "word": "you",
+   "start": 65.3,
+   "end": 65.48,
+   "exact": true
+  },
+  {
+   "line": "N0206",
+   "take": "N0206_c1",
+   "word": "take",
+   "start": 65.48,
+   "end": 65.76,
+   "exact": true
+  },
+  {
+   "line": "N0206",
+   "take": "N0206_c1",
+   "word": "the",
+   "start": 65.76,
+   "end": 66.0,
+   "exact": true
+  },
+  {
+   "line": "N0206",
+   "take": "N0206_c1",
+   "word": "keys",
+   "start": 66.0,
+   "end": 66.74,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c1",
+   "word": "You",
+   "start": 67.95,
+   "end": 68.09,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c1",
+   "word": "drive",
+   "start": 68.09,
+   "end": 68.41,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c1",
+   "word": "home",
+   "start": 68.41,
+   "end": 68.96,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c2",
+   "word": "You",
+   "start": 69.045,
+   "end": 69.15,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c2",
+   "word": "park",
+   "start": 69.15,
+   "end": 69.35,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c2",
+   "word": "it",
+   "start": 69.35,
+   "end": 69.51,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c2",
+   "word": "outside",
+   "start": 69.51,
+   "end": 69.91,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c2",
+   "word": "your",
+   "start": 69.91,
+   "end": 70.17,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c2",
+   "word": "door",
+   "start": 70.17,
+   "end": 70.575,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "You",
+   "start": 73.54,
+   "end": 73.645,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "drive",
+   "start": 73.645,
+   "end": 73.965,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "it",
+   "start": 73.965,
+   "end": 74.145,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "to",
+   "start": 74.145,
+   "end": 74.265,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "work",
+   "start": 74.265,
+   "end": 74.445,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "in",
+   "start": 74.445,
+   "end": 74.645,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "the",
+   "start": 74.645,
+   "end": 74.765,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c3",
+   "word": "rain",
+   "start": 74.765,
+   "end": 75.275,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c4",
+   "word": "And",
+   "start": 77.54,
+   "end": 77.63,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c4",
+   "word": "you",
+   "start": 77.63,
+   "end": 77.77,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c4",
+   "word": "keep",
+   "start": 77.77,
+   "end": 78.01,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c4",
+   "word": "it",
+   "start": 78.01,
+   "end": 78.17,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c4",
+   "word": "for",
+   "start": 78.17,
+   "end": 78.37,
+   "exact": true
+  },
+  {
+   "line": "N0207",
+   "take": "N0207_c4",
+   "word": "years",
+   "start": 78.37,
+   "end": 79.125,
+   "exact": true
+  },
+  {
+   "line": "N0208",
+   "take": "N0208_c1",
+   "word": "It",
+   "start": 82.5,
+   "end": 82.76,
+   "exact": true
+  },
+  {
+   "line": "N0208",
+   "take": "N0208_c1",
+   "word": "feels",
+   "start": 82.76,
+   "end": 83.1,
+   "exact": true
+  },
+  {
+   "line": "N0208",
+   "take": "N0208_c1",
+   "word": "like",
+   "start": 83.1,
+   "end": 83.48,
+   "exact": true
+  },
+  {
+   "line": "N0208",
+   "take": "N0208_c1",
+   "word": "a",
+   "start": 83.48,
+   "end": 83.68,
+   "exact": true
+  },
+  {
+   "line": "N0208",
+   "take": "N0208_c1",
+   "word": "good",
+   "start": 83.68,
+   "end": 83.88,
+   "exact": true
+  },
+  {
+   "line": "N0208",
+   "take": "N0208_c1",
+   "word": "car",
+   "start": 83.88,
+   "end": 84.65,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "That's",
+   "start": 94.5,
+   "end": 94.8,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "how",
+   "start": 94.8,
+   "end": 94.96,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "the",
+   "start": 94.96,
+   "end": 95.12,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "day",
+   "start": 95.12,
+   "end": 95.32,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "felt",
+   "start": 95.32,
+   "end": 95.855,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "But",
+   "start": 96.205,
+   "end": 96.36,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "in",
+   "start": 96.36,
+   "end": 96.5,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "that",
+   "start": 96.5,
+   "end": 96.7,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "telling",
+   "start": 96.7,
+   "end": 97.1,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "there's",
+   "start": 97.32,
+   "end": 97.42,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "only",
+   "start": 97.42,
+   "end": 97.72,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "one",
+   "start": 97.72,
+   "end": 98.04,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "car",
+   "start": 98.04,
+   "end": 98.75,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c1",
+   "word": "Would",
+   "start": 100.5,
+   "end": 100.76,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c1",
+   "word": "you",
+   "start": 100.76,
+   "end": 100.92,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c1",
+   "word": "have",
+   "start": 100.92,
+   "end": 101.04,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c1",
+   "word": "bought",
+   "start": 101.04,
+   "end": 101.38,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c1",
+   "word": "it",
+   "start": 101.38,
+   "end": 101.725,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c2",
+   "word": "Keep",
+   "start": 103.7,
+   "end": 103.86,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c2",
+   "word": "your",
+   "start": 103.86,
+   "end": 104.08,
+   "exact": true
+  },
+  {
+   "line": "N0302",
+   "take": "N0302_c2",
+   "word": "answer",
+   "start": 104.08,
+   "end": 104.885,
+   "exact": true
+  },
+  {
+   "line": "N0303",
+   "take": "N0303_c1",
+   "word": "Now",
+   "start": 112.5,
+   "end": 112.9,
+   "exact": true
+  },
+  {
+   "line": "N0303",
+   "take": "N0303_c1",
+   "word": "go",
+   "start": 112.9,
+   "end": 113.16,
+   "exact": true
+  },
+  {
+   "line": "N0303",
+   "take": "N0303_c1",
+   "word": "back",
+   "start": 113.16,
+   "end": 113.44,
+   "exact": true
+  },
+  {
+   "line": "N0303",
+   "take": "N0303_c1",
+   "word": "to",
+   "start": 113.44,
+   "end": 113.66,
+   "exact": true
+  },
+  {
+   "line": "N0303",
+   "take": "N0303_c1",
+   "word": "the",
+   "start": 113.66,
+   "end": 113.8,
+   "exact": true
+  },
+  {
+   "line": "N0303",
+   "take": "N0303_c1",
+   "word": "curb",
+   "start": 113.8,
+   "end": 114.385,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "From",
+   "start": 121.0,
+   "end": 121.2,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "here",
+   "start": 121.2,
+   "end": 121.54,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "this",
+   "start": 121.68,
+   "end": 121.86,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "car",
+   "start": 121.86,
+   "end": 122.2,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "is",
+   "start": 122.2,
+   "end": 122.44,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "one",
+   "start": 122.44,
+   "end": 122.6,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "of",
+   "start": 122.6,
+   "end": 122.72,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "a",
+   "start": 122.72,
+   "end": 122.8,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "hundred",
+   "start": 122.8,
+   "end": 123.08,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "you",
+   "start": 123.08,
+   "end": 123.28,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "can't",
+   "start": 123.28,
+   "end": 123.58,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "tell",
+   "start": 123.58,
+   "end": 123.76,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "apart",
+   "start": 123.76,
+   "end": 124.16,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "the",
+   "start": 124.92,
+   "end": 125.0,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "same",
+   "start": 125.0,
+   "end": 125.28,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "paint",
+   "start": 125.28,
+   "end": 125.66,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "the",
+   "start": 125.94,
+   "end": 126.02,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "same",
+   "start": 126.02,
+   "end": 126.28,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "miles",
+   "start": 126.28,
+   "end": 126.74,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "the",
+   "start": 127.26,
+   "end": 127.32,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "same",
+   "start": 127.32,
+   "end": 127.68,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "friendly",
+   "start": 127.68,
+   "end": 128.12,
+   "exact": true
+  },
+  {
+   "line": "N0401",
+   "take": "N0401_c1",
+   "word": "seller",
+   "start": 128.12,
+   "end": 128.77,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "Fifty-five",
+   "start": 131.0,
+   "end": 131.42,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "of",
+   "start": 131.42,
+   "end": 131.9,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "them",
+   "start": 131.9,
+   "end": 132.08,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "are",
+   "start": 132.08,
+   "end": 132.34,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "sound",
+   "start": 132.34,
+   "end": 132.78,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "cars",
+   "start": 132.78,
+   "end": 133.24,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "at",
+   "start": 133.24,
+   "end": 133.48,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "a",
+   "start": 133.48,
+   "end": 133.6,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "fair",
+   "start": 133.6,
+   "end": 133.82,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "price",
+   "start": 133.82,
+   "end": 134.3,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "and",
+   "start": 134.66,
+   "end": 134.94,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "the",
+   "start": 134.94,
+   "end": 135.06,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "rest",
+   "start": 135.06,
+   "end": 135.32,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "have",
+   "start": 135.32,
+   "end": 135.62,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "something",
+   "start": 135.62,
+   "end": 136.02,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "wrong",
+   "start": 136.02,
+   "end": 136.55,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "You're",
+   "start": 137.16,
+   "end": 137.36,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "at",
+   "start": 137.36,
+   "end": 137.46,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "one",
+   "start": 137.46,
+   "end": 137.62,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "of",
+   "start": 137.62,
+   "end": 137.72,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "these",
+   "start": 137.72,
+   "end": 137.92,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "curbs",
+   "start": 137.92,
+   "end": 138.48,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "and",
+   "start": 138.48,
+   "end": 138.66,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "you",
+   "start": 138.66,
+   "end": 138.8,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "don't",
+   "start": 138.8,
+   "end": 139.0,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "know",
+   "start": 139.0,
+   "end": 139.14,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "which",
+   "start": 139.14,
+   "end": 139.745,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "Before",
+   "start": 142.5,
+   "end": 142.78,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "anything",
+   "start": 142.78,
+   "end": 143.12,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "happens",
+   "start": 143.12,
+   "end": 143.84,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "decide",
+   "start": 144.18,
+   "end": 144.48,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "how",
+   "start": 144.48,
+   "end": 144.8,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "sure",
+   "start": 144.8,
+   "end": 145.08,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "you",
+   "start": 145.08,
+   "end": 145.28,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "need",
+   "start": 145.28,
+   "end": 145.46,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "to",
+   "start": 145.46,
+   "end": 145.6,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "be",
+   "start": 145.6,
+   "end": 145.92,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "Say",
+   "start": 146.5,
+   "end": 146.74,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "eighty-five",
+   "start": 146.74,
+   "end": 147.48,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "out",
+   "start": 147.48,
+   "end": 147.8,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "of",
+   "start": 147.8,
+   "end": 147.86,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "a",
+   "start": 147.86,
+   "end": 148.02,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "hundred",
+   "start": 148.02,
+   "end": 148.18,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "to",
+   "start": 148.18,
+   "end": 148.56,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "buy",
+   "start": 148.56,
+   "end": 148.88,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "or",
+   "start": 148.88,
+   "end": 149.26,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "to",
+   "start": 149.26,
+   "end": 149.42,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "leave",
+   "start": 149.42,
+   "end": 150.01,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "There's",
+   "start": 152.0,
+   "end": 152.28,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "just",
+   "start": 152.28,
+   "end": 152.44,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "one",
+   "start": 152.44,
+   "end": 152.76,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "rule",
+   "start": 152.76,
+   "end": 153.26,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "Don't",
+   "start": 153.605,
+   "end": 153.84,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "ask",
+   "start": 153.84,
+   "end": 154.04,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "what",
+   "start": 154.04,
+   "end": 154.22,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "it",
+   "start": 154.22,
+   "end": 154.36,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "means",
+   "start": 154.36,
+   "end": 154.895,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "Ask",
+   "start": 155.365,
+   "end": 155.62,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "at",
+   "start": 155.62,
+   "end": 155.82,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "how",
+   "start": 155.82,
+   "end": 156.0,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "many",
+   "start": 156.0,
+   "end": 156.18,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "curbs",
+   "start": 156.18,
+   "end": 156.64,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "it",
+   "start": 156.64,
+   "end": 156.74,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "would",
+   "start": 156.74,
+   "end": 156.84,
+   "exact": true
+  },
+  {
+   "line": "N0404",
+   "take": "N0404_c1",
+   "word": "happen",
+   "start": 156.84,
+   "end": 157.4,
+   "exact": true
+  },
+  {
+   "line": "N0501",
+   "take": "N0501_c1",
+   "word": "First",
+   "start": 160.5,
+   "end": 160.88,
+   "exact": true
+  },
+  {
+   "line": "N0501",
+   "take": "N0501_c1",
+   "word": "the",
+   "start": 161.16,
+   "end": 161.18,
+   "exact": true
+  },
+  {
+   "line": "N0501",
+   "take": "N0501_c1",
+   "word": "price",
+   "start": 161.18,
+   "end": 161.905,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "How",
+   "start": 165.25,
+   "end": 165.47,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "often",
+   "start": 165.47,
+   "end": 165.89,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "is",
+   "start": 165.89,
+   "end": 166.11,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "a",
+   "start": 166.11,
+   "end": 166.25,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "sound",
+   "start": 166.25,
+   "end": 166.55,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "car",
+   "start": 166.55,
+   "end": 166.85,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "priced",
+   "start": 166.85,
+   "end": 167.17,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "like",
+   "start": 167.17,
+   "end": 167.45,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "that",
+   "start": 167.45,
+   "end": 167.835,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "One",
+   "start": 168.29,
+   "end": 168.51,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "in",
+   "start": 168.51,
+   "end": 168.67,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "five",
+   "start": 168.67,
+   "end": 169.32,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "But",
+   "start": 169.625,
+   "end": 169.77,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "with",
+   "start": 169.77,
+   "end": 169.91,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "something",
+   "start": 169.91,
+   "end": 170.27,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "wrong",
+   "start": 170.27,
+   "end": 170.65,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "it's",
+   "start": 170.93,
+   "end": 171.07,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "more",
+   "start": 171.07,
+   "end": 171.21,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "than",
+   "start": 171.21,
+   "end": 171.41,
+   "exact": true
+  },
+  {
+   "line": "N0502",
+   "take": "N0502_c1",
+   "word": "half",
+   "start": 171.41,
+   "end": 171.975,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "So",
+   "start": 181.5,
+   "end": 181.72,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "sixty-three",
+   "start": 181.72,
+   "end": 182.26,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "go",
+   "start": 182.26,
+   "end": 182.76,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "dark",
+   "start": 182.76,
+   "end": 183.12,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "and",
+   "start": 183.12,
+   "end": 183.4,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "you're",
+   "start": 183.4,
+   "end": 183.58,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "not",
+   "start": 183.58,
+   "end": 183.78,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "at",
+   "start": 183.78,
+   "end": 183.94,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "any",
+   "start": 183.94,
+   "end": 184.1,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "of",
+   "start": 184.1,
+   "end": 184.24,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "those",
+   "start": 184.24,
+   "end": 184.79,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "Thirty-seven",
+   "start": 185.385,
+   "end": 185.82,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "are",
+   "start": 185.82,
+   "end": 186.34,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "left",
+   "start": 186.34,
+   "end": 186.68,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "and",
+   "start": 186.68,
+   "end": 187.1,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "eleven",
+   "start": 187.1,
+   "end": 187.38,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "of",
+   "start": 187.38,
+   "end": 187.6,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "them",
+   "start": 187.6,
+   "end": 187.7,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "are",
+   "start": 187.7,
+   "end": 187.92,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "sound",
+   "start": 187.92,
+   "end": 188.56,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "You",
+   "start": 192.0,
+   "end": 192.16,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "called",
+   "start": 192.16,
+   "end": 192.42,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "it",
+   "start": 192.42,
+   "end": 192.56,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "luck",
+   "start": 192.56,
+   "end": 192.88,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "but",
+   "start": 193.12,
+   "end": 193.2,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "luck",
+   "start": 193.2,
+   "end": 193.54,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "is",
+   "start": 193.54,
+   "end": 193.8,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "only",
+   "start": 193.8,
+   "end": 194.18,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "eleven",
+   "start": 194.18,
+   "end": 194.56,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "of",
+   "start": 194.56,
+   "end": 194.76,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "these",
+   "start": 194.76,
+   "end": 194.96,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "curbs",
+   "start": 194.96,
+   "end": 195.605,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "The",
+   "start": 196.16,
+   "end": 196.26,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "other",
+   "start": 196.26,
+   "end": 196.46,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "twenty-six",
+   "start": 196.46,
+   "end": 197.0,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "have",
+   "start": 197.0,
+   "end": 197.36,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "this",
+   "start": 197.36,
+   "end": 197.62,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "price",
+   "start": 197.62,
+   "end": 197.88,
+   "exact": true
+  },
+  {
+   "line": "N0504",
+   "take": "N0504_c1",
+   "word": "too",
+   "start": 197.88,
+   "end": 198.525,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "One",
+   "start": 203.0,
+   "end": 203.44,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "lamp",
+   "start": 203.44,
+   "end": 203.84,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "isn't",
+   "start": 203.84,
+   "end": 204.24,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "quite",
+   "start": 204.24,
+   "end": 204.42,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "out",
+   "start": 204.42,
+   "end": 205.0,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "So",
+   "start": 207.75,
+   "end": 208.01,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "step",
+   "start": 208.11,
+   "end": 208.29,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "back",
+   "start": 208.29,
+   "end": 208.67,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "until",
+   "start": 208.67,
+   "end": 209.03,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "each",
+   "start": 209.03,
+   "end": 209.31,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "lamp",
+   "start": 209.31,
+   "end": 209.65,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "is",
+   "start": 209.65,
+   "end": 209.87,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "a",
+   "start": 209.87,
+   "end": 210.01,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "hundred",
+   "start": 210.01,
+   "end": 210.33,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "lights",
+   "start": 210.33,
+   "end": 210.85,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "ten",
+   "start": 211.39,
+   "end": 211.51,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "thousand",
+   "start": 211.51,
+   "end": 211.97,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "in",
+   "start": 211.97,
+   "end": 212.21,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "all",
+   "start": 212.21,
+   "end": 212.575,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "Then",
+   "start": 213.195,
+   "end": 213.39,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "let",
+   "start": 213.39,
+   "end": 213.59,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "them",
+   "start": 213.59,
+   "end": 213.77,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "run",
+   "start": 213.77,
+   "end": 214.01,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "downhill",
+   "start": 214.01,
+   "end": 214.53,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "and",
+   "start": 214.53,
+   "end": 214.79,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "find",
+   "start": 214.79,
+   "end": 215.09,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "their",
+   "start": 215.09,
+   "end": 215.33,
+   "exact": true
+  },
+  {
+   "line": "N0602",
+   "take": "N0602_c1",
+   "word": "level",
+   "start": 215.33,
+   "end": 215.82,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "You",
+   "start": 226.0,
+   "end": 226.26,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "know",
+   "start": 226.26,
+   "end": 226.46,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "more",
+   "start": 226.46,
+   "end": 226.7,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "than",
+   "start": 226.7,
+   "end": 226.88,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "you",
+   "start": 226.88,
+   "end": 227.08,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "did",
+   "start": 227.08,
+   "end": 227.4,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "and",
+   "start": 227.76,
+   "end": 227.86,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "you're",
+   "start": 227.86,
+   "end": 228.06,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "less",
+   "start": 228.06,
+   "end": 228.22,
+   "exact": true
+  },
+  {
+   "line": "N0603",
+   "take": "N0603_c1",
+   "word": "sure",
+   "start": 228.22,
+   "end": 228.86,
+   "exact": true
+  },
+  {
+   "line": "N0701",
+   "take": "N0701_c1",
+   "word": "Now",
+   "start": 230.5,
+   "end": 230.92,
+   "exact": true
+  },
+  {
+   "line": "N0701",
+   "take": "N0701_c1",
+   "word": "the",
+   "start": 230.92,
+   "end": 231.16,
+   "exact": true
+  },
+  {
+   "line": "N0701",
+   "take": "N0701_c1",
+   "word": "folder",
+   "start": 231.16,
+   "end": 232.07,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "You",
+   "start": 233.0,
+   "end": 233.16,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "wanted",
+   "start": 233.16,
+   "end": 233.46,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "this",
+   "start": 233.46,
+   "end": 233.7,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "to",
+   "start": 233.7,
+   "end": 233.88,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "be",
+   "start": 233.88,
+   "end": 234.04,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "true",
+   "start": 234.04,
+   "end": 234.54,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "Notice",
+   "start": 235.025,
+   "end": 235.3,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "that",
+   "start": 235.3,
+   "end": 235.66,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "and",
+   "start": 235.66,
+   "end": 235.94,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "ask",
+   "start": 235.94,
+   "end": 236.32,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "anyway",
+   "start": 236.32,
+   "end": 236.84,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "at",
+   "start": 237.36,
+   "end": 237.52,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "how",
+   "start": 237.52,
+   "end": 237.7,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "many",
+   "start": 237.7,
+   "end": 237.92,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "curbs",
+   "start": 237.92,
+   "end": 238.46,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "is",
+   "start": 238.46,
+   "end": 238.6,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "there",
+   "start": 238.6,
+   "end": 238.82,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "a",
+   "start": 238.82,
+   "end": 238.94,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "folder",
+   "start": 238.94,
+   "end": 239.3,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "like",
+   "start": 239.3,
+   "end": 239.62,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "this",
+   "start": 239.62,
+   "end": 239.9,
+   "exact": true
+  },
+  {
+   "line": "N0702",
+   "take": "N0702_c1",
+   "word": "one",
+   "start": 239.9,
+   "end": 240.33,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "And",
+   "start": 243.0,
+   "end": 243.14,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "here",
+   "start": 243.14,
+   "end": 243.32,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "the",
+   "start": 243.32,
+   "end": 243.5,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "first",
+   "start": 243.5,
+   "end": 243.8,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "telling",
+   "start": 243.8,
+   "end": 244.14,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "was",
+   "start": 244.14,
+   "end": 244.38,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "right",
+   "start": 244.38,
+   "end": 244.88,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "Seven",
+   "start": 245.49,
+   "end": 245.84,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "sound",
+   "start": 245.84,
+   "end": 246.28,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "cars",
+   "start": 246.28,
+   "end": 246.66,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "in",
+   "start": 246.66,
+   "end": 246.92,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "ten",
+   "start": 246.92,
+   "end": 247.24,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "have",
+   "start": 247.24,
+   "end": 247.5,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "a",
+   "start": 247.5,
+   "end": 247.64,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "folder",
+   "start": 247.64,
+   "end": 247.94,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "like",
+   "start": 247.94,
+   "end": 248.24,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "this",
+   "start": 248.24,
+   "end": 248.6,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "and",
+   "start": 248.94,
+   "end": 249.14,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "of",
+   "start": 249.14,
+   "end": 249.26,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "the",
+   "start": 249.26,
+   "end": 249.4,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "others",
+   "start": 249.4,
+   "end": 249.8,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "only",
+   "start": 250.16,
+   "end": 250.36,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "about",
+   "start": 250.36,
+   "end": 250.7,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "one",
+   "start": 250.7,
+   "end": 251.02,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "in",
+   "start": 251.02,
+   "end": 251.2,
+   "exact": true
+  },
+  {
+   "line": "N0703",
+   "take": "N0703_c1",
+   "word": "three",
+   "start": 251.2,
+   "end": 251.79,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "A",
+   "start": 260.5,
+   "end": 260.72,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "clue",
+   "start": 260.72,
+   "end": 260.96,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "can",
+   "start": 260.96,
+   "end": 261.22,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "only",
+   "start": 261.22,
+   "end": 261.56,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "ever",
+   "start": 261.56,
+   "end": 261.82,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "put",
+   "start": 261.82,
+   "end": 262.08,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "lights",
+   "start": 262.08,
+   "end": 262.32,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "out",
+   "start": 262.32,
+   "end": 262.74,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "so",
+   "start": 263.08,
+   "end": 263.3,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "even",
+   "start": 263.3,
+   "end": 263.6,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "the",
+   "start": 263.6,
+   "end": 263.8,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "sound",
+   "start": 263.8,
+   "end": 264.1,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "cars",
+   "start": 264.1,
+   "end": 264.56,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "lose",
+   "start": 264.56,
+   "end": 264.82,
+   "exact": true
+  },
+  {
+   "line": "N0704",
+   "take": "N0704_c1",
+   "word": "some",
+   "start": 264.82,
+   "end": 265.37,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "But",
+   "start": 268.0,
+   "end": 268.1,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "the",
+   "start": 268.1,
+   "end": 268.24,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "others",
+   "start": 268.24,
+   "end": 268.54,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "lose",
+   "start": 268.54,
+   "end": 268.86,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "more",
+   "start": 268.86,
+   "end": 269.28,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "and",
+   "start": 269.28,
+   "end": 269.72,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "what",
+   "start": 269.72,
+   "end": 269.88,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "you",
+   "start": 269.88,
+   "end": 270.1,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "believe",
+   "start": 270.1,
+   "end": 270.42,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "doesn't",
+   "start": 270.42,
+   "end": 270.84,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "go",
+   "start": 270.84,
+   "end": 271.02,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "by",
+   "start": 271.02,
+   "end": 271.24,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "the",
+   "start": 271.24,
+   "end": 271.4,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "count",
+   "start": 271.4,
+   "end": 271.9,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "It",
+   "start": 272.405,
+   "end": 272.48,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "goes",
+   "start": 272.48,
+   "end": 272.74,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "by",
+   "start": 272.74,
+   "end": 273.06,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "the",
+   "start": 273.06,
+   "end": 273.28,
+   "exact": true
+  },
+  {
+   "line": "N0705",
+   "take": "N0705_c1",
+   "word": "share",
+   "start": 273.28,
+   "end": 273.88,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "Thirty",
+   "start": 287.0,
+   "end": 287.48,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "out",
+   "start": 287.48,
+   "end": 287.72,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "of",
+   "start": 287.72,
+   "end": 287.84,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "a",
+   "start": 287.84,
+   "end": 288.08,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "hundred",
+   "start": 288.08,
+   "end": 288.32,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "becomes",
+   "start": 288.32,
+   "end": 288.88,
+   "exact": true
+  },
+  {
+   "line": "N0706",
+   "take": "N0706_c1",
+   "word": "forty-six",
+   "start": 288.88,
+   "end": 289.975,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "Forty-six",
+   "start": 293.63,
+   "end": 294.09,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "isn't",
+   "start": 294.09,
+   "end": 294.69,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "enough",
+   "start": 294.69,
+   "end": 294.89,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "to",
+   "start": 294.89,
+   "end": 295.09,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "buy",
+   "start": 295.09,
+   "end": 295.39,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "and",
+   "start": 295.87,
+   "end": 296.05,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "it",
+   "start": 296.05,
+   "end": 296.15,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "isn't",
+   "start": 296.15,
+   "end": 296.39,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "enough",
+   "start": 296.39,
+   "end": 296.59,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "to",
+   "start": 296.59,
+   "end": 296.79,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "leave",
+   "start": 296.79,
+   "end": 297.355,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "It's",
+   "start": 297.935,
+   "end": 298.09,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "an",
+   "start": 298.09,
+   "end": 298.19,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "uncomfortable",
+   "start": 298.19,
+   "end": 298.77,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "place",
+   "start": 298.77,
+   "end": 299.23,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "to",
+   "start": 299.23,
+   "end": 299.49,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "stand",
+   "start": 299.49,
+   "end": 299.87,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "and",
+   "start": 300.09,
+   "end": 300.15,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "you",
+   "start": 300.15,
+   "end": 300.29,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "stand",
+   "start": 300.29,
+   "end": 300.61,
+   "exact": true
+  },
+  {
+   "line": "N0707",
+   "take": "N0707_c1",
+   "word": "there",
+   "start": 300.61,
+   "end": 301.15,
+   "exact": true
+  },
+  {
+   "line": "N0801",
+   "take": "N0801_c1",
+   "word": "Then",
+   "start": 305.5,
+   "end": 305.9,
+   "exact": true
+  },
+  {
+   "line": "N0801",
+   "take": "N0801_c1",
+   "word": "the",
+   "start": 305.9,
+   "end": 306.12,
+   "exact": true
+  },
+  {
+   "line": "N0801",
+   "take": "N0801_c1",
+   "word": "small",
+   "start": 306.12,
+   "end": 306.52,
+   "exact": true
+  },
+  {
+   "line": "N0801",
+   "take": "N0801_c1",
+   "word": "thing",
+   "start": 306.52,
+   "end": 307.32,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "You",
+   "start": 308.5,
+   "end": 308.72,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "ask",
+   "start": 308.72,
+   "end": 309.06,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "if",
+   "start": 309.06,
+   "end": 309.3,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "you",
+   "start": 309.3,
+   "end": 309.44,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "can",
+   "start": 309.44,
+   "end": 309.6,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "take",
+   "start": 309.6,
+   "end": 309.84,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "it",
+   "start": 309.84,
+   "end": 310.0,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "to",
+   "start": 310.0,
+   "end": 310.14,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "your",
+   "start": 310.14,
+   "end": 310.28,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "own",
+   "start": 310.28,
+   "end": 310.52,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "mechanic",
+   "start": 310.52,
+   "end": 311.295,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "The",
+   "start": 311.77,
+   "end": 311.86,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "seller",
+   "start": 311.86,
+   "end": 312.18,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "would",
+   "start": 312.18,
+   "end": 312.48,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "rather",
+   "start": 312.48,
+   "end": 312.72,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "you",
+   "start": 312.72,
+   "end": 313.0,
+   "exact": true
+  },
+  {
+   "line": "N0802",
+   "take": "N0802_c1",
+   "word": "didn't",
+   "start": 313.0,
+   "end": 313.5,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "Be",
+   "start": 317.5,
+   "end": 317.66,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "fair",
+   "start": 317.66,
+   "end": 318.02,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "the",
+   "start": 318.32,
+   "end": 318.38,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "seller",
+   "start": 318.38,
+   "end": 318.64,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "of",
+   "start": 318.64,
+   "end": 318.88,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "a",
+   "start": 318.88,
+   "end": 319.02,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "sound",
+   "start": 319.02,
+   "end": 319.32,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "car",
+   "start": 319.32,
+   "end": 319.62,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "can",
+   "start": 319.62,
+   "end": 319.88,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "say",
+   "start": 319.88,
+   "end": 320.16,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "that",
+   "start": 320.16,
+   "end": 320.485,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "Eight",
+   "start": 321.13,
+   "end": 321.28,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "out",
+   "start": 321.28,
+   "end": 321.46,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "of",
+   "start": 321.46,
+   "end": 321.58,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "a",
+   "start": 321.58,
+   "end": 321.64,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "hundred",
+   "start": 321.64,
+   "end": 321.92,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "do",
+   "start": 321.92,
+   "end": 322.26,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "but",
+   "start": 322.44,
+   "end": 322.6,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "with",
+   "start": 322.6,
+   "end": 322.76,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "something",
+   "start": 322.76,
+   "end": 323.12,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "wrong",
+   "start": 323.12,
+   "end": 323.5,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "it's",
+   "start": 323.5,
+   "end": 323.8,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "about",
+   "start": 323.8,
+   "end": 324.02,
+   "exact": true
+  },
+  {
+   "line": "N0803",
+   "take": "N0803_c1",
+   "word": "half",
+   "start": 324.02,
+   "end": 324.59,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "The",
+   "start": 341.5,
+   "end": 341.64,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "seller",
+   "start": 341.64,
+   "end": 341.92,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "is",
+   "start": 341.92,
+   "end": 342.18,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "still",
+   "start": 342.18,
+   "end": 342.42,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "friendly",
+   "start": 342.42,
+   "end": 342.94,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "and",
+   "start": 342.94,
+   "end": 343.5,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "the",
+   "start": 343.5,
+   "end": 343.64,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "folder",
+   "start": 343.64,
+   "end": 343.98,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "is",
+   "start": 343.98,
+   "end": 344.24,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "still",
+   "start": 344.24,
+   "end": 344.5,
+   "exact": true
+  },
+  {
+   "line": "N0804",
+   "take": "N0804_c1",
+   "word": "full",
+   "start": 344.5,
+   "end": 345.13,
+   "exact": true
+  },
+  {
+   "line": "N0805",
+   "take": "N0805_c1",
+   "word": "But",
+   "start": 347.5,
+   "end": 347.7,
+   "exact": true
+  },
+  {
+   "line": "N0805",
+   "take": "N0805_c1",
+   "word": "forty-six",
+   "start": 347.7,
+   "end": 348.2,
+   "exact": true
+  },
+  {
+   "line": "N0805",
+   "take": "N0805_c1",
+   "word": "falls",
+   "start": 348.2,
+   "end": 348.92,
+   "exact": true
+  },
+  {
+   "line": "N0805",
+   "take": "N0805_c1",
+   "word": "to",
+   "start": 348.92,
+   "end": 349.24,
+   "exact": true
+  },
+  {
+   "line": "N0805",
+   "take": "N0805_c1",
+   "word": "eleven",
+   "start": 349.24,
+   "end": 349.94,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "It",
+   "start": 351.5,
+   "end": 351.62,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "was",
+   "start": 351.62,
+   "end": 351.74,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "the",
+   "start": 351.74,
+   "end": 351.94,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "shortest",
+   "start": 351.94,
+   "end": 352.32,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "moment",
+   "start": 352.32,
+   "end": 352.68,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "of",
+   "start": 352.68,
+   "end": 352.94,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "the",
+   "start": 352.94,
+   "end": 353.08,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "day",
+   "start": 353.08,
+   "end": 353.36,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "and",
+   "start": 353.82,
+   "end": 354.04,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "it",
+   "start": 354.04,
+   "end": 354.14,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "moved",
+   "start": 354.14,
+   "end": 354.44,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "you",
+   "start": 354.44,
+   "end": 354.68,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "further",
+   "start": 354.68,
+   "end": 354.96,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "than",
+   "start": 354.96,
+   "end": 355.26,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "anything",
+   "start": 355.26,
+   "end": 355.66,
+   "exact": true
+  },
+  {
+   "line": "N0806",
+   "take": "N0806_c1",
+   "word": "else",
+   "start": 355.66,
+   "end": 356.37,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "Almost",
+   "start": 359.5,
+   "end": 359.96,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "all",
+   "start": 359.96,
+   "end": 360.34,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "of",
+   "start": 360.34,
+   "end": 360.5,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "it",
+   "start": 360.5,
+   "end": 360.62,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "is",
+   "start": 360.62,
+   "end": 360.8,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "dark",
+   "start": 360.8,
+   "end": 361.16,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "now",
+   "start": 361.16,
+   "end": 361.655,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "But",
+   "start": 362.105,
+   "end": 362.26,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "the",
+   "start": 362.26,
+   "end": 362.42,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "dark",
+   "start": 362.42,
+   "end": 362.76,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "isn't",
+   "start": 362.76,
+   "end": 363.08,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "a",
+   "start": 363.08,
+   "end": 363.18,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "warning",
+   "start": 363.18,
+   "end": 363.6,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "it's",
+   "start": 363.92,
+   "end": 364.08,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "just",
+   "start": 364.08,
+   "end": 364.22,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "what",
+   "start": 364.22,
+   "end": 364.44,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "didn't",
+   "start": 364.44,
+   "end": 364.78,
+   "exact": true
+  },
+  {
+   "line": "N0901",
+   "take": "N0901_c1",
+   "word": "happen",
+   "start": 364.78,
+   "end": 365.305,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "Let",
+   "start": 369.75,
+   "end": 369.97,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "your",
+   "start": 369.97,
+   "end": 370.15,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "eyes",
+   "start": 370.15,
+   "end": 370.55,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "adjust",
+   "start": 370.55,
+   "end": 371.03,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "because",
+   "start": 371.49,
+   "end": 371.77,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "what's",
+   "start": 371.77,
+   "end": 372.13,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "left",
+   "start": 372.13,
+   "end": 372.33,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "is",
+   "start": 372.33,
+   "end": 372.57,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "all",
+   "start": 372.57,
+   "end": 372.79,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "there",
+   "start": 372.79,
+   "end": 373.01,
+   "exact": true
+  },
+  {
+   "line": "N0902",
+   "take": "N0902_c1",
+   "word": "is",
+   "start": 373.01,
+   "end": 373.57,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "You",
+   "start": 396.0,
+   "end": 396.14,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "still",
+   "start": 396.14,
+   "end": 396.38,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "can't",
+   "start": 396.38,
+   "end": 396.78,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "say",
+   "start": 396.78,
+   "end": 397.0,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "what's",
+   "start": 397.0,
+   "end": 397.32,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "wrong",
+   "start": 397.32,
+   "end": 397.795,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "A",
+   "start": 398.355,
+   "end": 398.46,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "known",
+   "start": 398.46,
+   "end": 398.7,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "fault",
+   "start": 398.7,
+   "end": 399.08,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "is",
+   "start": 399.08,
+   "end": 399.3,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "at",
+   "start": 399.3,
+   "end": 399.46,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "forty-six",
+   "start": 399.46,
+   "end": 400.04,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "right",
+   "start": 400.7,
+   "end": 400.96,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "where",
+   "start": 400.96,
+   "end": 401.2,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "the",
+   "start": 401.2,
+   "end": 401.4,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "sound",
+   "start": 401.4,
+   "end": 401.72,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "car",
+   "start": 401.72,
+   "end": 402.0,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "stood",
+   "start": 402.0,
+   "end": 402.55,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "That",
+   "start": 403.095,
+   "end": 403.26,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "wasn't",
+   "start": 403.26,
+   "end": 403.62,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "enough",
+   "start": 403.62,
+   "end": 403.82,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "to",
+   "start": 403.82,
+   "end": 404.02,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "buy",
+   "start": 404.02,
+   "end": 404.3,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "and",
+   "start": 404.66,
+   "end": 404.7,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "it",
+   "start": 404.7,
+   "end": 404.84,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "isn't",
+   "start": 404.84,
+   "end": 405.14,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "enough",
+   "start": 405.14,
+   "end": 405.34,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "to",
+   "start": 405.34,
+   "end": 405.54,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "name",
+   "start": 405.54,
+   "end": 405.7,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "the",
+   "start": 405.7,
+   "end": 405.92,
+   "exact": true
+  },
+  {
+   "line": "N0903",
+   "take": "N0903_c1",
+   "word": "fault",
+   "start": 405.92,
+   "end": 406.445,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "So",
+   "start": 409.355,
+   "end": 409.555,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "ask",
+   "start": 409.695,
+   "end": 409.855,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "each",
+   "start": 409.855,
+   "end": 410.075,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "one",
+   "start": 410.075,
+   "end": 410.355,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "what",
+   "start": 410.615,
+   "end": 410.775,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "would",
+   "start": 410.775,
+   "end": 410.915,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "you",
+   "start": 410.915,
+   "end": 411.055,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c1",
+   "word": "do",
+   "start": 411.055,
+   "end": 411.515,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c2",
+   "word": "A",
+   "start": 411.665,
+   "end": 411.755,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c2",
+   "word": "known",
+   "start": 411.755,
+   "end": 412.015,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c2",
+   "word": "fault",
+   "start": 412.015,
+   "end": 412.505,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c3",
+   "word": "Walk",
+   "start": 412.51,
+   "end": 412.735,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c3",
+   "word": "away",
+   "start": 412.735,
+   "end": 413.24,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c4",
+   "word": "Hidden",
+   "start": 414.145,
+   "end": 414.37,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c4",
+   "word": "damage",
+   "start": 414.37,
+   "end": 415.0,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c5",
+   "word": "Walk",
+   "start": 415.005,
+   "end": 415.23,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c5",
+   "word": "away",
+   "start": 415.23,
+   "end": 415.75,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c6",
+   "word": "Something",
+   "start": 416.7,
+   "end": 417.04,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c6",
+   "word": "else",
+   "start": 417.04,
+   "end": 417.5,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c7",
+   "word": "Walk",
+   "start": 417.505,
+   "end": 417.7,
+   "exact": true
+  },
+  {
+   "line": "N0904",
+   "take": "N0904_c7",
+   "word": "away",
+   "start": 417.7,
+   "end": 418.32,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "Three",
+   "start": 421.0,
+   "end": 421.32,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "problems",
+   "start": 421.32,
+   "end": 421.88,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "but",
+   "start": 421.88,
+   "end": 422.14,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "one",
+   "start": 422.14,
+   "end": 422.42,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "thing",
+   "start": 422.42,
+   "end": 422.66,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "to",
+   "start": 422.66,
+   "end": 422.86,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "do",
+   "start": 422.86,
+   "end": 423.25,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "That's",
+   "start": 423.715,
+   "end": 424.0,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "eighty-nine",
+   "start": 424.0,
+   "end": 424.66,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "out",
+   "start": 424.66,
+   "end": 425.02,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "of",
+   "start": 425.02,
+   "end": 425.14,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "a",
+   "start": 425.14,
+   "end": 425.23,
+   "exact": true
+  },
+  {
+   "line": "N0905",
+   "take": "N0905_c1",
+   "word": "hundred",
+   "start": 425.23,
+   "end": 425.48,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "You",
+   "start": 431.0,
+   "end": 431.24,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "don't",
+   "start": 431.24,
+   "end": 431.44,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "know",
+   "start": 431.44,
+   "end": 431.58,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "what's",
+   "start": 431.58,
+   "end": 431.9,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "wrong",
+   "start": 431.9,
+   "end": 432.14,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "with",
+   "start": 432.14,
+   "end": 432.38,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "this",
+   "start": 432.38,
+   "end": 432.56,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "car",
+   "start": 432.56,
+   "end": 433.1,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "But",
+   "start": 433.55,
+   "end": 433.62,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "you",
+   "start": 433.62,
+   "end": 433.76,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "know",
+   "start": 433.76,
+   "end": 433.92,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "what",
+   "start": 433.92,
+   "end": 434.12,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "to",
+   "start": 434.12,
+   "end": 434.28,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "do",
+   "start": 434.28,
+   "end": 434.48,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "about",
+   "start": 434.48,
+   "end": 434.72,
+   "exact": true
+  },
+  {
+   "line": "N0906",
+   "take": "N0906_c1",
+   "word": "it",
+   "start": 434.72,
+   "end": 435.135,
+   "exact": true
+  },
+  {
+   "line": "N1001",
+   "take": "N1001_c1",
+   "word": "So",
+   "start": 445.0,
+   "end": 445.3,
+   "exact": true
+  },
+  {
+   "line": "N1001",
+   "take": "N1001_c1",
+   "word": "you",
+   "start": 445.3,
+   "end": 445.48,
+   "exact": true
+  },
+  {
+   "line": "N1001",
+   "take": "N1001_c1",
+   "word": "hold",
+   "start": 445.48,
+   "end": 445.8,
+   "exact": true
+  },
+  {
+   "line": "N1001",
+   "take": "N1001_c1",
+   "word": "out",
+   "start": 445.8,
+   "end": 446.06,
+   "exact": true
+  },
+  {
+   "line": "N1001",
+   "take": "N1001_c1",
+   "word": "the",
+   "start": 446.06,
+   "end": 446.26,
+   "exact": true
+  },
+  {
+   "line": "N1001",
+   "take": "N1001_c1",
+   "word": "keys",
+   "start": 446.26,
+   "end": 447.005,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "You",
+   "start": 453.0,
+   "end": 453.18,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "kept",
+   "start": 453.18,
+   "end": 453.38,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "an",
+   "start": 453.38,
+   "end": 453.56,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "answer",
+   "start": 453.56,
+   "end": 454.21,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "This",
+   "start": 454.53,
+   "end": 454.78,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "is",
+   "start": 454.78,
+   "end": 455.0,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "what",
+   "start": 455.0,
+   "end": 455.22,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "leaving",
+   "start": 455.22,
+   "end": 455.58,
+   "exact": true
+  },
+  {
+   "line": "N1002",
+   "take": "N1002_c1",
+   "word": "costs",
+   "start": 455.58,
+   "end": 456.5,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "Here",
+   "start": 459.25,
+   "end": 459.51,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "are",
+   "start": 459.51,
+   "end": 459.69,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "a",
+   "start": 459.69,
+   "end": 459.85,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "hundred",
+   "start": 459.85,
+   "end": 460.21,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "afternoons",
+   "start": 460.21,
+   "end": 461.15,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "that",
+   "start": 461.15,
+   "end": 461.37,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "went",
+   "start": 461.37,
+   "end": 461.55,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "exactly",
+   "start": 461.55,
+   "end": 462.03,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "like",
+   "start": 462.03,
+   "end": 462.43,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "this",
+   "start": 462.43,
+   "end": 462.71,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "one",
+   "start": 462.71,
+   "end": 463.045,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "In",
+   "start": 463.695,
+   "end": 463.81,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "eleven",
+   "start": 463.81,
+   "end": 464.11,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "of",
+   "start": 464.11,
+   "end": 464.35,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "them",
+   "start": 464.35,
+   "end": 464.57,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "the",
+   "start": 464.81,
+   "end": 464.89,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "car",
+   "start": 464.89,
+   "end": 465.19,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "is",
+   "start": 465.19,
+   "end": 465.39,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "good",
+   "start": 465.39,
+   "end": 465.73,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "and",
+   "start": 465.73,
+   "end": 466.09,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "stays",
+   "start": 466.09,
+   "end": 466.43,
+   "exact": true
+  },
+  {
+   "line": "N1003",
+   "take": "N1003_c1",
+   "word": "good",
+   "start": 466.43,
+   "end": 467.075,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "You",
+   "start": 488.0,
+   "end": 488.26,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "were",
+   "start": 488.26,
+   "end": 488.4,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "right",
+   "start": 488.4,
+   "end": 488.62,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "to",
+   "start": 488.62,
+   "end": 488.82,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "walk",
+   "start": 488.82,
+   "end": 489.18,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "and",
+   "start": 489.18,
+   "end": 489.54,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "you",
+   "start": 489.54,
+   "end": 489.68,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "may",
+   "start": 489.68,
+   "end": 489.86,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "have",
+   "start": 489.86,
+   "end": 490.0,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "walked",
+   "start": 490.0,
+   "end": 490.26,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "away",
+   "start": 490.26,
+   "end": 490.56,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "from",
+   "start": 490.56,
+   "end": 490.76,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "a",
+   "start": 490.76,
+   "end": 490.86,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "good",
+   "start": 490.86,
+   "end": 491.02,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c1",
+   "word": "car",
+   "start": 491.02,
+   "end": 491.585,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c2",
+   "word": "Both",
+   "start": 492.9,
+   "end": 493.225,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c2",
+   "word": "are",
+   "start": 493.225,
+   "end": 493.525,
+   "exact": true
+  },
+  {
+   "line": "N1004",
+   "take": "N1004_c2",
+   "word": "true",
+   "start": 493.525,
+   "end": 494.135,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "You'll",
+   "start": 497.5,
+   "end": 497.74,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "never",
+   "start": 497.74,
+   "end": 497.96,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "find",
+   "start": 497.96,
+   "end": 498.38,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "out",
+   "start": 498.38,
+   "end": 498.64,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "which",
+   "start": 498.64,
+   "end": 498.9,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "afternoon",
+   "start": 498.9,
+   "end": 499.52,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "this",
+   "start": 499.52,
+   "end": 499.84,
+   "exact": true
+  },
+  {
+   "line": "N1005",
+   "take": "N1005_c1",
+   "word": "was",
+   "start": 499.84,
+   "end": 500.52,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "A",
+   "start": 505.5,
+   "end": 505.62,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "detective",
+   "start": 505.62,
+   "end": 506.08,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "in",
+   "start": 506.08,
+   "end": 506.34,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "a",
+   "start": 506.34,
+   "end": 506.44,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "story",
+   "start": 506.44,
+   "end": 506.82,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "once",
+   "start": 506.82,
+   "end": 507.14,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c1",
+   "word": "said",
+   "start": 507.14,
+   "end": 507.6,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c2",
+   "word": "when",
+   "start": 508.75,
+   "end": 508.865,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c2",
+   "word": "you",
+   "start": 508.865,
+   "end": 509.005,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c2",
+   "word": "have",
+   "start": 509.005,
+   "end": 509.145,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c2",
+   "word": "eliminated",
+   "start": 509.145,
+   "end": 509.665,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c2",
+   "word": "the",
+   "start": 509.665,
+   "end": 510.045,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c2",
+   "word": "impossible",
+   "start": 510.045,
+   "end": 510.925,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c3",
+   "word": "whatever",
+   "start": 511.5,
+   "end": 511.98,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c3",
+   "word": "remains",
+   "start": 511.98,
+   "end": 512.99,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c4",
+   "word": "however",
+   "start": 512.995,
+   "end": 513.4,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c4",
+   "word": "improbable",
+   "start": 513.4,
+   "end": 514.42,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c5",
+   "word": "must",
+   "start": 514.51,
+   "end": 514.7,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c5",
+   "word": "be",
+   "start": 514.7,
+   "end": 514.98,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c5",
+   "word": "the",
+   "start": 514.98,
+   "end": 515.16,
+   "exact": true
+  },
+  {
+   "line": "N1101",
+   "take": "N1101_c5",
+   "word": "truth",
+   "start": 515.16,
+   "end": 515.78,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "But",
+   "start": 519.75,
+   "end": 519.93,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "none",
+   "start": 519.93,
+   "end": 520.15,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "of",
+   "start": 520.15,
+   "end": 520.35,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "the",
+   "start": 520.35,
+   "end": 520.43,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "four",
+   "start": 520.43,
+   "end": 520.79,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "was",
+   "start": 520.79,
+   "end": 521.01,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "ever",
+   "start": 521.01,
+   "end": 521.39,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "ruled",
+   "start": 521.39,
+   "end": 521.75,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "out",
+   "start": 521.75,
+   "end": 522.295,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "Each",
+   "start": 522.82,
+   "end": 523.03,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "lost",
+   "start": 523.03,
+   "end": 523.41,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "lights",
+   "start": 523.41,
+   "end": 523.85,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "and",
+   "start": 523.85,
+   "end": 524.21,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "none",
+   "start": 524.21,
+   "end": 524.35,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "lost",
+   "start": 524.35,
+   "end": 524.69,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "them",
+   "start": 524.69,
+   "end": 524.91,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "all",
+   "start": 524.91,
+   "end": 525.3,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "So",
+   "start": 525.545,
+   "end": 525.91,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "what",
+   "start": 525.91,
+   "end": 526.09,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "remains",
+   "start": 526.09,
+   "end": 526.55,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "isn't",
+   "start": 526.55,
+   "end": 527.01,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "the",
+   "start": 527.01,
+   "end": 527.15,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "truth",
+   "start": 527.15,
+   "end": 527.675,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "It's",
+   "start": 528.02,
+   "end": 528.19,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "enough",
+   "start": 528.19,
+   "end": 528.41,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "to",
+   "start": 528.41,
+   "end": 528.61,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "act",
+   "start": 528.61,
+   "end": 528.89,
+   "exact": true
+  },
+  {
+   "line": "N1102",
+   "take": "N1102_c1",
+   "word": "on",
+   "start": 528.89,
+   "end": 529.49,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "You",
+   "start": 539.75,
+   "end": 539.91,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "came",
+   "start": 539.91,
+   "end": 540.13,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "to",
+   "start": 540.13,
+   "end": 540.27,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "make",
+   "start": 540.27,
+   "end": 540.45,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "sure",
+   "start": 540.45,
+   "end": 540.96,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "You",
+   "start": 541.33,
+   "end": 541.43,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "leave",
+   "start": 541.43,
+   "end": 541.63,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "knowing",
+   "start": 541.63,
+   "end": 541.91,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "how",
+   "start": 541.91,
+   "end": 542.21,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "sure",
+   "start": 542.21,
+   "end": 542.51,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "you",
+   "start": 542.51,
+   "end": 542.75,
+   "exact": true
+  },
+  {
+   "line": "N1103",
+   "take": "N1103_c1",
+   "word": "are",
+   "start": 542.75,
+   "end": 543.28,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "About",
+   "start": 551.0,
+   "end": 551.36,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "one",
+   "start": 551.36,
+   "end": 551.68,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "time",
+   "start": 551.68,
+   "end": 552.0,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "in",
+   "start": 552.0,
+   "end": 552.22,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "nine",
+   "start": 552.22,
+   "end": 552.56,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "it's",
+   "start": 553.0,
+   "end": 553.14,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "the",
+   "start": 553.14,
+   "end": 553.3,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "car",
+   "start": 553.3,
+   "end": 553.58,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "you",
+   "start": 553.58,
+   "end": 553.8,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "hoped",
+   "start": 553.8,
+   "end": 554.04,
+   "exact": true
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_c1",
+   "word": "for",
+   "start": 554.04,
+   "end": 554.6,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "It",
+   "start": 580.75,
+   "end": 580.87,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "doesn't",
+   "start": 580.87,
+   "end": 581.21,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "care",
+   "start": 581.21,
+   "end": 581.39,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "what",
+   "start": 581.39,
+   "end": 581.63,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "the",
+   "start": 581.63,
+   "end": 581.77,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "question",
+   "start": 581.77,
+   "end": 581.99,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c1",
+   "word": "is",
+   "start": 581.99,
+   "end": 582.63,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c2",
+   "word": "A",
+   "start": 583.58,
+   "end": 583.675,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c2",
+   "word": "message",
+   "start": 583.675,
+   "end": 584.015,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c2",
+   "word": "from",
+   "start": 584.015,
+   "end": 584.355,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c2",
+   "word": "your",
+   "start": 584.355,
+   "end": 584.495,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c2",
+   "word": "bank",
+   "start": 584.495,
+   "end": 584.92,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c3",
+   "word": "A",
+   "start": 586.08,
+   "end": 586.175,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c3",
+   "word": "test",
+   "start": 586.175,
+   "end": 586.555,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c3",
+   "word": "result",
+   "start": 586.555,
+   "end": 587.17,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c4",
+   "word": "A",
+   "start": 593.58,
+   "end": 593.755,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c4",
+   "word": "friend",
+   "start": 593.755,
+   "end": 594.055,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c4",
+   "word": "who",
+   "start": 594.055,
+   "end": 594.275,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c4",
+   "word": "has",
+   "start": 594.275,
+   "end": 594.415,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c4",
+   "word": "gone",
+   "start": 594.415,
+   "end": 594.675,
+   "exact": true
+  },
+  {
+   "line": "N1201",
+   "take": "N1201_c4",
+   "word": "quiet",
+   "start": 594.675,
+   "end": 595.405,
+   "exact": true
+  }
+ ]
+}

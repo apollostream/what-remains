@@ -3,7 +3,7 @@
   "fps": 24, "duration": 605,
   "shots": [
     { "id": "a", "scene": "_slate", "start": 0, "end": 85.5, "opts": { "seq": "S01", "name": "to the end card" } },
-    { "id": "S02-endcard", "scene": "endcard", "start": 85.5, "end": 107.0 },
+    { "id": "S02-endcard", "scene": "endcard", "start": 85.5, "end": 107.0, "opts": { "look": { "grain": 0.6 } } },
     { "id": "b", "scene": "_slate", "start": 107.0, "end": 502.5, "opts": { "seq": "S03", "name": "the rewind, to the sentence" } },
     { "id": "S11-holmes", "scene": "holmes", "start": 502.5, "end": 538.5 },
     { "id": "c", "scene": "_slate", "start": 538.5, "end": 557.5, "opts": { "seq": "S11", "name": "the kerb, the night" } },

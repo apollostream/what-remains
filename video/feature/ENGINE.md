@@ -156,9 +156,17 @@ frame before the look (for "brightness is count": 1, 0.37, 0.17, 0.055); the fou
 shot's look; and, in the picture, the share of pixels reading as each hue and their chroma-weighted mean hue.
 
 `render.cjs` writes 48-frame lossless chunks (`out/render/full/c<frame>.mkv`, active picture only; `--workers N`,
-default 3). A chunk is skipped when its key is unchanged. The key covers the scale, the shots touching the chunk,
-the files their scenes import (followed through `import` and `ctx.use('id')` inside `src/scenes/`), and every other
-file in `src/` and `truth/`. Edit one scene and only its chunks render again; edit the engine and everything does.
+default 3). A chunk is skipped when its key is unchanged. The key covers only what the chunk's picture depends on:
+the scale, the shots touching the chunk, `src/engine/` and the fonts, and for each scene the scene file with every
+file it leans on, followed from file to file: imports anywhere in `src/` or `truth/`, `ctx.use('id')`, and any data
+file or baked folder a followed file names in a string (`'../events.json'`, `'/out/credits/shots.json'`, a bake's
+folder under `out/`; big files and folders by size and date). `--deps` lists what each scene's key covers; `--dry`
+says what would be rendered. Edit a scene, or a module or data file it reads, and only the chunks that show it
+render again; edit the engine and everything does; edit music, sound or a check and nothing does. A data file a
+scene reaches only through a path it computes is not seen: name it in a string. Shots that are the same picture
+(same scene, offset, speed, opts and length, with cuts at both ends: Shot K's four uses) are chunked from their own
+first frame and keyed without their place in the film, so they render once and the files are copied; chunks are
+therefore not all 48 frames long, and each chunk's `.json` says where it begins.
 `assemble.cjs` joins chunks, pads to 16:9 with bars at code 0, and encodes H.264 (CRF 17, tune grain, yuv420p,
 BT.709 tags; AAC 320k with `--audio FILE`). Checked on its output: tags present; bars at 0 except the 5 rows next
 to the picture (codec ringing, 5 codes at most); channel means within 0.2 code of the source. To measure a decoded

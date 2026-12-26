@@ -15,10 +15,11 @@ from lib import *
 from spec import spec_image, sheet, _font
 from PIL import Image, ImageDraw
 
-EV = load_events(); LI = load_lights()
+EV = load_events(); LI = load_lights(); PIC_ = {e['id']: e for e in EV['picture']}
 CU = json.load(open(os.path.join(OUT, 'cues.json')))
 CUES = CU['cues']
 ST = os.path.join(ROOT, 'out', 'stills', 'sound'); os.makedirs(ST, exist_ok=True)
+VO = os.path.join(ROOT, 'out', 'vo3', 'narration.wav')        # the final, conversational voice (rulings 26, 28)
 EX = os.path.join(OUT, 'excerpts'); os.makedirs(os.path.join(EX, 'solo'), exist_ok=True)
 rows = []
 
@@ -73,22 +74,46 @@ def main():
         pre = loud(both[a - n_of(1.0):a - n_of(0.01)])
         check(f"digital zero {z['t0']} to {z['t1']}: every sample of both stems", m == 0.0, m, 'exactly 0')
         check(f"  programme (ours) in the second before it", pre > -70, '%.1f LUFS' % pre, 'sound before a silence')
-    quiet = np.abs(both).max(axis=1) == 0
-    d = np.diff(np.concatenate([[0], quiet.astype(np.int8), [0]]))
-    runs = [(a / SR, b / SR) for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]) if b - a > SR // 2]
-    want = [(0, 5), (85.5, 92.5), (105.083, 120), (327.5, 332.5), (559.5, 605)]
-    ok = len(runs) == len(want) and all(abs(r[0] - w[0]) < 0.05 and abs(r[1] - w[1]) < 0.05 for r, w in zip(runs, want))
-    check('stretches where both stems are empty (the mix must hold voice, music or a tail there, except the two zeros)', ok, ' '.join('%.2f-%.2f' % r for r in runs),
-          'opening black, end card and stop, zero 1 and rewind and Shot K, zero 2, credits')
+    # ruling 30: the track is at zero twice only. Anywhere else, the stems together hold at least room tone.
+    w = n_of(0.05); p = (both.astype(np.float64) ** 2).sum(axis=1); c = np.concatenate([[0], np.cumsum(p)])
+    rms = 10 * np.log10((c[w::w // 2] - c[:-w:w // 2]) / w + 1e-30); tw = np.arange(len(rms)) * (w // 2) / SR
+    inz = np.zeros(len(rms), bool)
+    for z in EV['digital_zero']:
+        inz |= (tw + 0.05 > z['t0'] - 0.003) & (tw < z['t1'] + 0.1)      # and the first 0.1 s after each: we return from silence by a fade, under the orchestra
+    edge = (tw < 0.3) | (tw > FILM_S - 0.55)                # the first 0.3 s rises from the file's first sample; the last 0.5 s goes with the picture's final fade
+    low = (rms < -85) & ~inz & ~edge
+    runs = []
+    for i in np.where(low)[0]:
+        if runs and tw[i] - runs[-1][1] < 0.06:
+            runs[-1][1] = tw[i] + 0.05
+        else:
+            runs.append([tw[i], tw[i] + 0.05])
+    check('ruling 30: no stretch outside the two digital zeros where the stems fall under -85 dBFS (50 ms windows)', not runs, ' '.join('%.2f-%.2f' % tuple(r) for r in runs) or 'none; quietest window %.1f dBFS at %.2f s' % (
+        rms[~inz & ~edge].min(), tw[~inz & ~edge][rms[~inz & ~edge].argmin()]), 'none')
+    exact = np.abs(both).max(axis=1) == 0
+    d = np.diff(np.concatenate([[0], exact.astype(np.int8), [0]]))
+    zr = [(a / SR, b / SR) for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]) if b - a > n_of(0.01)]
+    want = [(z['t0'], z['t1']) for z in EV['digital_zero']]
+    check('runs of exact zero longer than 10 ms', len(zr) == 2 and all(abs(r[0] - w_[0]) < 0.002 and abs(r[1] - w_[1]) < 0.002 for r, w_ in zip(zr, want)), ' '.join('%.3f-%.3f' % r for r in zr), 'the two named silences and nothing else')
+    LVL = CU['levels']
+    for name, a, b, key in (('room tone under the opening black and Shot K (0.6 to 5.0)', 0.6, 5.0, 'tone_low'), ('room tone when the film stops (90.0 to 92.5)', 90.0, 92.5, 'tone'),
+                            ('room tone under the rewind and Shot K (107.5 to 119.9)', 107.5, 119.9, 'tone_low'), ('room tone under the credits (560 to 604)', 560, 604, 'tone_low')):
+        v = loud(seg(bg, a, b)); check(name, abs(v - LVL[key]) < 1.0, '%.1f LUFS' % v, '%s LUFS' % LVL[key])
+    check('nothing but tone when the film stops: fx stem 85.5 to the first zero', float(np.abs(seg(fx, 85.5, EV['digital_zero'][0]['t0'])).max()) == 0.0, 'fx is exactly 0')
+    # tonal content of the tones: room tone has no hum in it (the hum is the lamps')
+    s_ = seg(bg, 93, 104).mean(axis=1).astype(np.float64); X = np.abs(np.fft.rfft(s_ * np.hanning(len(s_)))) ** 2; f = np.fft.rfftfreq(len(s_), 1 / SR)
+    sm = np.convolve(X, np.ones(201) / 201, 'same'); k = (f > 100) & (f < 5000)
+    check('room tone is not tonal: strongest bin against its neighbourhood (100 Hz to 5 kHz)', 10 * np.log10((X[k] / sm[k]).max()) < 13, '%.1f dB' % (10 * np.log10((X[k] / sm[k]).max())), 'under 13 dB: noise, no line')
 
     # ---- sample for sample
-    a1, a2 = n_of(5.0), n_of(538.5); n = n_of(10.0)
+    SN = {e['id']: e for e in EV['sound']}; a1, a2 = n_of(SN['s-street-bed-1']['t0']), n_of(SN['s-street-bed-2']['t0']); n = n_of(10.0)
     dmax = float(np.abs(bg[a1:a1 + n] - bg[a2:a2 + n]).max())
     check('street bed, S01 against S11, ten seconds from its first sample (to where S01 begins to fade)', dmax == 0.0, dmax, 'identical samples')
     bed, _ = sf.read(os.path.join(OUT, 'street_bed.wav'), dtype='float32')
     m = n_of(21.0) - n_of(0.12)
     check('street bed in S11 against the stored file (20.88 s, to its closing 120 ms)', float(np.abs(bg[a2:a2 + m] - bed[:m]).max()) == 0.0, float(np.abs(bg[a2:a2 + m] - bed[:m]).max()), 'identical samples')
-    check('street bed ends on the cut to the credits', float(np.abs(bg[n_of(559.5):n_of(560)]).max()) == 0.0, 'zero from 559.5')
+    e1, e2 = loud(seg(bg, 558.3, 559.3)), loud(seg(bg, 559.6, 560.6))
+    check('street bed ends on the cut to the credits', e1 - e2 > 15 and abs(e2 - LVL['tone_low']) < 2.5, '%.1f LUFS in the second before 559.5, %.1f after' % (e1, e2), 'the bed stops; very low room tone remains')
     c1 = next(c for c in CUES if c['id'] == 's-card-on-paper-1')['t']; c2 = next(c for c in CUES if c['id'] == 's-card-on-paper-2')['t']
     n = n_of(0.37)
     dmax = float(np.abs(seg(fx, c1, c1 + 0.37)[:n] - seg(fx, c2, c2 + 0.37)[:n]).max())
@@ -118,27 +143,39 @@ def main():
     check('bed at the door\'s first frame', loud(seg(bg, 332.5, 332.5 + 1 / 24)) < -75, '%.1f LUFS in the first frame' % loud(seg(bg, 332.5, 332.5 + 1 / 24)), 'nothing of ours has an onset at the door')
 
     # ---- sync: the onset of each single effect against its cue time
-    worst = []
+    worst = []; tick_t = sorted(c['t'] for c in CUES if c['id'] == 's-tick-steel'); crowded = 0
     for c in CUES:
         if c['stem'] != 'fx' or not c['id'].startswith(('s-key-', 's-stone-', 's-card-on-paper', 's-footstep-', 's-tick-steel')):
             continue
+        if c['id'] == 's-tick-steel' and any(0 < c['t'] - u < 0.04 for u in tick_t):
+            crowded += 1; continue                    # three lights touch within 20 ms of each other: only the first of each group can be timed alone
         k = int(round(c['t'] * SR)); w = fx[k - n_of(0.03):k + n_of(0.06)].astype(np.float64)
         e = np.abs(w).max(axis=1)
         pre = e[:n_of(0.03) - 24].max() if c['id'].startswith(('s-key', 's-card', 's-footstep-01')) else 0
         on = np.argmax(e > max(0.1 * e.max(), 2 * pre)) - n_of(0.03)
         worst.append((on / SR * 1000, c['id']))
     lo, hi = min(worst), max(worst)
-    check('sync: onset of every key, stone, card, footstep and steel tick after its cue time', lo[0] >= -0.05 and hi[0] < 1000 / 24, 'earliest %.2f ms (%s), latest %.2f ms (%s)' % (lo + hi),
+    check('sync: onset of every key, stone, card, footstep and steel tick after its cue time', lo[0] >= -0.05 and hi[0] < 1000 / 24, 'earliest %.2f ms (%s), latest %.2f ms (%s); %d steel ticks not timed (another within 40 ms before)' % (lo + hi + (crowded,)),
           'on its frame: 0 to 41.7 ms, never early')
 
     # ---- levels of the beds, and the river following the count
-    LVL = CU['levels']
     L = lambda a, b, x=bg: loud(seg(x, a, b))
     street = L(7.0, 15.0); check('street bed', abs(street - LVL['street']) < 2.5, '%.1f LUFS (7 to 15 s)' % street, '%s LUFS over the whole bed' % LVL['street'])
-    check('late-day air and birds', -52 < L(24, 64) < -38, '%.1f LUFS (24 to 64 s)' % L(24, 64))
+    check('late-day air and birds', -54 < L(24, 64) < -40, '%.1f LUFS (24 to 64 s)' % L(24, 64), 'light: under the round-one bed')
     check('rain', abs(L(73.4, 76.5) - LVL['rain']) < 0.5, '%.1f LUFS' % L(73.4, 76.5), str(LVL['rain']))
-    check('room tone', abs(L(93, 105) - LVL['tone']) < 1.0, '%.1f LUFS' % L(93, 105), str(LVL['tone']))
-    h100 = L(130, 159.9); h37 = L(177, 197); hiss = L(211.6, 212.4)
+    check('room tone', abs(L(93, 104.8) - LVL['tone']) < 1.0, '%.1f LUFS' % L(93, 104.8), str(LVL['tone']))
+    # the lift: one lamp close, then a hundred
+    lift0 = PIC_['lift']['t0']
+    hum_band = lambda a, b: band_db(seg(bg, a, b).astype(np.float64), 100, 1200)
+    st_b, l0, l8 = hum_band(8, 14), hum_band(lift0 + 0.5, lift0 + 1.5), hum_band(lift0 + 8.6, lift0 + 9.9)
+    check('the lift begins on one lamp at about the street bed\'s level (100 to 1200 Hz, first second against 8 to 14 s)', abs(l0 - st_b) < 6, '%.1f dB re the street bed' % (l0 - st_b), 'within 6 dB: the same lamp')
+    check('  and ends in the hundred, louder than the one', 3 < l8 - l0 < 14, '%.1f dB above the first second' % (l8 - l0), 'it multiplies: 3 to 14 dB')
+    cur = [loud(seg(bg, lift0 + k * 0.5, lift0 + k * 0.5 + 1.0)) for k in range(0, 17)]
+    check('  the level through the lift (1 s windows every 0.5 s) never jumps', max(abs(np.diff(cur))) < 3.5 and max(cur) - cur[-1] < 2.0, ' '.join('%.0f' % v for v in cur), 'steps under 3.5 dB, and no hump more than 2 dB over where it ends')
+    hi0, hi4 = band_db(seg(bg, lift0 + 1.3, lift0 + 2.3).astype(np.float64), 1150, 1400), band_db(seg(bg, lift0 + 7, lift0 + 8).astype(np.float64), 1150, 1400)
+    check('  the air of the lift is there and then gone (1150 to 1400 Hz, between the partials of the hum and its buzz; 121.3 to 122.3 against 127 to 128)', hi0 - hi4 > 6, '%.1f dB' % (hi0 - hi4), 'more than 6 dB')
+    check('  nothing of the street under Shot K before the lift (115 to 119.9, 100 to 1200 Hz against the lift\'s first second)', l0 - hum_band(115, 119.9) > 10, '%.1f dB' % (l0 - hum_band(115, 119.9)), 'more than 10 dB')
+    h100 = L(130, 159.9); h37 = L(177, 195.5); hiss = L(211.6, 212.4)
     check('the hundred ballasts', abs(h100 - LVL['hum100']) < 1.0, '%.1f LUFS' % h100, str(LVL['hum100']))
     check('the hum of thirty-seven, against the hundred', abs((h37 - h100) - 10 * np.log10(0.3725)) < 1.5, '%.1f dB' % (h37 - h100), '%.1f dB (37.25 of 100, as power)' % (10 * np.log10(0.3725)))
     light = LI['exposure']['light']
@@ -193,7 +230,7 @@ def main():
     check('mono sum', st_l - mo_l < 3.0, 'loses %.1f dB' % (st_l - mo_l), 'beds are decorrelated by design; under 3 dB')
 
     # ---- the voice above our stems, line by line
-    vo = os.path.join(ROOT, 'out', 'vo', 'narration.wav'); margins = []
+    vo = VO; margins = []
     if os.path.exists(vo):
         for nline in EV['narration']:
             for s in nline['sentences']:
@@ -264,13 +301,13 @@ def draw_curve(fx, bg, vo):
 
 def marks_in(a, b, only=None):
     out = []
-    skip = ('s-bird', 's-release-', 's-footstep-', 's-stone-', 's-tick-steel', 's-tag-tick-', 's-room-tone', 's-day-air', 's-paper-1', 's-paper-close', 's-white', 's-ballasts-37')
+    skip = ('s-bird', 's-release-', 's-footstep-', 's-stone-', 's-tick-steel', 's-tag-tick-', 's-room-tone', 's-day-air', 's-paper-1', 's-paper-close', 's-white', 's-ballasts-37', 's-nothing', 's-lift')
     seen = set()
     for c in CUES:
         if a <= c['t'] < b:
             pre = next((p for p in skip if c['id'].startswith(p)), None)
             if pre:
-                if pre in seen or pre in ('s-room-tone', 's-day-air'):
+                if pre in seen or pre in ('s-day-air',):
                     continue
                 seen.add(pre)
             out.append((c['t'] - a, c['id'][2:]))
@@ -284,26 +321,34 @@ def draw_sheets(both):
         ims.append(spec_image(seg(both, a, b), f"{s['id']} {s.get('name', s.get('title', ''))}  {a:.1f} to {b:.1f} s  (fx + bg)", w=1500, h=170, t0=a, floor_db=-125, top_db=-45, marks=marks_in(a, b)))
     for k in range(0, 12, 4):
         sheet(ims[k:k + 4], os.path.join(ST, f'spectro_seq_{k // 4 + 1}.png'), cols=1)
-    det = [('street bed and the drip', 4.5, 16), ('the lift: one hum to a hundred', 119.5, 130), ('twenty stones', 142, 148), ('the strike: 62 releases and one partial', 175.2, 176.8),
-           ('hum of 37, the blue pulse', 186, 192), ('the hum breaks into hiss, then runs', 205.5, 221), ('lights stopping against paper', 254, 260.5), ('key 2, over the water', 290.5, 293.5),
-           ('zero, the door, ticks against steel', 326.5, 342), ('the exposure opens', 373, 391), ('three strands turn white', 412, 423), ('key 3, on metal', 449.4, 450.1),
-           ('footsteps, right to left', 492, 503.2), ('the last street bed, into the black', 538, 560.5), ('key 1', 67.45, 67.85), ('rain, cut dry at each end', 73.0, 76.9)]
+    P_ = PIC_; K = [k['t'] for k in EV['key_sounds']]; st = EV['stone_clicks']; z2 = EV['digital_zero'][1]; r_ = lambda v: round(v, 2)
+    det = [('room tone, then the street bed and the drip', 0, 16), ('the stop: room tone, the first zero, the rewind', 84, 110), ('the lift: one lamp recedes, a hundred arrive, air', 118.5, 130),
+           ('twenty stones', r_(st[0]['t'] - 0.5), r_(st[-1]['t'] + 1.0)), ('the strike: 62 releases and one partial', 175.2, 176.8),
+           ('hum of 37, the blue pulse', r_(P_['blue-pulse']['t'] - 2.5), r_(P_['blue-pulse']['t'] + 3.5)), ('the hum breaks into hiss, then runs', 205.5, 221), ('lights stopping against paper', 254, 260.5),
+           ('key 2, over the water', r_(K[1] - 1.3), r_(K[1] + 1.7)), ('zero, the door, ticks against steel', r_(z2['t0'] - 1), 342), ('the exposure opens', 373, 391),
+           ('three strands turn white', r_(P_['walk-away-orange']['t0'] - 0.5), r_(P_['white-current']['t0'] + 2)), ('key 3, on metal', r_(K[2] - 0.1), r_(K[2] + 0.6)),
+           ('footsteps, right to left', 492, 503.2), ('the last street bed, into the black and the credits', 537, 562), ('key 1', r_(K[0] - 0.05), r_(K[0] + 0.35)),
+           ('rain, cut dry at each end', 72.8, 76.9), ('the tag ticks on glass (S02)', 35.5, 42.5), ('folder lands, pages turn', 42.5, 52.5), ('one footstep', 502.15, 502.6),
+           ('stones 1 and 2', r_(st[0]['t'] - 0.02), r_(st[1]['t'] + 0.12)), ('water at level 2, one second', 266, 267), ('rain, half a second', 74, 74.5), ('the last frames: tone goes with the picture', 603, 605)]
     ims = [spec_image(seg(both, a, b), f'{name}  {a} to {b} s', w=860, h=200, t0=a, marks=marks_in(a, b) if b - a > 3 else ()) for name, a, b in det]
     for k in range(0, len(ims), 8):
         sheet(ims[k:k + 8], os.path.join(ST, f'spectro_detail_{k // 8 + 1}.png'), cols=2)
 
 
-EXCERPTS = [('01_street_bed_opening', 3.5), ('02_birds_and_the_tag', 34), ('03_folder_lands_pages_turn', 43), ('04_card_laid_and_slides', 53), ('05_key_1', 62), ('06_rain_cut_dry', 70),
-            ('07_room_tone_into_zero', 98), ('08_lift_one_hum_to_a_hundred', 119.5), ('09_twenty_stones', 141), ('10_the_strike_releases', 171), ('11_blue_pulse_hum_of_37', 184),
-            ('12_quarter_lamp_hum_breaks_to_hiss', 203.5), ('13_hiss_runs_into_water', 212), ('14_paper_close_cut_in', 228), ('15_lights_stop_against_paper', 252), ('16_key_2_over_the_water', 286),
-            ('17_card_alone', 305), ('18_zero_and_the_door', 325), ('19_ticks_against_steel', 334), ('20_exposure_opens', 377), ('21_strands_turn_white', 412), ('22_key_3_on_metal', 444),
-            ('23_footsteps_last_at_502_2', 493.5), ('24_last_street_bed', 538), ('25_street_into_the_black', 550)]
+EXCERPTS = [('01_room_tone_then_street_bed', 0.0), ('02_birds_and_the_tag', 33.5), ('03_folder_lands_pages_turn', 42.5), ('04_card_laid_and_slides', 52.5), ('05_key_1', 62), ('06_rain_cut_dry', 69.5),
+            ('07_the_stop_room_tone_only', 86), ('08_room_tone_into_zero_and_rewind', 99), ('09_lift_one_lamp_to_a_hundred', 118.5), ('10_twenty_stones', 140), ('11_the_strike_releases', 171),
+            ('12_blue_pulse_hum_of_37', 182.5), ('13_quarter_lamp_hum_breaks_to_hiss', 203.5), ('14_hiss_runs_into_water', 212), ('15_paper_close_cut_in', 228), ('16_lights_stop_against_paper', 252),
+            ('17_key_2_over_the_water', 287), ('18_card_alone', 305.5), ('19_zero_and_the_door', 325), ('20_ticks_against_steel', 334), ('21_exposure_opens', 377), ('22_strands_turn_white', 410.5),
+            ('23_key_3_on_metal', 444), ('24_footsteps_last_at_502_2', 493.5), ('25_last_street_bed', 538), ('26_street_into_the_black_and_credits', 552)]
 
 
 def cut_excerpts(both):
-    vo = os.path.join(ROOT, 'out', 'vo', 'narration.wav'); mu = os.path.join(ROOT, 'out', 'music', 'stems', 'mix.wav')
-    lines = ['# Excerpts\n', 'Ten seconds each. `excerpts/NAME.wav`: effects and beds with the voice (`out/vo/narration.wav`) and the music (`out/music/stems/mix.wav`) as they stand, summed at unity and turned '
+    vo = VO; mu = os.path.join(ROOT, 'out', 'music', 'stems', 'mix.wav')
+    lines = ['# Excerpts\n', 'Ten seconds each. `excerpts/NAME.wav`: effects and beds with the voice (`out/vo3/narration.wav`) and the music (`out/music/stems/mix.wav`) as they stand, summed at unity and turned '
              'down 3 dB: a rough balance, not the mix. `excerpts/solo/NAME.wav`: effects and beds alone, 12 dB up.\n', '| file | from | to | what to listen for |', '|---|---|---|---|']
+    for old in os.listdir(EX) + ['solo/' + f_ for f_ in os.listdir(os.path.join(EX, 'solo'))]:
+        if old.endswith('.wav'):
+            os.remove(os.path.join(EX, old))
     for name, a in EXCERPTS:
         b = min(a + 10, FILM_S)
         s = seg(both, a, b).astype(np.float64)
@@ -317,6 +362,12 @@ def cut_excerpts(both):
         ms = marks_in(a, b)
         lines.append(f"| {name}.wav | {a} | {b} | {'; '.join('%s at %.2f' % (l, a + t) for t, l in ms[:6])} |")
     open(os.path.join(EX, 'README.md'), 'w').write('\n'.join(lines) + '\n')
+    rows_ = ''.join(f'<tr><td>{a:g} s</td><td>{name[3:].replace("_", " ")}</td><td><audio controls preload="none" src="{name}.wav"></audio></td><td><audio controls preload="none" src="solo/{name}.wav"></audio></td></tr>\n' for name, a in EXCERPTS)
+    open(os.path.join(EX, 'listen.html'), 'w').write('<!doctype html><meta charset="utf-8"><title>Sound excerpts</title><style>body{font:15px/1.5 system-ui;background:#101317;color:#eef1ec;max-width:1100px;margin:2em auto}'
+        'td,th{padding:.35em .8em;text-align:left;border-bottom:1px solid #2c333b}audio{height:32px;width:300px}</style><h1>Sound design, second pass: excerpts</h1>'
+        '<p>Ten seconds each. "In the film": effects and beds with the final voice and the music stem as it stood when this was cut (a rough balance, not the mix). '
+        '"Alone": effects and beds only, 12 dB up. Headphones, please: several of these are meant to be barely there.</p>'
+        '<table><tr><th>from</th><th>what</th><th>in the film</th><th>alone, +12 dB</th></tr>\n' + rows_ + '</table>\n')
 
 
 if __name__ == '__main__':

@@ -1,24 +1,22 @@
 {
- "_": "The river world's shots (S04 to S09), in the format of src/timeline.json, for the editor to merge. One scene, one continuous take: every shot has offset = start. The folder-to-river cut is at gate-2-in-view (events.json): the shot before it (S07-folder) must end there. Dissolves here change only the look (bloom, white, and the trace of warmth at warmth-trace), never the picture.",
+ "_": "The river world's shots (S04 to S09), round three revised, at the cuts of the re-timed edit (src/events.json after the lock to the conversational voice). One scene, one continuous take: every shot has offset = start. S04-lot starts where the kerb lead's lift from Shot K hands over (src/river/state.js liftFrame(t) gives the framing at any time of the lift; the lift shot before it must end at this shot's start). The folder-to-river cut is at gate-2-in-view: the shot before it (the folder) must end there. Dissolves here change only the look (bloom, white), never the picture. The trace of warmth at warmth-trace is the scene's own now (state.js warm): it lies in the dark water and on the stones, not in a gain on the lights, so S07-below runs unbroken to 300.",
  "fps": 24,
  "shots": [
-  { "id": "S04-lot", "scene": "river", "start": 120, "end": 160, "offset": 120, "opts": { "look": { "bloom": 0.06 } } },
-  { "id": "S05-lot", "scene": "river", "start": 163.5, "end": 202.5, "offset": 163.5, "opts": { "look": { "bloom": 0.06 } } },
-  { "id": "S06-lot", "scene": "river", "start": 202.5, "end": 213.5, "offset": 202.5, "opts": { "look": { "bloom": 0.06 } } },
-  { "id": "S06-run", "scene": "river", "start": 213.5, "end": 220.5, "offset": 213.5, "subframes": 4, "opts": { "look": { "bloom": 0.1 } }, "transition": { "type": "dissolve", "duration": 1 } },
+  { "id": "S04-lot", "scene": "river", "start": 124, "end": 160, "offset": 124, "opts": { "look": { "bloom": 0.1 } } },
+  { "id": "S05-lot", "scene": "river", "start": 163.5, "end": 202.5, "offset": 163.5, "opts": { "look": { "bloom": 0.1 } } },
+  { "id": "S06-lot", "scene": "river", "start": 202.5, "end": 213.5, "offset": 202.5, "opts": { "look": { "bloom": 0.1 } } },
+  { "id": "S06-run", "scene": "river", "start": 213.5, "end": 220.5, "offset": 213.5, "subframes": 4, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S06-level", "scene": "river", "start": 220.5, "end": 230, "offset": 220.5, "opts": { "look": { "bloom": 0.1 } } },
-  { "id": "S07-weir-ahead", "scene": "river", "start": 236.75, "end": 254.5, "offset": 236.75, "opts": { "look": { "bloom": 0.1 } } },
+  { "id": "S07-weir-ahead", "scene": "river", "start": 237.04166666666666, "end": 254.5, "offset": 237.04166666666666, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S07-weir", "scene": "river", "start": 254.5, "end": 260, "offset": 254.5, "subframes": 4, "opts": { "look": { "bloom": 0.1 } } },
-  { "id": "S07-below", "scene": "river", "start": 260, "end": 290.9583333333333, "offset": 260, "opts": { "look": { "bloom": 0.1 } } },
-  { "id": "S07-warm", "scene": "river", "start": 290.9583333333333, "end": 293.4583333333333, "offset": 290.9583333333333, "opts": { "look": { "bloom": 0.1, "gain": [ 1.0364, 0.9911, 0.9812 ] } }, "transition": { "type": "dissolve", "duration": 1.5 } },
-  { "id": "S07-after", "scene": "river", "start": 293.4583333333333, "end": 300, "offset": 293.4583333333333, "opts": { "look": { "bloom": 0.1 } }, "transition": { "type": "dissolve", "duration": 1.5 } },
+  { "id": "S07-below", "scene": "river", "start": 260, "end": 300, "offset": 260, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S08-door-ahead", "scene": "river", "start": 317, "end": 332.5, "offset": 317, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S08-door", "scene": "river", "start": 332.5, "end": 335.5, "offset": 332.5, "subframes": 8, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S08-dark", "scene": "river", "start": 335.5, "end": 357.5, "offset": 335.5, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S09-dark", "scene": "river", "start": 357.5, "end": 375, "offset": 357.5, "opts": { "look": { "bloom": 0.1 } } },
   { "id": "S09-open", "scene": "river", "start": 375, "end": 389, "offset": 375, "opts": { "look": { "bloom": 0.16 } }, "transition": { "type": "dissolve", "duration": 6 } },
-  { "id": "S09-low", "scene": "river", "start": 389, "end": 421.5, "offset": 389, "opts": { "look": { "bloom": 0.16 } } },
-  { "id": "S09-verdict", "scene": "river", "start": 421.5, "end": 422.5, "offset": 421.5, "opts": { "look": { "bloom": 0.25, "white": [ 1, 0.8796, 0.6724 ] } }, "transition": { "type": "dissolve", "duration": 1 } },
-  { "id": "S09-hold", "scene": "river", "start": 422.5, "end": 442.5, "offset": 422.5, "opts": { "look": { "bloom": 0.14, "white": [ 1, 0.8796, 0.6724 ] } }, "transition": { "type": "dissolve", "duration": 1.75 } }
+  { "id": "S09-low", "scene": "river", "start": 389, "end": 419, "offset": 389, "opts": { "look": { "bloom": 0.16 } } },
+  { "id": "S09-verdict", "scene": "river", "start": 419, "end": 420, "offset": 419, "opts": { "look": { "bloom": 0.25, "white": [ 1, 0.8796, 0.6724 ] } }, "transition": { "type": "dissolve", "duration": 1 } },
+  { "id": "S09-hold", "scene": "river", "start": 420, "end": 442.5, "offset": 420, "opts": { "look": { "bloom": 0.14, "white": [ 1, 0.8796, 0.6724 ] } }, "transition": { "type": "dissolve", "duration": 1.75 } }
  ]
 }

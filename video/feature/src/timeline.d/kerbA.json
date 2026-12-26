@@ -1,13 +1,12 @@
 {
-  "_": "Kerb lead, stage two (revised after dailies): the shots round Shot K (whose four uses are in kerb.json) and the two wide shots of S02. Times are the editor's (src/edit/cutlist.md: S01.1, S01.3, S02.1, S02.2c, S11.6, S11.7). kA_open is one take from 7.5 to 29.0 with local time = film time; it is listed as three shots only so that the look can change: the first must have no look of its own (it continues Shot K, which has none), and the dissolve at 22.5 changes only bloom and halation, never the picture (both sides draw the same frame). kA_night's local time 0 is the frame after Shot K's last. kA_shadows is exposed one stop up (level ground under a low sun) and is a pure function of local time before 0 and past its end: its hands touch at about local 1.65 and have settled by 1.85 (T_HANDS). With offset 0.25 in this slot they touch at film 35.36 and settle at 35.56, over 'friendly' in the old voice clock (src/voice/timing.json: the sentence runs 34.34 to 36.225). When the recast clock is swapped in (timing2.json: 'friendly' at about 32.3), move the slot and choose the offset so that start + (1.65 - offset) falls on the word, keeping at least 0.8 s after it: nothing in the scene needs to change. No subframes anywhere: the moving camera and the walking figure are blurred inside the world's own passes.",
+  "_": "Kerb lead, round three revised: the photographed kerb outside Shot K's four uses (which are in kerb.json). Times are the editor's (src/events.json, src/edit/cutlist.md: S01.1, S01.3, S04.2, S11.6, S11.7). S01-live is Shot K carried on, to 15.0 (drift-in): there the picture-book team's take begins (bA_kerb) and the kerb world has no shot in S02 (ruling 27). S04-lift is the lift of ruling 30: local time is film time, it starts on the frame after Shot K's last and its own last frame is the river's picture, so the river's first shot must start where it ends with offset = start (kA_lift.T_LAND, now 124.0 as river.json has it). It follows the river's own view and picture at every instant. To land later (the critic recommends 126.0 for a slower tilt): change T_LAND and `duration` in kA_lift.js, the two ends here, and river.json's S04-lot start; nothing else. It is listed as two shots only so that the look can change: S04-lift has no look of its own (it continues Shot K) and the dissolve into S04-land changes only the bloom, to the river's 0.1 (river.json S04-lot: if that changes, change it here), never the picture: both sides draw the same frame. kA_night's local time 0 is the frame after Shot K's last. No subframes anywhere: a moving camera is blurred inside the world's own passes.",
   "fps": 24,
   "shots": [
-    { "id": "S01-black", "scene": "kA_black",   "start": 0,       "end": 2.5 },
-    { "id": "S01-live",  "scene": "kA_open",    "start": 7.5,     "end": 15,      "offset": 7.5 },
-    { "id": "S01-drift", "scene": "kA_open",    "start": 15,      "end": 22.5,    "offset": 15 },
-    { "id": "S02-1",     "scene": "kA_open",    "start": 22.5,    "end": 29,      "offset": 22.5, "opts": { "look": { "bloom": 0.18, "halation": 0.04 } }, "transition": { "type": "dissolve", "duration": 1.5 } },
-    { "id": "S02-2c",    "scene": "kA_shadows", "start": 33.958333333, "end": 36.333333333, "offset": 0.25, "opts": { "look": { "exposure": 1, "bloom": 0.12, "halation": 0.03 } } },
-    { "id": "S11-night", "scene": "kA_night",   "start": 543.5,   "end": 555.5,   "offset": 0 },
-    { "id": "S11-black", "scene": "kA_black",   "start": 555.5,   "end": 557.5 }
+    { "id": "S01-black", "scene": "kA_black", "start": 0,     "end": 2.5 },
+    { "id": "S01-live",  "scene": "kA_open",  "start": 7.5,   "end": 15,    "offset": 7.5 },
+    { "id": "S04-lift",  "scene": "kA_lift",  "start": 120,   "end": 123,   "offset": 120 },
+    { "id": "S04-land",  "scene": "kA_lift",  "start": 123,   "end": 124,   "offset": 123, "opts": { "look": { "bloom": 0.1 } }, "transition": { "type": "dissolve", "duration": 1 } },
+    { "id": "S11-night", "scene": "kA_night", "start": 543.5, "end": 555.5, "offset": 0 },
+    { "id": "S11-black", "scene": "kA_black", "start": 555.5, "end": 557.5 }
   ]
 }

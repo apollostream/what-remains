@@ -34,6 +34,10 @@ export const BLOOM_PEAK = 0.5;
 // valley until it is within FUNNEL px of the face at most (0.8 px of run for each px it has to cross, so it never
 // goes much faster across than down and is not a dash in the shutter), then bears toward its opening, or to where it stops.
 export const FUNNEL = 150;
+// The far end of the lift from Shot K (ruling 30). The kerb lead's camera rises from the kerb for the first four
+// seconds of the lift and arrives straight above your kerb; this scene's frame must still be close on that kerb
+// then (5.4 cells wide at lift.t0 + 4, and already widening), and only after that does it pull back to the hundred.
+export const LIFT_POW = 3;
 export const HORIZON_Y = FRAME.H / 3;               // the low view: the water's vanishing line on the upper third
 export const FOCAL = 35, SENSOR = 24.89;
 export const H0 = FOCAL / SENSOR * FRAME.W;         // camera height at which a valley px is a design px (2700)
@@ -67,15 +71,19 @@ export function makeRiver(events) {
     pulse: pic['blue-pulse'].t, you: pic['your-kerb'], moveIn: pic['move-in-quarter'], pull: pic['pull-back'], counterRuns: pic['counter-runs'], run: pic['lights-let-go'],
     level: [null, pic['level-1'], pic['level-2'], pic['level-3']], view: [null, null, pic['gate-2-in-view'], pic['gate-3-in-view']],
     contact: [null, null, pic['gate-2-contact'], pic['gate-3-contact']], stop: pic['camera-stops'].t, open: pic['exposure-opens'],
-    walk: HYP.map((h, k) => k ? pic['walk-away-' + h.hue] : null), white: pic['white-current'], bloom: pic['bloom-peak'].t,
+    walk: HYP.map((h, k) => k ? pic['walk-away-' + h.hue] : null), white: pic['white-current'], bloom: pic['bloom-peak'].t, warm: pic['warmth-trace'],
   };
 
   /* ---- the pack's journey: speed keys (t, valley px per second), integrated in closed form ---------------- */
   const SWEEP = LP + 12;                            // first light touches at contact.t0, the last is through at contact.t1
   const sweep = (c, vIn, vOut, ramp) => { const pk = (SWEEP - (vIn + vOut) / 2 * ramp) / (c.t1 - c.t0 - ramp); return [[c.t0, vIn], [c.t0 + ramp, pk], [c.t1 - ramp, pk], [c.t1, vOut]]; };
+  // The paper weir stands ABOVE the counter's line from the frame it is cut to (dailies, round three: it used to rise
+  // through the counter for six seconds, ink on lit paper). So the water has come close to the paper while the film
+  // was away at the folder, and for the seventeen seconds of the figures it creeps: CREEP px a second.
+  const CREEP = 1.1;
   const r = ev.run, RUN = 1300, CRUISE = 24, vr = (RUN - CRUISE * 1.1) / (r.t1 - r.t0 - 1.85);
   const keys = [[r.t0, 0], [r.t0 + 1.5, vr], [r.t1 - 2.2, vr], [r.t1, CRUISE],
-    [ev.view[2].t0 - 1.5, CRUISE], [ev.view[2].t0 - 0.5, 9], [ev.view[2].t0 + 7, 9], [ev.view[2].t0 + 9, 4], ...sweep(ev.contact[2], 4, 1.5, 1.2),   // slowly once a gate is in view, so it stands in frame from the cut; below a gate the camera all but waits, so the face and its drift of embers stay in frame until the water levels
+    [ev.view[2].t0 - 1.5, CRUISE], [ev.view[2].t0 - 0.5, CREEP], [ev.contact[2].t0 - 2.5, CREEP], ...sweep(ev.contact[2], 2.2, 1.5, 1.2),   // slowly once a gate is in view, so it stands in frame from the cut; below a gate the camera all but waits, so the face and its drift of embers stay in frame until the water levels
     [ev.level[2].t0, 1.5], [ev.level[2].t0 + 2, 14], [ev.view[3].t0 - 1.5, 14], [ev.view[3].t0 - 0.5, 8],
     [ev.view[3].t0 + 6, 8], [ev.view[3].t0 + 8, 4], ...sweep(ev.contact[3], 4, 3, 0.6),
     [ev.level[3].t0, 3], [ev.level[3].t0 + 2, 8], [ev.level[3].t1, 8], [ev.stop - 4, 8], [ev.stop, 0]];
@@ -180,10 +188,24 @@ export function makeRiver(events) {
     late.slice(0, 4).forEach((i, n) => { const right = n % 2 === 0 || o0 < 30;
       tickX[i] = right ? o1 + 7 + 9 * n : o0 - 7 - 9 * n; tickT[i] = timeAt(GATE_Y[3] - 2.5 - ys[2][i]); goT[i] = Math.max(tickT[i] + 1.2, c3.t1 + [1.3, 2.6, 3.7, 4.6][n]); passT[3][i] = goT[i] + 0.5; }); }
   const stops = Float64Array.from(stopT).filter(x => x < Infinity).sort();
-  const lampOut = LAMPS.filter(l => l.lit < 1).map(l => ev.strike.t0 + l.strike * (F20 - F8)).sort((a, b) => a - b);
+  const HALF_OUT = Math.cbrt(0.5) * F8;             // a struck lamp is counted out on the frame it falls below half its light (strike(u) = u^3), so the number and the picture agree on any paused frame
+  const lampOut = LAMPS.filter(l => l.lit < 1).map(l => ev.strike.t0 + l.strike * (F20 - F8) + HALF_OUT).sort((a, b) => a - b);
   const countBefore = (arr, t) => { let a = 0, b = arr.length; while (a < b) { const m = (a + b) >> 1; if (arr[m] <= t) a = m + 1; else b = m; } return a; };
 
   /* ---- scalars of time ---------------------------------------------------------------------------------- */
+  // THE ONE EXPOSURE CHANGE, paced for the eye (dailies, round three). Its ends are the truth's (1 and 18.31); the
+  // path between is staging. A ramp even in scene stops does not LOOK even: early, the light is a few hot cores the
+  // tone curve has already compressed; in the middle the descent spreads it into discs, reflections and haze, which
+  // the display shows more of; late, the highlights compress again. Measured on 15 frames a second apart with an
+  // even ramp, the picture brightened by 0.10 to 0.53 stops a second (two passes of correction: 0.21 to 0.31 after). OPEN_RATE is the scene's rate in each of the
+  // fourteenths of the move (relative), set against that measurement so the displayed rise is near even; the rate
+  // is interpolated between their middles and eased from and to rest in the first and last twentieth. The scene's own rate runs from 0.13 to 0.42 stops a second.
+  const OPEN_RATE = [1.69, 1.44, 1.36, 1.29, 1.18, 1.08, 0.89, 0.53, 0.59, 0.87, 1.10, 1.49, 1.62, 1.44], OPEN_N = 560;
+  const openCum = (() => { const c = new Float64Array(OPEN_N + 1), n = OPEN_RATE.length;
+    const rate = u => { const x = u * n - 0.5, i = Math.min(n - 2, Math.max(0, Math.floor(x))), f = Math.min(1, Math.max(0, x - i)); return (OPEN_RATE[i] + (OPEN_RATE[i + 1] - OPEN_RATE[i]) * f) * sstep(0, 0.05, u) * sstep(1, 0.95, u); };
+    for (let k = 0; k < OPEN_N; k++) c[k + 1] = c[k] + rate((k + 0.5) / OPEN_N);
+    for (let k = 0; k <= OPEN_N; k++) c[k] /= c[OPEN_N]; return c; })();
+  const ramp = u => { const x = Math.min(1, Math.max(0, u)) * OPEN_N, i = Math.min(OPEN_N - 1, Math.floor(x)); return openCum[i] + (openCum[i + 1] - openCum[i]) * (x - i); };
   const lev = (s, t) => glide(span(t, ev.level[s].t0, ev.level[s].t1 - ev.level[s].t0));
   const runY = t => glide(span(t, r.t0 + 0.6, 5.6), 1);                    // the lot's rows dissolve into water as it runs
   // The pack is framed in the middle of the frame, dark water above it and below (dailies, round two). When a gate
@@ -205,7 +227,7 @@ export function makeRiver(events) {
    *  radians (pi/2 = straight down). nearY is the valley Y at the bottom edge of the frame, farY at the top. */
   function view(t) {
     let cx = 960, cy = 402, z = 1;
-    if (t < ev.lift.t1) { const v = glide(span(t, ev.lift.t0, ev.lift.t1 - ev.lift.t0)); z = Math.exp(mix(Math.log(1920 / (4 * LOT.cellW)), 0, v)); cx = mix(yl.cx, 960, v); cy = mix(yl.cy, 402, v); }
+    if (t < ev.lift.t1) { const v = Math.pow(glide(span(t, ev.lift.t0, ev.lift.t1 - ev.lift.t0)), LIFT_POW); z = Math.exp(mix(Math.log(1920 / (4 * LOT.cellW)), 0, v)); cx = mix(yl.cx, 960, v); cy = mix(yl.cy, 402, v); }
     else if (t < r.t0) {
       const v = glide(span(t, ev.moveIn.t0, ev.moveIn.t1 - ev.moveIn.t0)) - glide(span(t, ev.pull.t0, ev.pull.t1 - ev.pull.t0));
       z = Math.exp(Math.log(zl) * v); cx = mix(960, ql.cx, v); cy = mix(402, ql.cy, v);
@@ -230,6 +252,22 @@ export function makeRiver(events) {
     return { ...v, zs, kap, zspan: gt - gb, eye, target: [eye[0] + fwd[0], eye[1] + fwd[1], eye[2] + fwd[2]], up: [0, Math.cos(v.theta), Math.sin(v.theta)], fwd, focal: FOCAL, height: h };
   }
 
+  /** THE LIFT (S04, ruling 30). The kerb lead's camera rises from Shot K until it looks straight down on your kerb;
+   *  this scene is the far end of that move. liftFrame(t), for any t of the lift (events.json 'lift'), is the frame
+   *  this scene draws at t, as the kerb world's plan camera takes it:
+   *      world.cameras.cell({ halfW, halfH, centre })          metres, about the cell's own centre (dims.js CELL)
+   *  with the car of YOUR kerb (lamp `lamp`, a blue one that the price leaves lit) in the cell under the lens. The
+   *  frame's centre moves from that cell's centre (at lift.t0) to the lot's, and the frame widens from 4 cells to 20;
+   *  rate: d ln(halfW) / dt, per second, so that the hand-over can be made with the camera moving. Also in lot px. */
+  function liftFrame(t, CELL = { w: 8.4, h: 8.4 * 160.8 / 96, cx: -3.2, cz: -0.45 }) {
+    const v = view(t), dt = 1 / 96, w1 = view(t + dt).width, w0 = view(t - dt).width, mPerPx = CELL.w / LOT.cellW;
+    // cellCamera: right = -z (lot +X), up = -x (lot -Y): a lot px to the right is -z, a lot px down is +x
+    const dX = v.cx - yl.cx, dY = v.cy - yl.cy;
+    return { t, lamp: YOU_LAMP, col: yl.col, row: yl.row, cx: v.cx, cy: v.cy, width: v.width, cellsWide: v.width / LOT.cellW,
+      halfW: v.width / 2 * mPerPx, halfH: v.width / 2 * mPerPx * FRAME.H / FRAME.W, centre: [CELL.cx + dY * mPerPx, CELL.cz - dX * mPerPx],
+      rate: Math.log(w1 / w0) / (2 * dt) };
+  }
+
   /** What the counter may say: { lit, of }, a true count on every frame. While it runs (18 frames) each lamp is
    *  counted as 2 by 2, 4 by 4, 6 by 6, 8 by 8 lights: 149 of 400 ... 2,384 of 6,400 are whole and true. */
   function count(t) {
@@ -245,11 +283,14 @@ export function makeRiver(events) {
     const stage = e[3] > 0 ? 2 + e[3] : e[2] > 0 ? 1 + e[2] : e[1], s0 = Math.min(2, Math.floor(stage));
     const lit = N - countBefore(stops, t), light = (N - countBefore(stops, t - F8 / 2)) / N;
     const w = glide(span(t, ev.open.t0, ev.open.t1 - ev.open.t0), 1);
+    const F6 = 6 / FRAME.FPS, yk = ev.you, wm = ev.warm;
     const up = release(span(t, ev.bloom - 0.5, 0.5)), down = settle(span(t, ev.bloom, 1.75));
     return {
       t, packTop: P, packLen: mix(FRAME.H, LP, runY(t)), level: e, edges, blueEdge: edges[1],
       lit, light, counter: counter(t), count: count(t),
-      exposure: Math.pow(EXPOSURE.gain, w),         // the one exposure change, even in stops
+      exposure: Math.pow(EXPOSURE.gain, ramp(span(t, ev.open.t0, ev.open.t1 - ev.open.t0))),   // the one exposure change (see OPEN_RATE)
+      you: { a: t >= yk.t0 && t < yk.t1 ? Math.min(span(t, yk.t0 - F6 / 6, F6), 1 - span(t, yk.t1 - F6, F6)) : 0, lamp: YOU_LAMP, x: yl.x, y: yl.y, w: LOT.cellW, h: LOT.cellH },   // the thin frame round your kerb (S04.3): on over 6 frames, off by the event's end
+      warm: sstep(wm.t0, wm.t0 + 1.5, t) * (1 - sstep(wm.t1 - 1.5, wm.t1, t)),   // the trace of the first telling's warmth (S07): 1 at its middle
       resolve: resolve(t), running: t >= r.t0, runU: runY(t),
       haze: mix(HAZE[s0], HAZE[s0 + 1], stage - s0) * sstep(r.t0, r.t1, t),
       stonesLaid: STONES.groups * span(t, ev.stones.t0, ev.stones.t1 - ev.stones.t0),
@@ -325,5 +366,5 @@ export function makeRiver(events) {
   const scratch = new Float32Array(N * 8);
   function lightAt(i, t) { lights(t, scratch); const o = i * 8; return { index: i, kind: kind[i], x: scratch[o], y: scratch[o + 1], level: scratch[o + 2], tint: scratch[o + 3], white: scratch[o + 4], stopped: scratch[o + 7] === 1 }; }
 
-  return { state, lights, lightAt, packTop, camera, count, ev, txt, GATE_Y, N, LP, lot: { x: lx, y: ly } };
+  return { state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, N, LP, lot: { x: lx, y: ly } };
 }

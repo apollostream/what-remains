@@ -1,0 +1,10 @@
+{
+ "_": "Picture-book team C (round 2, ruling 27): home and the hundred endings, drawn. Times are the editor's (src/events.json, src/edit/cutlist.md: S02.7a, S02.7b, S02.7c, S10.2 to S10.5). The door, the years and the endings are one drawn picture (src/scenes/bC_home.js: drawHome(B, {phase, clock})); bC_endings is one take from 452.5 whose inner times are read from src/events.json, and whose first four seconds are the frames of bC_door. These four shots REPLACE the four in kerbC.json (same ids, kC_ scenes retired): the editor must drop kerbC.json before merging. For sound: bC_endings exports FOOTFALLS (33 local times, film 484.0 to 502.2, one every 0.569 s); the shadow is in the picture from about 486.7 to 500.5, so the first five steps and the last three are heard off screen. bC_rain has one wiper sweep: up 73.55 to 74.05, held two frames, down 74.13 to 74.63, parked with a small overshoot by 74.85. The door, the years and the tiles are framed by bC_home doorCam; the tile widens to the whole sheet between 473.0 and 484.0.",
+ "fps": 24,
+ "shots": [
+  {"id": "S02-7a", "scene": "bC_door", "start": 69, "end": 73, "offset": 0, "opts": {"look": {"grain": 0.6}}},
+  {"id": "S02-7b", "scene": "bC_rain", "start": 73, "end": 76.5, "offset": 0, "opts": {"look": {"grain": 0.6}}},
+  {"id": "S02-7c", "scene": "bC_years", "start": 76.5, "end": 85.5, "offset": 0, "opts": {"look": {"grain": 0.6}}},
+  {"id": "S10-endings", "scene": "bC_endings", "start": 452.5, "end": 502.5, "offset": 0, "opts": {"look": {"grain": 0.6}}}
+ ]
+}

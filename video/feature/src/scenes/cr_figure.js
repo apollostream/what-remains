@@ -22,8 +22,15 @@ export const id = 'cr_figure';
 export const START = Type.CUE.assumption.in;                     // 566.0
 export const duration = Type.CUE.assumption.out - START;         // three bars, 7.5 s
 const W = FRAME.W, F = 1 / 24;
-// the clock of the drawing, local seconds: the plan, the ink line, the gates changing places, the grey line, the meeting
-export const WHEN = { ink: [0.2, 2.3], swap: 2.5, slide: 30 * F, stagger: 6 * F, recut: [3.85, 4.4], grey: [4.6, 6.4] };      // the two lines meet at 572.4 and the ring stands 26 frames
+// The clock of the drawing, local seconds. Its three parts are events.json's (figure-told, figure-gates-swap,
+// figure-other); inside each the drawing keeps its own lengths: the ink line is drawn in the told part with a fifth
+// of a second of plan before it and after it; the gates slide when the swap begins and their openings are cut again
+// before it ends; the grey line is drawn in the first second of the last part, so the two lines meet a second and a
+// half before the cut and the ring stands 36 frames. The marks do not travel: each goes out on the frame its gate
+// starts to move and is back, at the gate's new place, on the frame it lands, so no mark ever crosses a line.
+const PART = ['figure-told', 'figure-gates-swap', 'figure-other'].map(id => { const e = Type.pictureEvent(id); return [e.t0 - START, e.t1 - START]; });
+export const WHEN = { ink: [PART[0][0] + 0.2, PART[0][1] - 0.2], swap: PART[1][0], slide: 30 * F, stagger: 6 * F, recut: [PART[1][0] + 1.35, PART[1][0] + 1.9], grey: [PART[2][0], PART[2][0] + 1.0] };
+if (WHEN.recut[1] > PART[1][1] || WHEN.grey[1] > PART[2][1] - 0.9) throw new Error('cr_figure: events.json no longer leaves the drawing its time; look at the figure again');
 // the page of the drawing, y down
 const Y = { top: 44, lot: 58, lotRow: 17, gate: [246, 396, 546], foot: 694, straight: 14, level: 78 };      // under a gate: 14 px straight, 78 px to level, then straight water to the next
 const TOLD = PATHS.told, OTHER = PATHS.other;
@@ -111,8 +118,8 @@ export function type(ctx, g, t) {
       x = x0 + w; });
     if (x < grow) { g.moveTo(x, y); g.lineTo(grow, y); }
     g.stroke();
-    const aside = (first ? 52 : 104) * Math.sin(Math.PI * go) * Math.sign(Math.abs(G.yb - G.ya));              // the marks pass beside one another, never through
-    g.globalAlpha = settle(span(t, 0.3 + 0.12 * n, 0.4)); mark(g, G.k, Type.GRID.left + Math.round(aside), y - 10.5, C.ink);
+    const moving = G.yb !== G.ya && go > 0 && go < 1;                                                         // a cut out and a cut in: the mark is never seen in motion
+    if (!moving) { g.globalAlpha = settle(span(t, 0.3 + 0.12 * n, 0.4)); mark(g, G.k, Type.GRID.left, y - 10.5, C.ink); }
   });
   g.globalAlpha = 1;
 
@@ -125,9 +132,9 @@ export function type(ctx, g, t) {
   head(PATH.other, y2, C.ink3script, t >= WHEN.grey[0] && y2 < Y.foot - 0.5);
   head(PATH.told, y1, C.ink, t >= WHEN.ink[0]);                    // the ink line ends in a point on the foot; the grey line ends in it
   if (t >= WHEN.grey[1]) {                                         // they meet: one ring opens round the point and stands
-    const u = settle(span(t, WHEN.grey[1], 0.5)); g.strokeStyle = C.ink; g.lineWidth = 1.5; g.globalAlpha = 1 - 0.3 * u;
-    g.beginPath(); g.arc(TOLD.x[3], Y.foot, 5 + 13 * u, 0, 6.2832); g.stroke(); g.globalAlpha = 1;
+    const u = settle(span(t, WHEN.grey[1], 0.5)); g.strokeStyle = C.ink; g.lineWidth = 2; g.globalAlpha = 1;
+    g.beginPath(); g.arc(TOLD.x[3], Y.foot, 5 + 23 * u, 0, 6.2832); g.stroke();
   }
   g.restore();
-  Type.assumption(ctx, g, T, { halo: 0, cutOut: true });
+  Type.assumption(ctx, g, T, { halo: 0 });
 }

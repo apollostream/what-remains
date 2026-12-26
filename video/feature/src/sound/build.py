@@ -27,15 +27,19 @@ W = LI['frame']['W']
 # ------------------------------------------------------------------ levels (the whole balance, in one place)
 LV = dict(
     street=-38.0,          # LUFS, the street bed (ungated K-weighted loudness of the whole bed)
-    air=-50.0,             # late-day air
-    birds=-31.0,           # dBFS, peak of the bird layer (the near sparrow; the songbird sits about 8 dB under)
-    rain=-30.5,            # LUFS: the voice names the rain 0.3 s into it and must stay 12 LU clear
-    tone=-58.0,            # LUFS, room tone
+    # the first telling is a picture book (ruling 27): its foley sits about 2 dB lighter than in round one
+    air=-52.0,             # late-day air
+    birds=-32.5,           # dBFS, peak of the bird layer (the near sparrow; the songbird sits about 8 dB under)
+    rain=-32.0,            # LUFS: the voice names the rain 0.4 s into it and must stay 12 LU clear
+    tone=-58.0,            # LUFS, room tone where the room is the subject (the stop, the returns of the three objects, the black)
+    tone_low=-62.0,        # LUFS, room tone where it only keeps the track from being empty (ruling 30): the opening, the rewind, the credits
     hum100=-36.0,          # LUFS, the hundred ballasts; the hiss and the water are derived from it by count
-    tag=-27.0,             # dBFS peak of the loudest tick
-    folder=-24.0, folder_close=-19.0,
-    card=-25.0, slide=-37.0,
-    key1=-13.0, key2=-21.0, key3=-11.0,
+    lift_air=-43.0,        # LUFS, momentary maximum of the air of the lift
+    lift_near=4.0,         # dB: the one lamp at the kerb, over what distance alone gives it, so that it starts where the street bed has it
+    tag=-29.0,             # dBFS peak of the loudest tick
+    folder=-26.0, folder_close=-21.0,
+    card=-27.0, slide=-39.0,
+    key1=-14.5, key2=-21.0, key3=-11.0,
     stone=-17.0, release=-21.0, tap=-40.0,   # tap: momentary maximum of the whole flurry, LUFS
     steel=-27.0, step=-17.0,
 )
@@ -108,9 +112,14 @@ def sstep(a, b, x):
 
 
 # ================================================================== S01, S11: the street
+BED_IN = 1.5
+
+
 def street():
     bed = P.street_bed(21.0)
     bed = set_loud(bed, LV['street'])
+    m = n_of(BED_IN)                                                              # the bed fades in from nothing over 1.5 s: room tone holds under that, and is part of the stored bed
+    bed[:m] += set_loud(P.room_tone(m, 'bed-in'), LV['tone_low']) * (0.5 + 0.5 * np.cos(np.pi * np.arange(m) / m))[:, None]
     sf.write(os.path.join(OUT, 'street_bed.wav'), bed.astype(np.float32), SR, subtype='FLOAT')
     a, b = SND['s-street-bed-1'], SND['s-street-bed-2']
     n1 = n_of(a['t1'] - a['t0'])
@@ -120,8 +129,8 @@ def street():
     n2 = n_of(b['t1'] - b['t0'])
     e2 = np.ones(n2); m = n_of(0.12); e2[-m:] = 0.5 + 0.5 * np.cos(np.pi * (np.arange(m) + 1) / m)
     put(bg, bed[:n2] * e2[:, None], b['t0'])
-    for s, e, extra in ((a, 'fades from 15.0 to 22.5 as the dusk gives way to low sun', ''), (b, 'runs four seconds into the black and stops on the cut to the credits', ' The far car passes at 556.0, in the black.')):
-        cue(s['id'], 'bg', s['t0'], 'the street bed: a lamp ballast (110 Hz, high and left), traffic a long way off, one drip', t1=s['t1'], level=f"{LV['street']} LUFS",
+    for s, e, extra in ((a, 'fades from 15.0 to 22.5 as the dusk gives way to low sun', ''), (b, 'runs four seconds into the black and stops on the cut to the credits', ' The far car passes at %.1f, in the black.' % (b['t0'] + 17.5))):
+        cue(s['id'], 'bg', s['t0'], 'the street bed: a lamp ballast (110 Hz, high and left), traffic a long way off, one drip; room tone under its first 1.5 s, as it comes in', t1=s['t1'], level=f"{LV['street']} LUFS",
             space='lot', source='palette.street_bed, stored as out/sound/street_bed.wav', note='the same samples in both places; ' + e + '.' + extra)
         cue(s['id'] + '-drip', 'bg', s['t0'] + 5.7, 'the one drip (inside the stored bed)', pan=0.28, space='lot')
 
@@ -169,7 +178,7 @@ def first_telling():
                 p = 0.12 + 0.05 * ((i * 3) % 4 - 1.5)
                 put(fx, cabin(ticks[i], p), start + lt)
                 cue(f's-tag-tick-{use}-{i + 1}', 'fx', start + lt, 'the tag ticks against the glass', pan=p, level=f"{LV['tag']} dBFS peak", space='inside glass',
-                    source='palette.tag_tick', bound='tag shot local time %.2f s' % lt, note='the same samples at the same local times in S02 and S05' if use == '2' else None)
+                    source='palette.tag_tick', bound='tag shot local time %.2f s' % lt, note='the same recordings at the same local times in S02 and S05' if use == '2' else None)
     # the folder: lands, the cover lifts, three pages
     pages, marks = P.folder_pages()
     wet = lot(pages, 0.0, ground_ms=2.5, wall_ms=68, ground_db=-14, wall_db=-22)
@@ -199,7 +208,7 @@ def first_telling():
     # the rain
     r = set_loud(P.rain(rain1 - rain0), LV['rain'])
     put(bg, r, rain0)
-    cue('s-rain', 'bg', rain0, 'rain on glass, from inside the car: roof, hiss, single drops on the windscreen', t1=rain1, level=f"{LV['rain']} LUFS", space='cabin',
+    cue('s-rain', 'bg', rain0, 'rain on glass, from inside the car, light: single drops on the roof and on the windscreen, the road far off', t1=rain1, level=f"{LV['rain']} LUFS", space='cabin',
         source='palette.rain', note='cut dry at each end (2 ms), no tail')
 
 
@@ -222,19 +231,33 @@ def keys():
 
 
 # ================================================================== room tone
-TONE_SPANS = [('s-room-tone-1', SND['s-room-tone-1']['t0'], SND['s-room-tone-1']['t1'], 'the film has stopped; the voice is now dry'),
-              ('s-room-tone-tag', SHOT['S05.1']['t0'], SHOT['S05.1']['t1'], 'under the tag, regraded neutral (the hum is cut)'),
-              ('s-room-tone-folder', SHOT['S07.1']['t0'], SHOT['S07.1']['t1'], 'under the folder, regraded neutral (the water is cut)'),
-              ('s-room-tone-card', SHOT['S07.7']['t0'], SHOT['S08.1']['t1'], 'under Shot K (no street sound) and the card'),
-              ('s-room-tone-2', SHOT['S10.1']['t0'], SND['s-room-tone-2']['t1'], 'under the keys, the tiles, the footsteps, the black, the sentence and the title')]
+Z1 = EV['digital_zero'][0]
+# id, from, to, level, fade in s, fade out s, glide to tone_low over the last s (or 0), why
+TONE_SPANS = [('s-nothing-open', 0.0, SND['s-street-bed-1']['t0'], 'tone_low', 0.5, 0.02, 0, 'ruling 30: the opening black and the first of Shot K are not empty; the street bed takes over at 5.0'),
+              ('s-room-tone-1', PIC['season-4']['t0'], Z1['t0'], 'tone', PIC['end-card']['t'] - PIC['season-4']['t0'], 0.002, 0,
+               'comes up under the last of the years as the air goes, lies under The End, and is all there is when the film stops (90.0 to 92.5, ruling 30); the voice is then dry over it; cut by the first digital zero'),
+              ('s-room-tone-rewind', Z1['t1'], PIC['lift']['t0'] + 1.5, 'tone_low', 0.08, 1.5, 0, 'ruling 30: under the rewind and Shot K (no street sound); gives way to the lamp and the air of the lift'),
+              ('s-room-tone-tag', SHOT['S05.1']['t0'], SHOT['S05.1']['t1'], 'tone', 0.02, 0.02, 0, 'under the tag, drained to grey (the hum is cut)'),
+              ('s-room-tone-folder', SHOT['S07.1']['t0'], SHOT['S07.1']['t1'], 'tone', 0.02, 0.02, 0, 'under the folder, drained to grey (the water is cut)'),
+              ('s-room-tone-card', SHOT['S07.7']['t0'], SHOT['S08.1']['t1'], 'tone', 0.02, 0.02, 0, 'under Shot K (no street sound) and the card'),
+              ('s-room-tone-2', SHOT['S10.1']['t0'], SND['s-room-tone-2']['t1'], 'tone', 0.02, 0.02, 3.0, 'under the keys, the tiles, the footsteps, the black, the sentence and the title; sinks 4 dB in its last 3 s to meet the tone the street bed comes in over'),
+              ('s-room-tone-credits', SND['s-street-bed-2']['t1'] - 0.12, FILM_S, 'tone_low', 0.12, PIC['final-fade']['t1'] - PIC['final-fade']['t0'], 0,
+               'ruling 30: under the credits, so that the track is at zero twice only; goes with the picture\'s last twelve frames')]
 
 
 def tones():
-    for id, a, b, why in TONE_SPANS:
+    for id, a, b, lev, fi, fo, glide, why in TONE_SPANS:
         n = n_of(b - a)
-        x = set_loud(P.room_tone(n, id), LV['tone'])
-        put(bg, x * gate(n, a, [(a, b)], 0.02 if id != 's-room-tone-1' else 0.002)[:, None], a)
-        cue(id, 'bg', a, 'room tone', t1=b, level=f"{LV['tone']} LUFS", space='a quiet room', source='palette.room_tone', note=why)
+        x = set_loud(P.room_tone(n, id), LV[lev])
+        t = np.arange(n) / SR
+        e = np.sin(np.pi / 2 * np.clip(t / fi, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((b - a - t) / fo, 0, 1)) ** 2
+        if glide:
+            e = e * amp((LV['tone_low'] - LV[lev]) * sstep(b - a - glide, b - a, t))
+        put(bg, x * e[:, None], a)
+        cue(id, 'bg', a, 'room tone' + (', very low' if lev == 'tone_low' else ''), t1=b, level=f"{LV[lev]} LUFS", space='a quiet room', source='palette.room_tone', note=why)
+    st = SND['s-nothing-stop']
+    cue('s-nothing-stop', 'bg', st['t0'], 'THE FILM STOPS: nothing sounds but the room tone already lying under The End', t1=st['t1'], level=f"{LV['tone']} LUFS", space='a quiet room',
+        source='the samples of s-room-tone-1', note='not one of the two digital zeros')
 
 
 # ================================================================== S04 to S06: a hundred ballasts, the strike, hum into hiss
@@ -263,7 +286,7 @@ def lamp_gains():
     for l in LI['lamps']:
         vis = np.clip((halfw + m - np.abs(l['cx'] - c['cx'])) / m, 0, 1) * np.clip((halfh + m - np.abs(l['cy'] - c['cy'])) / m, 0, 1)
         d2 = (l['cx'] - c['cx']) ** 2 + (l['cy'] - c['cy']) ** 2
-        near = np.clip((c['zoom'] - 1) / 3, 0, 1)                                 # close in, the lamp under the lens leads; from above, every lamp counts as one
+        near = np.clip((c['zoom'] - 1) / 3, 0, 1) * (tc >= PIC['lift']['t1'])     # close in on the quarter lamp, the lamp under the lens leads; from above, and all through the lift (which has its own near lamp), every lamp in frame counts as one
         vis = vis * (1 - near + near * c['zoom'] ** 0.75 / (1 + d2 / (0.35 * halfw) ** 2))
         u = np.clip((tc - (strike_t0 + l['strike'] * 12 / FPS)) / f8, 0, 1)
         light = 1 - (1 - l['lit']) * u ** 3                                      # the picture's own curve: 1 - strike(u)
@@ -439,7 +462,7 @@ SUBS = 5                                                                        
 def strand_counts(tc):
     """Lit lights of each kind at control times, from the picture's own stops (each takes 8 frames to go to an ember)."""
     cnt = np.tile(np.array(LI['count'][1], dtype=np.float64)[:, None], (1, len(tc)))
-    stops = [(s['kind'], s['t']) for s in TR['paper'] + TR['steel']] + sorted({(0, t['out']) for t in TR['ticks']})
+    stops = [(s['kind'], s['t']) for s in TR['paper'] + TR['steel']]             # the few that tick against the steel pass in the end: they are never lost
     f8 = 8 / FPS
     for k in range(4):
         ts = np.sort([t for kk, t in stops if kk == k])
@@ -509,15 +532,17 @@ def water():
         times = np.interp(np.sort(rk.uniform(0, lam[-1], m)), lam, tc)
         ag = np.sqrt(RHO * SR / (100.0 * KAPPA))
         for t in times:
-            dur = rk.uniform(0.022, 0.065); g = int(dur * SR)
+            dur = rk.uniform(0.018, 0.060); g = int(dur * SR)
             f0 = lo * (hi / lo) ** rk.uniform(0.05, 0.95)
             u = np.arange(g) / g
             f = f0 * (1 + rk.uniform(0.08, 0.32) * u ** 1.5)
-            # a piece of hiss through a resonance of Q about 12: noise 1/12 of f0 wide, riding the rising centre
-            nb = max(4, int(g * f0 / 12 / SR * 2) + 2)
+            # a piece of hiss through a resonance of Q about 20: noise 1/20 of f0 wide, riding the rising centre
+            nb = max(4, int(g * f0 / 20 / SR * 2) + 2)
             z = rk.standard_normal(nb) + 1j * rk.standard_normal(nb)
             zz = np.interp(u * (nb - 1), np.arange(nb), z.real) + 1j * np.interp(u * (nb - 1), np.arange(nb), z.imag)
-            gr = (zz * np.exp(2j * np.pi * np.cumsum(f) / SR)).real * np.hanning(g)
+            ea = max(8, int(0.1 * g))                                             # a bubble speaks at once and dies away: a tenth of its length to rise, the rest an exponential (40 dB)
+            en = np.exp(-4.6 * u); en[:ea] *= np.sin(np.pi / 2 * np.arange(ea) / ea) ** 2; en[-ea:] *= np.cos(np.pi / 2 * (np.arange(ea) + 1) / ea) ** 2
+            gr = (zz * np.exp(2j * np.pi * np.cumsum(f) / SR)).real * en
             gr /= np.sqrt(k_gain(f0 * 1.1)[0] * np.sum(gr ** 2))                  # unit K-weighted energy
             b = min(1.8, np.exp(rk.normal(0, 0.5) - 0.25))                        # E[b^2] = 1, less the few it would make too loud
             i = int((t - WAT_T0) * SR)
@@ -550,23 +575,66 @@ def lot_and_river():
     cue('s-ballasts-100', 'bg', LOT_T0, 'a hundred lamp ballasts as one soft hum, each lamp at its own column across the stereo field; the fundamental (110 Hz) in the centre',
         t1=PIC['gate-1-strike']['t0'], level=f"{LV['hum100']} LUFS with all hundred in view", space='the lot, from above', source='palette.lamp_hum, one voice a lamp',
         bound='camera zoom and centre per frame (the lift: one kerb, then a hundred); truth/lights.mjs LAMPS',
-        note='cut for the tag shot 160.0 to 163.5. All hundred hum at exactly 110 Hz, and their phases are arranged so that the loudness is the count exactly: 100 lamps, then 37.25')
+        note='cut for the tag shot 160.0 to 163.5. Through the lift each lamp sounds as it comes into frame, so the count multiplies with the picture. All hundred hum at exactly 110 Hz, and their phases are arranged so that the loudness is the count exactly: 100 lamps, then 37.25')
     cue('s-ballasts-37', 'bg', PIC['gate-1-strike']['t1'], 'the hum of thirty-seven (and a quarter): 4.3 dB less power, with gaps across the field', t1=PIC['pull-back']['t0'],
         level='%.1f LUFS by count' % (LV['hum100'] + 10 * np.log10(0.3725)), bound='each voice follows its lamp\'s light, 1 - u^3 over 8 frames from its own strike time',
-        note='the eleven blue voices swell once with the pulse at 189.58; the quarter lamp hums at half amplitude, unsteadily; the move-in (197.8) brings it close')
+        note='the eleven blue voices swell once with the pulse at %.2f; the quarter lamp hums at half amplitude, unsteadily; the move-in (%.2f) brings it close' % (PIC['blue-pulse']['t'], PIC['move-in-quarter']['t0']))
     cue('s-hiss', 'bg', PIC['pull-back']['t0'], 'the hum breaks up into a fine, dry hiss: each partial broadens from a line to a band as its lamp becomes a hundred lights', t1=LOT_T1,
-        source='build.hum_to_hiss', bound='the picture\'s resolve (0 to 1, 207.3 to 211.3)', note='82 partials of 110 Hz, in ten positions; K-weighted power held constant through the change')
+        source='build.hum_to_hiss', bound='the picture\'s resolve, 0 to 1, per frame', note='82 partials of 110 Hz, in ten positions; K-weighted power held constant through the change')
     cue('s-water', 'bg', LOT_T1, 'moving water made only of that hiss: four strands, each in its own band (blue lowest, amber highest), spread across its width on screen; a current that crosses each strand; drops, one for each lit light that catches', t1=WAT_T1,
         level='count of lit worlds as power: %.1f, %.1f, %.1f LUFS after the three clues' % tuple(LV['hum100'] + 10 * np.log10(x) for x in LI['exposure']['light'][1:]),
         source='build.water', bound='strand edges, lit count by kind (every stop from the picture), flow and exposure, per frame',
-        note='not under the folder (230 to 236.75), Shot K and the card (300 to 317) or the two bars of zero; after the door it returns over 0.75 s, so nothing of ours has an onset at the door')
+        note='not under the folder (%.2f to %.2f), Shot K and the card (%.0f to %.0f) or the two bars of zero;' % (SHOT['S07.1']['t0'], SHOT['S07.1']['t1'], SHOT['S07.7']['t0'], SHOT['S08.1']['t1']) + ' after the door it returns over 0.75 s, so nothing of ours has an onset at the door')
     cue('s-hiss-rises', 'bg', PIC['exposure-opens']['t0'], 'the water rises with the exposure by the factor it fell: 18.3 times in power, 12.6 dB, evenly in stops', t1=PIC['exposure-opens']['t1'],
         level=f"back to {LV['hum100']} LUFS, the level of the hundred", bound='exposure gain per frame')
     for k, nm in ((1, 'orange'), (2, 'green'), (3, 'amber')):
         e = PIC['walk-away-' + nm]
         cue('s-white-' + nm, 'bg', e['t0'], f'the {nm} strand\'s band opens to white as it gives up its hue (20 frames)', t1=e['t1'], bound='the picture\'s white[k] per frame',
             note='not a new sound: the bed\'s filter follows the hue. Three colours of noise become one white; the blue thread keeps its band, thin and left')
+    lift(unit)
     return unit
+
+
+# ================================================================== the lift: one lamp recedes and multiplies
+LIFT_AIR = (0.0, 1.3, 2.3, 5.5)                                                  # the air, in seconds from the start of the lift: rises 0 to 1.3, holds, gone by 5.5
+
+
+def lift(unit):
+    """120.0 to 128.5, heard as one move. At the kerb there is one lamp, close: the street bed's own ballast with
+    its flutter and its buzz. As the camera rises it falls away by distance (its level is the zoom: at five times
+    the size it is 12 dB above one lamp of the hundred) and loses its upper partials to the air, while the lamps
+    that come into frame are added one by one to the soft hum of the lot (lot_hum, by the picture's own zoom). By
+    the top it is one of a hundred. Air moves past the ear for the first four seconds and thins with height."""
+    ev = PIC['lift']; a, b = ev['t0'], ev['t1']
+    n = n_of(b - a); ta = a + np.arange(n) / SR
+    z = np.interp(ta, FRT, COL['zoom']); z0 = z[0]
+    f, u = P.near_ballast(n)
+    kf = np.sqrt(np.mean(k_weight(f) ** 2) + np.mean(k_weight(u) ** 2))            # the pair as one lamp of unit K-weighted power
+    f, u = f / kf, u / kf
+    far = lp(u, 450, 2)                                                           # the same lamp a long way down: the air has taken its top
+    z = np.maximum(z, 1.0)
+    w = ((z - 1) / (z0 - 1)) ** 0.7
+    g = unit * amp(LV['lift_near']) * (z - 1) * sstep(a, a + 0.35, ta)
+    up = (w * u + (1 - w) * far) * g
+    p = -0.42 + (xpan(COL['cx'][0]) + 0.42) * (1 - w)          # from where Shot K has it (high and left) to its kerb on the lot
+    th = (p + 1) * np.pi / 4
+    y = np.stack([f * g * 0.7071 + up * np.cos(th), f * g * 0.7071 + up * np.sin(th)], axis=1)
+    put(bg, y, a)
+    cue('s-lift-ballast', 'bg', a, 'THE LIFT: the one lamp of Shot K, close (the street bed\'s own ballast, with its flutter and buzz), falls away as the camera rises and is lost among the hundred',
+        t1=b, pan=-0.42, level='%.1f LUFS at the kerb, falling with the zoom to nothing at the top' % (LV['hum100'] - 20 + 20 * np.log10(z0 - 1) + LV['lift_near']), space='the lot, from the kerb upward',
+        source='palette.near_ballast', bound='the picture\'s zoom per frame (src/river/state.js): amplitude (zoom - 1) lamps',
+        note='begins on the cut at %.1f (nothing of the street sounds under Shot K before it); its upper partials darken with height' % a)
+    _, t1, t2, t4 = (a + x for x in LIFT_AIR)
+    na = n_of(t4 - a); tb = a + np.arange(na) / SR
+    air = P.lift_air(na)
+    high = sstep(a + 0.8, t4 - 0.5, tb)[:, None]
+    air = air * (1 - high) + lp(air, 650, 2) * high * amp(3)                        # near the ground it has the street in it; high up it is thin and low
+    env = sstep(a, t1, tb) * (1 - sstep(t2, t4, tb))
+    air = air * env[:, None]
+    air *= amp(LV['lift_air'] - momentary_max(air))
+    put(bg, air, a)
+    cue('s-lift-air', 'bg', a, 'THE LIFT: air moving past the ear as the camera rises; open, soft, no whoosh; thins and darkens with height', t1=t4, level=f"{LV['lift_air']} LUFS momentary maximum",
+        space='open air', source='palette.lift_air', bound='the start of the lift; its shape is LIFT_AIR in build.py', note='the voice enters a second into it (N0401) and stays more than 20 LU clear')
 
 
 # ================================================================== spot effects on the lot and the river
@@ -626,7 +694,7 @@ def steel_ticks():
         x = to_stereo(peak_to(P.steel_tick(t['i'], n_t[t['i']]), LV['steel']), p)
         y = hall(x, wet_db=-16.0, dry_db=0.0, lowcut=900.0)
         put(fx, y, t['t'])
-        cue('s-tick-steel', 'fx', t['t'], f"a light ticks against the steel (light {t['i']}, its touch {n_t[t['i']]}); it goes out at {t['out']}", pan=p, level=f"{LV['steel']} dBFS peak",
+        cue('s-tick-steel', 'fx', t['t'], f"a light ticks against the steel beside the slit (light {t['i']}, its touch {n_t[t['i']]}); it finds the slit in the end", pan=p, level=f"{LV['steel']} dBFS peak",
             space='dry, a trace of the hall', source='palette.steel_tick', bound='the instant its light touches the door in src/river/state.js')
 
 
@@ -646,7 +714,7 @@ def footsteps():
         g = amp(LV['step'] - 2.5 * u) * (0.9 if i % 2 else 1.0)                   # a little less as it leaves
         put(fx, xs[i] / ref * g, t)
         cue(f's-footstep-{i + 1:02d}', 'fx', t, f'footstep {i + 1} of {n} on wet pavement' + (': THE LAST FOOTSTEP; cut to black 0.3 s after' if i == n - 1 else ''), pan=p,
-            level='%.1f dBFS peak' % (LV['step'] - 2.5 * u), space='the street: one wall', source='palette.footstep', bound='0.80 s a step, counted back from 502.2' if i == 0 else None)
+            level='%.1f dBFS peak' % (LV['step'] - 2.5 * u), space='the street: one wall', source='palette.footstep', bound=('0.80 s a step, counted back from %.1f' % last) if i == 0 else None)
     return times
 
 

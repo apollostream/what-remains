@@ -1,0 +1,10 @@
+{
+ "_": "Picture-book team A (round 2 revised, ruling 27): the hand-over from the real kerb to the drawn one, and the drawn wide shot and inserts of S02 up to the tag. Times are the editor's (src/events.json, src/edit/cutlist.md: S01.3 from its drift-in event at 15.0, S02.1, S02.2b, S02.2c). bA_kerb is one take from 15.0 to 28.5 with local time = film time (offset = start); it is listed as two shots only so that the look can change: the first has no look of its own (it continues kA_open's locked frame at 15.0, which continues Shot K: the frame at 15.0 hashes equal to kA_open's), the second takes the drawn shots' grain. The photograph is on screen until 22.5 (the bar line); from there to 23.5 the scene is all drawing, so the split at 23.5 and its half-second dissolve cost two drawings and change only the grain (both sides draw the same frame). drawn: true on the second changes nothing in the film; it is there for the rewind, which reads S02 from 22.5 and must not render the photograph. bA_kerb events: the camera and your shadow stop at 27.5; the slash of sky across the side glass is 27.75 to 28.167. bA_cluster: the last drum rolls home at local 1.5 to 1.95 (film 30.0 to 30.45, on 'the miles are'). bA_shadows: local 2.042 (film 33.0, the editor's cue shadows-meet) is the hands meeting; the hat is tipped at local 2.70 to 3.45. For the merge, kerbB.json must drop its S02 cluster and door panel (and its other kB_ S02 shots, replaced by bookB.json). No subframes: cut-outs on ones.",
+ "fps": 24,
+ "shots": [
+  {"id": "S01-hand", "scene": "bA_kerb", "start": 15, "end": 23.5, "offset": 15},
+  {"id": "S02-1", "scene": "bA_kerb", "start": 23.5, "end": 28.5, "offset": 23.5, "opts": {"drawn": true, "look": {"grain": 0.6}}, "transition": {"type": "dissolve", "duration": 0.5}},
+  {"id": "S02-2b", "scene": "bA_cluster", "start": 28.5, "end": 30.958333333, "offset": 0, "opts": {"look": {"grain": 0.6}}},
+  {"id": "S02-2c", "scene": "bA_shadows", "start": 30.958333333, "end": 35, "offset": 0, "opts": {"look": {"grain": 0.6}}}
+ ]
+}
