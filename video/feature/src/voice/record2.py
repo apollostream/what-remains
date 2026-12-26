@@ -1,22 +1,28 @@
-"""Record the narration again with the recast narrator (DIRECTOR.md ruling 22). A copy of record.py.
+"""Record the narration with the recast narrator, in conversational delivery (DIRECTOR.md ruling 22, and the
+owner's note after listening: "talking naturally to a person", not "reciting the script to a stage play").
 
 Run from video/feature/:
-    out/venv/bin/python src/voice/record2.py            takes, quality control, manifest, timing
-    out/venv/bin/python src/voice/record2.py --timing   timing only, from the existing manifest
+    out/venv/bin/python src/voice/record2.py                       takes, quality control, manifest, timing
+    out/venv/bin/python src/voice/record2.py --timing              timing only, from the existing manifest
+    out/venv/bin/python src/voice/record2.py --speedtest 0.98,1.0  every call at each speed: rate and word errors
 
 Reads   script/narration.json, src/voice/timing.json (read only: the clock the picture is built against)
-Writes  out/vo2/takes/<line id>_<n>.wav    48 kHz mono float, one sentence or cued piece each
-        out/vo2/takes/manifest.json        every take: what was sent to the model, speed, checks, retries
-        src/voice/timing2.json             same format as timing.json; line starts and cued-piece starts identical
-        src/voice/timing2.changes.md       how far every later sentence of a line moved
+Writes  out/vo2/takes/<line id>_c<n>.wav   48 kHz mono float, one call each
+        out/vo2/takes/manifest.json        every take: what was sent to the model, speed, checks, retries, word times
+        src/voice/timing2.json             lines, takes (calls), sentences and words in film time
+        src/voice/timing2.changes.md       where every sentence of the first recording now falls
 
-The cast: 0.65 am_michael + 0.35 am_liam, en-us, style row = the sentence's own, never below 60.
-Speed 0.94 (script 0.92), 0.88 (script 0.85), 0.90 for sentences whose delivery note says slow.
+The cast: 0.55 am_michael + 0.30 am_liam + 0.15 af_heart, en-us, style row = the call's own, never below 60.
+A line is ONE call: the model carries the flow from sentence to sentence and sets its own short gaps. A line is
+split into several calls only where a piece is cued to picture (N0207, N0904, N1101, N1201) or where the script
+holds a pause (narration.json "breaks"). The previous recording (one call a sentence, built gaps of 0.4 to 0.8 s,
+speed 0.94, the other cast) is kept in out/vo2/prev/.
 Nothing in out/vo/, record.py, mix.py or timing.json is touched.
 
 Acceptance of a take is as in record.py: a recogniser returns the script's words (base.en, then small.en),
 median pitch inside the voice's band, nothing clipped, a sane syllable rate, and the model's line-end
-additions removed (finish_tail). A failing take is recorded again at speed minus 0.02, plus 0.02, then RESAY.
+additions removed (finish_tail). A failing take is recorded again at speed minus 0.02, plus 0.02, plus 0.04, then
+RESAY, then one sentence to a call.
 """
 import hashlib
 import json
@@ -42,16 +48,16 @@ TIMING = os.path.join(HERE, "timing2.json")
 OLD_TIMING = os.path.join(HERE, "timing.json")   # the picture is built against this; read only
 CHANGES = os.path.join(HERE, "timing2.changes.md")
 
-CAST = {"am_michael": 0.65, "am_liam": 0.35}   # second casting, first choice (out/casting2/ranking.md)
-UNDERSTUDY = {"am_michael": 0.55, "am_liam": 0.30, "af_heart": 0.15}
+CAST = {"am_michael": 0.55, "am_liam": 0.30, "af_heart": 0.15}   # the owner's choice after listening (was the understudy)
+PREVIOUS_CAST = {"am_michael": 0.65, "am_liam": 0.35}          # the recast's first choice, kept in out/vo2/prev/
 ROW = ("floor", 60)             # a sentence's own row, never below 60: see row_for()
 LANG = "en-us"
-BASE_SPEED = 0.94               # the script's 0.92
-SLOW_SPEED = 0.88               # the script's 0.85
-UNDERSTUDY_SPEED = 0.93
+# The script's 0.92. Chosen from speed_test() (out/vo2/speed_test.json): whole-line calls run 189 words a minute
+# at 0.94, 191 at 0.96, 195 at 0.98, 198 at 1.0 (gaps inside calls included); with the gaps between sentences
+# taken out, 0.96 is 202, the top of the 180 to 200 asked for. At 1.0 a call dropped a word ("didn't").
+BASE_SPEED = 0.96
 SR_MODEL, SR = 24000, 48000
 SPEED_FLOOR = 0.84
-SLOW_BY_DELIVERY = 0.90
 FILM_S = 605.0
 
 # Sequence starts are fixed on the bar grid (shooting script, sequence map).
@@ -66,44 +72,22 @@ SEQ_START = {"S01": 0.0, "S02": 22.5, "S03": 90.0, "S04": 115.0, "S05": 160.0, "
 # is given its stress wherever the phrase occurs.
 PHONEME_FIXES = [("ɪɾ ɪz", "ɪt ɪz"), (" ɪn ɐ hˈʌndɹɪd", " ˈɪn ɐ hˈʌndɹɪd")]
 
-# Sentences whose delivery note asks for slow, where the script gave no speed of its own.
-SLOW_SENTENCES = {"N0404": (1, 2, 3), "N0705": (3,), "N0707": (1, 2, 3)}
-
-# Takes reused by construction: (line, n) -> (line, n) of the take that is played.
-REUSE = {("N0904", 5): ("N0904", 3), ("N0904", 7): ("N0904", 3),
-         ("N0802", 1): ("N0205", 1), ("N0802", 2): ("N0205", 2)}
+# Takes reused by construction: (line, call) -> (line, call) of the take that is played.
+REUSE = {("N0904", 5): ("N0904", 3), ("N0904", 7): ("N0904", 3)}
 
 # Text sent to the model in place of the script's, with the reason. The script's words are unchanged.
-SAY = {"N0205_1": ("You ask, to take it to your own mechanic.",
-                   "the k of ask ran into to: in the line, both recognisers heard 'You asked to take it'; "
-                   "a comma after ask (90 ms) separates them. Also played as N0802_1.")}
+SAY = {}
 
-# Style rows directed for one take, tried in order before the sentence's own row (logged in the manifest).
-# At its own row "It is a share." measures a 5.6 st upturn in its last 80 ms (possibly the tracker on the
-# final r). Rows 100 to 200 end level or falling, but at each of them the model ends its buffer 60 to 90 ms
-# after the last sound and the take fails the cut-off check, so the film currently uses the sentence's own
-# row. Left in place so a later model or check can pick the settled take up; a listener should judge this line.
-ROWS = {"N0705_3": (200, 140, 100)}   # tried in order; the first that passes the checks is used
+# A speed offset directed for the first attempt of one take, with the reason.
+NUDGE = {"N0904_c2": (-0.02, "at the film's speed base.en heard 'Unknown fault' (small.en heard the words); "
+                             "0.02 slower both recognisers return 'A known fault'")}
 
-# Alternatives tried, in order, after the two speed changes have failed. Keyed by take id.
-# Each is (text sent to the model, speed offset, reason). Filled in from the failures of earlier runs.
-# A fourth element forces a style row for that attempt. Text starting "ph:" is phonemes, sent as written.
+# Alternatives tried, in order, after the speed changes have failed. Keyed by take id.
+# Each is (text sent to the model, speed offset, reason). A fourth element forces a style row for that attempt.
+# Text starting "ph:" is phonemes, sent as written.
 RESAY = {
-    "N0207_1": [("ph:juː dɹˈaɪv ˌɪt hˈoʊm.", 0.0, "heard 'drive at home': secondary stress on it"),
-                ("ph:juː dɹˈaɪv ˈɪt hˈoʊm.", 0.0, "heard 'drive at home': full stress on it"),
-                ("You drive it, home.", 0.0, "heard 'drive at home': a comma after it")],
-    "N0403_2": [("ph:ˈeɪɾifˈaɪv ˈɪn ɐ hˈʌndɹɪd, tə bˈaɪ ɔːɹ tə lˈiːv.", 0.0, "heard 'and a hundred': stress on in"),
-                ("Eighty-five, in a hundred, to buy or to leave.", 0.0, "heard 'and a hundred': a comma before in"),
-                ("ph:ˈeɪɾifˈaɪv, ˈɪn ɐ hˈʌndɹɪd, tə bˈaɪ ɔːɹ tə lˈiːv.", 0.0, "heard 'and a hundred': comma and stress")],
-    "N0803_1": [("Be fair.", 0.0, "the model ended its buffer early: a longer line's row", 100),
-                ("Be fair.", 0.0, "the model ended its buffer early: a longer line's row", 140),
-                ("Be fair...", 0.0, "the model ended its buffer early: trailing dots")],
-    "N0904_4": [("Covered damage.", -0.05, "heard 'Cover damage': slower"),
-                ("ph:kˈʌvɚd, dˈæmɪdʒ.", 0.0, "heard 'Cover damage': the two d sounds parted"),
-                ("ph:kˈʌvɚd, dˈæmɪdʒ.", -0.04, "heard 'Cover damage': parted and slower")],
-    "N1101_1": [("A detective in a story once said,", 0.0, "the colon swallowed 'said': a comma"),
-                ("A detective in a story once said.", 0.0, "the colon swallowed 'said': a full stop"),
-                ("A detective, in a story, once said.", 0.0, "the colon swallowed 'said': phrased")],
+    "N1101_c1": [("A detective in a story once said,", 0.0, "the colon swallowed 'said': a comma"),
+                 ("A detective in a story once said.", 0.0, "the colon swallowed 'said': a full stop")],
 }
 
 # Minimum silence between cued pieces when a piece overruns the next cue.
@@ -111,10 +95,9 @@ MIN_PIECE_GAP = 0.45
 
 
 def film_speed(script_speed, base=None):
-    """Script 0.92 -> BASE_SPEED and script 0.85 -> SLOW_SPEED, linear between, floor SPEED_FLOOR."""
+    """The script's 0.92 is BASE_SPEED; a lower script speed is slower in proportion (0.88 -> 0.96 of base)."""
     base = BASE_SPEED if base is None else base
-    s = base - (0.92 - script_speed) * ((BASE_SPEED - SLOW_SPEED) / 0.07)
-    return max(SPEED_FLOOR, round(s, 2))
+    return max(SPEED_FLOOR, round(base * script_speed / 0.92, 2))
 
 
 def row_for(ntok, policy):
@@ -130,14 +113,6 @@ def row_for(ntok, policy):
     r = {"nat": nat, "pin": policy[1] if len(policy) > 1 else nat, "floor": max(nat, policy[1] if len(policy) > 1 else 0),
          "band": min(max(nat, policy[1]), policy[2]) if kind == "band" else nat}[kind]
     return int(min(max(r, 0), 509))
-
-
-def pieces_of(line):
-    """[(n, text, script speed, cue time or None)] for a line: one sentence or cued piece each."""
-    if "cues" in line:
-        return [(i + 1, c["text"], c["speed"], c["at"]) for i, c in enumerate(line["cues"])]
-    sents = re.split(r"(?<=[.?!])\s+", line["text"].strip())
-    return [(i + 1, s, line["speed"], None) for i, s in enumerate(sents)]
 
 
 # ---------------------------------------------------------------- the instrument
@@ -446,10 +421,158 @@ def check(ears, y, text, ph, eng, band):
 
 # ---------------------------------------------------------------- recording
 
-# The voice's band: median pitch of the cast on the audition reels was 152 Hz, steadiest line to line
-# at 0.41 st. A take whose median is more than 2.5 st from 152 Hz is not the same person. (Short takes
-# that are mostly a falling landing sit low honestly; the film-wide spread is reported against V1.)
-BAND = (115.0 * 2 ** (-3.5 / 12), 115.0 * 2 ** (3.5 / 12))   # audition median 115 Hz; a lively voice moves more per sentence
+# The voice's band: the understudy's median pitch on the audition reels was 126 Hz. A call that holds several
+# sentences moves more than one sentence does; a take whose median is more than 3.5 st away is not the same person.
+BAND = (126.0 * 2 ** (-3.5 / 12), 126.0 * 2 ** (3.5 / 12))
+NATURAL_GAP = 0.30   # silence between sentences when a line has to be said one sentence to a call (the fallback)
+
+
+def split_sentences(text):
+    return [s for s in re.split(r"(?<=[.?!])\s+", text.strip()) if s]
+
+
+def calls_of(line):
+    """[(n, text, script speed, cue time or None, held silence before it)] for a line: one call each.
+
+    A line is one call, so the voice carries its own flow from sentence to sentence. It is split only where a
+    piece is cued to picture (cues) or where the script holds a pause (breaks: a silence after sentence k)."""
+    if "cues" in line:
+        return [(i + 1, c["text"], c["speed"], c["at"], 0.0) for i, c in enumerate(line["cues"])]
+    sents = split_sentences(line["text"])
+    br = {b["after_sentence"]: b["seconds"] for b in line.get("breaks", [])}
+    out, cur, hold = [], [], 0.0
+    for i, s in enumerate(sents, 1):
+        cur.append(s)
+        if i in br or i == len(sents):
+            out.append((len(out) + 1, " ".join(cur), line["speed"], None, hold))
+            cur, hold = [], br.get(i, 0.0)
+    return out
+
+
+def one_by_one(booth, text, sp):
+    """The fallback: each sentence its own call, joined with NATURAL_GAP of silence. Returns (take, phonemes, engineering)."""
+    parts, phs, engs = [], [], []
+    for s in split_sentences(text):
+        raw, ph = booth.raw(s, sp)
+        y, eng = engineer(raw, ph)
+        parts += [y, np.zeros(int(NATURAL_GAP * SR), np.float32)]
+        phs.append(ph)
+        engs.append(eng)
+    eng = {"tail": "; ".join(e["tail"] for e in engs), "model_head_ms": min(e["model_head_ms"] for e in engs),
+           "model_tail_ms": min(e["model_tail_ms"] for e in engs), "edge_db": max(e["edge_db"] for e in engs)}
+    return np.concatenate(parts[:-1]), " ".join(phs), eng
+
+
+def record_take(booth, two, tid, text, speed):
+    """Record one call until it passes. Returns (take, entry fields, attempts)."""
+    first, first_why = SAY.get(tid, (text, "as directed"))
+    plan = [(first, 0.0, first_why), (first, -0.02, "speed minus 0.02"), (first, +0.02, "speed plus 0.02"),
+            (first, +0.04, "speed plus 0.04")]
+    if tid in NUDGE:
+        plan.insert(0, (first, NUDGE[tid][0], NUDGE[tid][1]))
+    plan += RESAY.get(tid, [])
+    if len(split_sentences(text)) > 1:
+        plan.append(("1x1:" + text, 0.0, "one sentence to a call, joined"))
+    attempts, best, fails = [], None, ["not tried"]
+    for say, dv, why, *force in plan:
+        sp = max(SPEED_FLOOR, round(speed + dv, 2))
+        if say.startswith("1x1:"):
+            y0, ph, eng0 = one_by_one(booth, say[4:], sp)
+            cands = [(y0, eng0, False)]
+            row = None
+        else:
+            raw, ph = booth.raw(say, sp, force[0] if force else None)
+            row = booth.last_row
+            cands = [(*engineer(raw, ph, False), False), (*engineer(raw, ph, True), True)]
+        for y, eng, alt in cands:
+            if alt and eng["tail"] == attempts[-1]["tail"]:
+                continue
+            m, fails = check(two, y, text, ph, eng, BAND)
+            attempts.append({"say": say, "speed": sp, "row": row, "why": why + (", ended a run earlier" if alt else ""),
+                             "tail": eng["tail"], "fails": fails, "heard": m["heard"]})
+            if best is None:
+                best = (say, ph, sp, y, m, fails, why)
+            if not fails:
+                break
+        if not fails:
+            break
+    if fails:
+        say, ph, sp, y, m, fails, why = best
+    why = attempts[-1]["why"] if not fails else why
+    return y, {"say": say, "phonemes": ph, "speed": sp, "passed": not fails, "fails": fails, "attempts": attempts, **m}, why
+
+
+# ---- where the words fall inside a take
+
+_WORDS = {}
+
+
+def word_times(asr, y, text):
+    """[(script word, onset s, end s)] inside a take, from the recogniser's word timestamps (good to about 0.1 s).
+
+    The recogniser's words are matched to the script's by their normalised spelling; when its words differ from
+    the script's the times are spread in proportion to syllables, and the result is marked approximate."""
+    fp = os.path.join(CACHE, "words.json")
+    if not _WORDS and os.path.exists(fp):
+        _WORDS.update(json.load(open(fp)))
+    key = hashlib.sha1(y.tobytes()).hexdigest()[:16]
+    if key not in _WORDS:
+        pad = 0.4
+        z = np.zeros(int(pad * 16000), np.float32)
+        x16 = np.concatenate([z, soxr.resample(y, SR, 16000, quality="HQ").astype(np.float32), z])
+        segs, _ = asr.transcribe(x16, language="en", beam_size=5, temperature=0.0, condition_on_previous_text=False,
+                                 word_timestamps=True)
+        _WORDS[key] = [[w.word.strip(), round(w.start - pad, 3), round(w.end - pad, 3)] for s in segs for w in s.words]
+    heard = _WORDS[key]
+    script = re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", text)
+    want = [norm_words(w) for w in script]            # each script word as one or more normalised words
+    flat = []                                         # the recogniser's normalised words, each with its time
+    for w, a, b in heard:
+        ns = norm_words(w)
+        for k, nw in enumerate(ns):
+            flat.append((nw, a + (b - a) * k / len(ns), a + (b - a) * (k + 1) / len(ns)))
+    dur = len(y) / SR
+    if [f[0] for f in flat] == [n for ns in want for n in ns]:
+        out, i = [], 0
+        for w, ns in zip(script, want):
+            out.append([w, round(max(0.0, flat[i][1]), 3), round(min(dur, flat[i + len(ns) - 1][2]), 3)])
+            i += len(ns)
+        return out, True
+    syl = np.array([max(1, measure.syllables(w)) for w in script], float)
+    edges = np.concatenate([[0], np.cumsum(syl)]) / syl.sum() * dur
+    return [[w, round(float(a), 3), round(float(b), 3)] for w, a, b in zip(script, edges[:-1], edges[1:])], False
+
+
+def quiet_runs(y, floor_db=-38.0, min_ms=60):
+    """[(from s, to s)] where the take is under floor_db (relative to its loudest 10 ms frame) for min_ms or more."""
+    fr = int(SR * 0.010)
+    n = len(y) // fr
+    db = 10 * np.log10((y[:n * fr].reshape(n, fr) ** 2).mean(1) + 1e-12)
+    q = db < db.max() + floor_db
+    return [(a * 0.010, (b + 1) * 0.010) for a, b in runs_of(q, join=0) if (b - a + 1) * 10 >= min_ms]
+
+
+def sentence_spans(y, text, words):
+    """[(sentence text, start s, end s)] inside a take: the recogniser's word times, moved to the nearest pause."""
+    sents = split_sentences(text)
+    dur = len(y) / SR
+    if len(sents) == 1:
+        return [(sents[0], 0.0, dur)]
+    q = quiet_runs(y)
+    cuts, i = [], 0
+    for s in sents[:-1]:
+        i += len(re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", s))
+        a, b = words[i - 1][2], words[i][1]            # end of the sentence's last word, start of the next
+        mid = (a + b) / 2
+        near = [(qa, qb) for qa, qb in q if qb > mid - 0.35 and qa < mid + 0.35]
+        if near:
+            qa, qb = max(near, key=lambda r: r[1] - r[0])
+            cuts.append((qa, qb))
+        else:
+            cuts.append((mid, mid))                    # the voice ran on without a pause
+    starts = [0.0] + [c[1] for c in cuts]
+    ends = [c[0] for c in cuts] + [dur]
+    return [(s, round(a, 3), round(b, 3)) for s, a, b in zip(sents, starts, ends)]
 
 
 def record_all():
@@ -459,62 +582,40 @@ def record_all():
     os.makedirs(TAKES, exist_ok=True)
     takes, changes = [], []
     for line in script["lines"]:
-        for n, text, sspeed, at in pieces_of(line):
-            tid = f"{line['id']}_{n}"
+        for n, text, sspeed, at, hold in calls_of(line):
+            tid = f"{line['id']}_c{n}"
             entry = {"id": tid, "line": line["id"], "n": n, "seq": line["seq"], "text": text,
-                     "script_speed": sspeed, "cue_at": at}
+                     "script_speed": sspeed, "cue_at": at, "hold_before": hold}
             if (line["id"], n) in REUSE:
-                src = "%s_%d" % REUSE[(line["id"], n)]
+                src = "%s_c%d" % REUSE[(line["id"], n)]
                 entry.update({"reuse_of": src, "file": f"takes/{src}.wav"})
                 takes.append(entry)
                 continue
             speed = film_speed(sspeed)
-            if n in SLOW_SENTENCES.get(line["id"], ()):
-                speed = min(speed, SLOW_BY_DELIVERY)
-            first, first_why = SAY.get(tid, (text, "as directed"))
-            plan = [(first, 0.0, first_why), (first, -0.02, "speed minus 0.02"), (first, +0.02, "speed plus 0.02")]
-            if tid in ROWS:
-                plan = [(first, 0.0, f"directed row {r_}", r_) for r_ in ROWS[tid]] + plan
-            plan += RESAY.get(tid, [])
-            attempts, best = [], None
-            for say, dv, why, *force in plan:
-                sp = max(SPEED_FLOOR, round(speed + dv, 2))
-                raw, ph = booth.raw(say, sp, force[0] if force else None)
-                for alt in (False, True):  # alt: end the take one noise run earlier (see finish_tail)
-                    y, eng = engineer(raw, ph, alt)
-                    if alt and eng["tail"] == attempts[-1]["tail"]:
-                        continue
-                    m, fails = check(two, y, text, ph, eng, BAND)
-                    attempts.append({"say": say, "speed": sp, "row": booth.last_row, "why": why + (", ended a run earlier" if alt else ""),
-                                     "tail": eng["tail"], "fails": fails, "heard": m["heard"]})
-                    if best is None:
-                        best = (say, ph, sp, y, m, fails, why)  # if nothing passes, the directed take stands, marked
-                    if not fails:
-                        break
-                if not fails:
-                    break
-            if fails:
-                say, ph, sp, y, m, fails, why = best
-            why = attempts[-1]["why"] if not fails else why
-            entry.update({"say": say, "phonemes": ph, "speed": sp, "file": f"takes/{tid}.wav",
-                          "passed": not fails, "fails": fails, "attempts": attempts, **m})
+            y, fields, why = record_take(booth, two, tid, text, speed)
+            words, exact = word_times(two[1], y, text)
+            spans = sentence_spans(y, text, words)
+            entry.update({"file": f"takes/{tid}.wav", **fields, "words": words, "word_times_exact": exact,
+                          "sentences": [{"text": s, "start": a, "end": b} for s, a, b in spans]})
             sf.write(os.path.join(TAKES, tid + ".wav"), y, SR, subtype="FLOAT")
-            if len(attempts) > 1 or say != text:
-                changes.append({"id": tid, "text": text, "sent": say, "speed": sp, "directed_speed": speed,
-                                "reason": attempts[0]["fails"] if len(attempts) > 1 else [], "fix": why,
-                                "passed": not fails})
+            if len(fields["attempts"]) > 1 or fields["say"] != text or tid in NUDGE:
+                changes.append({"id": tid, "text": text, "sent": fields["say"], "speed": fields["speed"], "directed_speed": speed,
+                                "reason": fields["attempts"][0]["fails"] if len(fields["attempts"]) > 1 else [], "fix": why,
+                                "passed": fields["passed"]})
             takes.append(entry)
-            print(f"{tid} {'ok  ' if not fails else 'FAIL'} {sp:.2f} {m['dur']:5.2f}s {m['f0_med_hz']} Hz "
-                  f"{m['syl_per_s']} syl/s [{m['tail']}] {m['recogniser'][:5]} | {m['heard']}"
-                  + ("" if not fails else "  << " + "; ".join(fails)), flush=True)
+            print(f"{tid} {'ok  ' if fields['passed'] else 'FAIL'} {fields['speed']:.2f} {fields['dur']:5.2f}s {fields['f0_med_hz']} Hz "
+                  f"{fields['syl_per_s']} syl/s [{fields['tail']}] {fields['recogniser'][:5]} | {fields['heard']}"
+                  + ("" if fields["passed"] else "  << " + "; ".join(fields["fails"])), flush=True)
     json.dump(_HEARD, open(os.path.join(CACHE, "heard.json"), "w"))
+    json.dump(_WORDS, open(os.path.join(CACHE, "words.json"), "w"))
     by = {t["id"]: t for t in takes}
     for t in takes:  # a reused take carries the measurements of the take it plays
         if "reuse_of" in t:
-            for k in ("dur", "speed", "say", "passed", "f0_med_hz", "syl", "syl_per_s", "heard"):
+            for k in ("dur", "speed", "say", "passed", "f0_med_hz", "syl", "syl_per_s", "heard", "words", "word_times_exact", "sentences"):
                 t[k] = by[t["reuse_of"]][k]
-    man = {"cast": CAST, "row": ROW, "lang": LANG, "sample_rate": SR, "pitch_band_hz": [round(b, 1) for b in BAND],
-           "phoneme_fixes": PHONEME_FIXES, "recogniser": "faster-whisper base.en, then small.en on a miss",
+    man = {"cast": CAST, "row": ROW, "lang": LANG, "base_speed": BASE_SPEED, "sample_rate": SR,
+           "pitch_band_hz": [round(b, 1) for b in BAND],
+           "phoneme_fixes": PHONEME_FIXES, "recogniser": "faster-whisper base.en, then small.en on a miss; word times from small.en",
            "changes": changes, "takes": takes}
     json.dump(man, open(os.path.join(TAKES, "manifest.json"), "w"), indent=1, ensure_ascii=False, default=float)
     return man
@@ -522,23 +623,13 @@ def record_all():
 
 # ---------------------------------------------------------------- timing
 
-def gap2(script_gap):
-    """Silence between two sentences of one line, for a narrator who thinks aloud.
-
-    The script's ordinary gaps (0.6 and 0.8 s, set for the first, grave casting) become conversational:
-    0.42 and 0.56 s. Gaps of 0.9 s and more are the script's deliberate held pauses ("a clear stop",
-    "a second between them", the verdict): they are kept as written."""
-    return script_gap if script_gap >= 0.9 else round(script_gap * 0.7, 2)
-
-
 def place(script, man):
-    """Film time for every sentence, on the clock the picture is already built against.
+    """Film time for every call, sentence and word, on the clock the picture is already built against.
 
-    Every line starts exactly where it starts in timing.json (the first recording). Every separately
-    cued piece (N0207, N0904, N1101, N1201) starts exactly where it starts there too. Inside an uncued
-    line the sentences follow one another with gap2() of silence. Nothing else moves. A piece or line
-    that would run into the next start is written to misfits (there should be none: this voice is quicker).
-    """
+    Every line starts exactly where it starts in timing.json (the first recording). Every separately cued piece
+    (N0207, N0904, N1101, N1201) starts exactly where it starts there too. A call after a held pause (breaks)
+    starts that long after the call before it ends. Inside a call the voice sets its own gaps. A piece or line
+    that would run into the next start is written to misfits."""
     old = json.load(open(OLD_TIMING))
     old_line = {l["id"]: l for l in old["lines"]}
     old_sent = {s["id"]: s for s in old["sentences"]}
@@ -546,99 +637,218 @@ def place(script, man):
     for t in man["takes"]:
         by_line.setdefault(t["line"], []).append(t)
     lines = script["lines"]
-    out_s, out_l, misfits = [], [], []
+    out_t, out_s, out_l, out_w, misfits = [], [], [], [], []
     for li, line in enumerate(lines):
         ts = by_line[line["id"]]
         ol = old_line[line["id"]]
         start = ol["start"]
         t = start
-        sents = []
+        k = 0
         for j, tk in enumerate(ts):
-            o = old_sent[tk["id"]]
-            if tk["cue_at"] is not None or j == 0:
-                s = o["start"]
-                if j and s < t + 0.25:
+            if j == 0:
+                s = start
+            elif tk["cue_at"] is not None:
+                s = old_sent[f"{line['id']}_{tk['n']}"]["start"]
+                if s < t + 0.25:
                     misfits.append({"id": tk["id"], "kind": "piece crowded", "start": s, "previous_ends": round(t, 3),
                                     "fix": "record the piece before it faster"})
             else:
-                s = t + gap2(line["sentence_gap"])
+                s = t + tk["hold_before"]
             e = s + tk["dur"]
-            sents.append({"id": tk["id"], "line": line["id"], "text": tk["text"], "file": tk["file"],
-                          "start": round(s, 3), "end": round(e, 3), "speed": tk["speed"],
-                          "was_start": o["start"], "was_end": o["end"], "moved": round(s - o["start"], 3)})
+            out_t.append({"id": tk["id"], "line": line["id"], "text": tk["text"], "file": tk["file"], "start": round(s, 3),
+                          "end": round(e, 3), "speed": tk["speed"], "cued": tk["cue_at"] is not None})
+            for sn in tk["sentences"]:
+                k += 1
+                out_s.append({"id": f"{line['id']}_{k}", "line": line["id"], "take": tk["id"], "text": sn["text"],
+                              "start": round(s + sn["start"], 3), "end": round(s + sn["end"], 3)})
+            out_w += [{"line": line["id"], "take": tk["id"], "word": w, "start": round(s + a, 3), "end": round(s + b, 3),
+                       "exact": tk["word_times_exact"]} for w, a, b in tk["words"]]
             t = e
         end = t
         nxt = old_line[lines[li + 1]["id"]]["start"] if li + 1 < len(lines) else FILM_S
         if end > nxt - 0.4:
             misfits.append({"id": line["id"], "kind": "runs into the next line", "end": round(end, 3), "next_start": nxt,
-                            "fix": "record it faster or shorten its gaps"})
+                            "fix": "record it faster or shorten it"})
         out_l.append({"id": line["id"], "seq": line["seq"], "text": line["text"], "start": round(start, 3),
                       "end": round(end, 3), "duration": round(end - start, 3), "script_start": line["earliest_start"],
                       "script_est_duration": line["est_duration"], "pause_after": line["pause_after"],
-                      "was_end": ol["end"]})
-        out_s += sents
+                      "was_end": ol["end"], "was_text": ol["text"]})
     for a, b in zip(out_l[:-1], out_l[1:]):
         a["silence_after"] = round(b["start"] - a["end"], 3)
     out_l[-1]["silence_after"] = round(FILM_S - out_l[-1]["end"], 3)
-    return out_s, out_l, misfits
+    return out_t, out_s, out_l, out_w, misfits
+
+
+CONTRACTIONS = {"it's": "it is", "you've": "you have", "you're": "you are", "there's": "there is", "that's": "that is",
+                "can't": "cannot", "isn't": "is not", "don't": "do not", "didn't": "did not", "doesn't": "does not",
+                "wasn't": "was not", "what's": "what is", "you'll": "you will"}
+
+
+def _flat(words_with_times):
+    """[(normalised word, onset, index of the source word)], contractions opened so old and new wording can be compared."""
+    out = []
+    for i, (w, a) in enumerate(words_with_times):
+        for x in norm_words(CONTRACTIONS.get(w.lower().strip(".,?:"), w)):
+            out.append((x, a, i))
+    return out
+
+
+def old_to_new(doc):
+    """For every sentence of the first recording: where the same words now begin.
+
+    The old and new wording of a line are compared word by word (contractions opened). The first word of an old
+    sentence that survives in the new wording is the anchor: the table gives when that word was said in the first
+    recording (src/edit/voice.words.json, a recogniser's word times) and when it is said now (timing2.json words).
+    Where the anchor is the first word of a call, the time is the call's start, which is exact."""
+    import difflib
+    old = json.load(open(OLD_TIMING))
+    ow_path = os.path.join(ROOT, "src", "edit", "voice.words.json")
+    old_words = json.load(open(ow_path))["sentences"] if os.path.exists(ow_path) else {}
+    take_start = {t["id"]: t["start"] for t in doc["takes"]}
+    words = {}
+    for w in doc["words"]:
+        words.setdefault(w["line"], []).append(w)
+    out = []
+    for lid in [l["id"] for l in doc["lines"]]:
+        osents = [s for s in old["sentences"] if s["line"] == lid]
+        ow, starts = [], []
+        for s in osents:
+            starts.append(len(ow))
+            rec = old_words.get(s["id"], {}).get("words", [])
+            script = re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", s["text"])
+            if [x for x, _, _ in _flat([(w, a) for w, a, _ in rec])] == [x for x, _, _ in _flat([(w, 0) for w in script])]:
+                ow += [(x, max(a, s["start"]) if k else s["start"]) for k, (x, a, _) in enumerate(_flat([(w, a) for w, a, _ in rec]))]
+            else:   # the recogniser's words for the old take differ from the script's: spread in proportion
+                fl = _flat([(w, 0) for w in script])
+                ow += [(x, s["start"] + (s["end"] - s["start"]) * k / len(fl)) for k, (x, _, _) in enumerate(fl)]
+        nw_raw = words[lid]
+        nw = _flat([(w["word"], w["start"]) for w in nw_raw])
+        blocks = difflib.SequenceMatcher(None, [x for x, _ in ow], [x for x, _, _ in nw], autojunk=False).get_matching_blocks()
+        ends = starts[1:] + [len(ow)]
+        for s, st, en in zip(osents, starts, ends):
+            hit = None
+            for a, b, n in blocks:
+                if n and a + n > st and a < en:
+                    oi = max(a, st)
+                    hit = (oi, b + (oi - a))
+                    break
+            row = {"id": s["id"], "was_text": s["text"], "was_start": s["start"], "was_end": s["end"]}
+            if hit is None:
+                row.update({"anchor": None, "anchor_was": None, "anchor_now": None, "moved": None})
+            else:
+                w = nw_raw[nw[hit[1]][2]]
+                first_of_take = all(x["take"] != w["take"] for x in nw_raw[:nw[hit[1]][2]])
+                now = take_start[w["take"]] if first_of_take and (hit[1] == 0 or nw[hit[1] - 1][2] != nw[hit[1]][2]) else w["start"]
+                was = ow[hit[0]][1]
+                row.update({"anchor": w["word"] if hit[0] == st else f"{w['word']} (word {hit[0] - st + 1} of the old sentence)",
+                            "anchor_was": round(was, 3), "anchor_now": round(now, 3), "moved": round(now - was, 3)})
+            out.append(row)
+    return out
 
 
 def write_changes(doc):
-    """timing2.changes.md: what the editor must move. Only sentences that are not the first of their line can move."""
-    by = {}
-    for s in doc["sentences"]:
-        by.setdefault(s["line"], []).append(s)
-    L = ["# Narration recast: what moved against `timing.json`", "",
+    """timing2.changes.md: what the editor must move."""
+    L = ["# Narration recast, conversational delivery: what moved against `timing.json`", "",
          "Every line starts where it started. Every separately cued piece (N0207, N0904, N1101, N1201) starts where it started.",
-         "Inside a line, later sentences start earlier because the new narrator speaks faster and the ordinary gaps between",
-         "sentences are shorter (0.8 s became 0.56 s, 0.6 s became 0.42 s; the script's held pauses of 0.9 s and more are kept).",
-         "", "Move any picture or music event cued to a word of a listed sentence by the amount in **moves by** (negative = earlier).",
-         "An event cued to the *end* of a sentence or line moves by **end moves by**.", "",
-         "| sentence | words | was | now | moves by (s) | end was | end now | end moves by (s) |", "|---|---|---|---|---|---|---|---|"]
+         "The wording changed (`script/narration.changes.md`) and a line is now one call, so the narrator sets the gaps between",
+         "sentences. **The sentence numbering inside a line is new**: sentences were joined, and `N0205_4`, for example, no longer exists.",
+         "The first table maps every sentence id of the first recording to the film time at which its words are now said: move an event",
+         "cued to that sentence by **moves by**. Times inside a call come from a recogniser's word timestamps, good to about 0.1 s",
+         "(the old word times are from `src/edit/voice.words.json`); call starts and ends are exact.",
+         "", "## Old sentence ids: where their words are now", "",
+         "A dash means none of the old sentence's words survive at that place; use the line's new sentences below.", "",
+         "| old id | old words | sentence began | first surviving word | that word was at | is now at | moves by (s) |", "|---|---|---|---|---|---|---|"]
     moved = []
-    for lid, ss in by.items():
-        for j, s in enumerate(ss):
-            if j == 0:
-                continue
-            L.append(f"| {s['id']} | {s['text']} | {s['was_start']:.3f} | {s['start']:.3f} | {s['moved']:+.3f} | "
-                     f"{s['was_end']:.3f} | {s['end']:.3f} | {s['end'] - s['was_end']:+.3f} |")
-            moved.append(s["moved"])
-    L += ["", "## First sentences and cued pieces: start unchanged, end earlier", "",
-          "| sentence | words | start | end was | end now | end moves by (s) |", "|---|---|---|---|---|---|"]
-    for lid, ss in by.items():
-        s = ss[0]
-        L.append(f"| {s['id']} | {s['text']} | {s['start']:.3f} | {s['was_end']:.3f} | {s['end']:.3f} | {s['end'] - s['was_end']:+.3f} |")
+    for r in doc["old_sentences"]:
+        if r["moved"] is None:
+            L.append(f"| {r['id']} | {r['was_text']} | {r['was_start']:.3f} | - | - | - | - |")
+        else:
+            L.append(f"| {r['id']} | {r['was_text']} | {r['was_start']:.3f} | {r['anchor']} | {r['anchor_was']:.3f} | {r['anchor_now']:.3f} | {r['moved']:+.3f} |")
+            moved.append(r["moved"])
+    m = np.array(moved)
+    L.insert(8, f"{len(doc['old_sentences'])} old sentences; {len(m)} found in the new wording; they move by {m.min():+.2f} to {m.max():+.2f} s (median {np.median(m):+.2f} s).\n")
+    L += ["", "## New sentences", "", "| id | call | words | start | end |", "|---|---|---|---|---|"]
+    for s in doc["sentences"]:
+        L.append(f"| {s['id']} | {s['take']} | {s['text']} | {s['start']:.3f} | {s['end']:.3f} |")
     L += ["", "## Line ends", "", "| line | start | end was | end now | silence after, was | silence after, now |", "|---|---|---|---|---|---|"]
     for l in doc["lines"]:
         L.append(f"| {l['id']} | {l['start']:.3f} | {l['was_end']:.3f} | {l['end']:.3f} | "
                  f"{l['silence_after'] - (l['was_end'] - l['end']):.3f} | {l['silence_after']:.3f} |")
-    m = np.array(moved)
-    L.insert(8, f"{len(m)} sentences are listed; {int((np.abs(m) > 0.0005).sum())} of them move, by {m.min():+.2f} to {m.max():+.2f} s (median {np.median(m):+.2f} s).\n")
     open(CHANGES, "w").write("\n".join(L) + "\n")
 
 
 def write_timing(man):
     script = json.load(open(SCRIPT))
-    sents, lines, misfits = place(script, man)
-    voiced = sum(s["end"] - s["start"] for s in sents)
-    words = sum(len(re.findall(r"[A-Za-z'-]+", s["text"])) for s in sents)
+    takes, sents, lines, words, misfits = place(script, man)
+    span = sum(t["end"] - t["start"] for t in takes)
+    gaps_in = [b["start"] - a["end"] for a, b in zip(sents[:-1], sents[1:]) if a["take"] == b["take"]]
+    voiced = span - sum(gaps_in)
+    nwords = len(words)
     gaps, edges = [], [(0.0, 0.0)] + [(l["start"], l["end"]) for l in lines] + [(FILM_S, FILM_S)]
     for (a0, a1), (b0, b1) in zip(edges[:-1], edges[1:]):
         if b0 - a1 >= 8.0:
             gaps.append({"from": round(a1, 2), "to": round(b0, 2), "seconds": round(b0 - a1, 2)})
     doc = {"film_seconds": FILM_S, "sample_rate": SR,
-           "summary": {"words": words, "sentences": len(sents), "lines": len(lines),
+           "summary": {"words": nwords, "calls": len(takes), "sentences": len(sents), "lines": len(lines),
                        "voiced_seconds": round(voiced, 2), "percent_of_film": round(100 * voiced / FILM_S, 1),
-                       "words_per_minute_while_speaking": round(words / voiced * 60, 1),
-                       "words_per_minute_over_lines": round(words / sum(l["duration"] for l in lines) * 60, 1),
+                       "words_per_minute_while_speaking": round(nwords / voiced * 60, 1),
+                       "words_per_minute_inside_calls": round(nwords / span * 60, 1),
+                       "words_per_minute_over_lines": round(nwords / sum(l["duration"] for l in lines) * 60, 1),
                        "seconds_in_voice_free_blocks_of_8s_or_more": round(sum(g["seconds"] for g in gaps), 1)},
-           "voice_free_blocks": gaps, "misfits": misfits, "lines": lines, "sentences": sents}
+           "voice_free_blocks": gaps, "misfits": misfits, "lines": lines, "takes": takes, "sentences": sents, "words": words}
+    doc["old_sentences"] = old_to_new(doc)
     json.dump(doc, open(TIMING, "w"), indent=1, ensure_ascii=False)
     write_changes(doc)
     return doc
 
 
+def speed_test(speeds):
+    """Every call of the film at each speed: rate, and whether both recognisers return the script's words."""
+    script = json.load(open(SCRIPT))
+    booth = Booth()
+    two = ears()
+    global BASE_SPEED
+    res = {}
+    for base in speeds:
+        BASE_SPEED = base
+        words = dur = sounding = 0
+        miss_b, miss_s, fails_n, n = [], [], 0, 0
+        for line in script["lines"]:
+            for k, text, sspeed, at, hold in calls_of(line):
+                if (line["id"], k) in REUSE:
+                    continue
+                sp = film_speed(sspeed)
+                raw, ph = booth.raw(text, sp)
+                y, eng = engineer(raw, ph)
+                m, fails = check(two, y, text, ph, eng, BAND)
+                h2 = hear(two[1], y)
+                okb, oks = norm_words(m["heard"]) == norm_words(text), norm_words(h2) == norm_words(text)
+                n += 1
+                fails_n += bool(fails)
+                if not okb:
+                    miss_b.append((line["id"], k, m["heard"]))
+                if not oks:
+                    miss_s.append((line["id"], k, h2))
+                nw = len(re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", text))
+                q = sum(b - a for a, b in quiet_runs(y, min_ms=120) if a > 0.05 and b < len(y) / SR - 0.05)
+                words += nw
+                dur += len(y) / SR
+                sounding += len(y) / SR - q
+                if fails:
+                    print(f"  {base} {line['id']}_c{k} {fails} | {m['heard']} | {h2}", flush=True)
+        res[str(base)] = {"calls": n, "words": words, "wpm_inside_calls": round(words / dur * 60, 1),
+                          "wpm_while_sounding": round(words / sounding * 60, 1), "calls_failing_checks_first_try": fails_n,
+                          "base_en_misses": miss_b, "small_en_misses": miss_s}
+        print(base, json.dumps({k: v for k, v in res[str(base)].items() if "misses" not in k}), len(miss_b), len(miss_s), flush=True)
+    json.dump(_HEARD, open(os.path.join(CACHE, "heard.json"), "w"))
+    json.dump(res, open(os.path.join(OUT, "speed_test.json"), "w"), indent=1, ensure_ascii=False)
+    return res
+
+
 if __name__ == "__main__":
+    if "--speedtest" in sys.argv:
+        speed_test([float(x) for x in sys.argv[sys.argv.index("--speedtest") + 1].split(",")])
+        sys.exit(0)
     if "--timing" in sys.argv:
         man = json.load(open(os.path.join(TAKES, "manifest.json")))
     else:

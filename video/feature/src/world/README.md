@@ -60,7 +60,7 @@ A rig is a plain object: `{ ...world.rigs.LOW_SUN, dappleShift: 3 }` is a rig.
 |---|---|
 | `DUSK` | Shot K. One neutral lantern, its beam, its halo and its long image in the wet road; a trace of dusk behind the camera. The lantern's skirt is flagged off the paint (`carFlag`), so the car keeps a thin line of the lantern along its roof and no lit roof (ruling 13). |
 | `NIGHT` | S11: the sky closed, the beam drawn in, the car out of all light (`carLamp: 0`, a declared cheat). |
-| `LOW_SUN` | The first telling (ruling 14). The sun 9 degrees up at azimuth 140: over the road and behind the car's tail. From a three-quarter front view on the road side it is 65 degrees off the lens: the flank is raked, the sun lies along its shoulder as a hot band, the face is in open shade, shadows go long toward the kerb and the hedge. Peach-rose key from the token; a neutral dome that is brighter toward the sun; warm bounce from the road; a soft line of gardens across the road that the lacquer mirrors; trees beyond the field. The sun comes through unseen trees (`dapple`): long soft shadows lie across the road and move a little. Dry road with a few puddles. |
+| `LOW_SUN` | The first telling (ruling 14). The sun 9 degrees up at azimuth 140: over the road and behind the car's tail. From a three-quarter front view on the road side it is 65 degrees off the lens: the flank is raked, the sun lies along its shoulder as a hot band, the face is in open shade, shadows go long toward the kerb and the hedge. Two colours (ruling 24): a peach-rose key from the token, and a dome that is a grey leaning cool, so open shade, shadows and the sky away from the sun are cool-neutral and only the sky beside the sun keeps a pale warmth; a little warm bounce from the road; a soft line of gardens across the road that the lacquer mirrors; trees beyond the field. The sun comes through unseen trees (`dapple`): long soft shadows lie across the road and move a little. Dry road with a few puddles. |
 | `NEUTRAL` | The same sun without its colour or its trees' shadows: the regraded reuses (S05, S07, S08) and the keys of S10. |
 | `LOW_SUN_TABLE`, `NEUTRAL_TABLE` | The bonnet set only (section 8). The sun cheated round to azimuth 100 and up to 13 degrees so that it rakes the bonnet. Do not cut a wide shot of the car in these. |
 
@@ -109,7 +109,9 @@ use `close` (24) for shallow-focus close-ups.
 | `preview` | 8 at half size | judging light and framing | 1.9 |
 | `draft` | 2 at half size | blocking | 0.5 |
 
-Measured on the three-quarter view in LOW_SUN with the machine shared (load average 10 on 6 cores); Shot K at `hero` measured 15 to 25 s. Expect about half on an idle machine. Add 40 to 70 s once per render for the shader to compile. Cost goes with how much of the frame the car fills: a bonnet close-up at `close` is 15 to 22 s. A six-second shot at `standard` is about 14 minutes; at `close`, about 40.
+Measured on the three-quarter view in LOW_SUN with the machine shared (load average 10 on 6 cores); Shot K at `hero` measured 29 to 57 s (40 is typical). Expect about half on an idle machine. Add 40 to 70 s once per render for the shader to compile. Cost goes with how much of the frame the car fills: a bonnet close-up at `close` is 15 to 22 s. A six-second shot at `standard` is about 14 minutes; at `close`, about 40.
+
+**A moving camera.** `world.draw(ctx, { cam, motion: s => cameraAt(t + s / 48), ... })` draws each pass through the camera of its own instant across a 180 degree shutter (`s` from -0.5 to 0.5): motion blur at no cost, and no `subframes` in the timeline (`kA_open.js`).
 
 **Seed.** Sample patterns are fixed per pixel for a given `seed`. With the default seed 0 the noise does not move,
 which is right for a locked frame (Shot K) and wrong for a moving one, where it reads as dirt on the glass. Moving
@@ -150,11 +152,11 @@ world.draw(ctx, { cam, rig, t, figures: [
 ] });
 ```
 
-Up to two figures. `at: [x, z]` is where the feet are; `facing` in degrees on the compass of section 1; `height`
+Up to two figures. `at: [x, z]` is where the feet are; `facing` in degrees, **90 less than the compass of section 1** (0 looks at the road, -90 at the nose: the figure's front is `(-sin f, 0, cos f)`); `height`
 in metres (1.75); `arm` 0 (hanging) to 1 (level), `armTo` degrees round from the figure's right side toward its
-front; `lean`; `stride` (metres between the feet). A figure is never drawn and never reflected: it only shades
+front; `left: true` raises the other arm (the figure mirrored); `lean`; `stride` (metres between the feet along its front; swing it through zero for a walk, and the knees bend). A figure is never drawn and never reflected: it only shades
 the sun and the lamp, on the ground, the kerb, the hedge, the car and any prop, with the same soft edge as every
-other shadow. Pass the same `figures` to `world.flare` so that a figure standing in the sun dims the flare.
+other shadow. The figure has knees, feet, hips, square shoulders and elbows, so that it reads as a person from behind or in profile; `src/scenes/kA_shadows.js` is the worked example (two figures, a walk, a handshake solved so the hands meet). A shadow only reads as a person when the lens looks along it or down on it: lying across a low wide shot of the car it is a stripe. Pass the same `figures` to `world.flare` so that a figure standing in the sun dims the flare.
 
 Where shadows fall in LOW_SUN: away from azimuth 140, so toward the car's nose and the kerb, 6.3 times as long as
 the thing is high. The pavement beside the car is in the car's own shadow; the sunlit pavement is ahead of the
@@ -191,7 +193,7 @@ degrees off the lens it draws nothing.
 lantern at 5 m and unflagged paint, so the pool is the size it was. Shot K is `src/scenes/shotK.js`: 120 frames at
 `hero`, no opts, so its four uses hash equal. Its camera is `world.cameras.shotK()`; a live continuation (S01,
 S04, S11) starts from that camera and `rigs.DUSK` at `t = 5` with `seed: 0`, at `hero` for the first frame if the
-join must be invisible (a `standard` frame differs from the `hero` frame only in noise).
+join must be invisible. `shotK.js` exports `QUALITY_K`; `kA_open.js` (S01, S02 shot 1) and `kA_night.js` (S11) draw their locked frames with it. Measured against Shot K's last frame: at the same quality nothing differs by more than 3 codes after a 4 pixel blur; at 24 passes against 40 the glitter in the wet road under the car differs by up to 10 codes over about 1,200 pixels, and nothing else does.
 
 ## 11. Known limits
 

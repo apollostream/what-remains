@@ -111,7 +111,8 @@ export function type(ctx, g, t) {
       x = x0 + w; });
     if (x < grow) { g.moveTo(x, y); g.lineTo(grow, y); }
     g.stroke();
-    g.globalAlpha = settle(span(t, 0.3 + 0.12 * n, 0.4)); mark(g, G.k, Type.GRID.left, y - 10.5, C.ink);
+    const aside = (first ? 52 : 104) * Math.sin(Math.PI * go) * Math.sign(Math.abs(G.yb - G.ya));              // the marks pass beside one another, never through
+    g.globalAlpha = settle(span(t, 0.3 + 0.12 * n, 0.4)); mark(g, G.k, Type.GRID.left + Math.round(aside), y - 10.5, C.ink);
   });
   g.globalAlpha = 1;
 

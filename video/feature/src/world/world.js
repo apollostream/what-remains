@@ -65,7 +65,7 @@ export async function createWorld(ctx, { prop = null } = {}) {
 
   const NOFIG = [0, 0, 0, 0];
   const figA = f => f ? [f.at[0], f.at[1], (f.facing ?? 0) * Math.PI / 180, f.height ?? 1.75] : NOFIG;
-  const figB = f => f ? [f.arm ?? 0, (f.armTo ?? 0) * Math.PI / 180, f.lean ?? 0, f.stride ?? 0] : NOFIG;
+  const figB = f => f ? [(f.arm ?? 0) + (f.left ? 2 : 0), (f.armTo ?? 0) * Math.PI / 180, f.lean ?? 0, f.stride ?? 0] : NOFIG;
   function uniforms(cam, rig, t, q, seed, figures, propU, debug, top) {
     return {
       uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uFocus: cam.focus ?? 15, uAperture: cam.aperture ?? 0,
@@ -83,15 +83,23 @@ export async function createWorld(ctx, { prop = null } = {}) {
   // draw(ctx, {cam, rig, t, quality, seed, figures, prop, debug, top}): the world, as scene-linear light, added into
   // the current target (which the engine has cleared).
   //   figures: up to two { at: [x, z], facing (degrees, 0 = toward the car's nose, 90 = toward the road), height (m),
-  //            arm (0 hanging .. 1 level), armTo (degrees round from its right side to its front), lean, stride (m) }.
+  //            arm (0 hanging .. 1 level), armTo (degrees round from that arm's side to its front), left (true: the
+  //            other arm is the one that rises), lean, stride (m: the feet apart along its front; negative swaps them) }.
+  //            In the shader's terms facing f puts its front along (-sin f, 0, cos f): 0 looks at the road, -90 at the nose.
   //            They are never seen: they only shade the sun and the lamp.
   //   prop: values for the prop's own uniforms, and box {c, h} if it has moved.
-  function draw(ctx, { cam, rig = rigs.DUSK, t = 0, quality = QUALITY.standard, debug = 0, top = 0, seed = 0, figures = [], prop: propU = {} }) {
+  //   motion: s => cam, for a moving camera. s runs from -0.5 to 0.5 across the open shutter; each pass is drawn
+  //            through the camera of its own instant, so the frame is motion blurred at no cost (a 180 degree
+  //            shutter is the camera at t + s / 48). Give cam as well: it is the camera at the frame time.
+  function draw(ctx, { cam, rig = rigs.DUSK, t = 0, quality = QUALITY.standard, debug = 0, top = 0, seed = 0, figures = [], prop: propU = {}, motion = null }) {
     const q = typeof quality === 'string' ? QUALITY[quality] : quality;
-    const full = q.scale === 1, tgt = full ? ctx.out : ctx.temp(Math.round(ctx.W * q.scale), Math.round(ctx.H * q.scale));
+    const full = (q.scale ?? 1) === 1, tgt = full ? ctx.out : ctx.temp(Math.round(ctx.W * q.scale), Math.round(ctx.H * q.scale));
     const u = uniforms(cam, rig, t, q, seed, figures, propU, debug, top);
     if (!full) ctx.clear([0, 0, 0, 0], tgt);
-    for (let k = 0; k < q.samples; k++) { u.uSample = k; ctx.pass(prog, u, { target: tgt, blend: 'add' }); }
+    for (let k = 0; k < q.samples; k++) {
+      if (motion) { const c = motion((k + 0.5) / q.samples - 0.5); u.uEye = c.eye; u.uRight = c.right; u.uUp = c.up; u.uFwd = c.fwd; u.uTan = c.tan; u.uFocus = c.focus ?? 15; u.uAperture = c.aperture ?? 0; }
+      u.uSample = k; ctx.pass(prog, u, { target: tgt, blend: 'add' });
+    }
     if (!full) ctx.blit(tgt.tex, { blend: 'add' });
   }
 

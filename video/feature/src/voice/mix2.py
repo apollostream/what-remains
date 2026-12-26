@@ -156,7 +156,7 @@ def main():
     timing = json.load(open(os.path.join(HERE, "timing2.json")))
     n = int(FILM_S * SR)
     takes = {}
-    for s in timing["sentences"]:
+    for s in timing["takes"]:
         if s["file"] not in takes:
             takes[s["file"]], sr = sf.read(os.path.join(OUT, s["file"]), dtype="float64")
             assert sr == SR
@@ -165,7 +165,7 @@ def main():
     ir = room_ir()
     report = {"target_lufs": TARGET_LUFS, "lines": []}
     by_line = {}
-    for s in timing["sentences"]:
+    for s in timing["takes"]:      # a take is one call: a whole line, a cued piece, or what follows a held pause
         by_line.setdefault(s["line"], []).append(s)
     max_deess = max_comp = 0.0
     for line in timing["lines"]:

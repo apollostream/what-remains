@@ -132,21 +132,46 @@ def build(orch):
     key = events()["key_sounds"][0]
     key = key["t"] if isinstance(key, dict) else key              # 67.5
 
-    def line(inst, voice, beat0, notes, off=0.0, top=CEIL, dip=DIP, lean=LEAN, **kw):
+    # For the violins the voice is one span wherever its sentences are less than a second apart: they stand
+    # back once and stay back, instead of surging for a third of a second between two sentences.
+    spv = []
+    for a, b, i in sp:
+        if spv and a - spv[-1][1] < 1.0:
+            spv[-1] = (spv[-1][0], b, i)
+        else:
+            spv.append((a, b, i))
+
+    def line(inst, voice, beat0, notes, off=0.0, top=CEIL, dip=DIP, lean=LEAN, said=None, **kw):
         """One slurred line from `beat0` (quarter notes from bar 14), following the cue's dynamic curve.
         off: this voice's place above or below the curve (a number, or a function of film time);
         dip, lean: how far it stands back under a sentence and leans in a gap."""
         t0 = B14 + beat0 * q
         n = sum(x[1] for x in notes if x != BREATH)
         f = off if callable(off) else (lambda t: off)
-        pts = [(b * 0.5, round(min(top, max(0.08, level(t0 + b * 0.5 * q, sp, dip, lean) + f(t0 + b * 0.5 * q))), 3))
+        pts = [(b * 0.5, round(min(top, max(0.08, level(t0 + b * 0.5 * q, said or sp, dip, lean) + f(t0 + b * 0.5 * q))), 3))
                for b in range(int(2 * n) + 2)]
         kw.setdefault("tag", "harm")
         return phrase(orch, inst, notes, t0, q, dyn=pts, voice=voice, lean=0.0, **kw)
 
     # Under the words the violins stand further back than the tenor and the bass (the 1 to 4 kHz band is
     # theirs), and they lean further in the gaps: the balance shifts, the section does not duck.
-    VN = dict(dip=lambda t: 0.13 if t > 68.4 else 0.10, lean=0.05)
+    # (Score supervisor, after the whole score was measured against the voice at the mix gain: statement 3 left
+    # 9.4 to 12.0 dB in 1 to 4 kHz under four sentences, and the F sharp of statement 2 left 2.7 to 8.8 dB in
+    # three windows of "Every service, every receipt, in order.". The violins now stand back further in exactly those
+    # places; the tenor, the thread and the bass are as they were.)
+    DEEP = {"N0204_2": 0.27, "N0207_4": 0.31}                       # by sentence id, so they follow the voice
+    where = {i: (a, b) for a, b, i in sp}
+
+    def vn_dip(t):
+        for sid, d in DEEP.items():                                 # the sentences the tune's F sharp lies under
+            if sid in where and where[sid][0] - 0.3 < t < where[sid][1] + 0.35:
+                return d
+        if t > 68.4:
+            return 0.25                                             # statement 3: the tune in octaves, under speech
+        if 46.5 < t < 57.4:
+            return 0.20                                             # statement 2 from its F sharp to its last D
+        return 0.10
+    VN = dict(dip=vn_dip, lean=0.05, said=spv)
 
     # Pitches, for reading: D2 38  E2 40  F#2 42  G2 43  G#2 44  A2 45  B2 47  C#3 49  D3 50  E3 52  F#3 54  G3 55
     #   A3 57  B3 59  C#4 61  D4 62  E4 64  F#4 66  G4 67  G#4 68  A4 69  B4 71  C#5 73  D5 74  E5 76  F#5 78
@@ -175,9 +200,9 @@ def build(orch):
     # begun once more; the six carry the top line (B A G, the seventh) an octave above the twelve.
     halo = lambda t: -0.10 if t < 84.6 else min(0.0, -0.10 + 0.10 * (t - 84.6) / 0.9)         # noqa: E731
     line("violins1", "s02.v1h", 56, [(69, 2), (71, 1), (73, 1), (86, 4), (81, 4), (90, 4)],   # A B C#; D6 A5 F#6
-         off=halo, players=6, first_attack=0.5, last_release=0.7, tag="Q_major", dip=0.10, lean=0.10)
+         off=halo, players=6, first_attack=0.5, last_release=0.7, tag="Q_major", dip=0.20, lean=0.10, said=spv)
     line("violins1", "s02.v1h", 76, [(86, cad - 76), (95, 88 - cad), (93, 2), (91, 4.4)],     # D6; B6 A6 G6
-         off=halo, players=6, first_attack=0.7, tag="Q_major", dip=0.10, lean=0.10)
+         off=halo, players=6, first_attack=0.7, tag="Q_major", dip=0.20, lean=0.10, said=spv)
 
     # ------------------------------------------------------------ second violins: bars 18 to the cut
     line("violins2", "s02.v2", 16,

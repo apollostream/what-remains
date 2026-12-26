@@ -110,7 +110,7 @@ export const CUE = (() => {
     pageTag:   { in: fr(tx('T25').t0), out: fr(tx('T25').t1) },
     cases:     { in: fr(tx('T26a').t0), each: fr(tx('T26a').t1) - fr(tx('T26a').t0), at: CASE_IDS.map(id => [fr(tx(id).t0), fr(tx(id).t1)]) },
     delta:     { in: fr(pic('delta').t0), out: fr(pic('delta').t1) },
-    attributions: { in: fr(tx('T40').t0), end: fr(tx('T40').t1) },
+    attributions: { in: fr(pic('delta').t0), end: fr(tx('T40').t1) },      // with the delta, 1.25 s before events.json's T40: the fine print needs every frame it can have (dailies)
     lastCard:  { in: fr(tx('T39').t0), fade: fr(pic('final-fade').t0), end: fr(tx('T39').t1) },
   };
 })();
@@ -120,14 +120,14 @@ export const CREDITS = [tx('T03').string, tx('T23').string];
 if (tx('T22').string !== CREDITS[0]) throw new Error('type.js: the halted credit (T03) and the credit that finishes its rise (T22) differ');
 export const ADDRESS = tx('T39').string;
 // The wording src/music/ATTRIBUTION.md says the film owes, one clause a line (src/type/check.mjs compares them with
-// that file); only the Salamander clause is compelled by a licence, and its address has a line of its own, in lower
-// case as an address is. The last line names the synthetic voice (titles' ninth non-negotiable).
+// that file); only the Salamander clause is compelled by a licence, and its address stands inside it, in lower case
+// as an address is. The last line names the synthetic voice (titles' ninth non-negotiable); the recast narrator of
+// ruling 22 is the same engine (src/voice/record2.py loads kokoro-v1.0).
 export const ATTRIBUTIONS = [
-  'ORCHESTRAL SAMPLES: VSCO-2 COMMUNITY EDITION AND VCSL, VERSILIAN STUDIOS (CC0)',
-  'SALAMANDER GRAND PIANO V3 BY ALEXANDER HOLM, CC BY 3.0, ADAPTED',
-  'creativecommons.org/licenses/by/3.0',
-  'UNIVERSITY OF IOWA MUSICAL INSTRUMENT SAMPLES, LAWRENCE FRITTS',
-  'THE VOICE IS SYNTHETIC: KOKORO V1.0',
+  ['ORCHESTRAL SAMPLES: VSCO-2 COMMUNITY EDITION AND VCSL, VERSILIAN STUDIOS (CC0)'],
+  ['SALAMANDER GRAND PIANO V3 BY ALEXANDER HOLM, CC BY 3.0 (', 'creativecommons.org/licenses/by/3.0', '), ADAPTED'],
+  ['UNIVERSITY OF IOWA MUSICAL INSTRUMENT SAMPLES, LAWRENCE FRITTS'],
+  ['THE VOICE IS SYNTHETIC: KOKORO V1.0'],
 ];
 export const HOLMES = ['T19a', 'T19b', 'T19c', 'T19d'].map(id => tx(id).string);
 export const ATTRIBUTION = tx('T20').string;
@@ -511,31 +511,32 @@ export function pageTag(ctx, g, T, o = {}) {
 }
 // Which of the thirteen cases events.json shows at film time T: 1 to 13, or 0 when none.
 export const caseAt = T => CUE.cases.at.findIndex(([a, b]) => T >= a - 1e-6 && T < b - 1e-6) + 1;
-// The thirteen cases: index in mono (the folio, second voice), name in Hanken 46. They cut with the picture.
-// o.n: the case, 1 to 13; by default the one the script shows at T.
+export const CASE_NAME_X = 52;                        // the name stands this far right of the index's left edge
+// The thirteen cases: index in mono (the folio, second voice), name in Hanken 46, on one line and one baseline
+// for all thirteen. They cut with the picture. o.n: the case, 1 to 13; by default the one the script shows at T.
+// o.maxWidth: the room the picture leaves for the name; a name that does not fit throws, so a new case is noticed.
 export function caseName(ctx, g, T, o = {}) {
-  const c = { ...CUE.cases, ...o }, n = o.n ?? caseAt(T);
+  const n = o.n ?? caseAt(T);
   if (n < 1 || n > CASES.length) return;
-  const x = o.x ?? GRID.left, y = o.y ?? GRID.foot, halo = o.halo ?? 0.9, haloColour = o.haloColour ?? C.ground, max = o.maxWidth ?? 372;
+  const x = o.x ?? GRID.left, y = o.y ?? GRID.foot, halo = o.halo ?? 0.9, haloColour = o.haloColour ?? C.ground;
   mono(g, String(n).padStart(2, '0'), x, y, SIZE.tag, { colour: C.ink2, track: 0.06, halo, haloColour });      // the index never moves
-  // the page keeps its left 552 px clear: a name wider than that room is set in two lines, the last on the foot line
-  const words = CASES[n - 1].split(' '), wide = s => hanken(g, s, 0, 0, SIZE.lead, { weight: 500, measure: true }).w;
-  let lines = [CASES[n - 1]];
-  if (wide(lines[0]) > max && words.length > 1) { let best = 1, bw = 1e9;
-    for (let k = 1; k < words.length; k++) { const w = Math.max(wide(words.slice(0, k).join(' ')), wide(words.slice(k).join(' '))); if (w < bw) { bw = w; best = k; } }
-    lines = [words.slice(0, best).join(' '), words.slice(best).join(' ')]; }
-  lines.forEach((s, i) => hanken(g, s, x + 60, y - (lines.length - 1 - i) * 52, SIZE.lead, { weight: 500, halo, haloColour }));
+  const m = hanken(g, CASES[n - 1], x + CASE_NAME_X, y, SIZE.lead, { weight: 500, halo, haloColour });
+  if (o.maxWidth && m.w > o.maxWidth) throw new Error(`type.caseName: "${CASES[n - 1]}" is ${Math.round(m.w)} px wide and the picture leaves ${o.maxWidth}`);
 }
-// The attributions: the fine print, five lines centred at the foot, from the moment the delta falls to the ground
-// until the last fade. Capitals tracked; the licence address in lower case on its own line.
+// The attributions: the fine print, four lines at the foot, ranged left on the address's left edge (the last
+// card is one column: rule, address, fine print). They arrive under the delta as it begins to fall and stand until
+// the last fade. Capitals tracked; the licence address in lower case, untracked, inside its clause.
 export function attributions(ctx, g, T, o = {}) {
   const c = { ...CUE.attributions, ...o }; if (T < c.in || T >= c.end) return;
-  const f = fade(T, c.in, 1e9), lead = 27, y = (o.y ?? GRID.foot) - (ATTRIBUTIONS.length - 1) * lead;
-  ATTRIBUTIONS.forEach((s, i) => { const lower = s === s.toLowerCase();
-    mono(g, s, GRID.centre, y + i * lead + f.rise, SIZE.small, { align: 'centre', colour: C.ink3, alpha: f.a, track: lower ? 0.02 : 0.12, weight: 400, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground }); });
+  const f = fade(T, c.in, 1e9), lead = 27, y = (o.y ?? GRID.foot) - (ATTRIBUTIONS.length - 1) * lead, x0 = o.x ?? addressBox(g).x;
+  const opt = { colour: C.ink3, alpha: f.a, weight: 400, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground };
+  ATTRIBUTIONS.forEach((parts, i) => { let x = x0;
+    for (const s of parts) { const lower = s === s.toLowerCase() && /[a-z]/.test(s), tr = lower ? 0.02 : 0.12;
+      const m = mono(g, s, x, y + i * lead + f.rise, SIZE.small, { ...opt, track: tr }); x = m.x + m.w + tr * SIZE.small; } });
 }
 // The last card: the address; above it one thin rule in the four hues, exactly as wide as the address, its four
 // lengths the unrounded final shares. Nothing else. The scene fades the whole card.
+const addressBox = g => mono(g, ADDRESS, GRID.centre, 0, SIZE.lead, { align: 'centre', track: 0, weight: 400, measure: true });
 export function lastCard(ctx, g, T, o = {}) {
   const c = { ...CUE.lastCard, ...o }; if (T < c.in) return;
   const f = fade(T, c.in, 1e9), y = o.y ?? 372, m = mono(g, ADDRESS, GRID.centre, y + f.rise, SIZE.lead, { align: 'centre', colour: C.ink, alpha: f.a, track: 0, weight: 400 });

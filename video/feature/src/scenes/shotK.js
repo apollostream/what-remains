@@ -6,8 +6,12 @@
 import { createWorld } from '../world/world.js';
 export const id = 'shotK';
 export const duration = 5;
+// The quality of the locked frame. The live continuations (kA_open until its camera moves, kA_night throughout)
+// draw at this same quality with the same seed, so that the cut out of Shot K changes nothing, not even the
+// glitter in the wet road. Ruling 23 allows 'close' (24 passes) if the render is held up: change it here only.
+export const QUALITY_K = 'hero';
 let world, cam;
 export async function init(ctx) { world = await createWorld(ctx); cam = world.cameras.shotK(); }
 export function draw(ctx, t, opts) {
-  world.draw(ctx, { cam, rig: world.rigs.DUSK, t, quality: opts.quality || 'hero' });   // opts.quality: for looking only
+  world.draw(ctx, { cam, rig: world.rigs.DUSK, t, quality: opts.quality || QUALITY_K });   // opts.quality: for looking only
 }

@@ -25,8 +25,9 @@ S10  A hundred endings.  Two players, and nobody else.
                 are true." there is an open fifth with no third in it, thinning to nothing by 493.8.
 
 S11  Whatever remains.
- 511.79         ONE HORN, on "whatever remains": D4, then A3 from 514.29, held to the title. A second horn
-                at the same desk takes over the note while the first breathes; they are never two.
+ 511.79         ONE HORN, on "whatever remains": D4, then A3 from 514.29, held to the title. One player, so
+                one breath, taken in the gap after "None of the four was ever ruled out." In its last second
+                the A leans into the title: it is the dominant, and the orchestra gives it its D.
  532.0  bar 213 THEME Q COMPLETE, the only time. Unit 0.5 s. First violins D5 A4 F#5 E5 D5 and on upward
                 F#5 A5 D6; the horn that asked plays the first five notes an octave below. The bass is W in
                 the major (D G B C# D: the worlds carry the answer), then F sharp, G. Inner parts: the
@@ -65,6 +66,9 @@ S12  Credits: the page.
 Levels are set by trims in dB (LEVEL), not by louder dynamics: the tone stays soft. The balance of the last
 chord (FINAL_TRIM) was found by rendering that chord and measuring its four stems (c4_tools.py --balance).
 """
+import json
+import os
+
 from themes import (CHOIRS, Q_COMPLETE, R_CHACONNE, R_RETRO, UNIT_S, VOICING, W_MAJOR, _at, ev, name, shares, snap,
                     spoken)
 
@@ -75,9 +79,28 @@ WINDS = ("horn", "trombone", "trumpet", "tuba", "flute", "oboe", "clarinet", "ba
 _PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 # gain in dB, by passage: found by measuring the rendered cue against the dynamic plan of SCORE_PLAN.md
-LEVEL = dict(two=9.0, horn=6.0, title=0.0, line=9.0, pizz=0.0, scherzo=0.0, page=0.0, chaconne=0.0, final=0.0)
+LEVEL = dict(two=5.0, horn=11.5, title=3.5, line=6.0, pizz=7.0, scherzo=5.0, page=8.0, chaconne=5.0, final=8.3)
+HORN_HOLD = [(4.5, 0.30)]                                       # the dynamic that holds this horn's A3 level
 # gain in dB per choir (strings, brass, woodwinds, E choir) for the last chord, 11.28 / 46.15 / 30.21 / 12.36
-FINAL_TRIM = [-20.26, 0.0, -8.68, -7.56]
+FINAL_TRIM = [-17.54, 0.0, -8.35, -4.96]                      # was [-18.74, 0.0, -4.85, -1.76], measured on a chord that stood still
+# (Score supervisor.) The last chord decays, and as first written it kept its balance only while it stood
+# still: measured alone from 0.5 to 2.0 s it was 8.0 / 37.6 / 39.4 / 15.0, the woodwinds over the horns. Each
+# wind choir now follows the strings' fall in dB, not in dynamic steps (see s12), and the trims are measured
+# on the chord as the film plays it.
+FINAL_PIVOT = 0.49
+FINAL_SCALE = dict(brass=0.77, woodwinds=1.25)
+
+
+# Tuning. A plucked or tongued note is drawn from a few recordings, and some draws sit 15 to 35 cents off.
+# The draw belongs to the note (instrument, pitch, time), so the correction does too: c4_tools.py --tune
+# measures every short note alone and writes the cents each player must correct to c4_tune.json, which is read
+# here. If a note moves in time its draw changes and its correction is dropped until --tune is run again.
+_TUNE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "c4_tune.json")
+TUNE = json.load(open(_TUNE_PATH)) if os.path.exists(_TUNE_PATH) else {}
+
+
+def tune_key(n):
+    return f"{n['inst']}|{n['art']}|{n['pitch']:.0f}|{n['start']:.3f}"
 
 
 def P(s):
@@ -115,7 +138,7 @@ def cut(level, t0, dur, add=0.0, top=0.60, step=0.25):
 
 
 def sing(o, inst, voice, notes, level, add=0.0, top=0.60, first_attack=0.08, last_release=0.4, tag="harm",
-         early=None, **kw):
+         early=None, hit_first=False, **kw):
     """One line. notes: [(name, start, end), ...] in film seconds; a note that begins where the last ended is
     slurred to it (and starts `early` so that its pitch arrives on its written time); (name, start, end, "bow")
     takes a new bow; None is a rest."""
@@ -135,6 +158,8 @@ def sing(o, inst, voice, notes, level, add=0.0, top=0.60, first_attack=0.08, las
             x["legato"] = True
         else:
             x["attack"] = first_attack
+        if hit_first and i == 0:
+            x["hit"] = True                                          # the first note sounds after its frame, never before
         nxt = notes[i + 1] if i < last else None
         if nxt is None or nxt[0] is None or abs(nxt[1] - b) > 1e-6 or "bow" in nxt[3:]:
             x["release"] = last_release if i == last else min(last_release, 0.3)
@@ -185,7 +210,7 @@ def s10(o):
     # the years (473.0 to 486.5), and the open fifth
     h = 1.25
     c = lambda k: t_again + k * h                                     # noqa: E731
-    base = [(473.0, 0.25), (475.5, 0.30), (478.0, 0.335), (480.5, 0.36), (481.75, 0.36), (483.0, 0.32),
+    base = [(473.0, 0.28), (475.5, 0.30), (478.0, 0.335), (480.5, 0.36), (481.75, 0.36), (483.0, 0.32),
             (485.5, 0.26), (t_voice, 0.21), (t_voice + 3.5, 0.15), (t_end - 0.4, 0.06), (t_end, 0.03)]
     lv = shaded(base, dip=0.0)
     t_fifth = snap(c(10) + q)                                         # 486.125: the viola lets the third go
@@ -194,11 +219,11 @@ def s10(o):
     sing(o, "solo_violin", "two.vn",
          [("F#5", c(0), c(2)), ("E5", c(2), c(4)), ("D5", c(4), c(6)), ("C#5", c(6), c(8)), ("D5", c(8), c(10)),
           ("A4", c(10), bow_vn), ("A4", bow_vn, t_end, "bow")],
-         lv, top=0.36, first_attack=0.3, last_release=0.5, tag="Q_major", gain_db=g)
+         lv, top=0.36, first_attack=0.16, last_release=0.5, tag="Q_major", gain_db=g)
     sing(o, "solo_viola", "two.va",
          [("A4", c(0), c(1)), ("G4", c(1), c(3)), ("F#4", c(3), c(5)), ("E4", c(5), c(7)), ("G4", c(7), c(8)),
           ("F#4", c(8), t_fifth), ("D4", t_fifth, bow_va), ("D4", bow_va, t_end, "bow")],
-         lv, add=-0.02, top=0.36, first_attack=0.3, last_release=0.5, tag="harm", vib=0.5, gain_db=g)
+         lv, add=-0.02, top=0.36, first_attack=0.16, last_release=0.5, tag="harm", vib=0.5, gain_db=g)
 
 
 # ============================================================================ S11: the horn, the answer, the line
@@ -210,16 +235,20 @@ def s11(o):
     g = LEVEL["horn"]
     # ---- one horn: D4, then A3, held. Two players at one desk share the A so that it never breaks.
     t_a = snap(t_h + 2.5)
-    lv = shaded([(t_h, 0.20), (t_h + 1.0, 0.27), (t_a, 0.24), (t_a + 1.5, 0.26), (t_q - 6.0, 0.24),
-                 (t_q - 0.5, 0.26), (t_q, 0.30)], dip=0.03)
-    sing(o, "horn", "ask", [("D4", t_h, t_a), ("A3", t_a, t_a + 6.4)], lv, first_attack=0.3, last_release=0.9,
-         tag="Q", gain_db=g, pan=-0.3)
-    span = t_q - (t_a + 5.6)
-    cuts = [t_a + 5.6, t_a + 5.6 + span / 2 - 0.4, t_q]               # horn 2, then horn 1 again, to the title
-    o.note("horn", P("A3"), cuts[0], cuts[1] + 0.8 - cuts[0], cut(lv, cuts[0], cuts[1] + 0.8 - cuts[0]), "sus",
-           voice="ask2", attack=0.8, release=0.9, tag="Q", gain_db=g, pan=-0.3)
-    o.note("horn", P("A3"), cuts[1], cuts[2] - cuts[1], cut(lv, cuts[1], cuts[2] - cuts[1]), "sus",
-           voice="ask", attack=0.8, release=0.25, tag="Q", gain_db=g, pan=-0.3)
+    # One player, and so one breath: it is taken in the gap after "None of the four was ever ruled out."
+    # The recorded note dies away by about a decibel a second for five seconds and then stands; the player is
+    # asked to give that back (HORN_HOLD), so the A is level. In its last second it leans into the title.
+    sp = {i: (a, b) for a, b, i in spoken()}
+    gap = (sp["N1102_1"][1], sp["N1102_2"][0]) if "N1102_1" in sp and "N1102_2" in sp else (522.15, 522.95)
+    t_out, t_in = gap[0] + 0.1, max(gap[0] + 0.5, gap[1] - 0.2)
+    X = dict(tag="Q", gain_db=g, pan=-0.3)
+    sing(o, "horn", "ask", [("D4", t_h, t_a)], [(t_h, 0.23), (t_h + 1.0, 0.30), (t_a, 0.26)], first_attack=0.3,
+         last_release=0.3, **X)
+    d1, d2 = t_out - t_a + 0.03, t_q - t_in
+    o.note("horn", P("A3"), t_a - 0.03, d1, [(0.0, 0.22)] + [(x, v) for x, v in HORN_HOLD if x < d1] + [(d1, 0.30)], "sus",
+           voice="ask", legato=True, release=0.4, written=t_a, **X)
+    o.note("horn", P("A3"), t_in, d2, [(0.0, 0.24)] + [(x, v) for x, v in HORN_HOLD if x < d2 - 1.4] + [(d2 - 1.35, 0.30), (d2, 0.37)],
+           "sus", voice="ask", attack=0.3, release=0.3, **X)
 
     # ---- Q complete (532.0 to 538.5), unit 0.5 s
     u = UNIT_S["5/4"]
@@ -278,10 +307,10 @@ def s11(o):
     for i in (4, 5, 6, 7):
         pluck(o, "harp", tune[i], T[i], 0.36 + 0.03 * (i - 4), 2.0, "sus", voice="hp", gain_db=tl, tag="Q_complete")
     for k, nm in enumerate(("G2", "D3", "G3", "B3", "D4", "G4")):
-        pluck(o, "harp", nm, T[7] + 0.022 * k, 0.42, 2.5, "sus", voice="hp", gain_db=tl, tag="harm")
+        pluck(o, "harp", nm, T[7] + 0.022 * k, 0.42, 2.2, "sus", voice="hp", gain_db=tl, tag="harm", damp=1.0)
     for k, nm in enumerate(("D2", "A2", "D3")):
-        pluck(o, "harp", nm, t_g + 0.03 * k, 0.36, 3.0, "sus", voice="hp", gain_db=tl, tag="harm", hit=(k == 0))
-    o.note("timpani", P("D2"), t_g, 2.0, 0.30, "sus", hit=True, gain_db=tl, tag="harm")
+        pluck(o, "harp", nm, t_g + 0.03 * k, 0.36, 1.6, "sus", voice="hp", gain_db=tl, tag="harm", hit=(k == 0), damp=1.2)
+    o.note("timpani", P("D2"), t_g, 1.4, 0.30, "sus", hit=True, gain_db=tl, tag="harm", damp=1.2)
     o.note("glockenspiel", P("D6"), t_g, 3.0, 0.42, "sus", hit=True, voice="gl", tag="Q_complete")
 
     # ---- the one string line (538.5 to 550.0)
@@ -295,7 +324,9 @@ def s11(o):
 
 
 # ============================================================================ S12: the page
-GROUND = ["D3", "C#3", "B2", "A2"]
+BASS_ADJ = {12: -5.0}                                           # the plucked A1 is a loud recording (measured, +6 dB)
+# dB per variation, from the measured curve, so that the thirteen are one line from -38 to -27 LUFS
+ADJ = [-0.1, 1.8, 2.6, 1.8, 2.5, -0.6, -0.5, -0.7, 0.9, 0.9, 0.4, 0.5, 0.0]
 # The strings under the chaconne, a chord to a variation: (first violins, second violins, violas, violas
 # divided, cellos) and how many of each are playing.
 CHORALE = [
@@ -329,12 +360,12 @@ def s12(o):
     st = (t_s - t_p) / 10.0                                           # 0.65 s
     walk = ["D2", "A2", "F#2", "A2", "G2", "B2", "D3", "B2", "E2", "G#2"]
     off = [("F#3", "D4"), ("A3", "D4"), ("A3", "D4"), ("A3", "F#4"), ("B3", "D4"), ("B3", "G4"), ("B3", "G4"),
-           ("B3", "D4"), ("B3", "D4"), ("B3", "E4")]
+           ("B3", "D4"), ("B3", "D4"), ("B3", "D4")]
     top = [None, None, None, None, "B4", "D5", "G5", "D5", "E5", "D5"]
     for i in range(10):
         t = t_p + i * st
         lv = 0.33 + 0.004 * i
-        pluck(o, "basses", walk[i], t, lv, 1.2, players=5, tag="walk", gain_db=g, hit=(i == 0))
+        pluck(o, "basses", walk[i], t, lv - 0.02, 1.2, players=4, tag="walk", gain_db=g, hit=(i == 0))
         pluck(o, "cellos", off[i][0], t + st / 2, lv - 0.05, 0.8, players=6, tag="harm", gain_db=g)
         pluck(o, "violas", off[i][1], t + st / 2, lv - 0.05, 0.8, players=8, tag="harm", gain_db=g)
         if top[i]:
@@ -352,7 +383,7 @@ def s12(o):
         t = t_s + i * h
         lv = 0.36 + 0.02 * i
         pluck(o, "cellos", rise[i], t, lv, 1.0, tag="R", gain_db=g)
-        pluck(o, "basses", P(rise[i]) - 12, t, lv - 0.02, 1.0, players=4, tag="R", gain_db=g)
+        pluck(o, "basses", P(rise[i]) - 12, t, lv - 0.06, 1.0, players=2, tag="R", gain_db=g)
         o.note("bassoon", P(rise[i]), t, 0.3, lv, "stac", voice="b1", tag="R", gain_db=g)
         for k, nm in ((1, first[i]), (2, second[i])):
             pluck(o, "violins1", nm, t + k * e, lv - 0.03, 0.7, players=10, tag="harm", gain_db=g)
@@ -362,9 +393,9 @@ def s12(o):
     tq = (t_page - b3) / 3
     for i, (bs, fl, cl) in enumerate((("A2", "G5", "C#5"), ("B2", "F#5", "A4"), ("C#3", "E5", "G4"))):
         t = b3 + i * tq
-        lv = 0.40 + 0.03 * i
+        lv = 0.36 + 0.02 * i
         pluck(o, "cellos", bs, t, lv, 1.0, tag="R", gain_db=g)
-        pluck(o, "basses", P(bs) - 12, t, lv - 0.02, 1.0, players=4, tag="R", gain_db=g)
+        pluck(o, "basses", P(bs) - 12, t, lv - 0.06, 1.0, players=2, tag="R", gain_db=g)
         o.note("bassoon", P(bs), t, 0.3, lv, "stac", voice="b1", tag="R", gain_db=g)
         o.note("flute", P(fl), t, 0.3, lv, "stac", voice="f1", tag="harm", gain_db=g)
         o.note("clarinet", P(cl), t, 0.3, lv, "stac", voice="c1", tag="harm", gain_db=g)
@@ -372,7 +403,7 @@ def s12(o):
     # the meeting: D
     for inst, nm, n in (("basses", "D2", 6), ("cellos", "D3", 10), ("violas", "F#4", 8), ("violins2", "A4", 8),
                         ("violins1", "D5", 10)):
-        pluck(o, inst, nm, t_page, 0.46, 1.2, players=n, tag="R", gain_db=g, hit=(inst == "cellos"))
+        pluck(o, inst, nm, t_page, 0.42, 1.2, players=n, tag="R", gain_db=g, hit=(inst == "cellos"))
     o.note("flute", P("D5"), t_page, 0.35, 0.44, "stac", voice="f1", tag="harm", gain_db=g)
     o.note("clarinet", P("F#4"), t_page, 0.35, 0.44, "stac", voice="c1", tag="harm", gain_db=g)
     o.note("bassoon", P("D3"), t_page, 0.35, 0.44, "stac", voice="b1", tag="R", gain_db=g)
@@ -384,7 +415,7 @@ def s12(o):
     lean = [0.44, 0.40, 0.47, 0.43, 0.42, 0.38, 0.40, 0.42]
     for i, nm in enumerate(tune):
         o.note("piano", P(nm), t_page + beats[i] * q, (beats[i + 1] - beats[i]) * q * 0.96, lean[i], "sus",
-               voice="pf", tag="harm", gain_db=g)
+               voice="pf", tag="harm", gain_db=g + 2.5)
     wbass = [name(p) for p, _ in W_MAJOR[:4]]                         # D3 G3 B2 C#3
     chords = [("F#4", "A4"), ("G4", "B4"), ("G4", "B4"), ("E4", "A4")]
     for rep in (0, 1):
@@ -392,22 +423,22 @@ def s12(o):
         for i in range(4):
             t = t0 + 2 * i * q
             lv = 0.36 - 0.05 * rep
-            pluck(o, "cellos", wbass[i], t, lv, 1.2, players=6, tag="W", gain_db=g)
-            if i % 2 == 0:
+            pluck(o, "cellos", wbass[i], t, lv - 0.06, 1.2, players=4, tag="W", gain_db=g)
+            if i % 2 == 0 and (rep or i):                             # (the meeting's D is already there)
                 pluck(o, "basses", P(wbass[i]) - 12, t, lv - 0.03, 1.2, players=3, tag="W", gain_db=g)
             pluck(o, "violas", chords[i][0], t + q, lv - 0.08, 0.7, players=6, tag="harm", gain_db=g)
             pluck(o, "violins2", chords[i][1], t + q, lv - 0.08, 0.7, players=6, tag="harm", gain_db=g)
     # the clarinet: half notes under the piano, then the tune an octave lower, standing back under the voice
     t2 = t_page + 8 * q                                               # 578.5
-    lv = shaded([(t_page, 0.22), (t2 - 0.6, 0.26), (t2, 0.36), (t2 + 1.2, 0.38), (t2 + 5 * q, 0.34)], dip=0.07)
+    lv = shaded([(t_page, 0.30), (t_page + 2.5, 0.33), (t2 - 0.6, 0.30), (t2, 0.36), (t2 + 1.2, 0.38), (t2 + 5 * q, 0.34)], dip=0.07)
     c = lambda k: t_page + k * q                                      # noqa: E731
     sing(o, "clarinet", "c1", [("F#4", c(0) + 0.3, c(2)), ("G4", c(2), c(4)), ("D4", c(4), c(6)), ("E4", c(6), c(8), ),
                                ("F#4", c(8), c(9.5)), ("A4", c(9.5), c(10)), ("D5", c(10), c(11)), ("C#5", c(11), c(12)),
                                ("A4", c(12), c(13.5)), ("F#4", c(13.5), c(14)), ("E4", c(14), c(15)),
                                ("F#4", c(15), c(16) - 0.1)],
          lv, first_attack=0.2, last_release=0.25, tag="harm", gain_db=g)
-    # the piano answers: the tune's first two notes, once, in the gap before the voice, and the ground's bass
-    for nm, k, lvl in (("A5", 8.5, 0.30), ("F#5", 9.0, 0.28), ("D4", 12.0, 0.26), ("E4", 14.0, 0.26), ("A4", 15.0, 0.28)):
+    # the piano answers: two notes of the tune in the gap before the voice, and two after it, going up to the chaconne
+    for nm, k, lvl in (("A5", 8.5, 0.30), ("F#5", 9.0, 0.28), ("A5", 15.0, 0.28), ("D6", 15.5, 0.31)):
         o.note("piano", P(nm), c(k), 0.9 * q, lvl, "sus", voice="pf", tag="harm", gain_db=g)
 
     # ---- the chaconne
@@ -420,89 +451,100 @@ def s12(o):
         ground = name(R_CHACONNE[k - 1][0])                           # D3 C#3 B2 A2, three times, and D3
         speak = any(a - 0.2 < end and b + 0.2 > t for a, b, _ in spoken())
         rise_ = 0.33 + 0.27 * (k - 1) / 12.0                          # p to mf: the one crescendo
-        L = rise_ - (0.05 if speak and k > 4 else 0.0)                # a step back for "A friend who has gone quiet."
+        L = rise_ - (0.02 if speak and k > 4 else 0.0)                # a step back for "A friend who has gone quiet."
+        g = LEVEL["chaconne"] + 5.0 * (13 - k) / 12.0 + ADJ[k - 1]    # few players sit close; the full sections do not
         # the ground, plucked: its first note is the variation's frame
-        pluck(o, "basses", P(ground) - 12, t, L, 1.1, players=min(8, 3 + k // 3), tag="R", gain_db=g, hit=True, tight=True)
+        # (at the cellos' pitch for the first closing, an octave below from the second: the floor opens too)
+        pluck(o, "basses", P(ground) - (0 if k < 5 else 12), t, L - (0.04 if k < 5 else 0.0), 1.1,
+              players=min(8, 2 + k // 2), tag="R", gain_db=g + BASS_ADJ.get(k, 0.0), hit=True, tight=True)
         pluck(o, "cellos", ground, t, L - 0.03, 1.0, players=2, tag="R", gain_db=g, hit=True, tight=True)
         # the strings' chord, a desk more each time
         top, v2, va, va2, vc, n = CHORALE[k - 1]
         hold = end - t if k < 13 else (t_ch - 0.1 - t)
-        shape = [(0.0, L - 0.04), (0.35, L), (h, L - 0.03)] if k < 13 else [(0.0, L - 0.03), (0.4, L), (h, 0.52), (hold, 0.22)]
+        shape = [(0.0, L - 0.04), (0.35, L), (h, L - 0.03)] if k < 13 else [(0.0, L - 0.03), (0.4, L), (h, 0.52), (hold, 0.34)]
         rel = 0.3 if k < 13 else 0.8
         for inst, voice, nm, players, add in (("violins1", "ch.v1", top, n[0], 0.0), ("violins2", "ch.v2", v2, n[1], -0.03),
                                               ("violas", "ch.va", va, n[2], -0.02), ("violas", "ch.va2", va2, n[3], -0.03),
                                               ("cellos", "ch.vc", vc, n[4], -0.01)):
             if nm is None or not players:
                 continue
-            dn = [(a, round(max(0.05, min(0.60, v + add - (0.05 if speak and inst.startswith("violins") else 0.0))), 3))
+            # (Score supervisor: under "A friend who has gone quiet." the violins of variations 9 and 10 left
+            # 8.0 to 10.9 dB in 1 to 4 kHz in four windows: they stand back a little further there.)
+            back = (0.14 if k in (9, 10) else 0.08) if speak and k > 4 and inst.startswith("violins") else 0.0
+            dn = [(a, round(max(0.05, min(0.60, v + add - back)), 3))
                   for a, v in shape]
             if inst == "violins1" and k in (4, 8):                    # the F sharp leans on the dominant, then E
                 o.note(inst, P("F#5"), t, q, dn[:2] + [(q, dn[1][1])], "sus", voice=voice, players=players, attack=0.07,
-                       release=0.2, tag="Q_major", gain_db=g)
+                       release=0.2, tag="Q_major", gain_db=g, tight=True)
                 o.note(inst, P(nm), t + q - 0.05, hold - q + 0.05, [(0.0, dn[1][1]), (hold - q + 0.05, dn[-1][1])], "sus",
                        voice=voice, players=players, legato=True, release=rel, tag="Q_major", gain_db=g, written=t + q)
             else:
                 o.note(inst, P(nm), t, hold, dn, "sus", voice=voice, players=players, attack=0.07, release=rel,
-                       tag="Q_major" if inst == "violins1" else "harm", gain_db=g)
+                       tag="Q_major" if inst == "violins1" else "harm", gain_db=g, tight=True)
         if k == 13:                                                   # everyone: the low octaves, bowed
             for inst, nm, players in (("cellos", "D3", 2), ("basses", "D2", 4), ("violins1", "D5", 0)):
                 if players:
                     o.note(inst, P(nm), t, hold, [(a, v - 0.03) for a, v in shape], "sus", voice="ch.low", players=players,
-                           attack=0.1, release=rel, tag="harm", gain_db=g)
-        # the colour
+                           attack=0.1, release=rel, tag="harm", gain_db=g, tight=True)
+        # the colour. (Score supervisor: the first note of each colour is a hit, like the ground under it: the
+        # sampler's ordinary spread put the woodblock 11 ms, the snare 8 ms and the muted trumpet 18 ms BEFORE
+        # their variation's frame. The held strings are tight for the same reason.)
         C = dict(tag="R", gain_db=g)
+        F = dict(C, hit=True)
         if k == 1:                                                    # plucked strings and woodblock
             for i, nm in enumerate(("F#4", "A4", "D5")):
-                pluck(o, "violas", nm, t + i * e, L - 0.02, 0.6, players=6, **C)
+                pluck(o, "violas", nm, t + i * e, L - 0.02, 0.6, players=6, **(C if i else F))
             for i in (0, 2):
-                o.note("woodblock", 60, t + i * e, 0.2, L - 0.1 + 0.04 * i, "sus", **C)
+                o.note("woodblock", 60, t + i * e, 0.2, L - 0.1 + 0.04 * i, "sus", **(C if i else F))
         elif k == 2:                                                  # two clarinets, in thirds
             sing(o, "clarinet", "c1", [("E5", t, t + e), ("C#5", t + e, t + 2 * e), ("E5", t + 2 * e, t + h - 0.2)],
-                 [(t, L - 0.04), (end, L - 0.06)], first_attack=0.04, last_release=0.2, **C)
+                 [(t, L - 0.04), (end, L - 0.06)], first_attack=0.04, last_release=0.2, hit_first=True, **C)
             sing(o, "clarinet", "c2", [("C#5", t, t + e), ("A4", t + e, t + 2 * e), ("C#5", t + 2 * e, t + h - 0.2)],
-                 [(t, L - 0.06), (end, L - 0.08)], first_attack=0.04, last_release=0.2, pan=-0.2, **C)
+                 [(t, L - 0.06), (end, L - 0.08)], first_attack=0.04, last_release=0.2, pan=-0.2, hit_first=True, **C)
         elif k == 3:                                                  # oboe: a falling third
-            sing(o, "oboe", "o1", [("D5", t, t + q), ("B4", t + q, t + h - 0.15)], [(t, L - 0.08), (end, L - 0.12)],
-                 first_attack=0.05, last_release=0.2, **C)
+            sing(o, "oboe", "o1", [("D5", t, t + q), ("B4", t + q, t + h - 0.15)], [(t, L - 0.12), (end, L - 0.16)],
+                 first_attack=0.05, last_release=0.2, hit_first=True, **C)
         elif k == 4:                                                  # celesta over two high violins
             for i, nm in enumerate(("A5", "C#6", "E6", "A6")):
-                o.note("celesta", P(nm), t + i * s, 0.9, L - 0.02 + 0.01 * i, "sus", voice="ce", **C)
+                o.note("celesta", P(nm), t + i * s, 0.9, L - 0.02 + 0.01 * i, "sus", voice="ce", **(C if i else F))
             for nm, pan in (("A5", -0.5), ("E6", -0.3)):
                 o.note("solo_violin", P(nm), t, h - 0.05, [(0.0, 0.14), (0.5, 0.20), (h - 0.05, 0.12)], "sus",
-                       voice="hm" + nm, attack=0.15, release=0.3, pan=pan, **C)
+                       voice="hm" + nm, attack=0.15, release=0.3, pan=pan, tight=True, **C)
         elif k == 5:                                                  # a distant horn: W, its first three notes
             sing(o, "horn", "far", [("D4", t, t + e), ("G4", t + e, t + 2 * e), ("B3", t + 2 * e, t + h - 0.12)],
                  [(t, 0.24), (t + e, 0.28), (end, 0.20)], first_attack=0.06, last_release=0.3, pan=-0.45,
-                 tag="W", gain_db=g - 2.0)
+                 tag="W", gain_db=g - 2.0, hit_first=True)
         elif k == 6:                                                  # two trumpets and a snare
             for i, (a, b) in enumerate((("C#5", "A4"), ("C#5", "A4"), ("E5", "C#5"))):
-                o.note("trumpet", P(a), t + i * e, 0.22 if i < 2 else 0.4, L - 0.10, "stac", voice="p1", **C)
-                o.note("trumpet", P(b), t + i * e, 0.22 if i < 2 else 0.4, L - 0.12, "stac", voice="p2", pan=0.3, **C)
+                o.note("trumpet", P(a), t + i * e, 0.22 if i < 2 else 0.4, L - 0.10, "stac", voice="p1", **(C if i else F))
+                o.note("trumpet", P(b), t + i * e, 0.22 if i < 2 else 0.4, L - 0.12, "stac", voice="p2", pan=0.3, **(C if i else F))
             for a, lvl in ((0.0, 0.40), (e - 0.07, 0.24), (e, 0.36), (2 * e, 0.42)):
-                o.note("snare", 60, t + a, 0.15, lvl, "sus", **C)
+                o.note("snare", 60, t + a, 0.15, lvl, "sus", **(C if a else F))
         elif k == 7:                                                  # one muted trumpet, with rests
             for a, nm in ((0.0, "D5"), (2 * s, "B4"), (3 * s, "D5")):
-                o.note("trumpet", P(nm), t + a, 0.2, L - 0.02, "mute", voice="p1", release=0.08, **C)
+                o.note("trumpet", P(nm), t + a, 0.2, L - 0.02, "mute", voice="p1", release=0.08, **(C if a else F))
         elif k == 8:                                                  # bassoon
             for i, nm in enumerate(("E3", "A3", "C#4", "E4")):
-                o.note("bassoon", P(nm), t + i * s, 0.22, L - 0.02, "stac", voice="b1", **C)
+                o.note("bassoon", P(nm), t + i * s, 0.22, L - 0.02, "stac", voice="b1", **(C if i else F))
         elif k == 9:                                                  # one viola: W, its last three notes
             sing(o, "solo_viola", "q", [("B3", t, t + e), ("C#4", t + e, t + 2 * e), ("D4", t + 2 * e, t + h - 0.08)],
                  [(t, 0.30), (t + e, 0.36), (t + 2 * e, 0.36), (end, 0.24)], first_attack=0.05, last_release=0.3,
-                 tag="W", vib=0.4, gain_db=g + 9.0)
+                 tag="W", vib=0.4, gain_db=g + 9.0, hit_first=True)
         elif k == 10:                                                 # trombones
             for (a, b_, c_), t0, d in ((("C#4", "A3", "E3"), t, q), (("E4", "A3", "E3"), t + q, q - 0.12)):
                 for nm, voice, pan in ((a, "t1", None), (b_, "t2", 0.46), (c_, "t3", 0.52)):
                     kw = dict(pan=pan) if pan else {}
                     o.note("trombone", P(nm), t0, d, [(0.0, L - 0.14), (0.25, L - 0.10), (d, L - 0.16)], "sus",
-                           voice=voice, attack=0.05, release=0.18, **C, **kw)
+                           voice=voice, attack=0.05, release=0.18, **(F if t0 == t else C), **kw)
         elif k == 11:                                                 # marimba
             for i, nm in enumerate(("B3", "D4", "G4", "B4")):
-                o.note("marimba", P(nm), t + i * s, 0.5, L - 0.04 + 0.01 * i, "sus", voice="mb", **C)
+                o.note("marimba", P(nm), t + i * s, 0.5, L - 0.04 + 0.01 * i, "sus", voice="mb", tag="R", gain_db=g - 4.0,
+                       hit=(i == 0))
         elif k == 12:                                                 # piano: the dominant seventh, to the leading note
-            o.note("piano", P("A2"), t, h * 0.9, L - 0.08, "sus", voice="pfl", **C)
+            o.note("piano", P("A2"), t, h * 0.9, L - 0.08, "sus", voice="pfl", tag="R", gain_db=g - 3.5, hit=True)
             for i, nm in enumerate(("E5", "G5", "A5", "C#6")):
-                o.note("piano", P(nm), t + i * s, s * 1.6, L - 0.06 + 0.015 * i, "sus", voice="pf", **C)
+                o.note("piano", P(nm), t + i * s, s * 1.6, L - 0.06 + 0.015 * i, "sus", voice="pf", tag="R", gain_db=g - 3.5,
+                       hit=(i == 0))
         elif k == 13:                                                 # harp: a glissando to D6, written out
             scale = [50, 52, 54, 55, 57, 59, 61]
             notes = [p + 12 * oc for oc in range(3) for p in scale] + [86]
@@ -523,7 +565,11 @@ def s12(o):
             late = 0.012 if kw.get("voice") == "hp8" else 0.0
             o.note(inst, pitch, t_ch + late, dur, 0.48, "sus", gain_db=gain, tag="belief", **kw)
         elif inst in WINDS:
-            o.note(inst, pitch, t_ch, dur, cut(curve, t_ch, dur), "sus", attack=0.25, release=0.6, gain_db=gain,
+            # the choirs must fall together or the balance is true only for the chord's first half second: a
+            # step of dynamic is more dB in the brass than in the strings and fewer in the woodwinds
+            k_ = FINAL_SCALE[choir]
+            own = [(t, FINAL_PIVOT + (v - FINAL_PIVOT) * k_) for t, v in curve]
+            o.note(inst, pitch, t_ch, dur, cut(own, t_ch, dur), "sus", attack=0.25, release=0.6, gain_db=gain,
                    tag="belief", **kw)
         else:
             o.note(inst, pitch, t_ch, dur, cut(curve, t_ch, dur), "sus", attack=0.3, release=0.7, players=players,
@@ -533,6 +579,11 @@ def s12(o):
 
 
 def build(orch):
+    k = len(orch.notes)
     s10(orch)
     s11(orch)
     s12(orch)
+    for n in orch.notes[k:]:
+        c = TUNE.get(tune_key(n))
+        if c:
+            n["x"]["cents"] = c

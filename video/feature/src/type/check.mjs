@@ -32,14 +32,14 @@ for (frame = 0; frame < 605 * FPS; frame++) {
 }
 let bad = 0; const sec = f => (f / FPS).toFixed(2), say = (ok, s) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  DIFF ') + s); };
 // what the kit sets on purpose otherwise than events.json says (each is in the report to the director)
-const KNOWN = { T02: 'out', T23: 'string in two lines; holds to 565.5, gone by the cut at 566.0', T22: 'holds to 565.5, gone by the cut at 566.0', T38a: 'El Ni\u00f1o, as the page spells it', T40: 'five lines, from src/music/ATTRIBUTION.md', T10a: 'four figures set apart', T15: 'the value changes', T07: 'the 85 is set apart, in ink',
+const KNOWN = { T02: 'out', T23: 'held to the cut at 566.0 (dailies 2: the half second goes to the second credit)', T22: 'held to the cut at 566.0', T38a: 'El Ni\u00f1o, as the page spells it', T40: 'four lines, from src/music/ATTRIBUTION.md, in with the delta at 599.75', T10a: 'four figures set apart', T15: 'the value changes', T07: 'the 85 is set apart, in ink',
   T05: 'out while the names stand', T06f: 'set in two lines', T06g: 'set in two lines', T06h: 'set in two lines', T06d: 'the string 10 is also the index of case 10', T35b: 'the string 10 is also the count of S04',
   T19c: 'the embers leave over the first 12 frames of the title', T19d: 'the embers leave over the first 12 frames of the title', T20: 'the embers leave over the first 12 frames of the title', T11: 'the kit starts the hold when the strike ends', T12: 'the 18-frame run comes first', T14: 'hidden 300 to 317', T19a: 'ends in the title', T19b: 'ends in the title', T21: 'set from two words' };
 console.log('1. events.json against the kit (time the string is first and last on screen at any opacity)');
 for (const t of ev.text) {
   if (t.prop || !t.string) { if (!t.prop) say(true, `${t.id} (no string in events.json) ${KNOWN[t.id] || ''}`); continue; }
   let r = seen.get(t.string);
-  if (!r && t.id === 'T10a') r = seen.get('.20'); if (!r && t.id === 'T07') r = seen.get('ENOUGH TO ACT'); if (!r && t.id === 'T23') r = seen.get('AND VOICED BY CLAUDE');
+  if (!r && t.id === 'T10a') r = seen.get('.20'); if (!r && t.id === 'T07') r = seen.get('ENOUGH TO ACT'); 
   if (!r && t.id === 'T38a') r = seen.get('El Ni\u00f1o');
   if (!r && /^T(2[6-9]|3[0-8])a$/.test(t.id)) { const w = t.string.split(' ');           // a case name may be set in two lines (the stand-in canvas here is wider than the real one)
     for (let k = 1; k < w.length && !r; k++) { const a = seen.get(w.slice(0, k).join(' ')), b = seen.get(w.slice(k).join(' ')); if (a && b && a.f0 === b.f0 && a.f1 === b.f1) r = a; } } if (!r && t.id === 'T21') r = seen.get('hat Remains'); if (!r && /^T(2[6-9]|3[0-8])b$/.test(t.id)) r = seen.get(t.string);
@@ -56,10 +56,11 @@ for (const [t, r] of seen) { const words = t.split(/\s+/).length, need = 1.5 + 0
   if (got < need && !/^WORLDS LIT|^W$|^w$|^r$|^R$|ever|^,$|hat$|emains$|^\d\d$|^\.\d\d$/.test(t) || /github|ORCH|SALAM|UNIV|VOICE|creative/.test(t)) console.log(`       ${got < need ? 'short' : 'ok   '} ${got.toFixed(2)} s of ${need.toFixed(1)} s  "${t.slice(0, 60)}"`); }
 console.log('3b. the attributions against src/music/ATTRIBUTION.md (the credit line the film owes)');
 { const md = fs.readFileSync(new URL('../music/ATTRIBUTION.md', import.meta.url), 'utf8'), owed = md.slice(md.indexOf('## The credit line the film owes')).split('\n').filter(l => l.startsWith('>')).join(' ').replace(/[>\n]/g, ' ');
-  const norm = x => x.toUpperCase().replace(/LICENSED /g, '').replace(/[^A-Z0-9]+/g, ' ').trim(), have = norm(Type.ATTRIBUTIONS.join(' '));
+  const norm = x => x.toUpperCase().replace(/LICENSED /g, '').replace(/[^A-Z0-9]+/g, ' ').trim(), have = norm(Type.ATTRIBUTIONS.flat().join(' '));
   const missing = norm(owed).split(' ').filter(w => !have.split(' ').includes(w));
   say(missing.length === 0, missing.length ? 'words of the owed credit that are not on the last card: ' + missing.join(' ') : 'every word of the owed credit is on the last card');
-  say(seen.has(Type.ATTRIBUTIONS[1]) && seen.has(Type.ATTRIBUTIONS[2]), 'the Salamander clause and its licence address are set'); }
+  say(Type.ATTRIBUTIONS[1].every(s => seen.has(s)), 'the Salamander clause and its licence address are set');
+  for (const l of Type.ATTRIBUTIONS) { const r = seen.get(l[0]), words = l.join('').split(/\s+/).length; console.log(`       ${(r.full / FPS).toFixed(2)} s at full strength, floor ${(1.5 + 0.3 * words).toFixed(1)} s  "${l.join('').slice(0, 50)}"`); } }
 console.log('4. the counter');
 const cx = new Set(), cy = new Set(); for (const [t, r] of seen) if (t.startsWith('WORLDS LIT')) { r.y.forEach(y => cy.add(y)); }
 say(cy.size === 1, `one baseline: ${[...cy]}`);

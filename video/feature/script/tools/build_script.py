@@ -80,12 +80,13 @@ assert 8 <= len(SEQS) <= 14
 assert all(abs(d / 2.5 - round(d / 2.5)) < 1e-9 for _, _, d in SEQS)
 
 # ---------------------------------------------------------------- narration
-# Measured for the chosen voice (bm_george, en-gb, speed 0.92), one call per sentence:
-# a sentence lasts 0.25 s + words / 3.1; other speeds scale the second term.
-# The voice leaves only about a third of a second between sentences inside one call,
-# so each sentence is its own call and the silences are built in the mix.
+# Measured for the recast voice (DIRECTOR.md ruling 22 and the owner's note after listening): a line is one
+# call, so the voice carries its own flow from sentence to sentence. A call lasts 0.25 s + words / RATE, and
+# leaves about GAP seconds between the sentences inside it (both measured on the recording: A6).
+# Speed 0.92 is the script's name for the ordinary pace; a lower figure is a little slower, in proportion.
 BASE_SPEED = 0.92
-GAP = 0.8          # default silence between the sentences of one line, seconds
+RATE = 3.6         # words a second inside a call at the ordinary pace, gaps excluded (measured: 3.76, planned a little slower)
+GAP = 0.45         # silence the voice itself leaves between the sentences of one call, seconds (measured: 0.44, sd 0.10)
 
 def words(s):
     return len(re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", s))
@@ -94,196 +95,207 @@ def sentences(s):
     return [x.strip() for x in re.findall(r"[^.?]+[.?]", s)]
 
 def sdur(s, speed=BASE_SPEED):
-    return 0.25 + words(s) / 3.1 * (BASE_SPEED / speed)
+    """One call: a cued piece, or a run of sentences said in one breath."""
+    return 0.25 + words(s) / RATE * (BASE_SPEED / speed) + GAP * (len(sentences(s)) - 1 if sentences(s) else 0)
+
+def runs(tx, opt):
+    """[(text of one call, held silence after it)]: a line is one call unless the script holds a pause (breaks)."""
+    ss = sentences(tx)
+    br = opt.get("breaks", {})
+    out, cur = [], []
+    for i, x in enumerate(ss, 1):
+        cur.append(x)
+        if i in br or i == len(ss):
+            out.append((" ".join(cur), br.get(i, 0.0)))
+            cur = []
+    return out
 
 # id, earliest_start (film seconds), pause_after (minimum silence), delivery, text, options
-#   options: gap = silence between sentences; speed = one speed, or a list, one per sentence;
+#   options: speed = the pace of the line (0.92 ordinary); breaks = {n: seconds}, a held silence after sentence n,
+#            which also makes what follows a separate call;
 #            cues = [(piece of the text, film time, speed)] where pieces must land on the picture.
 L = [
- ("N0101",   8.0, 5.0, "calm, plain, close; six seconds of nothing after it",
-  "You have found the car.", {}),
- ("N0102",  16.0, 2.0, "calm, the same weight as the first line",
+ ("N0101",   8.0, 5.0, "plain, close, said to one person; six seconds of nothing after it",
+  "You've found the car.", {}),
+ ("N0102",  16.0, 2.0, "the same, lightly",
   "Look at it.", {}),
 
- ("N0201",  23.5, 1.0, "warm, certain",
-  "You have already decided. You only came to make sure.", {}),
- ("N0202",  29.5, 0.8, "warm, easy; one sentence to each cut",
-  "It is clean. The miles are low. The seller is friendly.", {}),
+ ("N0201",  23.5, 1.0, "warm, easy, a little amused at yourself",
+  "You've already decided. You only came to make sure.", {}),
+ ("N0202",  29.5, 0.8, "warm, quick, one breath",
+  "It's clean, the miles are low, and the seller's friendly.", {}),
  ("N0203",  36.5, 1.5, "warm, pleased",
-  "It is priced fifteen percent under the others. You are in luck.", {}),
+  "And it's priced fifteen percent under the others, so you're in luck.", {}),
  ("N0204",  44.5, 0.6, "warm, reassured",
-  "There is a folder. Every service, every receipt, in order. Somebody cared for this car.", {}),
- ("N0205",  52.5, 1.0, "warm, light; the last two sentences close together, as if of no account",
-  "You ask to take it to your own mechanic. The seller would rather you did not. It is said kindly. It is a small thing.",
-  {"gap": 0.6}),
+  "There's even a folder, with every service and every receipt in order. Somebody cared for this car.", {}),
+ ("N0205",  52.5, 1.0, "warm, light; the last sentence thrown away, as if of no account",
+  "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's a small thing.",
+  {}),
  ("N0206",  65.0, 1.5, "warm, settled",
   "So you take the keys.", {}),
- ("N0207",  68.8, 2.0, "warm, unhurried, each sentence a little slower than the one before",
-  "You drive it home. You park it outside your door. You drive it to work in the rain. You keep it for years.",
-  {"cues": [("You drive it home.", 68.8, 0.92), ("You park it outside your door.", 70.9, 0.90),
-            ("You drive it to work in the rain.", 73.4, 0.88), ("You keep it for years.", 77.5, 0.85)]}),
+ ("N0207",  68.8, 2.0, "warm, unhurried; each piece lands on its own shot",
+  "You drive home. You park it outside your door. You drive it to work in the rain. And you keep it for years.",
+  {"cues": [("You drive home.", 68.8, 0.92), ("You park it outside your door.", 70.9, 0.92),
+            ("You drive it to work in the rain.", 73.4, 0.92), ("And you keep it for years.", 77.5, 0.90)]}),
  ("N0208",  82.5, 5.0, "warm, content",
   "It feels like a good car.", {}),
 
- ("N0301",  94.5, 0.7, "plain, dry, no blame; a clear stop between the two sentences",
-  "That is how the day felt. In that telling there is only one car.", {"gap": 0.9}),
- ("N0302", 101.2, 1.7, "direct, quiet",
-  "Would you have bought it? Keep your answer.", {"gap": 1.0}),
+ ("N0301",  94.5, 0.7, "plain, friendly, no blame",
+  "That's how the day felt. But in that telling there's only one car.", {}),
+ ("N0302", 101.2, 1.7, "direct, curious; a beat after the question",
+  "Would you have bought it? Keep your answer.", {"breaks": {1: 0.7}}),
  ("N0303", 111.0, 1.5, "plain instruction, laid over the tail of the rewind",
   "Now go back to the curb.", {}),
 
- ("N0401", 120.0, 0.7, "plain, measured",
-  "From here this car is one of a hundred you cannot tell apart. The same paint. The same miles. The same friendly seller.",
-  {"gap": 0.6}),
- ("N0402", 131.0, 0.7, "plain, measured",
-  "Fifty-five are sound cars at a fair price. The rest have something wrong. You are at one of these curbs, and you do not know which.", {}),
- ("N0403", 142.5, 0.8, "plain; the number said flat",
-  "Before anything happens, decide how sure you must be. Eighty-five in a hundred, to buy or to leave.", {}),
- ("N0404", 150.5, 1.0, "slow, exact; the second and third sentences are the rule, and the type sets with them",
-  "There is one rule. Do not ask what it means. Ask at how many curbs it would happen.", {}),
+ ("N0401", 120.0, 0.7, "plain, thinking aloud",
+  "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
+  {}),
+ ("N0402", 131.0, 0.7, "plain, thinking aloud",
+  "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.", {}),
+ ("N0403", 142.5, 0.8, "plain; the number said as an ordinary choice",
+  "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.", {}),
+ ("N0404", 150.5, 1.0, "letting a friend in on a trick; the second and third sentences are the rule, and the type sets with them",
+  "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.", {}),
 
  ("N0501", 160.5, 1.5, "plain",
   "First, the price.", {}),
- ("N0502", 164.5, 3.0, "plain, the two counts said flat",
-  "A sound car is seldom priced like that. One in five. With something wrong, more than half.", {}),
- ("N0503", 181.5, 1.0, "quiet, after five seconds of dark; counts said flat",
-  "Sixty-three go dark. You are not at any of those. Thirty-seven remain. Eleven of them are sound.", {}),
+ ("N0502", 164.5, 3.0, "a real question, then the two counts said plainly",
+  "How often is a sound car priced like that? One in five. But with something wrong, it's more than half.", {}),
+ ("N0503", 181.5, 1.0, "after five seconds of dark; counts said plainly",
+  "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.", {}),
  ("N0504", 191.5, 2.0, "plain, kind",
-  "You called it luck. Luck is eleven of these curbs. The other twenty-six have this price too.", {"gap": 0.9}),
+  "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.", {}),
 
  ("N0601", 203.0, 1.0, "plain, close",
-  "One lamp is not quite out.", {}),
+  "One lamp isn't quite out.", {}),
  ("N0602", 207.0, 10.0, "plain, widening; then ten seconds for the orchestra",
-  "So step back, until each lamp is a hundred lights. Ten thousand. Let them run downhill, and find their level.", {}),
- ("N0603", 226.0, 0.6, "thoughtful, even",
-  "You know more than you did, and you are less sure.", {}),
+  "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.", {}),
+ ("N0603", 226.0, 0.6, "thoughtful, a little surprised",
+  "You know more than you did, and you're less sure.", {}),
 
  ("N0701", 230.5, 1.0, "plain",
   "Now the folder.", {}),
  ("N0702", 233.0, 1.2, "gentle, direct",
-  "You wanted this. Notice that you wanted it, and ask anyway. At how many curbs is there a folder like this one?", {}),
- ("N0703", 244.0, 5.0, "fair, warm for one sentence, then plain",
-  "Here the first telling was right. Seven sound cars in ten have a folder like this. Of the others, about one in three.", {}),
- ("N0704", 260.5, 0.9, "quiet, exact",
-  "A clue can only put lights out. Even the sound cars lose some.", {}),
- ("N0705", 267.0, 10.0, "quiet, exact; the last sentence slow; then the orchestra alone while the water levels",
-  "But the others lose more. And belief is not a count. It is a share.", {"gap": 0.9}),
+  "You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one?", {}),
+ ("N0703", 244.0, 5.0, "fair, warm",
+  "And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.", {}),
+ ("N0704", 260.5, 0.9, "plain, exact",
+  "A clue can only ever put lights out, so even the sound cars lose some.", {}),
+ ("N0705", 267.0, 10.0, "plain; the last clause a small discovery, not sung; then the orchestra alone while the water levels",
+  "But the others lose more, and what you believe doesn't go by the count. It goes by the share.", {}),
  ("N0706", 286.5, 2.0, "plain, a little lighter; after the readout has stopped",
-  "Thirty in a hundred becomes forty-six.", {}),
- ("N0707", 291.0, 3.0, "slow, steady; the last five words arrive with the picture of the curb",
-  "Forty-six is not enough to buy. It is not enough to leave. It is an uncomfortable place to stand, and you stand there.",
-  {"gap": 0.9}),
+  "Thirty out of a hundred becomes forty-six.", {}),
+ ("N0707", 291.0, 3.0, "steady; the last five words arrive with the picture of the curb",
+  "Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
+  {}),
 
  ("N0801", 305.5, 0.8, "plain",
   "Then the small thing.", {}),
  ("N0802", 308.0, 2.0, "plain, no weight on it; the same words as in the first telling",
-  "You ask to take it to your own mechanic. The seller would rather you did not.", {}),
- ("N0803", 317.0, 13.0, "fair, even; counts said flat; nothing is said again until nine seconds after the door",
-  "Be fair. The seller of a sound car can say that. Eight in a hundred do. With something wrong, about half.", {}),
+  "You ask if you can take it to your own mechanic. The seller would rather you didn't.", {}),
+ ("N0803", 317.0, 13.0, "fair, even; counts said plainly; nothing is said again until nine seconds after the door",
+  "Be fair: the seller of a sound car can say that. Eight out of a hundred do, but with something wrong it's about half.", {}),
  ("N0804", 341.5, 1.2, "quiet, level, no accusation",
-  "The seller is still friendly. The folder is still full.", {"gap": 0.9}),
- ("N0805", 347.5, 1.5, "flat",
-  "Forty-six falls to eleven.", {}),
+  "The seller is still friendly, and the folder is still full.", {}),
+ ("N0805", 347.5, 1.5, "plain",
+  "But forty-six falls to eleven.", {}),
  ("N0806", 351.0, 1.0, "quiet",
-  "It was the shortest moment of the day. It moved you further than anything else.", {"gap": 0.9}),
+  "It was the shortest moment of the day, and it moved you further than anything else.", {}),
 
  ("N0901", 358.5, 1.5, "quiet, steady, in the dark",
-  "Almost all of it is dark now. The dark is not a warning. It is only what did not happen.", {"gap": 0.9}),
+  "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen.", {}),
  ("N0902", 369.5, 18.0, "quiet, then open; eighteen seconds for the orchestra after it",
-  "Let your eyes adjust. What is left is all there is.", {"gap": 1.0}),
- ("N0903", 393.0, 1.5, "plain, exact",
-  "You still cannot say what is wrong. A known fault stands at forty-six, where the sound car stood. It was not enough to buy. It is not enough to name the fault.", {}),
- ("N0904", 408.5, 2.0, "a list read flat; the words Walk away are one take, used three times",
-  "So ask each one what you would do. A known fault. Walk away. Covered damage. Walk away. Something else. Walk away.",
-  {"cues": [("So ask each one what you would do.", 408.5, 0.92),
+  "Let your eyes adjust, because what's left is all there is.", {}),
+ ("N0903", 393.0, 1.5, "plain, exact, working it out",
+  "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.", {}),
+ ("N0904", 408.5, 2.0, "a list read plainly; the words Walk away are one take, used three times",
+  "So ask each one: what would you do? A known fault. Walk away. Hidden damage. Walk away. Something else. Walk away.",
+  {"cues": [("So ask each one: what would you do?", 408.5, 0.92),
             ("A known fault.", 411.7, 0.92), ("Walk away.", 413.5, 0.92),
-            ("Covered damage.", 414.9, 0.92), ("Walk away.", 416.7, 0.92),
+            ("Hidden damage.", 414.9, 0.92), ("Walk away.", 416.7, 0.92),
             ("Something else.", 418.1, 0.92), ("Walk away.", 419.9, 0.92)]}),
  ("N0905", 423.5, 1.5, "plain, settled; begins two seconds after the light arrives",
-  "Three problems. One act. Eighty-nine in a hundred.", {"gap": 0.9}),
- ("N0906", 430.5, 6.0, "the slowest plain speech in the film; two sentences with a full stop between them",
-  "You do not know what is wrong with this car. You know what to do about it.", {"gap": 0.9, "speed": 0.85}),
+  "Three problems, but one thing to do. That's eighty-nine out of a hundred.", {}),
+ ("N0906", 430.5, 6.0, "unhurried and friendly; one thought completed",
+  "You don't know what's wrong with this car. But you know what to do about it.", {"speed": 0.88}),
 
  ("N1001", 445.0, 4.0, "quiet, close",
   "So you hold out the keys.", {}),
  ("N1002", 452.5, 1.0, "quiet, level",
-  "You kept an answer. This is what leaving costs.", {"gap": 0.9}),
+  "You kept an answer. This is what leaving costs.", {}),
  ("N1003", 458.5, 15.0, "quiet; then the strings alone",
-  "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.", {"gap": 0.9}),
- ("N1004", 486.5, 3.0, "level; three statements of equal weight, a second between them; three seconds of quiet after",
-  "You were right to walk. You may have walked away from a good car. Both are true.", {"gap": 1.0}),
+  "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.", {}),
+ ("N1004", 486.5, 3.0, "level; the last three words on their own, said, not declaimed; three seconds of quiet after",
+  "You were right to walk, and you may have walked away from a good car. Both are true.", {"breaks": {1: 0.8}, "speed": 0.90}),
  ("N1005", 498.0, 3.0, "quiet",
-  "You will not find out which afternoon this was.", {}),
+  "You'll never find out which afternoon this was.", {"speed": 0.90}),
 
- ("N1101", 505.0, 1.2, "the attribution plain; the quotation in four phrases, each slower than anything else in the film, each landing with its line of type",
+ ("N1101", 505.0, 1.2, "the attribution plain; the quotation in four phrases, each landing with its line of type",
   "A detective in a story once said: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
   {"cues": [("A detective in a story once said:", 505.0, 0.92),
-            ("when you have eliminated the impossible,", 508.4, 0.85), ("whatever remains,", 511.8, 0.85),
-            ("however improbable,", 514.1, 0.85), ("must be the truth.", 516.4, 0.85)]}),
+            ("when you have eliminated the impossible,", 508.4, 0.88), ("whatever remains,", 511.8, 0.88),
+            ("however improbable,", 514.1, 0.88), ("must be the truth.", 516.4, 0.88)]}),
  ("N1102", 519.5, 6.5, "plain, kind correction; ends before the title forms, and the orchestra has the title alone",
-  "None of the four was ever ruled out. Each lost lights, and none lost them all. What remains is not the truth. It is enough to act on.", {}),
- ("N1103", 539.0, 5.0, "calm, close, as in the first line of the film",
-  "You came to make sure. You leave knowing how sure you are.", {"gap": 0.9}),
+  "But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on.", {"speed": 0.90}),
+ ("N1103", 539.0, 5.0, "calm, close",
+  "You came to make sure. You leave knowing how sure you are.", {"speed": 0.90}),
  ("N1104", 551.0, 1.5, "calm, plain, no fall into sadness",
-  "About one time in nine, it is the car you wanted.", {}),
+  "About one time in nine, it's the car you hoped for.", {"speed": 0.90}),
 
  ("N1201", 580.0, 2.0, "plain, lighter; each example lands on its own case",
-  "It does not care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
-  {"cues": [("It does not care what the question is.", 580.0, 0.92), ("A message from your bank.", 583.5, 0.92),
+  "It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
+  {"cues": [("It doesn't care what the question is.", 580.0, 0.92), ("A message from your bank.", 583.5, 0.92),
             ("A test result.", 586.0, 0.92), ("A friend who has gone quiet.", 593.5, 0.92)]}),
 ]
 
 VOICE_NOTES = (
- "One narrator for the whole film, second person, present tense: bm_george, en-gb, speed 0.92 unless a line says otherwise. "
- "Every sentence is a plain statement, a plain instruction, or a question the listener puts to themselves; nothing is shouted, "
+ "One narrator for the whole film, second person, present tense, American, talking to one person the way a bright friend "
+ "tells you about something over a drink: natural, relaxed, quick, never recited and never portentous. The cast and the "
+ "speed are set in src/voice/record2.py (DIRECTOR.md ruling 22 and the owner's note after listening). Nothing is shouted, "
  "whispered, laughed or ironic. The first telling (N0201 to N0208) is the same voice mixed close with a short warm room; from "
  "N0301 on it is dry and centred. The difference is made in the mix, not by casting or by acting. "
- "RENDERING. Synthesise one sentence to a call, never a whole line: inside one call the voice leaves only about a third of a "
- "second between sentences and runs them together. Build the silences in the mix: sentence_gap seconds between the sentences of "
- "a line (0.8 unless given). Where a line has cues, each piece is its own call and starts at the film time given in at, at the "
- "speed given; the pieces of the quotation in N1101 are split at its commas. Synthesis is deterministic, so in N0904 render the "
- "words Walk away once and use that take three times: pitch and length are then identical by construction. "
+ "RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; "
+ "do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split "
+ "only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; the pieces "
+ "of the quotation in N1101 are split at its commas) or breaks (a held silence of the given seconds after the numbered "
+ "sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that "
+ "take three times: pitch and length are then identical by construction. "
  "TIMING. earliest_start is film time in seconds; a line may start later but not earlier. pause_after is the least silence before "
- "the next line. est_duration is the expected length of the line with its built gaps, from the measured rate of this voice: a "
- "sentence lasts 0.25 seconds plus its words divided by 3.1, at speed 0.92, and the second term scales with speed. It is a "
- "planning figure and is to be replaced by the rendered length. Lines marked with a long pause_after are followed by passages "
- "that belong to the orchestra; do not fill them. "
+ "the next line. est_duration is the expected length of the line, from the measured rate of this voice: a call lasts 0.25 "
+ "seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; speed 0.92 is the "
+ "ordinary pace and a lower figure is slower in proportion. It is a planning figure and is to be replaced by the rendered "
+ "length. Lines marked with a long pause_after are followed by passages that belong to the orchestra; do not fill them. "
  "TEXT. Numbers are spelled as they are to be said. The word for a possible world is spelled curb here so the synthesiser reads "
  "it reliably; on screen the film sets it as kerb. No proper names are spoken; the source of the quotation in N1101 is set in "
  "type. The wording of the quotation is exact. N0802 repeats the first two sentences of N0205 word for word, over the same "
- "frames; use the same takes, remixed dry. "
- "LISTEN CHECKS. In N0205 and N0802 the phonemiser may join did not into one word with the stress on not; if it sounds wrong, "
- "render did not as its own piece. Ask is read with a short vowel and half and rather with a long one; listen to N0502 and "
- "N0803 for a clash. The speed, sentence_gap, est_duration and cues fields are additions to the basic line record and may be "
- "ignored by a reader that does not need them."
+ "frames. The rule in N0404 is printed on screen as it is spoken. "
+ "LISTEN CHECKS. Wording was chosen so that a recogniser returns it: ask if, not ask to (heard as asked); out of a hundred, "
+ "not in a hundred (heard as and a hundred); drive home, not drive it home (heard as drive at home); hidden damage, not "
+ "covered damage (heard as cover damage); hoped for, not wanted, at the end of N1104 (heard as want it). The speed, "
+ "sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a "
+ "reader that does not need them."
 )
 
 def seq_of(lid):
     return "S" + lid[1:3]
-
-def line_speeds(tx, opt):
-    n = len(sentences(tx))
-    sp = opt.get("speed", BASE_SPEED)
-    return sp if isinstance(sp, list) else [sp] * n
 
 def est(lid, st, tx, opt):
     """Expected length of the line in the mix, from its first sound to its last."""
     if "cues" in opt:
         piece, at, sp = opt["cues"][-1]
         return at + sdur(piece, sp) - st
-    ss = sentences(tx)
-    sp = line_speeds(tx, opt)
-    return sum(sdur(s, v) for s, v in zip(ss, sp)) + opt.get("gap", GAP) * (len(ss) - 1)
+    rs = runs(tx, opt)
+    return sum(sdur(r, opt.get("speed", BASE_SPEED)) + h for r, h in rs)
 
 def voiced(tx, opt):
     """Seconds in which the voice is actually sounding."""
     if "cues" in opt:
         return sum(sdur(p, sp) for p, _, sp in opt["cues"])
-    return sum(sdur(s, v) for s, v in zip(sentences(tx), line_speeds(tx, opt)))
+    return sum(sdur(r, opt.get("speed", BASE_SPEED)) - GAP * (len(sentences(r)) - 1) for r, _ in runs(tx, opt))
 
 # checks on the narration
 total_words = sum(words(x[4]) for x in L)
-assert 750 <= total_words <= 1050, total_words
+assert 740 <= total_words <= 840, total_words
 ids = [x[0] for x in L]
 assert len(ids) == len(set(ids)) and ids == sorted(ids)
 for i, (lid, st, pa, dl, tx, opt) in enumerate(L):
@@ -486,56 +498,62 @@ def appendix():
     o.append("### A5. Checks on what is spoken\n")
     chk = [
      ("fifteen percent under the others", "the listed fact"),
-     ("one of a hundred you cannot tell apart", "the lot is 100 kerbs including this one"),
-     ("Fifty-five are sound cars at a fair price", "prior 55 of 100"),
-     ("Eighty-five in a hundred, to buy or to leave", "the bar, 85%, which the page applies to any act. Buying stands at 55 at the start and never passes it."),
+     ("one of a hundred you can't tell apart", "the lot is 100 kerbs including this one"),
+     ("Fifty-five of them are sound cars at a fair price", "prior 55 of 100"),
+     ("eighty-five out of a hundred, to buy or to leave", "the bar, 85%, which the page applies to any act. Buying stands at 55 at the start and never passes it."),
      ("One in five", "likelihood .20"),
-     ("With something wrong, more than half", f"likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = {fmt(others1, 1)}%"),
-     ("Sixty-three go dark. Thirty-seven remain. Eleven of them are sound.", f"100 - {fmt(lit[1])} = {fmt(100 - lit[1])}; {fmt(lit[1])}; 11"),
-     ("Luck is eleven of these curbs. The other twenty-six have this price too.", "11 sound; 12 + 8 + 6 = 26 lit kerbs that are not sound (26.25 with the quarter lamp). Every lit kerb has the low price; that is what lit means."),
-     ("One lamp is not quite out", "15 x .55 = 8.25"),
-     ("Ten thousand", "100 lamps x 100 lights"),
-     ("You know more than you did, and you are less sure",
+     ("with something wrong, it's more than half", f"likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = {fmt(others1, 1)}%"),
+     ("sixty-three go dark ... Thirty-seven are left, and eleven of them are sound", f"100 - {fmt(lit[1])} = {fmt(100 - lit[1])}; {fmt(lit[1])}; 11"),
+     ("luck is only eleven of these curbs. The other twenty-six have this price too.", "11 sound; 12 + 8 + 6 = 26 lit kerbs that are not sound (26.25 with the quarter lamp). Every lit kerb has the low price; that is what lit means."),
+     ("One lamp isn't quite out", "15 x .55 = 8.25"),
+     ("each lamp is a hundred lights, ten thousand in all", "100 lamps x 100 lights"),
+     ("You know more than you did, and you're less sure",
       f"largest share falls from 55% to {fmt(s1[1])}%; entropy rises from {fmt(ent[0])} to {fmt(ent[1])} bits (then {fmt(ent[2])}, {fmt(ent[3])})"),
      ("Seven sound cars in ten have a folder like this", "likelihood .70"),
-     ("Of the others, about one in three", f"weighted over the three kinds as they stand after the price: (12 x .35 + 8.25 x .40 + 6 x .25) / 26.25 = {fmt(others2, 1)}%"),
-     ("A clue can only put lights out", "every likelihood is at most 1; no count rises at any gate"),
-     ("Even the sound cars lose some", "11 to 7.7 of a hundred: three in ten are lost"),
+     ("of the others, only about one in three", f"weighted over the three kinds as they stand after the price: (12 x .35 + 8.25 x .40 + 6 x .25) / 26.25 = {fmt(others2, 1)}%"),
+     ("A clue can only ever put lights out", "every likelihood is at most 1; no count rises at any gate"),
+     ("even the sound cars lose some", "11 to 7.7 of a hundred: three in ten are lost"),
      ("But the others lose more", "26.25 to 9.0: about two in three are lost"),
-     ("Thirty in a hundred becomes forty-six", f"{fmt(s1[0])}% to {fmt(s2[0])}%"),
-     ("Forty-six is not enough to buy. It is not enough to leave.", f"sound {fmt(s2[0])}% against 85; problems {fmt(walk[2])}% against 85"),
-     ("The seller of a sound car can say that. Eight in a hundred do.", "likelihood .08, which is the chance of the refusal given a sound car, not given an honest seller"),
-     ("With something wrong, about half", f"weighted over the three kinds as they stand after the folder: (4.2 x .60 + 3.3 x .50 + 1.5 x .45) / 9.0 = {fmt(others3, 1)}%"),
-     ("Forty-six falls to eleven", f"{fmt(s2[0])}% to {fmt(s3[0])}%"),
-     ("It moved you further than anything else",
+     ("Thirty out of a hundred becomes forty-six", f"{fmt(s1[0])}% to {fmt(s2[0])}%"),
+     ("Forty-six isn't enough to buy, and it isn't enough to leave", f"sound {fmt(s2[0])}% against 85; problems {fmt(walk[2])}% against 85"),
+     ("the seller of a sound car can say that. Eight out of a hundred do", "likelihood .08, which is the chance of the refusal given a sound car, not given an honest seller"),
+     ("with something wrong it's about half", f"weighted over the three kinds as they stand after the folder: (4.2 x .60 + 3.3 x .50 + 1.5 x .45) / 9.0 = {fmt(others3, 1)}%"),
+     ("forty-six falls to eleven", f"{fmt(s2[0])}% to {fmt(s3[0])}%"),
+     ("it moved you further than anything else",
       f"by the likelihood ratio, which is the same in any order: a car with something wrong is {fmt(lr[2], 1)} times as likely as a sound one to bring the refusal "
       f"({fmt(others3 / 100, 3)} / .08), against {fmt(lr[0], 1)} for the price ({fmt(others1 / 100, 3)} / .20) and {fmt(lr[1], 2)} for the folder ({fmt(others2 / 100, 3)} / .70)"),
      ("Almost all of it is dark now", f"{10000 - sum(specks3):,} of 10,000"),
-     ("A known fault stands at forty-six, where the sound car stood", f"{fmt(s3[1])}% and {fmt(s2[0])}%"),
-     ("It is not enough to name the fault", f"the largest single problem is {fmt(s3[1])}%, under one half"),
-     ("Three problems. One act. Eighty-nine in a hundred.", f"{fmt(s3[1])} + {fmt(s3[2])} + {fmt(s3[3])} = {fmt(walk[3])}%, past 85"),
+     ("A known fault is at forty-six, right where the sound car stood", f"{fmt(s3[1])}% and {fmt(s2[0])}%"),
+     ("That wasn't enough to buy, and it isn't enough to name the fault", f"the sound car's {fmt(s2[0])}% was under the bar of 85; the largest single problem is {fmt(s3[1])}%, under one half"),
+     ("Three problems, but one thing to do. That's eighty-nine out of a hundred.", f"{fmt(s3[1])} + {fmt(s3[2])} + {fmt(s3[3])} = {fmt(walk[3])}%, past 85"),
      ("In eleven of them, the car is good", f"{fmt(s3[0])}% of 100 afternoons that passed all three clues, by largest remainder 11"),
-     ("None of the four was ever ruled out", "the smallest likelihood is .08; none is zero"),
+     ("none of the four was ever ruled out", "the smallest likelihood is .08; none is zero"),
      ("Each lost lights, and none lost them all",
       "counts of ten thousand: sound 5,500 to 62; known fault 2,000 to 252; covered damage 1,500 to 165; something else 1,000 to 67. "
       "The sentence is about counts on purpose. In share three of the four rose (20 to 46, 15 to 30, 10 to 12), so 'each was made less likely' would be false."),
      ("About one time in nine", f"{fmt(s3[0])}%; one in nine is {fmt(100 / 9)}%"),
     ]
+    said = " ".join(x[4] for x in L)
+    for a, _ in chk:                       # every fragment checked here is spoken as written
+        for part in a.split(" ... "):
+            assert part in said, part
     o.append("| Spoken | Source |")
     o.append("|---|---|")
     for a, b in chk:
         o.append(f"| {a} | {b} |")
     o.append("")
     spoken = ("fifteen percent; a hundred; fifty-five; eighty-five; one in five; sixty-three; thirty-seven; eleven; twenty-six; ten thousand; "
-              "seven in ten; one in three; thirty; forty-six; eight in a hundred; eighty-nine; one in nine")
-    o.append(f"Figures spoken at least once: {spoken}. Of these the film leans on nine (15 percent, 55, 85, 63, 37, 11, 46, 8 in a hundred, 89); "
+              "seven in ten; one in three; thirty; forty-six; eight out of a hundred; eighty-nine; one in nine")
+    o.append(f"Figures spoken at least once: {spoken}. Of these the film leans on nine (15 percent, 55, 85, 63, 37, 11, 46, 8 out of a hundred, 89); "
              "the rest are said once and carried by the picture.")
     o.append("")
     o.append("### A6. Timing of the voice\n")
-    o.append("The first draft estimated 2.5 words a second. The chosen voice was then measured (all lines synthesised, one call a line): 173 words a minute overall, "
-             "with only about a third of a second between sentences inside a call. This draft therefore plans one call a sentence and builds the silences in the mix. "
-             "Each sentence is taken to last 0.25 s + words / 3.1 at speed 0.92 (the second term scales with speed), and the gap between the sentences of a line is "
-             "0.8 s unless the line says otherwise. The build checks, for every line, that start + length + pause_after is not later than the next line's start, "
+    o.append("The first casting was planned one call a sentence, with silences of 0.6 to 0.8 s built between sentences in the mix; the owner heard that as "
+             "recitation. The recast narrator talks: a line is one call, so the voice carries its own flow and sets its own gaps. A line is split only into "
+             "its cued pieces, or after a held pause (N0302 after the question, N1004 before the last three words). "
+             f"Measured on the recording (src/voice/timing2.json): about {RATE:g} words a second inside a call at the ordinary pace, and about {GAP:g} s "
+             f"between the sentences of a call. A call is taken to last 0.25 s + words / {RATE:g} (the second term scales with 0.92 / speed) + {GAP:g} s for each "
+             "sentence boundary inside it. The build checks, for every line, that start + length + pause_after is not later than the next line's start, "
              "and that the line ends inside its sequence.\n")
     o.append(f"- Words: {total_words}. Lines: {len(L)}.")
     o.append(f"- Voice sounding: {SPEECH:.0f} s of {TOTAL:g} ({100 * SPEECH / TOTAL:.0f}%). Lines with their built gaps: {SPAN:.0f} s ({100 * SPAN / TOTAL:.0f}%).")
@@ -596,7 +614,10 @@ def record(lid, st, pa, dl, tx, opt):
     r = {"id": lid, "seq": seq_of(lid), "text": tx, "earliest_start": st, "pause_after": pa, "delivery": dl}
     sp = opt.get("speed", BASE_SPEED)
     r["speed"] = sp
-    r["sentence_gap"] = opt.get("gap", GAP)
+    r["sentence_gap"] = GAP
+    r["calls"] = [p for p, _, _ in opt["cues"]] if "cues" in opt else [x for x, _ in runs(tx, opt)]
+    if opt.get("breaks"):
+        r["breaks"] = [{"after_sentence": k, "seconds": v} for k, v in sorted(opt["breaks"].items())]
     r["est_duration"] = round(est(lid, st, tx, opt), 2)
     if "cues" in opt:
         r["cues"] = [{"text": p, "at": at, "speed": s} for p, at, s in opt["cues"]]

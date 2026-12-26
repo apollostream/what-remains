@@ -91,3 +91,7 @@ recognition. A human listens at three points (voice, score excerpts, final mix).
     shadow reads as a figure. Wheels and the painted-on face are the weakest parts of the car: keep them out of focus or out of frame.
 25. **Narration wording.** After the recast, a conversational polish of the narration is under way (contractions, cleaner phrases,
     same numbers, same line starts). The printed rule and the Holmes sentence do not change.
+26. **Owner's note on the voice (after listening).** The understudy blend (0.55 am_michael + 0.30 am_liam + 0.15 af_heart) is the
+    cast. All takes so far sounded over-dramatized: recited for the stage, not said to a person. The narration is to be written
+    and recorded as natural, quick conversation: contractions, flowing sentences, whole lines synthesised in one call at normal
+    speed, no portent. This applies to the script's register as well as the recording.

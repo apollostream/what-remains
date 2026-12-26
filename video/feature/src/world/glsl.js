@@ -168,24 +168,37 @@ float sdPost(vec3 p){
   return min(min(min(min(post, base), length(a) - 0.035), length(max(h, 0.0)) - 0.03), sdBowl(p));
 }
 
-// A standing figure, for its shadow only (no figure is ever seen): two legs, a trunk, a head, two arms.
-// One arm can be raised (b.x: 0 hanging, 1 level) toward b.y (radians from its own right side, round to the front).
+// A standing figure, for its shadow only (no figure is ever seen): legs with knees and feet, hips, a waist, a chest,
+// square shoulders, a neck, a head, two arms with elbows.
+// One arm can be raised (b.x: 0 hanging, 1 level) toward b.y (radians from that arm's own side, round to the front).
 float sdCap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r; }
 float sdFigure(vec3 p, vec4 a, vec4 b){
   vec3 q = p - vec3(a.x, 0.0, a.y); float c = cos(a.z), s = sin(a.z);
   q = vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z) / (a.w / 1.75);            // x: its right, z: its front; scaled to its height
+  float mir = step(1.5, b.x); b.x -= 2.0 * mir; q.x *= 1.0 - 2.0 * mir;             // left: true (arm + 2): the figure mirrored, so the other arm is the one that rises
   q.z -= b.z * 0.25 * max(q.y - 0.9, 0.0);                                          // lean
-  float st = 0.5 * b.w;                                                              // stride: the feet apart along its front
-  float d = min(sdCap(q, vec3(0.10, 0.0, st), vec3(0.09, 0.92, 0.0), 0.075), sdCap(q, vec3(-0.10, 0.0, -st), vec3(-0.09, 0.92, 0.0), 0.075));
-  d = min(d, sdCap(vec3(q.x * 0.78, q.y, q.z), vec3(0.0, 0.98, 0.0), vec3(0.0, 1.40, 0.0), 0.150));
-  d = min(d, length(q - vec3(0.0, 1.635, 0.01)) - 0.108);
-  d = min(d, sdCap(q, vec3(0.0, 1.44, 0.0), vec3(0.0, 1.56, 0.0), 0.055));
-  vec3 sh = vec3(0.215, 1.43, 0.0);
-  d = min(d, sdCap(q, vec3(-sh.x, sh.y, 0.0), vec3(-0.26, 0.86, 0.04), 0.048));
+  float st = 0.5 * b.w, bend = 0.03 + 0.16 * abs(st);                               // stride: the feet apart along its front; a walking knee leads
+  // legs: thigh, shin and a foot each, so that the shadow has knees and stands on something
+  vec3 hR = vec3(0.100, 0.90, 0.0), hL = vec3(-0.100, 0.90, 0.0), aR = vec3(0.120, 0.075, st), aL = vec3(-0.120, 0.075, -st);
+  vec3 kR = 0.5 * (hR + aR) + vec3(0.0, 0.0, bend), kL = 0.5 * (hL + aL) + vec3(0.0, 0.0, bend);
+  float d = min(min(sdCap(q, hR, kR, 0.076), sdCap(q, kR, aR, 0.056)), min(sdCap(q, hL, kL, 0.076), sdCap(q, kL, aL, 0.056)));
+  d = min(d, min(sdCap(q, aR - vec3(0.0, 0.03, 0.03), aR + vec3(0.0, -0.035, 0.17), 0.042), sdCap(q, aL - vec3(0.0, 0.03, 0.03), aL + vec3(0.0, -0.035, 0.17), 0.042)));
+  // trunk: hips, a waist, a chest, square shoulders
+  d = smin(d, sdCap(vec3(q.x * 0.80, q.y, q.z * 1.15), vec3(0.0, 0.95, 0.0), vec3(0.0, 1.06, 0.0), 0.142), 0.03);
+  d = smin(d, sdCap(vec3(q.x * 0.84, q.y, q.z * 1.20), vec3(0.0, 1.12, 0.0), vec3(0.0, 1.34, 0.0), 0.150), 0.06);
+  d = smin(d, sdCap(q, vec3(-0.165, 1.435, 0.0), vec3(0.165, 1.435, 0.0), 0.068), 0.04);
+  d = min(d, sdCap(q, vec3(0.0, 1.44, 0.0), vec3(0.0, 1.56, 0.01), 0.052));         // neck
+  vec3 hd = (q - vec3(0.0, 1.645, 0.015)) / vec3(0.092, 0.118, 0.104);              // head: longer than it is wide
+  d = min(d, (length(hd) - 1.0) * 0.092);
+  // the left arm hangs a little clear of the hip, bent at the elbow; the right can be raised (b.x) toward b.y
+  d = min(d, min(sdCap(q, vec3(-0.225, 1.42, 0.0), vec3(-0.275, 1.13, -0.01), 0.050), sdCap(q, vec3(-0.275, 1.13, -0.01), vec3(-0.27, 0.86, 0.06), 0.042)));
+  vec3 sh = vec3(0.225, 1.42, 0.0);
   float ph = b.x * 1.75; vec3 out_ = vec3(cos(b.y), 0.0, sin(b.y));
   vec3 hand = sh + 0.60 * (out_ * sin(ph) - vec3(0.0, 1.0, 0.0) * cos(ph)) + vec3(0.04, 0.0, 0.04) * (1.0 - b.x);
-  d = min(d, sdCap(q, sh, hand, 0.048));
-  return d * (a.w / 1.75);
+  vec3 el = mix(sh, hand, 0.47) + vec3(0.0, -0.13 * sin(ph) * (1.0 - 0.6 * b.x), -0.01);        // the elbow hangs under a half-raised arm: the forearm is nearer level than the upper arm
+  d = min(d, min(sdCap(q, sh, el, 0.050), sdCap(q, el, hand, 0.042)));
+  d = min(d, length(q - hand) - 0.050);                                              // the hand
+  return d * (a.w / 1.75) * 0.9;                                                     // the scaled parts are not exact distances: step short
 }
 #ifdef HAS_PROP
 ${prop ? prop.sdf : ''}
@@ -271,7 +284,7 @@ float shadow(vec3 ro, vec3 rd, float tmax, float k){
     vec2 fs = boxSpan(ro, rd, vec3(fa.x, 0.95, fa.y), vec3(1.0, 1.0, 1.0));
     if (fs.x < fs.y && fs.x < tmax) {
       float t = max(fs.x, 0.02), end = min(fs.y, tmax);
-      for (int i = 0; i < 28 && t < end; i++) {
+      for (int i = 0; i < 40 && t < end; i++) {
         float d = sdFigure(ro + rd * t, fa, fb);
         res = min(res, k * d / t);
         if (res < 0.004) break;
@@ -422,7 +435,8 @@ vec3 backdrop(vec3 ro, vec3 rd){
   if (rd.z < -1e-4 && uTrees > 0.0) {                         // a line of trees across the field, taking the low sun full on
     float tt = (-30.0 - ro.z) / rd.z; vec3 q = ro + rd * tt;
     float crown = vnoise(vec2(q.x * 0.11, 5.0)), top = 5.0 + 9.0 * crown * crown + 1.6 * vnoise(vec2(q.x * 0.45, 2.0)) + 0.7 * vnoise(vec2(q.x * 1.7, 8.0));
-    float leaf = fbm(q.xy * vec2(0.55, 0.7) + 3.0), fine = vnoise(q.xy * 2.6);
+    vec2 qr = mat2(0.80, 0.60, -0.60, 0.80) * q.xy;                 // turned off the lattice, so that leaves do not come in squares
+    float leaf = fbm(qr * vec2(0.55, 0.7) + 3.0), fine = 0.5 * fbm(qr * 1.9 + 11.0) + 0.5 * fbm(qr.yx * 4.3 + 5.0);
     float cover = smoothstep(-0.6, 2.4, top - q.y - 2.4 * (leaf - 0.5)) * smoothstep(0.18, 0.40, leaf + 0.6 * smoothstep(0.5, 4.0, top - q.y));
     float sunny = smoothstep(0.30, 0.75, leaf + 0.25 * (fine - 0.5) + 0.25 * smoothstep(3.0, 0.0, top - q.y));        // the crowns' outsides take the sun; their insides are deep
     vec3 lit = vec3(0.085, 0.070, 0.056) * (0.6 + 0.8 * fine) * (uSunCol * max(uSunDir.z, 0.0) * sunny * sunny / PI + 0.6 * skyAmb(vec3(0.0, 0.4, 1.0)));

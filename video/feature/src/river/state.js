@@ -31,13 +31,14 @@ export const ROOM = FRAME.H - LP;                   // dark water ahead of the p
 export const DECISION_GAIN = (2 * LIT[3] - COUNT[3][0]) / (LIT[3] - COUNT[3][0]);   // 2.128
 export const BLOOM_PEAK = 0.5;
 // The water is not pulled apart far upstream of a gate (director, round two): a light keeps its place across the
-// valley until it is within FUNNEL px of the face, then slides along the face to its opening, or to where it stops.
-export const FUNNEL = 84;
+// valley until it is within FUNNEL px of the face at most (0.8 px of run for each px it has to cross, so it never
+// goes much faster across than down and is not a dash in the shutter), then bears toward its opening, or to where it stops.
+export const FUNNEL = 150;
 export const HORIZON_Y = FRAME.H / 3;               // the low view: the water's vanishing line on the upper third
 export const FOCAL = 35, SENSOR = 24.89;
 export const H0 = FOCAL / SENSOR * FRAME.W;         // camera height at which a valley px is a design px (2700)
 const TAN_X = SENSOR / (2 * FOCAL), ALPHA = Math.atan(TAN_X * FRAME.H / FRAME.W);   // half field of view, vertical
-const THETA_LOW = Math.atan((FRAME.H / 2 - HORIZON_Y) / (FRAME.H / 2) * Math.tan(ALPHA));   // the camera's depression that puts the horizon there
+export const THETA_LOW = Math.atan((FRAME.H / 2 - HORIZON_Y) / (FRAME.H / 2) * Math.tan(ALPHA));   // the camera's depression that puts the horizon there
 const FAR_ROW = (HORIZON_Y + 55 - FRAME.H / 2) / (FRAME.H / 2);   // in the low view the far end of the pack is drawn 55 px under the horizon
 const F8 = 8 / FRAME.FPS, F20 = 20 / FRAME.FPS, TAU = 6.283185307179586;
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -74,9 +75,9 @@ export function makeRiver(events) {
   const sweep = (c, vIn, vOut, ramp) => { const pk = (SWEEP - (vIn + vOut) / 2 * ramp) / (c.t1 - c.t0 - ramp); return [[c.t0, vIn], [c.t0 + ramp, pk], [c.t1 - ramp, pk], [c.t1, vOut]]; };
   const r = ev.run, RUN = 1300, CRUISE = 24, vr = (RUN - CRUISE * 1.1) / (r.t1 - r.t0 - 1.85);
   const keys = [[r.t0, 0], [r.t0 + 1.5, vr], [r.t1 - 2.2, vr], [r.t1, CRUISE],
-    [ev.view[2].t0 + 7, CRUISE], [ev.view[2].t0 + 9, 4], ...sweep(ev.contact[2], 4, 1.5, 1.2),   // below a gate the camera all but waits, so the face and its drift of embers stay in frame until the water levels
-    [ev.level[2].t0, 1.5], [ev.level[2].t0 + 2, 14], [ev.view[3].t0 - 0.5, 14], [ev.view[3].t0, 20],
-    [ev.view[3].t0 + 6, 20], [ev.view[3].t0 + 8, 4], ...sweep(ev.contact[3], 4, 3, 0.6),
+    [ev.view[2].t0 - 1.5, CRUISE], [ev.view[2].t0 - 0.5, 9], [ev.view[2].t0 + 7, 9], [ev.view[2].t0 + 9, 4], ...sweep(ev.contact[2], 4, 1.5, 1.2),   // slowly once a gate is in view, so it stands in frame from the cut; below a gate the camera all but waits, so the face and its drift of embers stay in frame until the water levels
+    [ev.level[2].t0, 1.5], [ev.level[2].t0 + 2, 14], [ev.view[3].t0 - 1.5, 14], [ev.view[3].t0 - 0.5, 8],
+    [ev.view[3].t0 + 6, 8], [ev.view[3].t0 + 8, 4], ...sweep(ev.contact[3], 4, 3, 0.6),
     [ev.level[3].t0, 3], [ev.level[3].t0 + 2, 8], [ev.level[3].t1, 8], [ev.stop - 4, 8], [ev.stop, 0]];
   const cum = [0]; for (let i = 1; i < keys.length; i++) cum.push(cum[i - 1] + (keys[i][1] + keys[i - 1][1]) / 2 * (keys[i][0] - keys[i - 1][0]));
   /** Valley Y of the pack's upstream end at time t. */
@@ -97,13 +98,13 @@ export function makeRiver(events) {
   const xs = [null, new Float32Array(N), new Float32Array(N), new Float32Array(N)], ys = [null, new Float32Array(N), new Float32Array(N), new Float32Array(N)];
   const gx = [null, null, new Float32Array(N), new Float32Array(N)];      // where a light passes gate g, or where it stops on the face
   const passT = [null, null, new Float64Array(N), new Float64Array(N)];   // when it passes gate g
-  const stopY = new Float32Array(N), stopT = new Float64Array(N).fill(Infinity), fun = new Float32Array(N);
+  const stopY = new Float32Array(N), stopT = new Float64Array(N).fill(Infinity);
   const tickT = new Float64Array(N).fill(Infinity);                       // a light ticking against the steel: when it first touches
   const PITCH_X = LOT.cellW / LOT.sub, PITCH_Y = LOT.cellH / LOT.sub;
   for (let i = 0; i < N; i++) {
     const [x, y] = lotXY(i);                        // its place in its lamp's ten by ten, and off the lattice by a third of the pitch: no grid for the eye
     lx[i] = x + (seeded(i, 0) - 0.5) * 0.7 * PITCH_X; ly[i] = y + (seeded(i, 2) - 0.5) * 0.7 * PITCH_Y;
-    jit[i] = 0; lag[i] = 70 * seeded(i, 3) ** 2; ph[i] = TAU * seeded(i, 1); fun[i] = 46 + 74 * seeded(i, 1);
+    jit[i] = 0; lag[i] = 70 * seeded(i, 3) ** 2; ph[i] = TAU * seeded(i, 1);
     for (let s = 1; s <= gates[i]; s++) {
       xs[s][i] = levelX(i, s);
     }
@@ -111,6 +112,29 @@ export function makeRiver(events) {
   // The water's front is not a ruled line: the pack is a little shorter here and there across the valley.
   const front = (x, s) => { const a = x / 210 + 7.3 * s, i0 = Math.floor(a), f = a - i0, h = n => { let v = Math.imul(n + 1013 * s, 0x9E3779B1); v ^= v >>> 15; v = Math.imul(v, 0x85EBCA6B); return ((v ^ (v >>> 13)) >>> 0) / 4294967296; };
     return h(i0) + (h(i0 + 1) - h(i0)) * f * f * (3 - 2 * f); };
+  // The pack is water, not a slab (dailies, round two). Across the valley the lights stay evenly spread: that is
+  // the reading, and it is the truth module's. ALONG it the water gathers in filaments and lets go in dark reaches,
+  // lane by lane (a lane is LANE px of the valley's width), and each lane's tail and head end somewhere else, in
+  // streamers. Every lane still holds its even share of the lights: only where they stand along the current changes.
+  // along(x, s, u): valley px from the pack's upstream end, for a light at x with even share u of its lane, stage s.
+  const LANE = 34, NL = Math.ceil(FRAME.W / LANE) + 2, MY = 128, cdf = [null, [], [], []];
+  const hsh = (a, b, c) => { let v = Math.imul(a + 7919 * b + 104729 * c + 1, 0x9E3779B1); v ^= v >>> 15; v = Math.imul(v, 0x85EBCA6B); v ^= v >>> 13; v = Math.imul(v, 0xC2B2AE35); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+  const vn = (x, y, c) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    return mix(mix(hsh(i, j, c), hsh(i + 1, j, c), sx), mix(hsh(i, j + 1, c), hsh(i + 1, j + 1, c), sx), sy); };
+  for (let s = 1; s <= 3; s++) for (let j = 0; j < NL; j++) {
+    const x = j * LANE, tail = LP * (0.02 + 0.20 * front(x, s) + 0.16 * Math.pow(vn(x / 75, 0.5, 20 + s), 2.0)), head = LP * (1 - 0.015 - 0.13 * front(x + 900, s) - 0.12 * Math.pow(vn(x / 60, 0.5, 30 + s), 2.0));
+    const st0 = 0.03 + 0.5 * Math.pow(vn(x / 48, 1.5, 60 + s), 3), st1 = 0.03 + 0.5 * Math.pow(vn(x / 48, 2.5, 60 + s), 3);     // streamers: some lanes trail lights far up the valley, or send them ahead; most do not
+    const c = new Float32Array(MY + 1); let acc = 0;
+    for (let m = 0; m < MY; m++) { const y = (m + 0.5) / MY * LP;
+      const xm = x + 60 * Math.sin(y / 150 + 1.7 * s + x / 700) + 26 * Math.sin(y / 57 + x / 210 + s);   // the filaments wind (the lights' places across the valley do not: only where the water is thick)
+      const fil = vn(xm / 84, y / 300, 40 + s), fine = vn(xm / 50, y / 90, 50 + s);          // filaments long down the valley; knots in them
+      const body = Math.pow(sstep(tail - 10, tail + LP * 0.07, y), 1.3) * sstep(head + 8, head - LP * 0.045, y);
+      const d = (0.05 + 2.6 * Math.pow(fil, 2.8) + 1.2 * Math.pow(fine, 3.0)) * Math.max(body, mix(st0, st1, y / LP) * sstep(0, 26, y) * sstep(LP, LP - 16, y)) + 0.002;
+      acc += d; c[m + 1] = acc; }
+    for (let m = 0; m <= MY; m++) c[m] /= acc; cdf[s].push(c);
+  }
+  const inv = (c, u) => { let a = 0, b = MY; while (b - a > 1) { const m = (a + b) >> 1; if (c[m] <= u) a = m; else b = m; } return (a + (u - c[a]) / Math.max(c[b] - c[a], 1e-9)) / MY * LP; };
+  const along = (x, s, u) => { const a = Math.min(NL - 2, Math.max(0, x / LANE)), j = Math.floor(a), f = a - j; return Math.min(LP - 3, Math.max(3, mix(inv(cdf[s][j], u), inv(cdf[s][j + 1], u), f * f * (3 - 2 * f)))); };
   // Even in two dimensions. Across the valley a light's place is its rank (the truth module). Along it: the ranks
   // of a strand are taken in runs as long as the strand is deep in lights, and each run is dealt one light to
   // each level of the pack's length, in seeded order: a jittered grid, with no lattice for the eye to find.
@@ -121,9 +145,10 @@ export function makeRiver(events) {
     for (let c = 0; c < n; c += m) {
       const run = Array.from(byRank.subarray(c, Math.min(n, c + m))), len = run.length;
       const off = seeded(run[0], 3);                // each run starts its levels somewhere else, so rows do not line up
-      run.slice().sort((a, b) => seeded(a, 2) - seeded(b, 2)).forEach((i, j) => { ys[s][i] = (14 + (LP - 20) * feather(frac((j + off + 0.15 + 0.7 * seeded(i, 1)) / len))) * (1 - 0.10 * front(levelX(i, s), s) - 0.04 * front(3.7 * levelX(i, s) + 500, s)); });
+      run.slice().sort((a, b) => seeded(a, 2) - seeded(b, 2)).forEach((i, j) => { ys[s][i] = along(levelX(i, s), s, frac((j + off + 0.15 + 0.7 * seeded(i, 1)) / len)); });
     }
   }
+  const reach = dx => Math.min(FUNNEL, Math.max(30, 0.8 * Math.abs(dx)));
   const strikeT = i => ev.strike.t0 + LAMPS[lamp[i]].strike * (F20 - F8);   // every lamp is out inside the 20 frames
   for (let i = 0; i < N; i++) if (gates[i] === 0) stopT[i] = strikeT(i);
   for (const g of [2, 3]) {
@@ -137,7 +162,7 @@ export function makeRiver(events) {
         const left = j < nL, a = left ? S0 : o1, w = left ? wL : wR, n = left ? nL : stay.length - nL, jj = left ? j : j - nL;
         gx[g][i] = a + Math.min(w - 2, Math.max(2, (jj + 0.5 + 1.6 * (seeded(i, 0) - 0.5)) / n * w));
         const late = clamp01(1 - ys[g - 1][i] / LP + 0.16 * (seeded(i, 2) - 0.5));        // 0: first to arrive, lies against the face
-        stopY[i] = GATE_Y[g] - 3 - (g === 2 ? 1.5 : 2.4) * deep * late * late - 2.5 * seeded(i, 3);   // a drift that thins upstream
+        stopY[i] = GATE_Y[g] - 3 - (g === 2 ? 1.5 : 3.3) * deep * Math.pow(late, g === 2 ? 1.5 : 1.25) - 2.5 * seeded(i, 3);   // a drift that thins upstream, deep enough that each ember lies apart from the next
         stopT[i] = timeAt(stopY[i] - ys[g - 1][i]);
       });
       for (let i = 0; i < N; i++) if (kind[i] === k && gates[i] >= g) passT[g][i] = timeAt(GATE_Y[g] - ys[g - 1][i]);
@@ -145,10 +170,15 @@ export function makeRiver(events) {
   }
   // A few lights tick against the steel (S08, 335.5 to 341.5): blue lights that reach the door late, touch it, back
   // off six pixels, touch again, and go out one by one. They are counted as lit until they go out.
-  { const c3 = ev.contact[3], late = []; for (let i = 0; i < N; i++) if (kind[i] === 0 && gates[i] === 2 && stopT[i] > c3.t0 + 1.2 && stopT[i] < c3.t1 - 0.6) late.push(i);
-    late.sort((a, b) => gx[3][a] - gx[3][b]);
-    [0.12, 0.37, 0.61, 0.86].forEach((q, n) => { const i = late[Math.floor(q * late.length)]; if (i === undefined) return;
-      stopY[i] = GATE_Y[3] - 2.5; tickT[i] = timeAt(stopY[i] - ys[2][i]); stopT[i] = c3.t1 + [1.4, 2.8, 4.1, 5.5][(n * 3) % 4]; }); }
+  // They are four of the sixty-two that the slit lets through: the last of the thread, which meet the steel beside
+  // the slit, and find it one by one. So no light is lit that will not pass, and the counter says 546 from the frame
+  // the last stopped light stops (dailies, round two: it used to run on to 341).
+  const tickX = new Float32Array(N), goT = new Float64Array(N).fill(Infinity);
+  { const c3 = ev.contact[3], late = []; for (let i = 0; i < N; i++) if (kind[i] === 0 && gates[i] === 3) late.push(i);
+    late.sort((a, b) => ys[2][a] - ys[2][b]);       // the tail of the thread first
+    const G = GATES[2], o0 = G.x0[0], o1 = G.x0[0] + G.px[0];
+    late.slice(0, 4).forEach((i, n) => { const right = n % 2 === 0 || o0 < 30;
+      tickX[i] = right ? o1 + 7 + 9 * n : o0 - 7 - 9 * n; tickT[i] = timeAt(GATE_Y[3] - 2.5 - ys[2][i]); goT[i] = Math.max(tickT[i] + 1.2, c3.t1 + [1.3, 2.6, 3.7, 4.6][n]); passT[3][i] = goT[i] + 0.5; }); }
   const stops = Float64Array.from(stopT).filter(x => x < Infinity).sort();
   const lampOut = LAMPS.filter(l => l.lit < 1).map(l => ev.strike.t0 + l.strike * (F20 - F8)).sort((a, b) => a - b);
   const countBefore = (arr, t) => { let a = 0, b = arr.length; while (a < b) { const m = (a + b) >> 1; if (arr[m] <= t) a = m + 1; else b = m; } return a; };
@@ -156,10 +186,17 @@ export function makeRiver(events) {
   /* ---- scalars of time ---------------------------------------------------------------------------------- */
   const lev = (s, t) => glide(span(t, ev.level[s].t0, ev.level[s].t1 - ev.level[s].t0));
   const runY = t => glide(span(t, r.t0 + 0.6, 5.6), 1);                    // the lot's rows dissolve into water as it runs
-  const TOP_ROOM = 8;                               // dark water kept above the pack's tail, so the frame does not cut it
-  const ROOM_BEHIND = 46;                           // how far the camera lets the pack run ahead at a gate, so the face and its drift stay in frame
-  const camOff = t => ROOM_BEHIND * (glide(span(t, ev.contact[2].t0, ev.contact[2].t1 - ev.contact[2].t0), 1) - lev(2, t)
-    + glide(span(t, ev.contact[3].t0, ev.contact[3].t1 - ev.contact[3].t0), 1) - lev(3, t));
+  // The pack is framed in the middle of the frame, dark water above it and below (dailies, round two). When a gate
+  // is ahead the camera LEADS the pack by LEAD px, so the gate stands in frame before the water reaches it (it takes
+  // the lead while the film is away at the folder and the card), and at the gate it lets the pack run ROOM_BEHIND
+  // ahead, so the face and its drift stay in frame. Both are given back below the gate in proportion to the pack's
+  // own travel, never faster than the pack moves: the camera only ever travels downstream (script rule 7).
+  const MARGIN = (FRAME.H - LP) / 2, LEAD = [0, 0, MARGIN - 8, MARGIN - 22], ROOM_BEHIND = 46, BACK = [0, 0, 230, 168];
+  const sm5 = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
+  const camOff = t => { let o = 0; const P = packTop(t);
+    for (const g of [2, 3]) { const back = sm5((P - packTop(ev.level[g].t0)) / BACK[g]);
+      o += ROOM_BEHIND * (glide(span(t, ev.contact[g].t0, ev.contact[g].t1 - ev.contact[g].t0), 1) - back) - LEAD[g] * (sstep(ev.view[g].t0 - 5, ev.view[g].t0 - 0.5, t) - back); }
+    return o; };
   const resolve = t => glide(span(t, ev.pull.t0 + 0.8, ev.pull.t1 - ev.pull.t0 - 2.2), 1);   // 0: a lamp is a pool. 1: a hundred lights
   const HAZE = ENTROPY.map(h => Math.min(0.45, Math.max(0, (h - 1.6) / 0.35 * 0.4)));        // uncertainty in bits -> share of light scattered
   const zl = 1920 / (4.2 * LOT.cellW), ql = LAMPS[QUARTER_LAMP], yl = LAMPS[YOU_LAMP];       // the close view: 4.2 cells wide
@@ -172,7 +209,7 @@ export function makeRiver(events) {
     else if (t < r.t0) {
       const v = glide(span(t, ev.moveIn.t0, ev.moveIn.t1 - ev.moveIn.t0)) - glide(span(t, ev.pull.t0, ev.pull.t1 - ev.pull.t0));
       z = Math.exp(Math.log(zl) * v); cx = mix(960, ql.cx, v); cy = mix(402, ql.cy, v);
-    } else cy = packTop(t) - camOff(t) + 402 - TOP_ROOM * sstep(r.t0 + 2, r.t1, t);
+    } else cy = packTop(t) - camOff(t) + 402 - MARGIN * sstep(r.t0 + 2, r.t1, t);
     const w = glide(span(t, ev.open.t0, ev.open.t1 - ev.open.t0), 1), P = packTop(t);
     const theta = mix(Math.PI / 2, THETA_LOW, w);
     return { cx, cy, zoom: z, width: 1920 / z, theta, descent: w, top: cy - 402 / z, bottom: cy + 402 / z,   // top, bottom: the overhead frame in valley Y
@@ -245,16 +282,15 @@ export function makeRiver(events) {
         if (g >= 3) { X += (xs[3][i] - X) * e[3]; yo += (ys[3][i] - yo) * e[3]; }
         Y = P + yo - lag[i] * bell;
         if (t >= stopT[i]) { X = gx[g + 1][i]; Y = stopY[i]; level = 1 - span(t, stopT[i], F8); stopped = 1; }
-        else if (t >= tickT[i]) { X = gx[g + 1][i]; Y = stopY[i] - 3 + 3 * Math.cos(TAU * (t - tickT[i]) / 1.1); }   // touches the steel, backs off six pixels, touches again
         else {
           if (amp > 0) {
             // The water moves. One current carries every strand (so no two kinds cross): it snakes across the valley
             // and bunches along it in waves that travel downstream through the pack. Whole waves fit the pack, so a
-            // boundary's mean place is exact; a boundary wanders up to 14 px about it. The banks do not move.
+            // boundary's mean place is exact, and the sway dies away to nothing at a boundary. The banks do not move.
             let calm = Math.min(1, yo / 40, (LP - yo) / 40);
             for (let q = 2; q <= 3; q++) if (g >= q - 1) calm *= sstep(8, 110, Math.abs(GATE_Y[q] - Y));
             const a = amp * Math.max(0, calm), env = Math.min(1, X / 70, (1920 - X) / 70), inK = clamp01(Math.min(X - E[k], E[k + 1] - X) / 24);
-            let dX = env * (9 * Math.sin(TAU * (yo / 320 - t / 6.4) + X / 420) + 5 * Math.sin(TAU * (yo / 160 - t / 3.7) + 1.3 - X / 610));
+            let dX = env * clamp01(Math.min(X - E[k], E[k + 1] - X) / 40) * (7 * Math.sin(TAU * (yo / 320 - t / 6.4) + X / 420) + 4 * Math.sin(TAU * (yo / 160 - t / 3.7) + 1.3 - X / 610));   // (a light at a strand's edge does not move across the valley at all: the edge is the reading, and it is ruled)
             let dY = 8 * Math.sin(TAU * (yo / 213.333 - t / 4.3) + X / 260);
             // The four ways of moving (animation bible, rule 7), each a wave passing down its own strand. Blue is
             // laminar: it has the current and nothing else.
@@ -265,8 +301,13 @@ export function makeRiver(events) {
             X += a * dX; Y += a * dY;
           }
           for (let q = 2; q <= 3; q++) {            // the funnel: late and ragged upstream of the face; below it the strand opens out again in three seconds
-            if (g >= q) { const d = GATE_Y[q] - Y; X = d > 0 ? mix(X, gx[q][i], 1 - sstep(3, FUNNEL * (0.55 + 0.45 * fun[i] / 120), d))   /* the farther it must go across, the sooner it turns: the water converges on an opening in a V, never faster across than down */ : mix(gx[q][i], X, Math.max(sstep(0.1, 3.4, t - passT[q][i]), e[q])); }
-            else if (g === q - 1) X = mix(X, gx[q][i], 1 - sstep(2, FUNNEL * (0.45 + 0.4 * fun[i] / 120), stopY[i] - Y));   // one that will stop drifts toward the face it will lie against by the same law as one that will pass
+            if (g >= q) { const d = GATE_Y[q] - Y, to = q === 3 && tickT[i] < Infinity ? tickX[i] : gx[q][i];
+              X = d > 0 ? mix(X, to, 1 - sstep(3, reach(to - X), d)) : mix(gx[q][i], X, Math.max(sstep(0.1, 3.4, t - passT[q][i]), e[q])); }   // below the face the strand opens out again in three seconds
+            else if (g === q - 1) X = mix(X, gx[q][i], 1 - sstep(2, reach(gx[q][i] - X), stopY[i] - Y));   // one that will stop bears toward the face it will lie against by the same law as one that will pass
+          }
+          if (t >= tickT[i] && t < goT[i] + 2.2) {   // touches the steel beside the slit, backs off six pixels, touches again; then finds the slit and goes after the thread
+            const dt = t - goT[i], Yt = GATE_Y[3] - 5.5 + 3 * Math.cos(TAU * (t - tickT[i]) / 1.1);
+            if (dt < 0) { X = tickX[i]; Y = Yt; } else { X = mix(mix(tickX[i], gx[3][i], sstep(0, 0.5, dt)), X, sstep(0.9, 2.2, dt)); Y = mix(Yt, Y, sstep(0.35, 2.2, dt)); }
           }
         }
         if (k === 0 && g >= 1 && pulse > 0 && l.lit === 1) level *= 1 + pulse;

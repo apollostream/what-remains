@@ -1,0 +1,33 @@
+{
+ "_": "Written by bake.cjs. max: the scene-linear value of code 1023; stops: the range below it. w, h: the size the plates were drawn at.",
+ "stops": 16,
+ "w": 1920,
+ "h": 804,
+ "dusk": {
+  "max": 0.56591796875
+ },
+ "lamp": {
+  "max": 8
+ },
+ "win": {
+  "max": 2.2841644287109375
+ },
+ "spill": {
+  "max": 0.1800537109375
+ },
+ "autumn": {
+  "max": 6.625
+ },
+ "winter": {
+  "max": 0.62890625
+ },
+ "spring": {
+  "max": 7.67578125
+ },
+ "evening": {
+  "max": 8
+ },
+ "top": {
+  "max": 1.8310546875
+ }
+}

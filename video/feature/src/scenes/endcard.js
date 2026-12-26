@@ -15,24 +15,30 @@ export const id = 'endcard';
 export const START = Type.CUE.endCard.in;
 export const duration = Type.CUE.credit.cut - START;
 // Where the sun stands for this card: low and to the right, outside the frame (the rig's sun is 9.5 degrees up).
-const SUN = [2240, 1010], LEVEL = { glow: 0.60, sun: 0.030, dome: 1.0 };
+// LEVEL is how much of each of the rig's lights reaches the card. The air is thick with the low sun: the rig's glow
+// is laid twice, once close round the sun and once wide across the whole frame (warm haze), so that the corner
+// furthest from the sun is still warm and no part of the card falls to the dome's grey. The lower right lands on
+// the first telling's key token and the far corner about three quarters of a stop under it: light arriving from
+// the lower right, not a vignette. (Dailies 2: the dome alone left the upper left a grey mauve.)
+const SUN = [2240, 1010], LEVEL = { glow: 0.70, air: 0.55, sun: 0.030, dome: 0.30 };
 let prog, rig;
 export async function init(ctx) {
   const tokens = await (await fetch(new URL('../tokens.json', import.meta.url))).json();
   rig = makeRigs(tokens, ctx.colour.hexLin).LOW_SUN;
-  prog = ctx.shader(`uniform vec3 uZen, uHor, uGlow, uSun; uniform vec2 uAt; uniform float uGain; ${ctx.NOISE}
+  prog = ctx.shader(`uniform vec3 uZen, uHor, uGlow, uAir, uSun; uniform vec2 uAt; uniform float uGain; ${ctx.NOISE}
     void main(){
       vec2 q = (PX - uAt) / 804.0; float r = length(q * vec2(0.62, 1.0));          // distance from the sun, wider than tall: haze spreads along the horizon
       float up = clamp(1.0 - PX.y / 804.0, 0.0, 1.0);
       vec3 dome = mix(uHor, uZen, smoothstep(0.0, 1.0, up * 0.85));
-      float glow = exp(-r * r * 0.30), core = exp(-r * r * 2.6);
+      float glow = exp(-r * r * 0.30), wide = exp(-r * r * 0.055), core = exp(-r * r * 2.6);
       float air = 0.985 + 0.03 * fbm(PX / vec2(900.0, 420.0));                    // air is never perfectly even
-      o = vec4((dome + uGlow * glow + uSun * core) * air * uGain, 1.0); }`);
+      o = vec4((dome + uGlow * glow + uAir * wide + uSun * core) * air * uGain, 1.0); }`);
 }
 export function draw(ctx, t, opts) {
   if (opts.ground === false) return;
-  ctx.pass(prog, { uZen: rig.skyZen.map(v => v * LEVEL.dome), uHor: rig.skyHor.map(v => v * LEVEL.dome), uGlow: rig.skyGlow.map(v => v * LEVEL.glow),
-    uSun: rig.sunCol.map(v => v * LEVEL.sun), uAt: SUN, uGain: opts.dark ? 1 / 16 : 1 });
+  const L = { ...LEVEL, ...(opts.level || {}) };
+  ctx.pass(prog, { uZen: rig.skyZen.map(v => v * L.dome), uHor: rig.skyHor.map(v => v * L.dome), uGlow: rig.skyGlow.map(v => v * L.glow), uAir: rig.skyGlow.map(v => v * L.air),
+    uSun: rig.sunCol.map(v => v * L.sun), uAt: SUN, uGain: opts.dark ? 1 / 16 : 1 });
 }
 export function typeAt(ctx, g, T, o = { on: 'light' }) { Type.endCard(ctx, g, T, o); Type.creditLine(ctx, g, T, o); Type.counter(ctx, g, T, o); }
 export function type(ctx, g, t, opts) { typeAt(ctx, g, START + t, { on: opts.dark ? 'dark' : 'light' }); }

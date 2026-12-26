@@ -58,11 +58,19 @@ if (a > 0) {
   const { readPNG } = createRequire(import.meta.url)('../../tools/lib.cjs'), dir = process.argv[a + 1];
   const lin = c => Math.pow(Math.max(c - 9, 0) / 255, 2.2);
   for (const f of fs.readdirSync(dir).filter(f => /^river_t[\d.]+\.png$/.test(f)).sort()) {
-    const t = parseFloat(f.slice(7)), { w, h, rgba } = readPNG(dir + '/' + f), want = R.state(t).blueEdge, col = new Float64Array(w);
-    for (let y = Math.round(h * 0.08); y < Math.round(h * 0.72); y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; col[x] += lin(rgba[o + 2]) / 3.32 - lin(rgba[o]) / 3.0; }   // blue light minus orange light, each weighed by what one light of that kind gives (equal luminance)
-    // the boundary: where the smoothed blue-minus-red changes sign, nearest the expected place
-    const sm = x => { let s = 0; for (let d = -12; d <= 12; d++) s += col[Math.min(w - 1, Math.max(0, x + d))]; return s; };
-    let best = null; for (let x = 20; x < w - 20; x++) if (sm(x) > 0 && sm(x + 1) <= 0) { const xe = (x + sm(x) / (sm(x) - sm(x + 1)) + 0.5) * 1920 / w; if (best === null || Math.abs(xe - want) < Math.abs(best - want)) best = xe; }
-    console.log(`  t ${t}: blue edge in the picture ${best === null ? 'not found' : best.toFixed(1)}   state ${want.toFixed(1)}   ${best !== null && Math.abs(best - want) <= 2 ? 'within 2 px' : 'OUT'}`);
+    const t = parseFloat(f.slice(7)), { w, h, rgba } = readPNG(dir + '/' + f), want = R.state(t).blueEdge, k = 1920 / w;
+    // The boundary lies between the rightmost blue light and the leftmost orange light: its estimate is the midpoint
+    // of the two (dailies, round two: the old estimator, a sign change of smoothed blue minus red, read 4 to 7 px low
+    // where only 62 sparse blue lights remain, because the rightmost of a few lights stands about one spacing inside
+    // its strand). A light's core is a pixel well above the glow whose hue is plainly its kind's. The stones' column
+    // is left out (a stone takes the colour of the light beside it).
+    let xb = -1, xo = 1e9; const cores = [];
+    for (let y = Math.round(h * 0.06); y < Math.round(h * 0.94); y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, r = rgba[o], g = rgba[o + 1], b = rgba[o + 2];
+      if (Math.abs(x * k - 288) < 12) continue;
+      if (b > 150 && b > 1.5 * r) cores.push([x, 0]); else if (r > 150 && r > 1.6 * b && r > 1.25 * g) cores.push([x, 1]); }
+    for (const [x, c] of cores) if (c === 0 && Math.abs(x * k - want) < 150) xb = Math.max(xb, x);
+    for (const [x, c] of cores) if (c === 1 && x > xb - 30 / k) xo = Math.min(xo, x);     // (an orange core well inside the blue would be a fault of the picture, and is reported by the gap it leaves)
+    const best = xb < 0 || xo > 1e8 ? null : ((xb + xo) / 2 + 0.5) * k;
+    console.log(`  t ${t}: blue edge in the picture ${best === null ? 'not found' : best.toFixed(1)} (rightmost blue ${(xb * k).toFixed(0)}, leftmost orange ${(xo * k).toFixed(0)})   state ${want.toFixed(1)}   ${best !== null && Math.abs(best - want) <= 2 ? 'within 2 px' : 'OUT'}`);
   }
 }

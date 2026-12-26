@@ -30,7 +30,7 @@ What a scene may pass is where its picture is (`x`, `y`), what its picture is li
 | Function | Events in `events.json` | Draws | Options a scene may need |
 |---|---|---|---|
 | `endCard` | T02 | *The End*, Bodoni 160, centred | `on: 'light'` on the warm ground (dark type), `'dark'` for ink |
-| `creditLine` | T03, T22, T23 | The director's credit rising, halting at y 670, dimming for the rewind; in S12 finishing its rise to y 372; the second credit under it | `on`, `halo` and `haloColour` over the rewind |
+| `creditLine` | T03, T22, T23 | The director's credit rising, halting at y 670, dimming for the rewind; in S12 finishing its rise to y 372; the second credit on one line 48 px under it, ranged left on the first credit's left edge; both held to the cut at 566.0 | `on`, `halo` and `haloColour` over the rewind |
 | `counter` | T04, T05, T11, T12, T14, T16 | `WORLDS LIT n OF N`, lower right | `lit` (**required** while a gate is closing: the lights lit on that frame), `of`, `light` (share of the opening light), `on`, `y` |
 | `groupLabels` | T06a to T06h | The four counts in their hues and the four names | `x` (four centres), `yCount`, `yName` |
 | `stonesTag` | T07 | `ENOUGH TO ACT 85` at the foot of the stones | `x`, `y` |
@@ -41,11 +41,11 @@ What a scene may pass is where its picture is (`x`, `y`), what its picture is li
 | `readout` | T15 | The whole percent riding the blue edge. Returns the value | `edgeX` (**required**: the blue edge on that frame), `light`, `side` |
 | `oneHalf` | T17 | The rule at the middle of the valley and its tag | `x`, `y0`, `y1` |
 | `verdict` | T18 | `89` beside the stones | `x`, `y`, `onWhite` |
-| `holmes` | T19a to T19d, T20, T21, ember-wave-1 to 3 | The sentence in four lines, the attribution, the gate's shadow three times, the two lit words becoming the title | `x`, `y`, `mid` |
+| `holmes` | T19a to T19d, T20, T21, ember-wave-1 to 3 | The sentence in four lines, the attribution one line under it, the gate's shadow three times, the two lit words becoming the title inside a fourth pass of the shadow. The type layer must hold nothing else: the shade falls on every letter already drawn | `x`, `y`, `mid` |
 | `assumption` | T24 | The assumption, fine print, lower left | `cutOut: true` to leave on a cut |
 | `pageTag` | T25 | `THE PAGE` | `haloColour` |
-| `caseName` | T26a to T38b | The index and name of the case on screen | `maxWidth` (room for the name; wider names take two lines), `n` |
-| `attributions` | T40 | The five lines the sample licences ask for | `y` |
+| `caseName` | T26a to T38b | The index and name of the case on screen, one line, one baseline for all thirteen | `maxWidth` (the room the picture leaves; a name that does not fit throws), `n` |
+| `attributions` | T40 | The four lines the sample licences ask for, ranged left on the address's left edge. On from the start of the delta (599.75), 1.25 s before T40, so call it from the delta's scene as well as the last card's | `x`, `y`, `halo` |
 | `lastCard` | T39 | The address and the four-hue rule above it | `y` |
 
 `T01` (`MECHANIC` on the card) is a prop inside the picture and is not set by the kit.
@@ -55,6 +55,9 @@ What a scene may pass is where its picture is (`x`, `y`), what its picture is li
 - `Type.CUE`: every cue the kit uses, in film seconds, derived from `events.json`. Read it; do not write it.
 - `Type.counterAt(T)`: `{ lit, of, alpha, light, gate }` or `null`. `lit` is `null` while a gate is closing.
 - `Type.caseAt(T)`: the case on screen, 1 to 13, or 0.
+- `Type.holmesShade(ctx, T)`: the bars of the gate's shadow on the frame at `T`, as `[{ y0, y1, pen, depth, tilt }]`
+  (upper and lower outer edge at x 960, penumbra width, share of light taken, slope). `holmes` draws them on the
+  letters; the scene `holmes.js` draws the same bars on the breath of light under the sentence.
 - `Type.fade(T, t0, t1, opts)`: `{ a, rise }`, the opacity and remaining rise of a text on from `t0` to `t1`.
   Use it only to make a picture element arrive with a text.
 - `Type.C` (colours), `Type.SIZE` (the six sizes), `Type.GRID` (margins, the foot line, the four group centres).
@@ -65,7 +68,11 @@ What a scene may pass is where its picture is (`x`, `y`), what its picture is li
 ## Rules the kit keeps so that scenes do not have to
 
 - Three faces: Bodoni Moda italic for judgement, Hanken Grotesk for statement, Spline Sans Mono for measurement.
-- Six sizes: 18, 24, 28, 46, 72 and 160 px.
+- Six sizes: 18, 24, 28, 46, 72 and 160 px (director's ruling 17). `src/tokens.json` still lists the script's
+  fourteen; `Type.SCRIPT_SIZE` says which step each of them is set at.
+- The tertiary grey is `#9aa29b` (measured 7.1 to 1 on the ground at dailies), not the script's `#7d857f`, which
+  measured 5.1 to 1 at 16 to 18 px and is kept only for the second line of the silent figure. `src/tokens.json`
+  still names the script's value: the director has been asked to record the ruling there.
 - Type over a moving picture stands on a halo of the picture's dark. There are no boxes.
 - Held type sits on whole pixels. Type is never motion blurred: it is drawn once a frame on its own layer.
 - A function multiplies `g.globalAlpha` and restores it, so dissolves and fades made by the engine work.
@@ -73,7 +80,8 @@ What a scene may pass is where its picture is (`x`, `y`), what its picture is li
 ## The shots that are only type
 
 `endcard`, `holmes`, `credits`, `cr_figure`, `cr_page`, `cr_cases` and `lastcard` are scenes in `src/scenes/`.
-They are registered in `src/timeline.d/credits.json`. The rewind (107.0 to 115.0) is another team's picture:
+They are registered in `src/timeline.d/credits.json`. `cr_page` and `cr_cases` show the credits' own footage of
+the real page, in `out/credits/`; `node src/scenes/cr_capture.cjs` films it again (about three minutes). The rewind (107.0 to 115.0) is another team's picture:
 its `type` hook calls `endcard.typeAt(ctx, g, T, { on: 'light' })` (or `'dark'` once the picture has drained) to
 keep the halted credit and the counter over it.
 

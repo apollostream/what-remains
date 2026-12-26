@@ -30,13 +30,16 @@ export function makeRigs(tokens, hexLin) {
   };
   // The first telling: low sun, nine degrees up, long shadows, no lamp (director's ruling 14).
   // The key is the token's hue pushed to a stronger chroma, because the dome's neutral fill dilutes it on the paint.
-  const warm = unit(key.map(x => Math.pow(x, 1.5)));
-  const pale = unit(key.map(x => Math.pow(x, 0.35)));
+  const warm = unit(key.map(x => Math.pow(x, 1.4)));
+  const pale2 = unit(key.map(x => Math.pow(x, 0.7)));
+  const shade = unit([0.86, 0.97, 1.16]);                              // open shade and the sky away from the sun: a grey that leans cool, under the chroma of any hue
   const sunDir = dirFrom(140, 9);                                       // over the road and behind the car's tail: 65 degrees off the lens of a three-quarter front view, so the flank is raked and holds the sun as a line along its shoulder
   const LOW_SUN = {
-    skyZen: mul(unit([1.0, 1.0, 1.0]), 0.10), skyHor: mul(pale, 0.12), skyGlow: mul(warm, 0.40), glowDir: norm([sunDir[0], 0, sunDir[2]]),
+    // Two colours (ruling 24): the key is warm; everything the sun does not reach is lit by a dome that is a grey
+    // leaning cool, twice as strong as it was, and only the sky next to the sun keeps a paler warmth.
+    skyZen: mul(shade, 0.22), skyHor: mul(cool, 0.20), skyGlow: mul(pale2, 0.32), glowDir: norm([sunDir[0], 0, sunDir[2]]),
     sunDir, sunCol: mul(warm, 3.8),
-    lampCol: [0, 0, 0], lampCone: DUSK.lampCone, lampSpill: 0, lampHead: 0.02, lampGlare: 0, glow: 0, sunSize: 0.02, bounce: mul(warm, 0.09), skyline: 1, trees: 1, dapple: 0.9, dappleShift: 0, aureole: 2.5,
+    lampCol: [0, 0, 0], lampCone: DUSK.lampCone, lampSpill: 0, lampHead: 0.02, lampGlare: 0, glow: 0, sunSize: 0.02, bounce: mul(warm, 0.035), skyline: 1, trees: 1, dapple: 0.9, dappleShift: 0, aureole: 2.5,
     fog: 0.005, haze: 0, wet: 0.25, carLamp: 1, near: 0.11, carFlag: 1,
   };
   // The regraded reuses and the keys of S10: the same sun without its colour and without its promise.

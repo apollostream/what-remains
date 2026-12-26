@@ -47,7 +47,7 @@ cues/c1.py (voice "q.back"); this file does not write it a second time and begin
                 c07 joins C5 to it), cellos C3 ("r.vc", to 232.5).
 
 Balance of the two held chords is trimmed by level, not by dynamic (TRIM0, TRIM1): the values were found by
-rendering this cue and measuring the four stems (c2_tools.py --balance).
+rendering this cue and measuring the four stems (c2_tools.py).
 """
 from themes import (BREATH, R_MINOR, UNIT_S, VOICING, W, _at, _slice, bar_to_s, ev, phrase, snap, spoken, sustain,
                     to_mode)
@@ -60,10 +60,11 @@ e8 = UNIT_S["6/8"]                                              # 0.41667 s, ten
 CH = ("strings", "brass", "woodwinds", "harp_keys_percussion")
 WINDS = ("horn", "trombone", "trumpet", "tuba", "flute", "oboe", "clarinet", "bassoon", "bass_clarinet")
 
-# gain_db per choir (strings, brass, woodwinds, E choir), measured on this cue: see c2_tools.py --balance
+# gain_db per choir (strings, brass, woodwinds, E choir), measured on this cue: see c2_tools.py
 TRIM0 = [0.0, -2.0, -7.4, 0.3]                                  # the hundred: 55 / 20 / 15 / 10
 TRIM1 = [0.6, 8.0, -1.9, 8.0]                                  # the thirty-seven: 30 / 32 / 22 / 16
 SOLO_DB = 10.0                                                  # clarinet and flute in S06: one player, close
+SEAM_FL_DB = 5.0                                                # the flute's last B4: what c3 (FL_DB) joins to
 S06_DB = 5.0                                                    # the river's accompaniment (37 players' level)
 # Room for the voice, made by orchestration: inside a choir the weight is moved down. A row plays a softer
 # dynamic (a darker tone) at a compensating or lower level: (dynamic offset, gain_db). The choir's level is
@@ -343,9 +344,11 @@ def build(orch):
            voice="seam.fl", tag="W", gain_db=SOLO_DB,
            dyn=[(0, 0.26), (2, 0.42), (4, 0.42), (6, 0.46), (7.5, 0.50), (10, 0.40), (12, 0.26)], first_attack=0.15,
            lean=0.0, breath=0.32)
-    phrase(o, "flute", [(71, 12)], bar_to_s(91), e8, voice="seam.fl", tag="W", gain_db=SOLO_DB,
-           dyn=[(0, 0.24), (2, 0.30), (4, 0.24), (12, 0.20)], first_attack=0.2, last_release=0.15, lean=0.0)
+    # The held B is written at the trim c3 continues it with (SEAM_FL_DB) and a higher dynamic, falling to
+    # the level of c3's C5 (0.20 at that trim) by the bar line, so the join at 230.0 has no step in it.
+    phrase(o, "flute", [(71, 12)], bar_to_s(91), e8, voice="seam.fl", tag="W", gain_db=SEAM_FL_DB,
+           dyn=[(0, 0.44), (2, 0.50), (4, 0.44), (8, 0.32), (12, 0.20)], first_attack=0.2, last_release=0.15, lean=0.0)
     # the clarinet again, under the flute's D: A3, and Q's leap to F4
     phrase(o, "clarinet", [(57, 6), (65, 18)], bar_to_s(90), e8, voice="seam.cl", tag="Q", gain_db=SOLO_DB,
-           dyn=[(0, 0.12), (3, 0.22), (5.5, 0.22), (7, 0.34), (9, 0.28), (12, 0.22), (18, 0.20), (24, 0.16)],
+           dyn=[(0, 0.12), (3, 0.22), (5.5, 0.22), (7, 0.34), (9, 0.28), (12, 0.22), (18, 0.17), (24, 0.12)],
            first_attack=0.3, last_release=0.6, lean=0.0)
