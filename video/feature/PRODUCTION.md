@@ -60,4 +60,5 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
   `~/.claude/projects/-home-mlthomps-projects-visionary/74815e8f-d443-47d7-8f57-1b968a9e05e7/workflows/scripts/what-remains-round3-wf_2d41f54d-fde.js`.
   If interrupted: `Workflow({scriptPath: <that>, resumeFromRunId: "wf_2d41f54d-fde"})`.
 - Output: `out/what-remains-draft3.mp4`, `out/dailies/draft3/` (sheets, jury reviews).
+- Round 3 was paused and resumed (same run id) with the owner's draft 2 notes (rulings 42 to 46): prologue S00, storyteller narration in `out/vo4/`, app sequence (`src/app/`), score without dropouts, length up to 660 s.
 - Then: draft 4 = first full-size, full-settings render (owner: never lower quality in the final; cheaper only by reusing identical work); draft 5 = reinvention pass and final polish. Ask the owner to watch draft 3 for the picture-book decision.
