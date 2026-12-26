@@ -207,3 +207,18 @@ something to introduce the general topic of decision-making and reasoning under 
     (the story must be believed first), but the three counting figures in the river may be set in the page's own figure style
     so the page is recognised when it arrives.
 46. **Length** may grow to at most 660 s to hold the prologue and the app sequence; bars stay 2.5 s. Trim the middle first.
+
+47. **The river takes the page's shape (owner's suggestion, adopted).** On the page, the river narrows at each clue and widens
+    again below it: the narrowing is the clue removing possibilities, the widening is what remains being counted afresh as the
+    whole. The film's river (S06 to S08) now does the same thing as landscape. At each gate (the price, the folder, the
+    mechanic) the banks close in to a narrows whose width is the share of lights that survive that clue (exact, from
+    truth/lights.mjs: the surviving count over the count arriving), each strand squeezed by its own likelihood so the strands'
+    widths inside the narrows are the surviving counts; the lights that do not survive go out against the gate. Below the
+    narrows the bed opens back to its full width with the same, fewer lights spread across it: sparser and dimmer, and the
+    strands' widths are now the new shares. This is the picture for "it doesn't go by the count, it goes by the share"
+    (ruling 33e): the count is how much water came through the narrows; the share is how the opened river divides. From the
+    low travelling camera of ruling 32 each gate is a gorge we pass through. Study how the page draws it (index.html: the
+    river diagram, its pinch and re-widening curve) and match its silhouette, so that when the app sequence shows the page's
+    river beside or dissolving from a map view of the film's river (the one place a longer top view is allowed), the viewer
+    knows it at once. The dimming and the exposure opening in S09 stand as they are. River lead builds it; the editor's shot
+    plan and the app unit use it; the keeper of the mathematics checks widths at the narrows and below in pixels.

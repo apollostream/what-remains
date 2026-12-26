@@ -55,19 +55,25 @@ REV = run([2, 1, 0])
 # ---------------------------------------------------------------- sequences
 # id, slug, duration in seconds (multiples of the 2.5 s bar)
 SEQS = [
+    ("S00", "Prologue: the sentence", 27.5),
     ("S01", "The kerb", 22.5),
     ("S02", "The first telling: how it felt", 67.5),
     ("S03", "The stop", 25.0),
-    ("S04", "A hundred kerbs", 45.0),
+    ("S04", "A hundred kerbs", 50.0),
     ("S05", "The price, counted", 42.5),
     ("S06", "Ten thousand", 27.5),
-    ("S07", "The folder, counted", 75.0),
-    ("S08", "The small thing, counted", 52.5),
-    ("S09", "What remains", 85.0),
-    ("S10", "A hundred endings", 60.0),
+    ("S07", "The folder, counted", 67.5),
+    ("S08", "The small thing, counted", 47.5),
+    ("S09", "What remains", 80.0),
+    ("S10", "A hundred endings", 70.0),
     ("S11", "Whatever remains", 55.0),
-    ("S12", "Credits: the page", 47.5),
+    ("S12", "The page", 62.5),
+    ("S13", "Credits", 15.0),
 ]
+# The clock of the draft 2 script, on which the VISUAL, MUSIC and SOUND paragraphs of S01 to S11 were written and the
+# lock table of truth/events.build.mjs keeps its script column: where each of those sequences began.
+OLD_CLOCK = {"S01": 0.0, "S02": 22.5, "S03": 90.0, "S04": 115.0, "S05": 160.0, "S06": 202.5, "S07": 230.0, "S08": 305.0,
+             "S09": 357.5, "S10": 442.5, "S11": 502.5}
 DUR = {a: c for a, _, c in SEQS}
 START = {}
 t = 0.0
@@ -75,7 +81,7 @@ for sid, _, d in SEQS:
     START[sid] = t
     t += d
 TOTAL = t
-assert 590 <= TOTAL <= 610, TOTAL
+assert 640 <= TOTAL <= 660, TOTAL          # ruling 46: at most 660 s
 assert 8 <= len(SEQS) <= 14
 assert all(abs(d / 2.5 - round(d / 2.5)) < 1e-9 for _, _, d in SEQS)
 
@@ -111,169 +117,213 @@ def runs(tx, opt):
     return out
 
 # id, earliest_start (film seconds), pause_after (minimum silence), delivery, text, options
-#   options: speed = the pace of the line (0.92 ordinary); breaks = {n: seconds}, a held silence after sentence n,
-#            which also makes what follows a separate call;
+#   options: speed = the pace of the line (0.92 ordinary; 0.95 to 0.96 a quick aside; 0.88 to 0.90 a landing);
+#            breaks = {n: seconds}, a held silence after sentence n, which also makes what follows a separate call;
 #            cues = [(piece of the text, film time, speed)] where pieces must land on the picture.
+# Lines are written with R(), which takes times as seconds from the start of the line's own sequence, so that a
+# sequence can be lengthened or moved in SEQS without retyping its lines. L holds film times, as it always did.
+def R(lid, off, pa, dl, tx, opt=None):
+    opt = dict(opt or {})
+    s0 = START["S" + lid[1:3]]
+    if "cues" in opt:
+        opt["cues"] = [(p, round(s0 + a, 3), sp) for p, a, sp in opt["cues"]]
+    return (lid, round(s0 + off, 3), pa, dl, tx, opt)
+
 L = [
- ("N0101",   8.0, 5.0, "plain, close, said to one person; six seconds of nothing after it",
-  "You've found the car.", {}),
- ("N0102",  16.0, 2.0, "the same, lightly",
-  "Look at it.", {}),
+ # S00, the prologue (ruling 42). The sentence has stood in type, unspoken, for four and a half seconds.
+ R("N0001", 6.0, 0.5, "a friend glancing up at the quotation and grinning at it; the question really rises; the second sentence comes down a tone, wry, with a small lean on anything and a throwaway not completely",
+   "That's Sherlock Holmes, and doesn't he make it sound easy? The trouble is, most days you can't rule anything out, not completely."),
+ R("N0002", 13.4, 2.5, "one thought unrolling: the list of three gathers pace, the question is asked for real and left a beat, then lighter and quicker; of all places is the smile, and a used car lands plainly, a touch slower",
+   "What you've got instead is a handful of explanations, a few clues, and a decision to make before you can be sure. So how do you think then? That's what this film is about, and it starts, of all places, with a used car."),
 
- ("N0201",  23.5, 1.0, "warm, easy, a little amused at yourself",
-  "You've already decided. You only came to make sure.", {}),
- ("N0202",  29.5, 0.8, "warm, quick, one breath",
-  "It's clean, the miles are low, and the seller's friendly.", {}),
- ("N0203",  36.5, 1.5, "warm, pleased",
-  "And it's priced fifteen percent under the others, so you're in luck.", {}),
- ("N0204",  44.5, 0.6, "warm, reassured",
-  "There's even a folder, with every service and every receipt in order. Somebody cared for this car.", {}),
- ("N0205",  52.5, 1.0, "warm, light; the last sentence thrown away, as if of no account",
-  "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's a small thing.",
-  {}),
- ("N0206",  65.0, 1.5, "warm, settled",
-  "So you take the keys.", {}),
- ("N0207",  68.8, 2.0, "warm, unhurried; each piece lands on its own shot",
-  "You drive home. You park it outside your door. You drive it to work in the rain. And you keep it for years.",
-  {"cues": [("You drive home.", 68.8, 0.92), ("You park it outside your door.", 70.9, 0.92),
-            ("You drive it to work in the rain.", 73.4, 0.92), ("And you keep it for years.", 77.5, 0.90)]}),
- ("N0208",  82.5, 5.0, "warm, content",
-  "It feels like a good car.", {}),
+ # S01
+ R("N0101", 8.0, 5.0, "close, quiet, pleased for you; then six seconds of nothing",
+   "Here it is. You've found the car."),
+ R("N0102", 17.0, 2.0, "a nudge, lightly",
+   "Go on, look at it."),
 
- ("N0301",  97.0, 0.7, "plain, friendly, no blame; the first words after the long hold on the end card, and few of them",
-  "But in that telling there's only one car.", {}),
- ("N0302", 101.2, 1.7, "direct, curious; a beat after the question",
-  "Would you have bought it? Keep your answer.", {"breaks": {1: 0.7}}),
- ("N0303", 111.0, 1.5, "plain instruction, laid over the tail of the rewind",
-  "Now go back to the curb.", {}),
+ # S02, the story you tell yourself: easy, warm, a little amused; each line leans into the next
+ R("N0201", 1.0, 0.4, "warm, teasing; if you're honest is an aside, dropped in pitch; the car turns to the drawing on You've",
+   "You've already decided, if you're honest. You only came to make sure."),
+ R("N0202", 6.0, 0.8, "the question tossed off, quick; then the list in one breath, rising through it; couldn't be nicer with a smile",
+   "Well, why wouldn't you? It's clean, the miles are low, and the seller couldn't be nicer.", {"speed": 0.95}),
+ R("N0203", 13.5, 1.0, "the question rises, delighted; the answer comes down slowly, savouring it; the last sentence almost laughed",
+   "And the price? Fifteen percent under everything else you've seen. You can't believe your luck."),
+ R("N0204", 21.0, 0.6, "one long sentence, the voice climbing through the list and settling, reassured, on somebody cared for this car",
+   "There's even a folder, every service and every receipt in order, which tells you somebody cared for this car."),
+ R("N0205", 30.5, 0.5, "the first two sentences level and light, with no weight at all (they come back word for word in N0802); the third waves it away, quicker",
+   "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's such a small thing."),
+ R("N0206", 40.25, 0.4, "settled, happy; of course is the lean; the keys are taken on the last word",
+   "So of course you take the keys.", {"speed": 0.95}),
+ R("N0207", 42.95, 1.0, "one sentence carried across four pictures: each piece ends up in the air, on its comma, and the next picks it up; only the last comes down, slower and content",
+   "You drive home, you park it right outside your door, it gets you to work in the rain, and the years go by.",
+   {"cues": [("You drive home,", 42.95, 0.92), ("you park it right outside your door,", 44.3, 0.92),
+             ("it gets you to work in the rain,", 48.5, 0.92), ("and the years go by.", 52.5, 0.88)]}),
+ R("N0208", 57.5, 5.0, "content, unhurried; a small pause at the comma; the end card answers it",
+   "It feels like a good car, and a good decision.", {"speed": 0.88}),
 
- ("N0401", 120.0, 0.7, "plain, thinking aloud",
-  "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
-  {}),
- ("N0402", 130.0, 0.7, "plain, thinking aloud; the three kinds of wrong named lightly, each as its group lights",
-  "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which.", {}),
- ("N0403", 143.0, 0.8, "plain; the number said as an ordinary choice; the last sentence points at the stones, which are in the picture by then",
-  "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones.", {}),
- ("N0404", 153.0, 1.0, "letting a friend in on a trick; the second and third sentences are the rule, and the type sets with them",
-  "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.", {}),
+ # S03, the stop: few words, after a long silence
+ R("N0301", 6.5, 0.7, "the first words after the long hold on the halted card: friendly, no blame, the but turning it over gently",
+   "It's a nice story, but there's only one car in it."),
+ R("N0302", 11.0, 1.7, "leaning in; honestly drops, the question rises and is left hanging for the held beat; Keep your answer is quiet and level",
+   "So, honestly: would you have bought it? Keep your answer.", {"breaks": {1: 0.7}}),
+ R("N0303", 20.5, 1.5, "brisk, inviting, laid over the tail of the rewind; again is the word that turns the film",
+   "Now let's go back to the curb, and take that afternoon again."),
 
- ("N0501", 160.5, 1.5, "plain",
-  "First, the price.", {}),
- ("N0502", 164.5, 3.0, "a real question, then the two counts said plainly",
-  "How often is a sound car priced like that? One in five. But with something wrong, it's more than half.", {}),
- ("N0503", 181.5, 1.0, "after five seconds of dark; counts said plainly",
-  "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred.", {}),
- ("N0504", 192.0, 2.0, "plain, kind",
-  "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.", {}),
+ # S04, a hundred curbs: thinking aloud beside you
+ R("N0401", 5.25, 0.5, "picks up the sentence N0303 left open; the three sames tick off quicker and lighter, each a little lower",
+   "Only this time, the car is one of a hundred you couldn't tell apart: the same paint, the same miles, the same friendly seller."),
+ R("N0402", 13.0, 0.5, "fair to the car first, really are leaned on; the three kinds of wrong named lightly, each as its group lights; the last sentence slows and comes close",
+   "Fifty-five of them really are sound cars at a fair price. The rest have something wrong: a fault the seller knows about, hidden damage, or something else. And you're at one of these curbs, with no way of knowing which."),
+ R("N0403", 26.0, 0.5, "a tip between friends; the aside about the car is the joke, quick and low; the number said as an ordinary choice; the question points at the stones, which are in the picture by then, and the answer is plain",
+   "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five."),
+ R("N0404", 38.5, 1.0, "letting a friend in on a trick; the second and third sentences are the rule, said slower and evenly, and the type sets with them",
+   "From here on, there's just one rule. Don't ask what it means. Ask at how many curbs it would happen."),
 
- ("N0601", 203.0, 1.0, "plain, close",
-  "One lamp isn't quite out: the counts don't come out even.", {}),
- ("N0602", 208.0, 10.0, "plain, widening; then ten seconds for the orchestra",
-  "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.", {}),
- ("N0603", 226.0, 0.6, "thoughtful, a little surprised",
-  "You know more than you did, and you're less sure.", {}),
+ # S05, the price
+ R("N0501", 0.5, 1.0, "rolling up the sleeves",
+   "Start with the price."),
+ R("N0502", 4.5, 3.0, "asking the rule's question out loud, a real question; the first answer short and flat; the second question rises higher, and the answer drops, slower",
+   "How often does a perfectly sound car get priced like that? One time in five. But a car with something wrong? More than half the time."),
+ R("N0503", 21.5, 0.6, "after five seconds of dark, quietly; the second sentence explains, relieved; the count short; the last sentence does the sum aloud and slows on about thirty",
+   "Sixty-three just went dark. Those are the curbs where this price doesn't happen, so you're not at any of them. That leaves thirty-seven. Only eleven of them are sound, which comes to about thirty out of a hundred."),
+ R("N0504", 34.4, 0.5, "kind, a little rueful; the second sentence dry, and something wrong with them thrown away",
+   "As for the luck you felt, it's only eleven of these curbs. The other twenty-six have the same price, and something wrong with them."),
 
- ("N0701", 230.5, 1.0, "plain",
-  "Now the folder.", {}),
- ("N0702", 233.0, 1.2, "gentle, direct",
-  "You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one?", {}),
- ("N0703", 244.0, 5.0, "fair, warm",
-  "And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.", {}),
- ("N0704", 260.5, 0.9, "plain, exact",
-  "A clue can only ever put lights out, so even the sound cars lose some.", {}),
- ("N0705", 267.0, 10.0, "plain; the last clause a small discovery, not sung; then the orchestra alone while the water levels",
-  "But the others lose more, and what you believe doesn't go by the count. It goes by the share.", {}),
- ("N0706", 286.5, 2.0, "plain, a little lighter; after the readout has stopped",
-  "Thirty out of a hundred becomes forty-six.", {}),
- ("N0707", 291.0, 3.0, "steady; the last five words arrive with the picture of the curb",
-  "Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
-  {}),
+ # S06, ten thousand
+ R("N0601", 0.5, 0.4, "an aside, quick, amused: the one joke about arithmetic",
+   "Oh, and that one lamp that won't quite go out? That's just arithmetic: you can't have a quarter of a car.", {"speed": 0.96}),
+ R("N0602", 7.2, 8.0, "widening with the picture, one long rising sentence up to ten thousand in all; then gentler, like water almost sung; the orchestra has what follows",
+   "So step back, until every lamp is a hundred lights, ten thousand in all. Then let them run downhill, like water, and find their level."),
+ R("N0603", 23.0, 0.5, "noticing it as you say it, a little surprised; and you're less sure comes down slowly",
+   "Funny thing: you know more than you did, and you're less sure."),
 
- ("N0801", 305.5, 0.8, "plain",
-  "Then the small thing.", {}),
- ("N0802", 308.0, 2.0, "plain, no weight on it; the same words as in the first telling",
-  "You ask if you can take it to your own mechanic. The seller would rather you didn't.", {}),
- ("N0803", 317.0, 13.0, "fair, even; counts said plainly; nothing is said again until nine seconds after the door",
-  "Be fair: the seller of a sound car can say that. Eight out of a hundred do, but with something wrong it's about half.", {}),
- ("N0804", 341.5, 1.2, "quiet, level, no accusation",
-  "The seller is still friendly, and the folder is still full.", {}),
- ("N0805", 347.5, 1.5, "plain",
-  "But forty-six falls to eleven.", {}),
- ("N0806", 351.0, 1.0, "quiet",
-  "It was the shortest moment of the day, and it moved you further than anything else.", {}),
+ # S07, the folder
+ R("N0701", 0.5, 0.4, "brisk, turning the page",
+   "On to the folder."),
+ R("N0702", 2.5, 1.0, "gentle, owning up for both of us (we); then direct: the rule's question asked again, rising",
+   "You wanted this one to be true, and wanting is exactly when we stop counting. So ask anyway: at how many curbs is there a folder like this one?"),
+ R("N0703", 13.5, 4.0, "the little question bright; the admission warm and generous; the two counts said evenly, only dropping a tone",
+   "And you know what? Your first story got this right. Seven sound cars in ten have a folder like this, and of the others, only about one in three."),
+ R("N0704", 30.5, 0.5, "after the gate, leaning in: did you see that, quick and up; then exact and unhurried",
+   "Did you see that? A clue can only ever put lights out, so even the sound cars lost some."),
+ R("N0705", 37.0, 9.0, "the idea of the film, found rather than announced: far more is leaned on; count is set against share; the last clause explains it simply, slower; then the orchestra alone while the water levels",
+   "But the others lost far more, and what you believe doesn't go by the count. It goes by the share: by how much of what's left is sound."),
+ R("N0706", 54.5, 0.5, "pleased for you, lighter; after the readout has stopped",
+   "So the folder did help: thirty has become forty-six."),
+ R("N0707", 58.3, 2.0, "steadying; the two halves balanced; the second sentence slow, and the last five words arrive with the picture of the curb",
+   "But forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.", {"speed": 0.9}),
 
- ("N0901", 358.5, 1.5, "quiet, steady, in the dark",
-  "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen.", {}),
- ("N0902", 369.5, 18.0, "quiet, then open; eighteen seconds for the orchestra after it",
-  "Let your eyes adjust, because what's left is all there is.", {}),
- ("N0903", 393.0, 1.5, "plain, exact, working it out",
-  "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.", {}),
- ("N0904", 408.5, 2.0, "a list read plainly; the words Walk away are one take, used three times",
-  "So ask each one: what would you do? A known fault. Walk away. Hidden damage. Walk away. Something else. Walk away.",
-  {"cues": [("So ask each one: what would you do?", 408.5, 0.92),
-            ("A known fault.", 411.7, 0.92), ("Walk away.", 413.5, 0.92),
-            ("Hidden damage.", 414.9, 0.92), ("Walk away.", 416.7, 0.92),
-            ("Something else.", 418.1, 0.92), ("Walk away.", 419.9, 0.92)]}),
- ("N0905", 423.5, 1.5, "plain, settled; begins two seconds after the light arrives",
-  "Three problems, but one thing to do. That's eighty-nine out of a hundred.", {}),
- ("N0906", 430.5, 6.0, "unhurried and friendly; one thought completed",
-  "You don't know what's wrong with this car. But you know what to do about it.", {"speed": 0.88}),
+ # S08, the small thing
+ R("N0801", 0.5, 0.5, "almost offhand; Remember rises, and is left",
+   "And then, the small thing. Remember?"),
+ R("N0802", 3.5, 0.5, "no weight on it: the same words as in the first telling, at the same pace",
+   "You ask if you can take it to your own mechanic. The seller would rather you didn't."),
+ R("N0803", 9.75, 11.0, "even-handed, the advocate for the seller first, with a shrug on people are busy; the first count light; the turn on But is slower and lower; nothing is said again until the door has closed and the dark has had its bar",
+   "Now, be fair. The seller of a sound car might say that too: people are busy. Eight out of a hundred do. But when there's something wrong, it's about half."),
+ R("N0804", 33.0, 0.8, "quiet, level, no accusation: the stillest line in the film",
+   "The seller is still friendly, and the folder is still full.", {"speed": 0.88}),
+ R("N0805", 37.4, 0.5, "and yet turns it; all the way falls with the readout, which arrives at 11 inside the word eleven",
+   "And yet forty-six has fallen all the way to eleven."),
+ R("N0806", 41.2, 0.5, "wondering at it, to a friend; one polite little no is the aside, lighter and quicker; the end plain",
+   "Think about that: the shortest moment of the whole afternoon, one polite little no, moved you further than anything else."),
 
- ("N1001", 445.0, 4.0, "quiet, close",
-  "So you hold out the keys.", {}),
- ("N1002", 452.5, 1.0, "quiet, level",
-  "You kept an answer. This is what leaving costs.", {}),
- ("N1003", 458.5, 15.0, "quiet; then the strings alone",
-  "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.", {}),
- ("N1004", 486.5, 3.0, "level; the last three words on their own, said, not declaimed; three seconds of quiet after",
-  "You were right to walk, and you may have walked away from a good car. Both are true.", {"breaks": {1: 0.8}, "speed": 0.90}),
- ("N1005", 498.0, 3.0, "quiet",
-  "You'll never find out which afternoon this was.", {"speed": 0.90}),
+ # S09, what remains
+ R("N0901", 0.5, 0.5, "quiet, steady, in the dark, company rather than commentary; the second sentence reassures, and didn't happen is let go softly",
+   "Well, here we are, with almost everything gone dark. But the dark isn't a warning: it's just the afternoons that didn't happen."),
+ R("N0902", 8.3, 18.0, "quieter still, an invitation; however faint is the aside; then the opening of the exposure, wordless",
+   "Give your eyes a moment, because what's left, however faint, is all there is."),
+ R("N0903", 31.0, 0.6, "the first words after the river is lit, and conversational on purpose: the first sentence runs up, hopeful; You can't is short and dry; then working it out, exact, right where the sound car stood said with a small surprise",
+   "You'd think by now you could say what's wrong with it. You can't. A known fault, the likeliest, sits at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault."),
+ R("N0904", 44.7, 2.0, "the turn of the film, offered lightly as a new idea; each name is asked, rising; the words Walk away are one take, used three times, flat and sure",
+   "So ask a different question: for each one, what would you do? A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away.",
+   {"cues": [("So ask a different question: for each one, what would you do?", 44.7, 0.92), ("A known fault?", 48.7, 0.92), ("Walk away.", 50.0, 0.92),
+             ("Hidden damage?", 51.2, 0.92), ("Walk away.", 52.5, 0.92), ("Something else?", 53.7, 0.92), ("Walk away.", 55.0, 0.92)]}),
+ R("N0905", 58.5, 1.5, "settled, almost amused at how simple it is; the number said plainly; past your line of stones with a small lift; begins two seconds after the light arrives",
+   "Three different problems, and only one thing to do. That's eighty-nine out of a hundred, past your line of stones."),
+ R("N0906", 67.5, 6.0, "unhurried and friendly, answering the question N0903 raised; still is leaned on in the first sentence and do in the second; one thought completed",
+   "No, you still don't know what's wrong with this car. But you do know what to do about it.", {"speed": 0.88}),
 
- ("N1101", 505.0, 1.2, "the attribution plain; the quotation in four phrases, each landing with its line of type",
-  "A detective in a story once said: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
-  {"cues": [("A detective in a story once said:", 505.0, 0.92),
-            ("when you have eliminated the impossible,", 508.4, 0.88), ("whatever remains,", 511.8, 0.88),
-            ("however improbable,", 514.1, 0.88), ("must be the truth.", 516.4, 0.88)]}),
- ("N1102", 519.5, 6.5, "plain, kind correction; ends before the title forms, and the orchestra has the title alone",
-  "But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on.", {"speed": 0.90}),
- ("N1103", 539.0, 5.0, "calm, close",
-  "You came to make sure. You leave knowing how sure you are.", {"speed": 0.90}),
- ("N1104", 551.0, 1.5, "calm, plain, no fall into sadness",
-  "About one time in nine, it's the car you hoped for.", {"speed": 0.90}),
+ # S10, a hundred endings
+ R("N1001", 2.5, 4.0, "quiet, close, decent; the keys are let go on the heel of the last word",
+   "And so you thank them, and hold out the keys."),
+ R("N1002", 10.5, 0.8, "gently, the question rising; then level: what leaving costs is said without weight",
+   "Remember the answer you kept? This is the other side of it: what leaving costs."),
+ R("N1003", 16.75, 15.0, "inviting you to imagine; the second sentence slower, and it stays good said tenderly; then the strings alone",
+   "Picture a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and it stays good."),
+ R("N1004", 47.5, 3.0, "said to a friend who has just done the right thing: the first sentence low and brief; the second balanced, neither half louder; the last three words on their own after the held beat, said, not declaimed",
+   "Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true.", {"speed": 0.9, "breaks": {2: 0.8}}),
+ R("N1005", 62.0, 3.0, "quiet, an afterthought that is the point",
+   "And you'll never find out which afternoon this was.", {"speed": 0.9}),
 
- ("N1201", 580.0, 2.0, "plain, lighter; each example lands on its own case",
-  "It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
-  {"cues": [("It doesn't care what the question is.", 580.0, 0.92), ("A message from your bank.", 583.5, 0.92),
-            ("A test result.", 586.0, 0.92), ("A friend who has gone quiet.", 593.5, 0.92)]}),
+ # S11, whatever remains
+ R("N1101", 3.0, 1.0, "the lead-in easy, a storyteller closing the circle; the quotation in four phrases, each landing with its line of type, heard now with a raised eyebrow",
+   "Which brings us back to where we began: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   {"cues": [("Which brings us back to where we began:", 3.0, 0.92), ("when you have eliminated the impossible,", 6.25, 0.88),
+             ("whatever remains,", 9.0, 0.88), ("however improbable,", 10.5, 0.88), ("must be the truth.", 12.0, 0.88)]}),
+ R("N1102", 17.0, 6.5, "a kind correction, shared: did we rises; the second sentence even; isn't the truth is plain, not sad; humbler and more useful climb a step each, and enough to act on comes down and rests; ends before the title forms",
+   "Only, we never ruled anything out, did we? All four possibilities lost lights, and none lost them all. So what remains isn't the truth. It's something humbler, and more useful: enough to act on.", {"speed": 0.9}),
+ R("N1103", 37.25, 5.0, "calm, close, over the curb; Instead is the hinge, and how sure is leaned on",
+   "You came out here to make sure. Instead, you leave knowing how sure you are.", {"speed": 0.9}),
+ R("N1104", 48.5, 2.0, "calm, plain, no fall into sadness; the pool of light is held after it",
+   "And about one time in nine, it's the car you hoped for.", {"speed": 0.9}),
+
+ # S12, the page (ruling 45): brighter, the storyteller turning to the listener
+ R("N1201", 1.5, 1.0, "a new breath, bright, handing something over; you can do yourself lifts; the page's name said plainly, as a name",
+   "Now, everything you just watched, you can do yourself. That river is a real page, called What Remains."),
+ R("N1202", 9.0, 2.0, "showing a friend around: easy, the two sames tapping lightly",
+   "Here's our afternoon on it: the same four possibilities, in the same four colors."),
+ R("N1203", 16.5, 1.0, "one sentence across three stops of the page, each piece left in the air for the next; the numbers light; that polite little no said with the affection of a shared joke, and slower",
+   "Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.",
+   {"cues": [("Add the clues one at a time and you'll know every move:", 16.5, 0.92), ("the price, pinching the blue down to thirty,", 20.5, 0.92),
+             ("then the folder, letting it back out to forty-six,", 25.5, 0.92), ("and then that polite little no.", 30.5, 0.9)]}),
+ R("N1204", 35.0, 1.0, "pointing; the verdict said as an old friend met again, walk away a little slower",
+   "At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine."),
+ R("N1205", 43.5, 0.5, "the turn outward, lighter and quicker; each example ends up in the air and lands on its own case; the last is the gentlest",
+   "But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.",
+   {"cues": [("But it was never really about cars.", 43.5, 0.92), ("It could be a message from your bank,", 46.0, 0.92),
+             ("or a test result,", 48.75, 0.92), ("or a friend who's gone quiet.", 50.5, 0.9)]}),
+ R("N1206", 53.0, 2.0, "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102",
+   "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something."),
 ]
 
 VOICE_NOTES = (
- "One narrator for the whole film, second person, present tense, American, talking to one person the way a bright friend "
- "tells you about something over a drink: natural, relaxed, quick, never recited and never portentous. The cast and the "
- "speed are set in src/voice/record2.py (DIRECTOR.md ruling 22 and the owner's note after listening). Nothing is shouted, "
- "whispered, laughed or ironic. The first telling (N0201 to N0208) is the same voice mixed close with a short warm room; from "
- "N0301 on it is dry and centred. The difference is made in the mix, not by casting or by acting. "
+ "THE VOICE (DIRECTOR.md rulings 42, 43 and 45, after the owner watched draft 2). One narrator for the whole film, American, "
+ "second person, present tense: a storyteller talking one friend through an afternoon and an idea, across a table. Sentences "
+ "lead into each other (so, now, and then, only, which brings us); questions are asked and answered; there are asides and a "
+ "little dry humour; you is the listener and we is the two of us. It is never a row of captions read aloud, never recited and "
+ "never portentous. Nothing is shouted, whispered or laughed. The cast and method are those of record (out/vo3). The voice is "
+ "one natural, present, dry voice from the first line to the last. "
+ "DIRECTION FOR MELODY AND DYNAMICS. Each line's delivery field says where the pitch rises, where it comes down and where it "
+ "rests, which words are leaned on and which are thrown away. Questions really rise. A comma that ends a cued piece is a "
+ "phrase left in the air for the next piece to pick up, not a full stop. Asides run a little quicker and lower (speed 0.95 "
+ "to 0.96); landings are slower (0.88 to 0.90); the ordinary pace is 0.92. Two lines in a row should not end on the same "
+ "deep fall: where the delivery says light, level or left in the air, the last word stays up. "
  "RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; "
  "do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split "
- "only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; the pieces "
- "of the quotation in N1101 are split at its commas) or breaks (a held silence of the given seconds after the numbered "
- "sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that "
- "take three times: pitch and length are then identical by construction. "
- "TIMING. earliest_start is film time in seconds; a line may start later but not earlier. pause_after is the least silence before "
- "the next line. est_duration is the expected length of the line, from the measured rate of this voice: a call lasts 0.25 "
- "seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; speed 0.92 is the "
- "ordinary pace and a lower figure is slower in proportion. It is a planning figure and is to be replaced by the rendered "
- "length. Lines marked with a long pause_after are followed by passages that belong to the orchestra; do not fill them. "
- "TEXT. Numbers are spelled as they are to be said. The word is curb, spoken and printed (the narrator is American: DIRECTOR.md ruling 34). "
- "The film's words for what is counted are curb, lamp and light; the word world is never spoken. No proper names are spoken; the source of the quotation in N1101 is set in "
- "type. The wording of the quotation is exact. N0802 repeats the first two sentences of N0205 word for word, over the same "
- "frames. The rule in N0404 is printed on screen as it is spoken. "
- "LISTEN CHECKS. Wording was chosen so that a recogniser returns it: ask if, not ask to (heard as asked); out of a hundred, "
- "not in a hundred (heard as and a hundred); drive home, not drive it home (heard as drive at home); hidden damage, not "
- "covered damage (heard as cover damage); hoped for, not wanted, at the end of N1104 (heard as want it). The speed, "
- "sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a "
- "reader that does not need them."
+ "only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; pieces "
+ "that end in a comma or a colon belong to one sentence and must not be given a falling close) or breaks (a held silence of "
+ "the given seconds after the numbered sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render "
+ "the words Walk away once and use that take three times: pitch and length are then identical by construction. "
+ "TIMING. Times are film seconds on the proposed clock of this draft: the prologue S00 comes first, so everything from S01 "
+ "on is later than in draft 2 (the sequences field gives each sequence's proposed start and length, and where it began on the "
+ "draft 2 script clock). earliest_start and pause_after are hints for the editor, who places the recorded lines and locks the "
+ "film (src/edit/placement.json; src/events.json rules). est_duration is the expected length of the line from the measured rate "
+ "of this voice: a call lasts 0.25 seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary "
+ "inside it; a lower speed is slower in proportion. Lines marked with a long pause_after are followed by passages that "
+ "belong to the picture and the orchestra (the wordless field lists them); do not fill them. "
+ "CUES. cue_map lists every word or sentence the lock table of truth/events.build.mjs hangs a picture event on, with where "
+ "that word or sentence is now. Most pointers are unchanged; the ones that moved are marked. "
+ "TEXT. Numbers are spelled as they are to be said and every one is a fact of truth/facts.mjs (node truth/audit.mjs "
+ "--narration). The word is curb, spoken and printed (ruling 34). The film's words for what is counted are curb, lamp and "
+ "light; the word world is never spoken. One proper name is spoken, once, in the prologue (N0001: Sherlock Holmes, as ruling "
+ "42 has the narrator say it); the source of the quotation is set in type. The wording of the quotation in N1101 is exact. "
+ "N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 (its second and "
+ "third sentences) is printed on screen as it is spoken. The page's name in N1201 is What Remains. "
+ "LISTEN CHECKS. Wording kept from the earlier recordings because a recogniser returns it: ask if, not ask to; out of a "
+ "hundred, not in a hundred; drive home, not drive it home; hidden damage, not covered damage; hoped for, not wanted, at the "
+ "end of N1104. New wording has not been through a recogniser yet. The speed, sentence_gap, est_duration, calls, breaks and "
+ "cues fields are additions to the basic line record and may be ignored by a reader that does not need them."
 )
 
 def seq_of(lid):
@@ -295,7 +345,7 @@ def voiced(tx, opt):
 
 # checks on the narration
 total_words = sum(words(x[4]) for x in L)
-assert 740 <= total_words <= 840, total_words
+assert 1080 <= total_words <= 1200, total_words      # 811 before the storyteller rewrite; the brief asks for about 1,100
 ids = [x[0] for x in L]
 assert len(ids) == len(set(ids)) and ids == sorted(ids)
 for i, (lid, st, pa, dl, tx, opt) in enumerate(L):
@@ -332,26 +382,30 @@ def line_start(lid):
 
 # passages kept for picture and orchestra (no voice): name, from the end of one line to the start of another
 QUIET = [
+ ("S00, the sentence stands in type before a word is said", None, "N0001"),
  ("S01, the car alone", "N0101", "N0102"),
- ("S05, the lamps out", "N0502", "N0503"),
+ ("S02 into S03, the end card, the roll and its halt", "N0208", "N0301"),
+ ("S05, the strike and the lamps out", "N0502", "N0503"),
  ("S06, the lights run downhill and level", "N0602", "N0603"),
  ("S07, the folder gate", "N0703", "N0704"),
  ("S07, the water levels, thirty to forty-six", "N0705", "N0706"),
  ("S08, the silence, the door, and the dark after it", "N0803", "N0804"),
  ("S09, the exposure opens", "N0902", "N0903"),
  ("S09 into S10, white water, then the keys", "N0906", "N1001"),
- ("S10, the years in the eleven tiles", "N1003", "N1004"),
- ("S11, the title and Theme Q", "N1102", "N1103"),
+ ("S10, the hundred with eleven warm, and the years", "N1003", "N1004"),
+ ("S11, the title", "N1102", "N1103"),
  ("S11, dusk to night", "N1103", "N1104"),
+ ("S11 into S12, the lamp's pool held", "N1104", "N1201"),
 ]
 QUIET_LEN = {}
 for nm, a, b in QUIET:
-    QUIET_LEN[nm] = line_start(b) - line_end(a)
-long_quiet = [nm for nm in QUIET_LEN if QUIET_LEN[nm] >= 10]
-assert len(long_quiet) >= 4, QUIET_LEN
-for nm in ("S06, the lights run downhill and level", "S07, the water levels, thirty to forty-six",
-           "S09, the exposure opens", "S10, the years in the eleven tiles"):
-    assert QUIET_LEN[nm] >= 10, (nm, QUIET_LEN[nm])
+    QUIET_LEN[nm] = line_start(b) - (line_end(a) if a else 0.0)
+# the wordless passages stay wordless (the brief, item 4): the strike, the door's silence, the exposure opening,
+# the hundred's hold, the title; and the two levellings keep the orchestra alone
+for nm, least in (("S05, the strike and the lamps out", 7), ("S06, the lights run downhill and level", 8),
+                  ("S07, the water levels, thirty to forty-six", 8), ("S08, the silence, the door, and the dark after it", 12),
+                  ("S09, the exposure opens", 17), ("S10, the hundred with eleven warm, and the years", 20), ("S11, the title", 6)):
+    assert QUIET_LEN[nm] >= least, (nm, QUIET_LEN[nm])
 
 # ---------------------------------------------------------------- arithmetic
 def fmt(x, n=2):
@@ -497,44 +551,51 @@ def appendix():
     o.append("")
     o.append("### A5. Checks on what is spoken\n")
     chk = [
-     ("fifteen percent under the others", "the listed fact"),
-     ("one of a hundred you can't tell apart", "the lot is 100 kerbs including this one"),
-     ("Fifty-five of them are sound cars at a fair price", "prior 55 of 100"),
-     ("eighty-five out of a hundred, to buy or to leave", "the bar, 85%, which the page applies to any act. Buying stands at 55 at the start and never passes it."),
-     ("One in five", "likelihood .20"),
-     ("with something wrong, it's more than half", f"likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = {fmt(others1, 1)}%"),
-     ("sixty-three go dark ... Thirty-seven are left, and eleven of them are sound", f"100 - {fmt(lit[1])} = {fmt(100 - lit[1])}; {fmt(lit[1])}; 11"),
-     ("That's about thirty out of a hundred", f"eleven of thirty-seven is {fmt(1100 / 37, 1)}%; exactly, 11 of 37.25, {fmt(s1[0], 1)}%, the figure N0706 starts from"),
+     ("most days you can't rule anything out, not completely", "the smallest likelihood in the case is .08; none is zero. The prologue says of most days what N1102 says of this one"),
+     ("Fifteen percent under everything else you've seen", "the listed fact: priced 15% under similar listings"),
+     ("one of a hundred you couldn't tell apart", "the lot is 100 kerbs including this one"),
+     ("Fifty-five of them really are sound cars at a fair price", "prior 55 of 100"),
      ("a fault the seller knows about, hidden damage, or something else", "the three kinds of wrong, in the order they light (orange 20, green 15, amber 10); the same three are named again in N0904"),
-     ("That's the line of stones", "the bar of 85, drawn as the row of stones"),
-     ("luck is only eleven of these curbs. The other twenty-six have this price too.", "11 sound; 12 + 8 + 6 = 26 lit kerbs that are not sound (26.25 with the quarter lamp). Every lit kerb has the low price; that is what lit means."),
-     ("One lamp isn't quite out: the counts don't come out even", "15 x .55 = 8.25: a hundred cars cannot hold a quarter of a car, so one lamp stays at a quarter"),
-     ("each lamp is a hundred lights, ten thousand in all", "100 lamps x 100 lights"),
-     ("You know more than you did, and you're less sure",
+     ("eighty-five out of a hundred, to buy or to leave", "the bar, 85%, which the page applies to any act. Buying stands at 55 at the start and never passes it."),
+     ("See the line of stones? That's your eighty-five.", "the bar of 85, drawn as the row of stones, pointed at in words as it is laid (ruling 33d)"),
+     ("One time in five", "likelihood .20"),
+     ("But a car with something wrong? More than half the time.", f"likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = {fmt(others1, 1)}%"),
+     ("Sixty-three just went dark ... That leaves thirty-seven. Only eleven of them are sound", f"100 - {fmt(lit[1])} = {fmt(100 - lit[1])}; {fmt(lit[1])}; 11"),
+     ("Those are the curbs where this price doesn't happen, so you're not at any of them", "a struck kerb is one where the clue is not seen; the price was seen, so the kerb you are at is among the lit"),
+     ("which comes to about thirty out of a hundred", f"eleven of thirty-seven is {fmt(1100 / 37, 1)}%; exactly, 11 of 37.25, {fmt(s1[0], 1)}%, the figure N0706 starts from"),
+     ("it's only eleven of these curbs. The other twenty-six have the same price, and something wrong with them.", "11 sound; 12 + 8 + 6 = 26 lit kerbs that are not sound (26.25 with the quarter lamp). Every lit kerb has the low price; that is what lit means. Nothing is said about why: at an amber kerb the fault need not be the reason for the price."),
+     ("that one lamp that won't quite go out? That's just arithmetic: you can't have a quarter of a car", "15 x .55 = 8.25: a hundred cars cannot hold a quarter of a car, so one lamp stays at a quarter"),
+     ("every lamp is a hundred lights, ten thousand in all", "100 lamps x 100 lights"),
+     ("you know more than you did, and you're less sure",
       f"largest share falls from 55% to {fmt(s1[1])}%; entropy rises from {fmt(ent[0])} to {fmt(ent[1])} bits (then {fmt(ent[2])}, {fmt(ent[3])})"),
+     ("Your first story got this right", f"the folder does favour the sound car: likelihood ratio {fmt(lr[1], 2)} for something wrong against sound, under one"),
      ("Seven sound cars in ten have a folder like this", "likelihood .70"),
      ("of the others, only about one in three", f"weighted over the three kinds as they stand after the price: (12 x .35 + 8.25 x .40 + 6 x .25) / 26.25 = {fmt(others2, 1)}%"),
      ("A clue can only ever put lights out", "every likelihood is at most 1; no count rises at any gate"),
-     ("even the sound cars lose some", "11 to 7.7 of a hundred: three in ten are lost"),
-     ("But the others lose more", "26.25 to 9.0: about two in three are lost"),
-     ("Thirty out of a hundred becomes forty-six", f"{fmt(s1[0])}% to {fmt(s2[0])}%"),
-     ("Forty-six isn't enough to buy, and it isn't enough to leave", f"sound {fmt(s2[0])}% against 85; problems {fmt(walk[2])}% against 85"),
-     ("the seller of a sound car can say that. Eight out of a hundred do", "likelihood .08, which is the chance of the refusal given a sound car, not given an honest seller"),
-     ("with something wrong it's about half", f"weighted over the three kinds as they stand after the folder: (4.2 x .60 + 3.3 x .50 + 1.5 x .45) / 9.0 = {fmt(others3, 1)}%"),
-     ("forty-six falls to eleven", f"{fmt(s2[0])}% to {fmt(s3[0])}%"),
-     ("it moved you further than anything else",
+     ("even the sound cars lost some", "11 to 7.7 of a hundred: three in ten are lost"),
+     ("But the others lost far more", "26.25 to 9.0: about two in three are lost"),
+     ("by how much of what's left is sound", f"the share: 7.7 of {fmt(lit[2])} lit, {fmt(s2[0])}%"),
+     ("thirty has become forty-six", f"{fmt(s1[0])}% to {fmt(s2[0])}%"),
+     ("forty-six isn't enough to buy, and it isn't enough to leave", f"sound {fmt(s2[0])}% against 85; problems {fmt(walk[2])}% against 85"),
+     ("The seller of a sound car might say that too ... Eight out of a hundred do", "likelihood .08, which is the chance of the refusal given a sound car, not given an honest seller"),
+     ("when there's something wrong, it's about half", f"weighted over the three kinds as they stand after the folder: (4.2 x .60 + 3.3 x .50 + 1.5 x .45) / 9.0 = {fmt(others3, 1)}%"),
+     ("forty-six has fallen all the way to eleven", f"{fmt(s2[0])}% to {fmt(s3[0])}%"),
+     ("moved you further than anything else",
       f"by the likelihood ratio, which is the same in any order: a car with something wrong is {fmt(lr[2], 1)} times as likely as a sound one to bring the refusal "
       f"({fmt(others3 / 100, 3)} / .08), against {fmt(lr[0], 1)} for the price ({fmt(others1 / 100, 3)} / .20) and {fmt(lr[1], 2)} for the folder ({fmt(others2 / 100, 3)} / .70)"),
-     ("Almost all of it is dark now", f"{10000 - sum(specks3):,} of 10,000"),
-     ("A known fault is at forty-six, right where the sound car stood", f"{fmt(s3[1])}% and {fmt(s2[0])}%"),
+     ("almost everything gone dark", f"{10000 - sum(specks3):,} of 10,000"),
+     ("A known fault, the likeliest, sits at forty-six, right where the sound car stood", f"{fmt(s3[1])}%, the largest of the four shares, and {fmt(s2[0])}%"),
      ("That wasn't enough to buy, and it isn't enough to name the fault", f"the sound car's {fmt(s2[0])}% was under the bar of 85; the largest single problem is {fmt(s3[1])}%, under one half"),
-     ("Three problems, but one thing to do. That's eighty-nine out of a hundred.", f"{fmt(s3[1])} + {fmt(s3[2])} + {fmt(s3[3])} = {fmt(walk[3])}%, past 85"),
+     ("Three different problems, and only one thing to do. That's eighty-nine out of a hundred, past your line of stones.", f"{fmt(s3[1])} + {fmt(s3[2])} + {fmt(s3[3])} = {fmt(walk[3])}%, past 85 by {fmt(walk[3] - BAR)} points"),
      ("In eleven of them, the car is good", f"{fmt(s3[0])}% of 100 afternoons that passed all three clues, by largest remainder 11"),
-     ("none of the four was ever ruled out", "the smallest likelihood is .08; none is zero"),
-     ("Each lost lights, and none lost them all",
+     ("we never ruled anything out", "the smallest likelihood is .08; none is zero"),
+     ("All four possibilities lost lights, and none lost them all",
       "counts of ten thousand: sound 5,500 to 62; known fault 2,000 to 252; covered damage 1,500 to 165; something else 1,000 to 67. "
       "The sentence is about counts on purpose. In share three of the four rose (20 to 46, 15 to 30, 10 to 12), so 'each was made less likely' would be false."),
-     ("About one time in nine", f"{fmt(s3[0])}%; one in nine is {fmt(100 / 9)}%"),
+     ("about one time in nine", f"{fmt(s3[0])}%; one in nine is {fmt(100 / 9)}%"),
+     ("the same four possibilities, in the same four colors", "the page's case has the film's four kinds, in the page's own series colours, which are the film's four hues"),
+     ("pinching the blue down to thirty ... letting it back out to forty-six", f"the page's river after the first and second clue: A {fmt(s1[0], 0)}%, A {fmt(s2[0], 0)}% (the page's legend calls a narrowing a pinch)"),
+     ("your line of eighty-five ... walk away, at eighty-nine", f"the page's decision box: I will act once one action passes 85%; Walk away, B + C + D, {fmt(walk[3], 0)}%"),
     ]
     said = " ".join(x[4] for x in L)
     for a, _ in chk:                       # every fragment checked here is spoken as written
@@ -545,26 +606,26 @@ def appendix():
     for a, b in chk:
         o.append(f"| {a} | {b} |")
     o.append("")
-    spoken = ("fifteen percent; a hundred; fifty-five; eighty-five; one in five; sixty-three; thirty-seven; eleven; twenty-six; ten thousand; "
-              "seven in ten; one in three; thirty; forty-six; eight out of a hundred; eighty-nine; one in nine")
+    spoken = ("fifteen percent; a hundred; fifty-five; eighty-five; one time in five; sixty-three; thirty-seven; eleven; twenty-six; a quarter; ten thousand; "
+              "seven in ten; one in three; thirty; forty-six; eight out of a hundred; eighty-nine; one time in nine; four (possibilities, colors)")
     o.append(f"Figures spoken at least once: {spoken}. Of these the film leans on nine (15 percent, 55, 85, 63, 37, 11, 46, 8 out of a hundred, 89); "
-             "the rest are said once and carried by the picture.")
+             "the rest are said once and carried by the picture. In S12 thirty, forty-six, eighty-five and eighty-nine are said again, as they stand on the page.")
     o.append("")
     o.append("### A6. Timing of the voice\n")
-    o.append("The first casting was planned one call a sentence, with silences of 0.6 to 0.8 s built between sentences in the mix; the owner heard that as "
-             "recitation. The recast narrator talks: a line is one call, so the voice carries its own flow and sets its own gaps. A line is split only into "
+    o.append("The narrator talks: a line is one call, so the voice carries its own flow and sets its own gaps. A line is split only into "
              "its cued pieces, or after a held pause (N0302 after the question, N1004 before the last three words). "
-             f"Measured on the recording (src/voice/timing2.json): about {RATE:g} words a second inside a call at the ordinary pace, and about {GAP:g} s "
+             f"Measured on the recording of record (out/vo3): about {RATE:g} words a second inside a call at the ordinary pace, and about {GAP:g} s "
              f"between the sentences of a call. A call is taken to last 0.25 s + words / {RATE:g} (the second term scales with 0.92 / speed) + {GAP:g} s for each "
              "sentence boundary inside it. The build checks, for every line, that start + length + pause_after is not later than the next line's start, "
-             "and that the line ends inside its sequence.\n")
+             "and that the line ends inside its sequence. All times are on this draft's proposed film clock (the prologue first); they are hints for the "
+             "editor, whose placement and lock decide.\n")
     o.append(f"- Words: {total_words}. Lines: {len(L)}.")
     o.append(f"- Voice sounding: {SPEECH:.0f} s of {TOTAL:g} ({100 * SPEECH / TOTAL:.0f}%). Lines with their built gaps: {SPAN:.0f} s ({100 * SPAN / TOTAL:.0f}%).")
     o.append("- Passages with no voice, from the end of one line to the start of the next:\n")
     o.append("| Passage | From | To | Seconds |")
     o.append("|---|---|---|---|")
     for nm, a, b in QUIET:
-        o.append(f"| {nm} | {line_end(a):.1f} | {line_start(b):.1f} | {QUIET_LEN[nm]:.1f} |")
+        o.append(f"| {nm} | {(line_end(a) if a else 0.0):.1f} | {line_start(b):.1f} | {QUIET_LEN[nm]:.1f} |")
     o.append("")
     o.append("Cued pieces (each its own call, placed at the time given):\n")
     for lid, st, pa, dl, tx, opt in L:
@@ -605,8 +666,12 @@ doc = doc.replace("«SPAN»", f"{SPAN:.0f}").replace("«LINES»", str(len(L)))
 doc = doc.replace("«TOTAL»", f"{TOTAL:g}").replace("«MMSS»", f"{int(TOTAL // 60)}:{TOTAL % 60:04.1f}").replace("«BARS»", str(int(TOTAL / 2.5)))
 for sid, slug, d in SEQS:
     st = START[sid]
-    doc = doc.replace(f"«HEAD {sid}»", f"## {sid}. {slug}\n\n**Start {mmss(st)} ({st:g} s). Duration {d:g} s. "
-                      f"Bars {int(round(st / 2.5)) + 1} to {int(round((st + d) / 2.5))}.**")
+    head = (f"## {sid}. {slug}\n\n**Start {mmss(st)} ({st:g} s). Duration {d:g} s. "
+            f"Bars {int(round(st / 2.5)) + 1} to {int(round((st + d) / 2.5))}.**")
+    if sid in OLD_CLOCK:
+        head += (f"\n\n*Clock: the heading and the narration lines are on this draft's film clock. The VISUAL, MUSIC and SOUND paragraphs "
+                 f"below keep the draft 2 script clock, on which this sequence began at {OLD_CLOCK[sid]:g} s.*")
+    doc = doc.replace(f"«HEAD {sid}»", head)
 left = re.findall(r"«[^»]*»", doc)
 assert not left, left
 # figures that must not appear in the script
