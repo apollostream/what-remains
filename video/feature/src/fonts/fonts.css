@@ -1,0 +1,32 @@
+/* fonts.css : the film's three faces, loaded from this directory and nowhere else.
+   Files are the variable fonts from github.com/google/fonts (ofl/bodonimoda, ofl/hankengrotesk, ofl/splinesansmono),
+   byte for byte; SHA256SUMS lists them. Each is under the SIL Open Font License 1.1 (OFL-*.txt beside this file).
+   URLs are relative to this file; the square brackets and comma of the upstream names are percent-encoded.
+   No local() source on purpose: a copy installed on the machine must never be used in place of these. */
+
+/* Bodoni Moda: judgement. Weight 400 to 900, optical size 6 to 96 (font-optical-sizing: auto follows the font size in
+   CSS px; set font-variation-settings: "opsz" N to pin it). */
+@font-face {
+  font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: block;
+  src: url("BodoniModa%5Bopsz%2Cwght%5D.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: block;
+  src: url("BodoniModa-Italic%5Bopsz%2Cwght%5D.ttf") format("truetype");
+}
+
+/* Hanken Grotesk: statement. Weight 100 to 900 (the film uses 300 to 700). */
+@font-face {
+  font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url("HankenGrotesk%5Bwght%5D.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Hanken Grotesk"; font-style: italic; font-weight: 100 900; font-display: block;
+  src: url("HankenGrotesk-Italic%5Bwght%5D.ttf") format("truetype");
+}
+
+/* Spline Sans Mono: measurement. Weight 300 to 700 (the film uses 400 to 600). Roman only. */
+@font-face {
+  font-family: "Spline Sans Mono"; font-style: normal; font-weight: 300 700; font-display: block;
+  src: url("SplineSansMono%5Bwght%5D.ttf") format("truetype");
+}

@@ -1,0 +1,80 @@
+# What Remains: the used car. Director's rulings
+
+Binding on every department. Where this file disagrees with a craft bible, the charter or the script, this file wins.
+Read this, then `script/shooting-script.md`, then `ENGINE.md` (once it exists), then your own department's bible in `out/crew/`.
+
+## The film
+
+The shooting script (`script/shooting-script.md`, draft 2) is locked as the film. 605 seconds, 12 sequences, 53 narration lines.
+The structure is the point: a first telling with one world in it, the stop, then the same afternoon counted. Do not soften it.
+
+The three things the audience must carry out: the film stopping at *The End*; the dark opening once, by 18.3 times; a hundred
+endings with eleven still warm and one shadow walking past.
+
+## Rulings
+
+1. **Frame.** Constant 2.39:1. Active picture 1920 by 804, delivered letterboxed in 1920 by 1080 with bars at code 0. 24 frames
+   a second, 14,520 frames. Where the script gives pixel heights for 1080 (lot cells 96 by 216, tiles 192 by 108, type y
+   positions), keep every x and width exactly (they are the mathematics) and scale y to 804 (cells 96 by 160.8, tiles 192 by 80.4).
+2. **Scenes are pure functions of time.** A scene draws scene-linear light for any local time, identically on every call. Reuse
+   is by calling the same scene at the same time with a different grade (the "same frames, regraded neutral" of S05, S07, S08),
+   in reverse (S03), or into a texture that is tiled (S10). Shot K is one scene at 120 fixed times; its four uses must hash equal.
+3. **No colour that lies.** The street lamp is neutral white (about 5000 K), not sodium. The folder is grey board or cream of
+   low saturation, never manila. No lit tail lamps. The first telling's warmth is a low-saturation peach-rose that sits away
+   from amber. Nothing good or sufficient is green. The verdict's warm white #fff1d6 is its own light, used once.
+4. **Tone curve on luminance**, not per channel, so orange and amber stay apart at every exposure. One look for the film.
+5. **The lights.** Ten thousand, tracked by index, three fixed flags each, never created, as the script's rule 1. Band order blue,
+   orange, green, amber from the left bank, always.
+6. **Truth.** `truth/facts.mjs` is the only source of numbers. A picture that shows a width, a count or a brightness must compute it
+   from that module. The keeper of the mathematics can veto any frame.
+7. **Voice.** The working cast is the casting director's first choice (0.6 bm_george + 0.4 bf_emma, pinned style row), one call
+   a sentence, silences built in the mix. Default speed 0.88; lines the script marks slower go to 0.80. Sequence start times are
+   fixed on the bar grid; inside a sequence the editor moves lines to fit the recorded lengths and moves picture events with them.
+8. **Music.** The composer's three themes (Q, W, R) and the belief chord stand. Real orchestral samples wherever a clear licence
+   file is on disk; no sample of unknown origin. No choir unless its licence is clean. 48 kHz stereo.
+9. **Sound.** Integrated loudness -16 LUFS, true peak under -1.5 dBTP. The voice is always intelligible over the music.
+10. **Type.** Fonts are vendored in the repository and loaded from disk. Fewer than forty text events. Type is never motion blurred.
+11. **Simplicity.** Build the smallest thing that makes the picture. No framework, no abstraction for a second use that does not
+    exist yet. The bibles' criteria are targets to check finished frames against, not machinery to build first.
+12. **Look before you say it is done.** Every artist renders stills of their own work, opens them, and criticises them as the
+    severest person in their craft would, at least three rounds, before handing over. Say what is still wrong.
+
+## How we judge
+
+No one here can hear or watch in real time. Picture is judged on stills and contact sheets; sound on measurement and speech
+recognition. A human listens at three points (voice, score excerpts, final mix). Report what was measured and what was not.
+
+## Credits and address
+
+`CONCEIVED AND DIRECTED BY MICHAEL L. THOMPSON` · `DESIGNED, ANIMATED, SCORED AND VOICED BY CLAUDE` · `github.com/apollostream/what-remains`
+
+## Rulings after round 0 (look development)
+
+13. **Shot K is approved in direction** (the revised dusk frame: dark, a real hatchback, haze). Still owed: a visible lamp head with a
+    small glow, a thin cold line along the roof edge in place of the lit roof, a faint readable face (head lamps and grille as
+    dark glass that catches a little light), and a longer reflection of the lamp in the wet road. Camera height 0.75 m stands.
+14. **LOW_SUN is not approved.** It reads as a clay model in flat light. The first telling must be the most seductive light in
+    the film: golden hour, the sun 60 to 70 degrees off the lens axis and low, so shadows are long and surfaces are raked;
+    clear-coat paint that carries a soft gradient of sky and a hot highlight line; real depth of field; a sky with a gradient;
+    lens flare and halation allowed here and nowhere else. Your own shadow can still lie across the pavement: the script's
+    "from behind the camera" is satisfied by behind-and-to-one-side. Most of S02 is close-ups with shallow focus: use that.
+15. **The river.** The low view with the horizon on the upper third is approved, and it is the best frame so far. Depth need not
+    be to scale; widths must be. Give it a far end (aerial haze, a faint far bank), light the stones and gates from the lights,
+    and make the water move in every hold. Overhead: break the colour-bar feel with depth (a little parallax, focus fall-off,
+    glow that pools), never by bending the strand edges away from the truth. Exposure stays a scene gain.
+16. **Bloom** may rise to whatever makes lights look photographed (up to 0.25) provided the hue test still passes.
+17. **Type.** Dark type on the bright end card is approved. Six sizes approved. The counter and readouts keep a legibility floor
+    (about 4.5 to 1) even in the dark. Scenes do not draw their own type: every text event comes from the type kit.
+18. **Voice.** Slow lines stay at 0.84. The long southern vowels stay. Where a recorded line runs later than the script, the
+    picture and music events follow the voice (`src/voice/timing.json` is the clock for anything cued to a word).
+19. **Samples.** Sonatina stays out. The Iowa viola opens the film. Celesta is the vibraphone-and-glockenspiel substitute.
+20. **Timeline.** Teams do not edit `src/timeline.json` directly while others are working: each writes its shots to
+    `src/timeline.d/<team>.json` in the timeline's own format, and the editor merges.
+21. **Tools.** `tools/render.cjs` with no range renders the whole film. Do not run it; use `tools/still.cjs` for looking.
+
+## Ruling from the film's owner (supersedes ruling 7's cast)
+
+22. **The narrator is recast.** The owner wants a voice closer in tone and liveliness to 3Blue1Brown's narration: American, warm,
+    curious, conversational, animated, at a natural brisk pace. We match register and energy with our own voice; we do not imitate
+    a real person. The new recording is being made in `out/vo2/` with `src/voice/timing2.json`, keeping every line's start time.
+    Until the director swaps it in, teams keep working to `src/voice/timing.json`.

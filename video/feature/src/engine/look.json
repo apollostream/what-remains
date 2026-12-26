@@ -1,0 +1,19 @@
+{
+  "_": "The one look of the film. Applied once, after the scene, by look.js. A shot may override exposure, gain, white, sat, bloom, halation, vignette and grain through opts.look in the timeline; nothing else may.",
+  "exposure": 0,
+  "gain": [1, 1, 1],
+  "white": [1, 1, 1],
+  "sat": 1,
+  "floor": [0.00605, 0.00833, 0.01069],
+  "ceilingCode": 250,
+  "knee": 0.89,
+  "bloom": 0.04,
+  "bloomFalloff": 0.7,
+  "halation": 0.015,
+  "halationTint": [1.0, 0.82, 0.68],
+  "vignette": 0.3,
+  "grain": 1,
+  "grainMid": 3.0,
+  "grainFloor": 1.2,
+  "grainChroma": 0.15
+}

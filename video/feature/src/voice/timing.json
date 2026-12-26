@@ -1,0 +1,2050 @@
+{
+ "film_seconds": 605.0,
+ "sample_rate": 48000,
+ "summary": {
+  "words": 760,
+  "sentences": 129,
+  "lines": 53,
+  "voiced_seconds": 286.06,
+  "percent_of_film": 47.3,
+  "words_per_minute_while_speaking": 159.4,
+  "words_per_minute_over_lines": 130.1,
+  "seconds_in_voice_free_blocks_of_8s_or_more": 134.7
+ },
+ "voice_free_blocks": [
+  {
+   "from": 0.0,
+   "to": 8.0,
+   "seconds": 8.0
+  },
+  {
+   "from": 84.62,
+   "to": 94.5,
+   "seconds": 9.88
+  },
+  {
+   "from": 173.07,
+   "to": 181.5,
+   "seconds": 8.43
+  },
+  {
+   "from": 216.51,
+   "to": 226.51,
+   "seconds": 10.0
+  },
+  {
+   "from": 274.27,
+   "to": 286.5,
+   "seconds": 12.23
+  },
+  {
+   "from": 327.65,
+   "to": 341.5,
+   "seconds": 13.85
+  },
+  {
+   "from": 374.79,
+   "to": 393.0,
+   "seconds": 18.21
+  },
+  {
+   "from": 467.21,
+   "to": 486.5,
+   "seconds": 19.29
+  },
+  {
+   "from": 554.55,
+   "to": 580.0,
+   "seconds": 25.45
+  },
+  {
+   "from": 595.61,
+   "to": 605.0,
+   "seconds": 9.39
+  }
+ ],
+ "misfits": [
+  {
+   "id": "N0203",
+   "kind": "line moved",
+   "planned": 36.5,
+   "start": 37.025,
+   "late_by": 0.525,
+   "pushed_by": "N0202",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0205",
+   "kind": "line moved",
+   "planned": 52.5,
+   "start": 53.37,
+   "late_by": 0.87,
+   "pushed_by": "N0204",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0207_3",
+   "kind": "cue moved",
+   "planned": 73.4,
+   "start": 73.695,
+   "late_by": 0.295,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0402",
+   "kind": "line moved",
+   "planned": 131.0,
+   "start": 131.32,
+   "late_by": 0.32,
+   "pushed_by": "N0401",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0403",
+   "kind": "line moved",
+   "planned": 142.5,
+   "start": 142.67,
+   "late_by": 0.17,
+   "pushed_by": "N0402",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0404",
+   "kind": "line moved",
+   "planned": 150.5,
+   "start": 151.625,
+   "late_by": 1.125,
+   "pushed_by": "N0403",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0501",
+   "kind": "line moved",
+   "planned": 160.5,
+   "start": 160.84,
+   "late_by": 0.34,
+   "pushed_by": "N0404",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0504",
+   "kind": "line moved",
+   "planned": 191.5,
+   "start": 192.79,
+   "late_by": 1.29,
+   "pushed_by": "N0503",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0601",
+   "kind": "line moved",
+   "planned": 203.0,
+   "start": 203.61,
+   "late_by": 0.61,
+   "pushed_by": "N0504",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0603",
+   "kind": "line moved",
+   "planned": 226.0,
+   "start": 226.51,
+   "late_by": 0.51,
+   "pushed_by": "N0602",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0707",
+   "kind": "line moved",
+   "planned": 291.0,
+   "start": 291.755,
+   "late_by": 0.755,
+   "pushed_by": "N0706",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0805",
+   "kind": "line moved",
+   "planned": 347.5,
+   "start": 347.77,
+   "late_by": 0.27,
+   "pushed_by": "N0804",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0806",
+   "kind": "line moved",
+   "planned": 351.0,
+   "start": 351.655,
+   "late_by": 0.655,
+   "pushed_by": "N0805",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N0904_2",
+   "kind": "cue moved",
+   "planned": 411.7,
+   "start": 411.87,
+   "late_by": 0.17,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0904_3",
+   "kind": "cue moved",
+   "planned": 413.5,
+   "start": 413.675,
+   "late_by": 0.175,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0904_4",
+   "kind": "cue moved",
+   "planned": 414.9,
+   "start": 415.355,
+   "late_by": 0.455,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0904_5",
+   "kind": "cue moved",
+   "planned": 416.7,
+   "start": 417.04,
+   "late_by": 0.34,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0904_6",
+   "kind": "cue moved",
+   "planned": 418.1,
+   "start": 418.72,
+   "late_by": 0.62,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0904_7",
+   "kind": "cue moved",
+   "planned": 419.9,
+   "start": 420.245,
+   "late_by": 0.345,
+   "fix": "editor: move the picture event of this cue with it"
+  },
+  {
+   "id": "N0906",
+   "kind": "line moved",
+   "planned": 430.5,
+   "start": 430.935,
+   "late_by": 0.435,
+   "pushed_by": "N0905",
+   "fix": "editor: start the line and its picture events this much later"
+  },
+  {
+   "id": "N1101_5",
+   "kind": "cue moved",
+   "planned": 516.4,
+   "start": 516.42,
+   "late_by": 0.02,
+   "fix": "editor: move the picture event of this cue with it"
+  }
+ ],
+ "lines": [
+  {
+   "id": "N0101",
+   "seq": "S01",
+   "text": "You have found the car.",
+   "start": 8.0,
+   "end": 9.495,
+   "duration": 1.495,
+   "script_start": 8.0,
+   "script_est_duration": 1.86,
+   "pause_after": 5.0,
+   "silence_after": 6.505
+  },
+  {
+   "id": "N0102",
+   "seq": "S01",
+   "text": "Look at it.",
+   "start": 16.0,
+   "end": 16.99,
+   "duration": 0.99,
+   "script_start": 16.0,
+   "script_est_duration": 1.22,
+   "pause_after": 2.0,
+   "silence_after": 6.51
+  },
+  {
+   "id": "N0201",
+   "seq": "S02",
+   "text": "You have already decided. You only came to make sure.",
+   "start": 23.5,
+   "end": 28.015,
+   "duration": 4.515,
+   "script_start": 23.5,
+   "script_est_duration": 4.53,
+   "pause_after": 1.0,
+   "silence_after": 1.485
+  },
+  {
+   "id": "N0202",
+   "seq": "S02",
+   "text": "It is clean. The miles are low. The seller is friendly.",
+   "start": 29.5,
+   "end": 36.225,
+   "duration": 6.725,
+   "script_start": 29.5,
+   "script_est_duration": 5.9,
+   "pause_after": 0.8,
+   "silence_after": 0.8
+  },
+  {
+   "id": "N0203",
+   "seq": "S02",
+   "text": "It is priced fifteen percent under the others. You are in luck.",
+   "start": 37.025,
+   "end": 42.32,
+   "duration": 5.295,
+   "script_start": 36.5,
+   "script_est_duration": 5.17,
+   "pause_after": 1.5,
+   "silence_after": 2.18
+  },
+  {
+   "id": "N0204",
+   "seq": "S02",
+   "text": "There is a folder. Every service, every receipt, in order. Somebody cared for this car.",
+   "start": 44.5,
+   "end": 52.77,
+   "duration": 8.27,
+   "script_start": 44.5,
+   "script_est_duration": 7.19,
+   "pause_after": 0.6,
+   "silence_after": 0.6
+  },
+  {
+   "id": "N0205",
+   "seq": "S02",
+   "text": "You ask to take it to your own mechanic. The seller would rather you did not. It is said kindly. It is a small thing.",
+   "start": 53.37,
+   "end": 63.83,
+   "duration": 10.46,
+   "script_start": 52.5,
+   "script_est_duration": 10.86,
+   "pause_after": 1.0,
+   "silence_after": 1.17
+  },
+  {
+   "id": "N0206",
+   "seq": "S02",
+   "text": "So you take the keys.",
+   "start": 65.0,
+   "end": 66.58,
+   "duration": 1.58,
+   "script_start": 65.0,
+   "script_est_duration": 1.86,
+   "pause_after": 1.5,
+   "silence_after": 2.22
+  },
+  {
+   "id": "N0207",
+   "seq": "S02",
+   "text": "You drive it home. You park it outside your door. You drive it to work in the rain. You keep it for years.",
+   "start": 68.8,
+   "end": 79.32,
+   "duration": 10.52,
+   "script_start": 68.8,
+   "script_est_duration": 10.7,
+   "pause_after": 2.0,
+   "silence_after": 3.18
+  },
+  {
+   "id": "N0208",
+   "seq": "S02",
+   "text": "It feels like a good car.",
+   "start": 82.5,
+   "end": 84.62,
+   "duration": 2.12,
+   "script_start": 82.5,
+   "script_est_duration": 2.19,
+   "pause_after": 5.0,
+   "silence_after": 9.88
+  },
+  {
+   "id": "N0301",
+   "seq": "S03",
+   "text": "That is how the day felt. In that telling there is only one car.",
+   "start": 94.5,
+   "end": 100.505,
+   "duration": 6.005,
+   "script_start": 94.5,
+   "script_est_duration": 5.92,
+   "pause_after": 0.7,
+   "silence_after": 0.7
+  },
+  {
+   "id": "N0302",
+   "seq": "S03",
+   "text": "Would you have bought it? Keep your answer.",
+   "start": 101.205,
+   "end": 105.035,
+   "duration": 3.83,
+   "script_start": 101.2,
+   "script_est_duration": 4.08,
+   "pause_after": 1.7,
+   "silence_after": 5.965
+  },
+  {
+   "id": "N0303",
+   "seq": "S03",
+   "text": "Now go back to the curb.",
+   "start": 111.0,
+   "end": 112.88,
+   "duration": 1.88,
+   "script_start": 111.0,
+   "script_est_duration": 2.19,
+   "pause_after": 1.5,
+   "silence_after": 7.12
+  },
+  {
+   "id": "N0401",
+   "seq": "S04",
+   "text": "From here this car is one of a hundred you cannot tell apart. The same paint. The same miles. The same friendly seller.",
+   "start": 120.0,
+   "end": 130.62,
+   "duration": 10.62,
+   "script_start": 120.0,
+   "script_est_duration": 10.22,
+   "pause_after": 0.7,
+   "silence_after": 0.7
+  },
+  {
+   "id": "N0402",
+   "seq": "S04",
+   "text": "Fifty-five are sound cars at a fair price. The rest have something wrong. You are at one of these curbs, and you do not know which.",
+   "start": 131.32,
+   "end": 141.97,
+   "duration": 10.65,
+   "script_start": 131.0,
+   "script_est_duration": 10.74,
+   "pause_after": 0.7,
+   "silence_after": 0.7
+  },
+  {
+   "id": "N0403",
+   "seq": "S04",
+   "text": "Before anything happens, decide how sure you must be. Eighty-five in a hundred, to buy or to leave.",
+   "start": 142.67,
+   "end": 150.825,
+   "duration": 8.155,
+   "script_start": 142.5,
+   "script_est_duration": 7.11,
+   "pause_after": 0.8,
+   "silence_after": 0.8
+  },
+  {
+   "id": "N0404",
+   "seq": "S04",
+   "text": "There is one rule. Do not ask what it means. Ask at how many curbs it would happen.",
+   "start": 151.625,
+   "end": 159.84,
+   "duration": 8.215,
+   "script_start": 150.5,
+   "script_est_duration": 8.16,
+   "pause_after": 1.0,
+   "silence_after": 1.0
+  },
+  {
+   "id": "N0501",
+   "seq": "S05",
+   "text": "First, the price.",
+   "start": 160.84,
+   "end": 162.15,
+   "duration": 1.31,
+   "script_start": 160.5,
+   "script_est_duration": 1.22,
+   "pause_after": 1.5,
+   "silence_after": 2.35
+  },
+  {
+   "id": "N0502",
+   "seq": "S05",
+   "text": "A sound car is seldom priced like that. One in five. With something wrong, more than half.",
+   "start": 164.5,
+   "end": 173.07,
+   "duration": 8.57,
+   "script_start": 164.5,
+   "script_est_duration": 7.83,
+   "pause_after": 3.0,
+   "silence_after": 8.43
+  },
+  {
+   "id": "N0503",
+   "seq": "S05",
+   "text": "Sixty-three go dark. You are not at any of those. Thirty-seven remain. Eleven of them are sound.",
+   "start": 181.5,
+   "end": 191.79,
+   "duration": 10.29,
+   "script_start": 181.5,
+   "script_est_duration": 8.88,
+   "pause_after": 1.0,
+   "silence_after": 1.0
+  },
+  {
+   "id": "N0504",
+   "seq": "S05",
+   "text": "You called it luck. Luck is eleven of these curbs. The other twenty-six have this price too.",
+   "start": 192.79,
+   "end": 201.61,
+   "duration": 8.82,
+   "script_start": 191.5,
+   "script_est_duration": 8.03,
+   "pause_after": 2.0,
+   "silence_after": 2.0
+  },
+  {
+   "id": "N0601",
+   "seq": "S06",
+   "text": "One lamp is not quite out.",
+   "start": 203.61,
+   "end": 205.595,
+   "duration": 1.985,
+   "script_start": 203.0,
+   "script_est_duration": 2.19,
+   "pause_after": 1.0,
+   "silence_after": 1.405
+  },
+  {
+   "id": "N0602",
+   "seq": "S06",
+   "text": "So step back, until each lamp is a hundred lights. Ten thousand. Let them run downhill, and find their level.",
+   "start": 207.0,
+   "end": 216.51,
+   "duration": 9.51,
+   "script_start": 207.0,
+   "script_est_duration": 8.8,
+   "pause_after": 10.0,
+   "silence_after": 10.0
+  },
+  {
+   "id": "N0603",
+   "seq": "S06",
+   "text": "You know more than you did, and you are less sure.",
+   "start": 226.51,
+   "end": 229.565,
+   "duration": 3.055,
+   "script_start": 226.0,
+   "script_est_duration": 3.8,
+   "pause_after": 0.6,
+   "silence_after": 0.935
+  },
+  {
+   "id": "N0701",
+   "seq": "S07",
+   "text": "Now the folder.",
+   "start": 230.5,
+   "end": 231.965,
+   "duration": 1.465,
+   "script_start": 230.5,
+   "script_est_duration": 1.22,
+   "pause_after": 1.0,
+   "silence_after": 1.035
+  },
+  {
+   "id": "N0702",
+   "seq": "S07",
+   "text": "You wanted this. Notice that you wanted it, and ask anyway. At how many curbs is there a folder like this one?",
+   "start": 233.0,
+   "end": 242.605,
+   "duration": 9.605,
+   "script_start": 233.0,
+   "script_est_duration": 9.45,
+   "pause_after": 1.2,
+   "silence_after": 1.395
+  },
+  {
+   "id": "N0703",
+   "seq": "S07",
+   "text": "Here the first telling was right. Seven sound cars in ten have a folder like this. Of the others, about one in three.",
+   "start": 244.0,
+   "end": 253.96,
+   "duration": 9.96,
+   "script_start": 244.0,
+   "script_est_duration": 9.77,
+   "pause_after": 5.0,
+   "silence_after": 6.54
+  },
+  {
+   "id": "N0704",
+   "seq": "S07",
+   "text": "A clue can only put lights out. Even the sound cars lose some.",
+   "start": 260.5,
+   "end": 265.9,
+   "duration": 5.4,
+   "script_start": 260.5,
+   "script_est_duration": 5.49,
+   "pause_after": 0.9,
+   "silence_after": 1.1
+  },
+  {
+   "id": "N0705",
+   "seq": "S07",
+   "text": "But the others lose more. And belief is not a count. It is a share.",
+   "start": 267.0,
+   "end": 274.27,
+   "duration": 7.27,
+   "script_start": 267.0,
+   "script_est_duration": 7.39,
+   "pause_after": 10.0,
+   "silence_after": 12.23
+  },
+  {
+   "id": "N0706",
+   "seq": "S07",
+   "text": "Thirty in a hundred becomes forty-six.",
+   "start": 286.5,
+   "end": 289.755,
+   "duration": 3.255,
+   "script_start": 286.5,
+   "script_est_duration": 2.19,
+   "pause_after": 2.0,
+   "silence_after": 2.0
+  },
+  {
+   "id": "N0707",
+   "seq": "S07",
+   "text": "Forty-six is not enough to buy. It is not enough to leave. It is an uncomfortable place to stand, and you stand there.",
+   "start": 291.755,
+   "end": 302.295,
+   "duration": 10.54,
+   "script_start": 291.0,
+   "script_est_duration": 9.97,
+   "pause_after": 3.0,
+   "silence_after": 3.205
+  },
+  {
+   "id": "N0801",
+   "seq": "S08",
+   "text": "Then the small thing.",
+   "start": 305.5,
+   "end": 307.205,
+   "duration": 1.705,
+   "script_start": 305.5,
+   "script_est_duration": 1.54,
+   "pause_after": 0.8,
+   "silence_after": 0.8
+  },
+  {
+   "id": "N0802",
+   "seq": "S08",
+   "text": "You ask to take it to your own mechanic. The seller would rather you did not.",
+   "start": 308.005,
+   "end": 313.915,
+   "duration": 5.91,
+   "script_start": 308.0,
+   "script_est_duration": 6.46,
+   "pause_after": 2.0,
+   "silence_after": 3.085
+  },
+  {
+   "id": "N0803",
+   "seq": "S08",
+   "text": "Be fair. The seller of a sound car can say that. Eight in a hundred do. With something wrong, about half.",
+   "start": 317.0,
+   "end": 327.655,
+   "duration": 10.655,
+   "script_start": 317.0,
+   "script_est_duration": 10.17,
+   "pause_after": 13.0,
+   "silence_after": 13.845
+  },
+  {
+   "id": "N0804",
+   "seq": "S08",
+   "text": "The seller is still friendly. The folder is still full.",
+   "start": 341.5,
+   "end": 346.57,
+   "duration": 5.07,
+   "script_start": 341.5,
+   "script_est_duration": 4.63,
+   "pause_after": 1.2,
+   "silence_after": 1.2
+  },
+  {
+   "id": "N0805",
+   "seq": "S08",
+   "text": "Forty-six falls to eleven.",
+   "start": 347.77,
+   "end": 350.155,
+   "duration": 2.385,
+   "script_start": 347.5,
+   "script_est_duration": 1.54,
+   "pause_after": 1.5,
+   "silence_after": 1.5
+  },
+  {
+   "id": "N0806",
+   "seq": "S08",
+   "text": "It was the shortest moment of the day. It moved you further than anything else.",
+   "start": 351.655,
+   "end": 357.495,
+   "duration": 5.84,
+   "script_start": 351.0,
+   "script_est_duration": 6.24,
+   "pause_after": 1.0,
+   "silence_after": 1.005
+  },
+  {
+   "id": "N0901",
+   "seq": "S09",
+   "text": "Almost all of it is dark now. The dark is not a warning. It is only what did not happen.",
+   "start": 358.5,
+   "end": 366.825,
+   "duration": 8.325,
+   "script_start": 358.5,
+   "script_est_duration": 9.0,
+   "pause_after": 1.5,
+   "silence_after": 2.675
+  },
+  {
+   "id": "N0902",
+   "seq": "S09",
+   "text": "Let your eyes adjust. What is left is all there is.",
+   "start": 369.5,
+   "end": 374.79,
+   "duration": 5.29,
+   "script_start": 369.5,
+   "script_est_duration": 5.05,
+   "pause_after": 18.0,
+   "silence_after": 18.21
+  },
+  {
+   "id": "N0903",
+   "seq": "S09",
+   "text": "You still cannot say what is wrong. A known fault stands at forty-six, where the sound car stood. It was not enough to buy. It is not enough to name the fault.",
+   "start": 393.0,
+   "end": 406.23,
+   "duration": 13.23,
+   "script_start": 393.0,
+   "script_est_duration": 13.72,
+   "pause_after": 1.5,
+   "silence_after": 2.27
+  },
+  {
+   "id": "N0904",
+   "seq": "S09",
+   "text": "So ask each one what you would do. A known fault. Walk away. Covered damage. Walk away. Something else. Walk away.",
+   "start": 408.5,
+   "end": 421.475,
+   "duration": 12.975,
+   "script_start": 408.5,
+   "script_est_duration": 12.3,
+   "pause_after": 2.0,
+   "silence_after": 2.025
+  },
+  {
+   "id": "N0905",
+   "seq": "S09",
+   "text": "Three problems. One act. Eighty-nine in a hundred.",
+   "start": 423.5,
+   "end": 429.435,
+   "duration": 5.935,
+   "script_start": 423.5,
+   "script_est_duration": 5.13,
+   "pause_after": 1.5,
+   "silence_after": 1.5
+  },
+  {
+   "id": "N0906",
+   "seq": "S09",
+   "text": "You do not know what is wrong with this car. You know what to do about it.",
+   "start": 430.935,
+   "end": 437.295,
+   "duration": 6.36,
+   "script_start": 430.5,
+   "script_est_duration": 7.34,
+   "pause_after": 6.0,
+   "silence_after": 7.705
+  },
+  {
+   "id": "N1001",
+   "seq": "S10",
+   "text": "So you hold out the keys.",
+   "start": 445.0,
+   "end": 446.795,
+   "duration": 1.795,
+   "script_start": 445.0,
+   "script_est_duration": 2.19,
+   "pause_after": 4.0,
+   "silence_after": 5.705
+  },
+  {
+   "id": "N1002",
+   "seq": "S10",
+   "text": "You kept an answer. This is what leaving costs.",
+   "start": 452.5,
+   "end": 457.03,
+   "duration": 4.53,
+   "script_start": 452.5,
+   "script_est_duration": 4.3,
+   "pause_after": 1.0,
+   "silence_after": 1.47
+  },
+  {
+   "id": "N1003",
+   "seq": "S10",
+   "text": "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.",
+   "start": 458.5,
+   "end": 467.21,
+   "duration": 8.71,
+   "script_start": 458.5,
+   "script_est_duration": 8.5,
+   "pause_after": 15.0,
+   "silence_after": 19.29
+  },
+  {
+   "id": "N1004",
+   "seq": "S10",
+   "text": "You were right to walk. You may have walked away from a good car. Both are true.",
+   "start": 486.5,
+   "end": 493.815,
+   "duration": 7.315,
+   "script_start": 486.5,
+   "script_est_duration": 8.23,
+   "pause_after": 3.0,
+   "silence_after": 4.185
+  },
+  {
+   "id": "N1005",
+   "seq": "S10",
+   "text": "You will not find out which afternoon this was.",
+   "start": 498.0,
+   "end": 501.125,
+   "duration": 3.125,
+   "script_start": 498.0,
+   "script_est_duration": 3.15,
+   "pause_after": 3.0,
+   "silence_after": 3.875
+  },
+  {
+   "id": "N1101",
+   "seq": "S11",
+   "text": "A detective in a story once said: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   "start": 505.0,
+   "end": 517.96,
+   "duration": 12.96,
+   "script_start": 505.0,
+   "script_est_duration": 13.05,
+   "pause_after": 1.2,
+   "silence_after": 1.54
+  },
+  {
+   "id": "N1102",
+   "seq": "S11",
+   "text": "None of the four was ever ruled out. Each lost lights, and none lost them all. What remains is not the truth. It is enough to act on.",
+   "start": 519.5,
+   "end": 531.675,
+   "duration": 12.175,
+   "script_start": 519.5,
+   "script_est_duration": 12.43,
+   "pause_after": 6.5,
+   "silence_after": 7.325
+  },
+  {
+   "id": "N1103",
+   "seq": "S11",
+   "text": "You came to make sure. You leave knowing how sure you are.",
+   "start": 539.0,
+   "end": 543.765,
+   "duration": 4.765,
+   "script_start": 539.0,
+   "script_est_duration": 5.27,
+   "pause_after": 5.0,
+   "silence_after": 7.235
+  },
+  {
+   "id": "N1104",
+   "seq": "S11",
+   "text": "About one time in nine, it is the car you wanted.",
+   "start": 551.0,
+   "end": 554.55,
+   "duration": 3.55,
+   "script_start": 551.0,
+   "script_est_duration": 3.8,
+   "pause_after": 1.5,
+   "silence_after": 25.45
+  },
+  {
+   "id": "N1201",
+   "seq": "S12",
+   "text": "It does not care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
+   "start": 580.0,
+   "end": 595.61,
+   "duration": 15.61,
+   "script_start": 580.0,
+   "script_est_duration": 15.69,
+   "pause_after": 2.0,
+   "silence_after": 9.39
+  }
+ ],
+ "sentences": [
+  {
+   "id": "N0101_1",
+   "line": "N0101",
+   "text": "You have found the car.",
+   "file": "takes/N0101_1.wav",
+   "start": 8.0,
+   "end": 9.495,
+   "speed": 0.88
+  },
+  {
+   "id": "N0102_1",
+   "line": "N0102",
+   "text": "Look at it.",
+   "file": "takes/N0102_1.wav",
+   "start": 16.0,
+   "end": 16.99,
+   "speed": 0.88
+  },
+  {
+   "id": "N0201_1",
+   "line": "N0201",
+   "text": "You have already decided.",
+   "file": "takes/N0201_1.wav",
+   "start": 23.5,
+   "end": 25.265,
+   "speed": 0.88
+  },
+  {
+   "id": "N0201_2",
+   "line": "N0201",
+   "text": "You only came to make sure.",
+   "file": "takes/N0201_2.wav",
+   "start": 26.065,
+   "end": 28.015,
+   "speed": 0.88
+  },
+  {
+   "id": "N0202_1",
+   "line": "N0202",
+   "text": "It is clean.",
+   "file": "takes/N0202_1.wav",
+   "start": 29.5,
+   "end": 30.855,
+   "speed": 0.88
+  },
+  {
+   "id": "N0202_2",
+   "line": "N0202",
+   "text": "The miles are low.",
+   "file": "takes/N0202_2.wav",
+   "start": 31.655,
+   "end": 33.54,
+   "speed": 0.88
+  },
+  {
+   "id": "N0202_3",
+   "line": "N0202",
+   "text": "The seller is friendly.",
+   "file": "takes/N0202_3.wav",
+   "start": 34.34,
+   "end": 36.225,
+   "speed": 0.88
+  },
+  {
+   "id": "N0203_1",
+   "line": "N0203",
+   "text": "It is priced fifteen percent under the others.",
+   "file": "takes/N0203_1.wav",
+   "start": 37.025,
+   "end": 40.145,
+   "speed": 0.88
+  },
+  {
+   "id": "N0203_2",
+   "line": "N0203",
+   "text": "You are in luck.",
+   "file": "takes/N0203_2.wav",
+   "start": 40.945,
+   "end": 42.32,
+   "speed": 0.88
+  },
+  {
+   "id": "N0204_1",
+   "line": "N0204",
+   "text": "There is a folder.",
+   "file": "takes/N0204_1.wav",
+   "start": 44.5,
+   "end": 46.05,
+   "speed": 0.88
+  },
+  {
+   "id": "N0204_2",
+   "line": "N0204",
+   "text": "Every service, every receipt, in order.",
+   "file": "takes/N0204_2.wav",
+   "start": 46.85,
+   "end": 50.01,
+   "speed": 0.88
+  },
+  {
+   "id": "N0204_3",
+   "line": "N0204",
+   "text": "Somebody cared for this car.",
+   "file": "takes/N0204_3.wav",
+   "start": 50.81,
+   "end": 52.77,
+   "speed": 0.88
+  },
+  {
+   "id": "N0205_1",
+   "line": "N0205",
+   "text": "You ask to take it to your own mechanic.",
+   "file": "takes/N0205_1.wav",
+   "start": 53.37,
+   "end": 56.29,
+   "speed": 0.88
+  },
+  {
+   "id": "N0205_2",
+   "line": "N0205",
+   "text": "The seller would rather you did not.",
+   "file": "takes/N0205_2.wav",
+   "start": 56.89,
+   "end": 59.08,
+   "speed": 0.88
+  },
+  {
+   "id": "N0205_3",
+   "line": "N0205",
+   "text": "It is said kindly.",
+   "file": "takes/N0205_3.wav",
+   "start": 59.68,
+   "end": 61.475,
+   "speed": 0.88
+  },
+  {
+   "id": "N0205_4",
+   "line": "N0205",
+   "text": "It is a small thing.",
+   "file": "takes/N0205_4.wav",
+   "start": 62.075,
+   "end": 63.83,
+   "speed": 0.88
+  },
+  {
+   "id": "N0206_1",
+   "line": "N0206",
+   "text": "So you take the keys.",
+   "file": "takes/N0206_1.wav",
+   "start": 65.0,
+   "end": 66.58,
+   "speed": 0.88
+  },
+  {
+   "id": "N0207_1",
+   "line": "N0207",
+   "text": "You drive it home.",
+   "file": "takes/N0207_1.wav",
+   "start": 68.8,
+   "end": 70.345,
+   "speed": 0.88
+  },
+  {
+   "id": "N0207_2",
+   "line": "N0207",
+   "text": "You park it outside your door.",
+   "file": "takes/N0207_2.wav",
+   "start": 70.9,
+   "end": 73.245,
+   "speed": 0.86
+  },
+  {
+   "id": "N0207_3",
+   "line": "N0207",
+   "text": "You drive it to work in the rain.",
+   "file": "takes/N0207_3.wav",
+   "start": 73.695,
+   "end": 76.025,
+   "speed": 0.83
+  },
+  {
+   "id": "N0207_4",
+   "line": "N0207",
+   "text": "You keep it for years.",
+   "file": "takes/N0207_4.wav",
+   "start": 77.5,
+   "end": 79.32,
+   "speed": 0.8
+  },
+  {
+   "id": "N0208_1",
+   "line": "N0208",
+   "text": "It feels like a good car.",
+   "file": "takes/N0208_1.wav",
+   "start": 82.5,
+   "end": 84.62,
+   "speed": 0.88
+  },
+  {
+   "id": "N0301_1",
+   "line": "N0301",
+   "text": "That is how the day felt.",
+   "file": "takes/N0301_1.wav",
+   "start": 94.5,
+   "end": 96.605,
+   "speed": 0.88
+  },
+  {
+   "id": "N0301_2",
+   "line": "N0301",
+   "text": "In that telling there is only one car.",
+   "file": "takes/N0301_2.wav",
+   "start": 97.505,
+   "end": 100.505,
+   "speed": 0.88
+  },
+  {
+   "id": "N0302_1",
+   "line": "N0302",
+   "text": "Would you have bought it?",
+   "file": "takes/N0302_1.wav",
+   "start": 101.205,
+   "end": 102.535,
+   "speed": 0.88
+  },
+  {
+   "id": "N0302_2",
+   "line": "N0302",
+   "text": "Keep your answer.",
+   "file": "takes/N0302_2.wav",
+   "start": 103.535,
+   "end": 105.035,
+   "speed": 0.88
+  },
+  {
+   "id": "N0303_1",
+   "line": "N0303",
+   "text": "Now go back to the curb.",
+   "file": "takes/N0303_1.wav",
+   "start": 111.0,
+   "end": 112.88,
+   "speed": 0.88
+  },
+  {
+   "id": "N0401_1",
+   "line": "N0401",
+   "text": "From here this car is one of a hundred you cannot tell apart.",
+   "file": "takes/N0401_1.wav",
+   "start": 120.0,
+   "end": 124.07,
+   "speed": 0.88
+  },
+  {
+   "id": "N0401_2",
+   "line": "N0401",
+   "text": "The same paint.",
+   "file": "takes/N0401_2.wav",
+   "start": 124.67,
+   "end": 125.905,
+   "speed": 0.88
+  },
+  {
+   "id": "N0401_3",
+   "line": "N0401",
+   "text": "The same miles.",
+   "file": "takes/N0401_3.wav",
+   "start": 126.505,
+   "end": 128.035,
+   "speed": 0.88
+  },
+  {
+   "id": "N0401_4",
+   "line": "N0401",
+   "text": "The same friendly seller.",
+   "file": "takes/N0401_4.wav",
+   "start": 128.635,
+   "end": 130.62,
+   "speed": 0.88
+  },
+  {
+   "id": "N0402_1",
+   "line": "N0402",
+   "text": "Fifty-five are sound cars at a fair price.",
+   "file": "takes/N0402_1.wav",
+   "start": 131.32,
+   "end": 134.9,
+   "speed": 0.88
+  },
+  {
+   "id": "N0402_2",
+   "line": "N0402",
+   "text": "The rest have something wrong.",
+   "file": "takes/N0402_2.wav",
+   "start": 135.7,
+   "end": 137.795,
+   "speed": 0.88
+  },
+  {
+   "id": "N0402_3",
+   "line": "N0402",
+   "text": "You are at one of these curbs, and you do not know which.",
+   "file": "takes/N0402_3.wav",
+   "start": 138.595,
+   "end": 141.97,
+   "speed": 0.88
+  },
+  {
+   "id": "N0403_1",
+   "line": "N0403",
+   "text": "Before anything happens, decide how sure you must be.",
+   "file": "takes/N0403_1.wav",
+   "start": 142.67,
+   "end": 146.615,
+   "speed": 0.88
+  },
+  {
+   "id": "N0403_2",
+   "line": "N0403",
+   "text": "Eighty-five in a hundred, to buy or to leave.",
+   "file": "takes/N0403_2.wav",
+   "start": 147.415,
+   "end": 150.825,
+   "speed": 0.88
+  },
+  {
+   "id": "N0404_1",
+   "line": "N0404",
+   "text": "There is one rule.",
+   "file": "takes/N0404_1.wav",
+   "start": 151.625,
+   "end": 153.295,
+   "speed": 0.84
+  },
+  {
+   "id": "N0404_2",
+   "line": "N0404",
+   "text": "Do not ask what it means.",
+   "file": "takes/N0404_2.wav",
+   "start": 154.095,
+   "end": 156.36,
+   "speed": 0.84
+  },
+  {
+   "id": "N0404_3",
+   "line": "N0404",
+   "text": "Ask at how many curbs it would happen.",
+   "file": "takes/N0404_3.wav",
+   "start": 157.16,
+   "end": 159.84,
+   "speed": 0.84
+  },
+  {
+   "id": "N0501_1",
+   "line": "N0501",
+   "text": "First, the price.",
+   "file": "takes/N0501_1.wav",
+   "start": 160.84,
+   "end": 162.15,
+   "speed": 0.88
+  },
+  {
+   "id": "N0502_1",
+   "line": "N0502",
+   "text": "A sound car is seldom priced like that.",
+   "file": "takes/N0502_1.wav",
+   "start": 164.5,
+   "end": 167.38,
+   "speed": 0.88
+  },
+  {
+   "id": "N0502_2",
+   "line": "N0502",
+   "text": "One in five.",
+   "file": "takes/N0502_2.wav",
+   "start": 168.18,
+   "end": 169.625,
+   "speed": 0.88
+  },
+  {
+   "id": "N0502_3",
+   "line": "N0502",
+   "text": "With something wrong, more than half.",
+   "file": "takes/N0502_3.wav",
+   "start": 170.425,
+   "end": 173.07,
+   "speed": 0.88
+  },
+  {
+   "id": "N0503_1",
+   "line": "N0503",
+   "text": "Sixty-three go dark.",
+   "file": "takes/N0503_1.wav",
+   "start": 181.5,
+   "end": 183.355,
+   "speed": 0.88
+  },
+  {
+   "id": "N0503_2",
+   "line": "N0503",
+   "text": "You are not at any of those.",
+   "file": "takes/N0503_2.wav",
+   "start": 184.155,
+   "end": 186.095,
+   "speed": 0.88
+  },
+  {
+   "id": "N0503_3",
+   "line": "N0503",
+   "text": "Thirty-seven remain.",
+   "file": "takes/N0503_3.wav",
+   "start": 186.895,
+   "end": 188.8,
+   "speed": 0.88
+  },
+  {
+   "id": "N0503_4",
+   "line": "N0503",
+   "text": "Eleven of them are sound.",
+   "file": "takes/N0503_4.wav",
+   "start": 189.6,
+   "end": 191.79,
+   "speed": 0.88
+  },
+  {
+   "id": "N0504_1",
+   "line": "N0504",
+   "text": "You called it luck.",
+   "file": "takes/N0504_1.wav",
+   "start": 192.79,
+   "end": 194.03,
+   "speed": 0.88
+  },
+  {
+   "id": "N0504_2",
+   "line": "N0504",
+   "text": "Luck is eleven of these curbs.",
+   "file": "takes/N0504_2.wav",
+   "start": 194.93,
+   "end": 197.43,
+   "speed": 0.88
+  },
+  {
+   "id": "N0504_3",
+   "line": "N0504",
+   "text": "The other twenty-six have this price too.",
+   "file": "takes/N0504_3.wav",
+   "start": 198.33,
+   "end": 201.61,
+   "speed": 0.88
+  },
+  {
+   "id": "N0601_1",
+   "line": "N0601",
+   "text": "One lamp is not quite out.",
+   "file": "takes/N0601_1.wav",
+   "start": 203.61,
+   "end": 205.595,
+   "speed": 0.88
+  },
+  {
+   "id": "N0602_1",
+   "line": "N0602",
+   "text": "So step back, until each lamp is a hundred lights.",
+   "file": "takes/N0602_1.wav",
+   "start": 207.0,
+   "end": 210.795,
+   "speed": 0.88
+  },
+  {
+   "id": "N0602_2",
+   "line": "N0602",
+   "text": "Ten thousand.",
+   "file": "takes/N0602_2.wav",
+   "start": 211.595,
+   "end": 212.69,
+   "speed": 0.88
+  },
+  {
+   "id": "N0602_3",
+   "line": "N0602",
+   "text": "Let them run downhill, and find their level.",
+   "file": "takes/N0602_3.wav",
+   "start": 213.49,
+   "end": 216.51,
+   "speed": 0.88
+  },
+  {
+   "id": "N0603_1",
+   "line": "N0603",
+   "text": "You know more than you did, and you are less sure.",
+   "file": "takes/N0603_1.wav",
+   "start": 226.51,
+   "end": 229.565,
+   "speed": 0.88
+  },
+  {
+   "id": "N0701_1",
+   "line": "N0701",
+   "text": "Now the folder.",
+   "file": "takes/N0701_1.wav",
+   "start": 230.5,
+   "end": 231.965,
+   "speed": 0.88
+  },
+  {
+   "id": "N0702_1",
+   "line": "N0702",
+   "text": "You wanted this.",
+   "file": "takes/N0702_1.wav",
+   "start": 233.0,
+   "end": 234.145,
+   "speed": 0.88
+  },
+  {
+   "id": "N0702_2",
+   "line": "N0702",
+   "text": "Notice that you wanted it, and ask anyway.",
+   "file": "takes/N0702_2.wav",
+   "start": 234.945,
+   "end": 238.245,
+   "speed": 0.88
+  },
+  {
+   "id": "N0702_3",
+   "line": "N0702",
+   "text": "At how many curbs is there a folder like this one?",
+   "file": "takes/N0702_3.wav",
+   "start": 239.045,
+   "end": 242.605,
+   "speed": 0.88
+  },
+  {
+   "id": "N0703_1",
+   "line": "N0703",
+   "text": "Here the first telling was right.",
+   "file": "takes/N0703_1.wav",
+   "start": 244.0,
+   "end": 246.27,
+   "speed": 0.88
+  },
+  {
+   "id": "N0703_2",
+   "line": "N0703",
+   "text": "Seven sound cars in ten have a folder like this.",
+   "file": "takes/N0703_2.wav",
+   "start": 247.07,
+   "end": 250.75,
+   "speed": 0.88
+  },
+  {
+   "id": "N0703_3",
+   "line": "N0703",
+   "text": "Of the others, about one in three.",
+   "file": "takes/N0703_3.wav",
+   "start": 251.55,
+   "end": 253.96,
+   "speed": 0.88
+  },
+  {
+   "id": "N0704_1",
+   "line": "N0704",
+   "text": "A clue can only put lights out.",
+   "file": "takes/N0704_1.wav",
+   "start": 260.5,
+   "end": 262.755,
+   "speed": 0.88
+  },
+  {
+   "id": "N0704_2",
+   "line": "N0704",
+   "text": "Even the sound cars lose some.",
+   "file": "takes/N0704_2.wav",
+   "start": 263.555,
+   "end": 265.9,
+   "speed": 0.88
+  },
+  {
+   "id": "N0705_1",
+   "line": "N0705",
+   "text": "But the others lose more.",
+   "file": "takes/N0705_1.wav",
+   "start": 267.0,
+   "end": 268.87,
+   "speed": 0.88
+  },
+  {
+   "id": "N0705_2",
+   "line": "N0705",
+   "text": "And belief is not a count.",
+   "file": "takes/N0705_2.wav",
+   "start": 269.77,
+   "end": 271.855,
+   "speed": 0.88
+  },
+  {
+   "id": "N0705_3",
+   "line": "N0705",
+   "text": "It is a share.",
+   "file": "takes/N0705_3.wav",
+   "start": 272.755,
+   "end": 274.27,
+   "speed": 0.84
+  },
+  {
+   "id": "N0706_1",
+   "line": "N0706",
+   "text": "Thirty in a hundred becomes forty-six.",
+   "file": "takes/N0706_1.wav",
+   "start": 286.5,
+   "end": 289.755,
+   "speed": 0.88
+  },
+  {
+   "id": "N0707_1",
+   "line": "N0707",
+   "text": "Forty-six is not enough to buy.",
+   "file": "takes/N0707_1.wav",
+   "start": 291.755,
+   "end": 294.4,
+   "speed": 0.84
+  },
+  {
+   "id": "N0707_2",
+   "line": "N0707",
+   "text": "It is not enough to leave.",
+   "file": "takes/N0707_2.wav",
+   "start": 295.3,
+   "end": 297.095,
+   "speed": 0.84
+  },
+  {
+   "id": "N0707_3",
+   "line": "N0707",
+   "text": "It is an uncomfortable place to stand, and you stand there.",
+   "file": "takes/N0707_3.wav",
+   "start": 297.995,
+   "end": 302.295,
+   "speed": 0.84
+  },
+  {
+   "id": "N0801_1",
+   "line": "N0801",
+   "text": "Then the small thing.",
+   "file": "takes/N0801_1.wav",
+   "start": 305.5,
+   "end": 307.205,
+   "speed": 0.88
+  },
+  {
+   "id": "N0802_1",
+   "line": "N0802",
+   "text": "You ask to take it to your own mechanic.",
+   "file": "takes/N0205_1.wav",
+   "start": 308.005,
+   "end": 310.925,
+   "speed": 0.88
+  },
+  {
+   "id": "N0802_2",
+   "line": "N0802",
+   "text": "The seller would rather you did not.",
+   "file": "takes/N0205_2.wav",
+   "start": 311.725,
+   "end": 313.915,
+   "speed": 0.88
+  },
+  {
+   "id": "N0803_1",
+   "line": "N0803",
+   "text": "Be fair.",
+   "file": "takes/N0803_1.wav",
+   "start": 317.0,
+   "end": 318.075,
+   "speed": 0.88
+  },
+  {
+   "id": "N0803_2",
+   "line": "N0803",
+   "text": "The seller of a sound car can say that.",
+   "file": "takes/N0803_2.wav",
+   "start": 318.875,
+   "end": 321.59,
+   "speed": 0.88
+  },
+  {
+   "id": "N0803_3",
+   "line": "N0803",
+   "text": "Eight in a hundred do.",
+   "file": "takes/N0803_3.wav",
+   "start": 322.39,
+   "end": 324.355,
+   "speed": 0.88
+  },
+  {
+   "id": "N0803_4",
+   "line": "N0803",
+   "text": "With something wrong, about half.",
+   "file": "takes/N0803_4.wav",
+   "start": 325.155,
+   "end": 327.655,
+   "speed": 0.88
+  },
+  {
+   "id": "N0804_1",
+   "line": "N0804",
+   "text": "The seller is still friendly.",
+   "file": "takes/N0804_1.wav",
+   "start": 341.5,
+   "end": 343.57,
+   "speed": 0.88
+  },
+  {
+   "id": "N0804_2",
+   "line": "N0804",
+   "text": "The folder is still full.",
+   "file": "takes/N0804_2.wav",
+   "start": 344.47,
+   "end": 346.57,
+   "speed": 0.88
+  },
+  {
+   "id": "N0805_1",
+   "line": "N0805",
+   "text": "Forty-six falls to eleven.",
+   "file": "takes/N0805_1.wav",
+   "start": 347.77,
+   "end": 350.155,
+   "speed": 0.88
+  },
+  {
+   "id": "N0806_1",
+   "line": "N0806",
+   "text": "It was the shortest moment of the day.",
+   "file": "takes/N0806_1.wav",
+   "start": 351.655,
+   "end": 354.11,
+   "speed": 0.88
+  },
+  {
+   "id": "N0806_2",
+   "line": "N0806",
+   "text": "It moved you further than anything else.",
+   "file": "takes/N0806_2.wav",
+   "start": 355.01,
+   "end": 357.495,
+   "speed": 0.88
+  },
+  {
+   "id": "N0901_1",
+   "line": "N0901",
+   "text": "Almost all of it is dark now.",
+   "file": "takes/N0901_1.wav",
+   "start": 358.5,
+   "end": 360.805,
+   "speed": 0.88
+  },
+  {
+   "id": "N0901_2",
+   "line": "N0901",
+   "text": "The dark is not a warning.",
+   "file": "takes/N0901_2.wav",
+   "start": 361.705,
+   "end": 363.695,
+   "speed": 0.88
+  },
+  {
+   "id": "N0901_3",
+   "line": "N0901",
+   "text": "It is only what did not happen.",
+   "file": "takes/N0901_3.wav",
+   "start": 364.595,
+   "end": 366.825,
+   "speed": 0.88
+  },
+  {
+   "id": "N0902_1",
+   "line": "N0902",
+   "text": "Let your eyes adjust.",
+   "file": "takes/N0902_1.wav",
+   "start": 369.5,
+   "end": 371.505,
+   "speed": 0.88
+  },
+  {
+   "id": "N0902_2",
+   "line": "N0902",
+   "text": "What is left is all there is.",
+   "file": "takes/N0902_2.wav",
+   "start": 372.505,
+   "end": 374.79,
+   "speed": 0.88
+  },
+  {
+   "id": "N0903_1",
+   "line": "N0903",
+   "text": "You still cannot say what is wrong.",
+   "file": "takes/N0903_1.wav",
+   "start": 393.0,
+   "end": 395.48,
+   "speed": 0.88
+  },
+  {
+   "id": "N0903_2",
+   "line": "N0903",
+   "text": "A known fault stands at forty-six, where the sound car stood.",
+   "file": "takes/N0903_2.wav",
+   "start": 396.28,
+   "end": 400.685,
+   "speed": 0.88
+  },
+  {
+   "id": "N0903_3",
+   "line": "N0903",
+   "text": "It was not enough to buy.",
+   "file": "takes/N0903_3.wav",
+   "start": 401.485,
+   "end": 403.225,
+   "speed": 0.88
+  },
+  {
+   "id": "N0903_4",
+   "line": "N0903",
+   "text": "It is not enough to name the fault.",
+   "file": "takes/N0903_4.wav",
+   "start": 404.025,
+   "end": 406.23,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_1",
+   "line": "N0904",
+   "text": "So ask each one what you would do.",
+   "file": "takes/N0904_1.wav",
+   "start": 408.5,
+   "end": 411.42,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_2",
+   "line": "N0904",
+   "text": "A known fault.",
+   "file": "takes/N0904_2.wav",
+   "start": 411.87,
+   "end": 413.225,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_3",
+   "line": "N0904",
+   "text": "Walk away.",
+   "file": "takes/N0904_3.wav",
+   "start": 413.675,
+   "end": 414.905,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_4",
+   "line": "N0904",
+   "text": "Covered damage.",
+   "file": "takes/N0904_4.wav",
+   "start": 415.355,
+   "end": 416.59,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_5",
+   "line": "N0904",
+   "text": "Walk away.",
+   "file": "takes/N0904_3.wav",
+   "start": 417.04,
+   "end": 418.27,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_6",
+   "line": "N0904",
+   "text": "Something else.",
+   "file": "takes/N0904_6.wav",
+   "start": 418.72,
+   "end": 419.795,
+   "speed": 0.88
+  },
+  {
+   "id": "N0904_7",
+   "line": "N0904",
+   "text": "Walk away.",
+   "file": "takes/N0904_3.wav",
+   "start": 420.245,
+   "end": 421.475,
+   "speed": 0.88
+  },
+  {
+   "id": "N0905_1",
+   "line": "N0905",
+   "text": "Three problems.",
+   "file": "takes/N0905_1.wav",
+   "start": 423.5,
+   "end": 424.62,
+   "speed": 0.88
+  },
+  {
+   "id": "N0905_2",
+   "line": "N0905",
+   "text": "One act.",
+   "file": "takes/N0905_2.wav",
+   "start": 425.52,
+   "end": 426.46,
+   "speed": 0.88
+  },
+  {
+   "id": "N0905_3",
+   "line": "N0905",
+   "text": "Eighty-nine in a hundred.",
+   "file": "takes/N0905_3.wav",
+   "start": 427.36,
+   "end": 429.435,
+   "speed": 0.88
+  },
+  {
+   "id": "N0906_1",
+   "line": "N0906",
+   "text": "You do not know what is wrong with this car.",
+   "file": "takes/N0906_1.wav",
+   "start": 430.935,
+   "end": 434.415,
+   "speed": 0.8
+  },
+  {
+   "id": "N0906_2",
+   "line": "N0906",
+   "text": "You know what to do about it.",
+   "file": "takes/N0906_2.wav",
+   "start": 435.315,
+   "end": 437.295,
+   "speed": 0.8
+  },
+  {
+   "id": "N1001_1",
+   "line": "N1001",
+   "text": "So you hold out the keys.",
+   "file": "takes/N1001_1.wav",
+   "start": 445.0,
+   "end": 446.795,
+   "speed": 0.88
+  },
+  {
+   "id": "N1002_1",
+   "line": "N1002",
+   "text": "You kept an answer.",
+   "file": "takes/N1002_1.wav",
+   "start": 452.5,
+   "end": 454.07,
+   "speed": 0.88
+  },
+  {
+   "id": "N1002_2",
+   "line": "N1002",
+   "text": "This is what leaving costs.",
+   "file": "takes/N1002_2.wav",
+   "start": 454.97,
+   "end": 457.03,
+   "speed": 0.88
+  },
+  {
+   "id": "N1003_1",
+   "line": "N1003",
+   "text": "Here are a hundred afternoons that went exactly like this one.",
+   "file": "takes/N1003_1.wav",
+   "start": 458.5,
+   "end": 462.715,
+   "speed": 0.88
+  },
+  {
+   "id": "N1003_2",
+   "line": "N1003",
+   "text": "In eleven of them, the car is good, and stays good.",
+   "file": "takes/N1003_2.wav",
+   "start": 463.615,
+   "end": 467.21,
+   "speed": 0.88
+  },
+  {
+   "id": "N1004_1",
+   "line": "N1004",
+   "text": "You were right to walk.",
+   "file": "takes/N1004_1.wav",
+   "start": 486.5,
+   "end": 487.895,
+   "speed": 0.88
+  },
+  {
+   "id": "N1004_2",
+   "line": "N1004",
+   "text": "You may have walked away from a good car.",
+   "file": "takes/N1004_2.wav",
+   "start": 488.895,
+   "end": 491.365,
+   "speed": 0.88
+  },
+  {
+   "id": "N1004_3",
+   "line": "N1004",
+   "text": "Both are true.",
+   "file": "takes/N1004_3.wav",
+   "start": 492.365,
+   "end": 493.815,
+   "speed": 0.88
+  },
+  {
+   "id": "N1005_1",
+   "line": "N1005",
+   "text": "You will not find out which afternoon this was.",
+   "file": "takes/N1005_1.wav",
+   "start": 498.0,
+   "end": 501.125,
+   "speed": 0.88
+  },
+  {
+   "id": "N1101_1",
+   "line": "N1101",
+   "text": "A detective in a story once said:",
+   "file": "takes/N1101_1.wav",
+   "start": 505.0,
+   "end": 507.48,
+   "speed": 0.88
+  },
+  {
+   "id": "N1101_2",
+   "line": "N1101",
+   "text": "when you have eliminated the impossible,",
+   "file": "takes/N1101_2.wav",
+   "start": 508.4,
+   "end": 511.24,
+   "speed": 0.8
+  },
+  {
+   "id": "N1101_3",
+   "line": "N1101",
+   "text": "whatever remains,",
+   "file": "takes/N1101_3.wav",
+   "start": 511.8,
+   "end": 513.575,
+   "speed": 0.8
+  },
+  {
+   "id": "N1101_4",
+   "line": "N1101",
+   "text": "however improbable,",
+   "file": "takes/N1101_4.wav",
+   "start": 514.1,
+   "end": 515.97,
+   "speed": 0.8
+  },
+  {
+   "id": "N1101_5",
+   "line": "N1101",
+   "text": "must be the truth.",
+   "file": "takes/N1101_5.wav",
+   "start": 516.42,
+   "end": 517.96,
+   "speed": 0.8
+  },
+  {
+   "id": "N1102_1",
+   "line": "N1102",
+   "text": "None of the four was ever ruled out.",
+   "file": "takes/N1102_1.wav",
+   "start": 519.5,
+   "end": 522.15,
+   "speed": 0.88
+  },
+  {
+   "id": "N1102_2",
+   "line": "N1102",
+   "text": "Each lost lights, and none lost them all.",
+   "file": "takes/N1102_2.wav",
+   "start": 522.95,
+   "end": 525.925,
+   "speed": 0.88
+  },
+  {
+   "id": "N1102_3",
+   "line": "N1102",
+   "text": "What remains is not the truth.",
+   "file": "takes/N1102_3.wav",
+   "start": 526.725,
+   "end": 529.035,
+   "speed": 0.88
+  },
+  {
+   "id": "N1102_4",
+   "line": "N1102",
+   "text": "It is enough to act on.",
+   "file": "takes/N1102_4.wav",
+   "start": 529.835,
+   "end": 531.675,
+   "speed": 0.88
+  },
+  {
+   "id": "N1103_1",
+   "line": "N1103",
+   "text": "You came to make sure.",
+   "file": "takes/N1103_1.wav",
+   "start": 539.0,
+   "end": 540.63,
+   "speed": 0.88
+  },
+  {
+   "id": "N1103_2",
+   "line": "N1103",
+   "text": "You leave knowing how sure you are.",
+   "file": "takes/N1103_2.wav",
+   "start": 541.53,
+   "end": 543.765,
+   "speed": 0.88
+  },
+  {
+   "id": "N1104_1",
+   "line": "N1104",
+   "text": "About one time in nine, it is the car you wanted.",
+   "file": "takes/N1104_1.wav",
+   "start": 551.0,
+   "end": 554.55,
+   "speed": 0.88
+  },
+  {
+   "id": "N1201_1",
+   "line": "N1201",
+   "text": "It does not care what the question is.",
+   "file": "takes/N1201_1.wav",
+   "start": 580.0,
+   "end": 582.675,
+   "speed": 0.88
+  },
+  {
+   "id": "N1201_2",
+   "line": "N1201",
+   "text": "A message from your bank.",
+   "file": "takes/N1201_2.wav",
+   "start": 583.5,
+   "end": 585.305,
+   "speed": 0.88
+  },
+  {
+   "id": "N1201_3",
+   "line": "N1201",
+   "text": "A test result.",
+   "file": "takes/N1201_3.wav",
+   "start": 586.0,
+   "end": 587.44,
+   "speed": 0.88
+  },
+  {
+   "id": "N1201_4",
+   "line": "N1201",
+   "text": "A friend who has gone quiet.",
+   "file": "takes/N1201_4.wav",
+   "start": 593.5,
+   "end": 595.61,
+   "speed": 0.88
+  }
+ ]
+}
