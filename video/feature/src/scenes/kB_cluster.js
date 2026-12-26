@@ -1,6 +1,6 @@
 // kB_cluster.js : S02.2b (31.25 to 33.958). "The miles are low." The instrument cluster, seen from the driver's
-// seat over the top of the wheel, in soft focus: the lens (85 mm, f/2.8) is focused on the rolled lip of the
-// binnacle, a thumb's width in front of the dials, so that the scale is a ring of soft marks and the odometer's
+// seat over the top of the wheel, in soft focus: the lens (85 mm, f/2) is focused on the satin ring round the
+// lip of each dial, a thumb's width in front of the dial plates, so that the scale is a ring of soft marks and the odometer's
 // drums are pale shapes that cannot be read. The low sun comes in through the side window and lies across the
 // dial under the shadow of its own rim. Nothing here is a figure: the marks on the dials and drums are marks.
 // The wheel's rim, a hand from the lens, is drawn as what it would be: a dark soft veil across the foot of the frame.
@@ -25,7 +25,7 @@ vec2 map(vec3 p){
   float win = sdBox2(w, vec2(0.0200, 0.0052)) - 0.0012;
   back = smax(back, -max(win, -(p.z + 0.006)), 0.0008);
   float drum = length(vec2(p.y - C0.y + 0.027, p.z + 0.0125)) - 0.0118;
-  drum = max(drum, abs(w.x) - 0.0215);
+  drum = max(drum, abs(w.x) - 0.0270);                                                       // the drums run on behind the dial past both ends of the window: no end of them shows
   drum = max(drum, 0.0004 - abs(fract(w.x / 0.0068 + 0.5) - 0.5) * 0.0068);               // the gaps between the drums
   // the needle and its cap
   vec2 n0 = rot(uNeedle) * (p.xy - C0);
@@ -51,13 +51,14 @@ float scale(vec2 q, float n, float seedv){                    // a dial's printi
   float r = length(q), a = atan(q.y, q.x);
   float sweep = step(-0.75, cos(a + 1.5708));                 // open at the foot
   float k = a / 6.2832 * n;
-  float minor = smoothstep(0.10, 0.04, abs(fract(k) - 0.5)) * smoothstep(0.0025, 0.0018, abs(r - 0.0525));
-  float major = smoothstep(0.09, 0.05, abs(fract(k / 5.0) - 0.5)) * smoothstep(0.0048, 0.0040, abs(r - 0.0500));
+  float tp = clamp((0.0550 - r) / 0.0090, 0.0, 1.0);                                           // ticks taper toward the middle of the dial
+  float minor = smoothstep(0.10, 0.04, abs(fract(k) - 0.5) * (1.0 + 0.8 * tp)) * smoothstep(0.0025, 0.0018, abs(r - 0.0525));
+  float major = smoothstep(0.10, 0.05, abs(fract(k / 5.0) - 0.5) * (1.0 + 1.2 * tp)) * smoothstep(0.0050, 0.0040, abs(r - 0.0500));
   float kk = k / 5.0 + 0.5, cell = floor(kk);
   vec2 g = vec2((fract(kk) - 0.5) * 6.2832 * 5.0 / n * 0.039, r - 0.039);
   float nf = 1.0 + floor(2.99 * hash11(cell + seedv));                // one, two or three marks side by side
   vec2 gg = vec2((fract(clamp(g.x / 0.0030 + nf * 0.5, 0.0, nf - 0.001)) - 0.5) * 0.0030, g.y);
-  float fig = smoothstep(0.0002, -0.0002, sdBox2(gg, vec2(0.0006, 0.0019)) - 0.0005) * step(abs(g.x), nf * 0.0015);
+  float fig = smoothstep(0.36, 0.56, vnoise(vec2(g.x * 1500.0 + cell * 13.0, g.y * 950.0 + seedv))) * smoothstep(1.0, 0.5, length(vec2(g.x / (nf * 0.0018), g.y / 0.0027)));      // where a figure would be: a soft broken smudge, one to three marks wide, each different, none a figure or a ring
   float arc = smoothstep(0.0006, 0.0003, abs(r - 0.0565));
   return clamp((minor + major + fig) * sweep + 0.6 * arc, 0.0, 1.0);
 }
@@ -74,7 +75,8 @@ void material(vec3 p, vec3 n, float id, inout Mat m){
     float cell = floor(w.x / 0.0068 + 0.5), fx = fract(w.x / 0.0068 + 0.5) - 0.5;
     float roll = w.y / 0.0092 + 0.5 + 0.08 * hash11(cell + 3.0) + (cell > 2.5 ? 0.31 : 0.0);        // the last drum is between two marks
     vec2 g = vec2(fx * 0.0068, (fract(roll) - 0.5) * 0.0092);
-    float mark = smoothstep(0.0002, -0.0002, sdBox2(g, vec2(0.0011 + 0.0008 * hash11(cell * 7.0 + floor(roll)), 0.0026)) - 0.0006);
+    // a pale broken shape where each figure would be: paint worn off a drum, every one different, none a figure or a ring
+    float mark = 0.62 * smoothstep(0.42, 0.60, vnoise(vec2(g.x * 2100.0 + cell * 31.0, g.y * 1500.0 + floor(roll) * 17.0))) * smoothstep(1.0, 0.6, length(g / vec2(0.0024, 0.0034)));
     bool last = false;
     m.alb = mix(last ? vec3(0.70) : vec3(0.014), last ? vec3(0.02) : vec3(0.74, 0.73, 0.70), mark); m.rough = 0.4;
   } else if (id < 4.5) { m.alb = vec3(0.80, 0.78, 0.74); m.rough = 0.5; m.emit = vec3(0.0); }
@@ -102,7 +104,7 @@ export function draw(ctx, t, opts = {}) {
   const neutral = opts.grade === 'neutral';
   const L = stage.light(neutral ? 'neutral' : 'warm', opts.sun || [-0.80, 0.21, 0.56], { sunSize: 0.03, sky: 0.5, glow: 0.3 });
   const u = ctx.ease.glide(ctx.ease.span(t, -0.5, 3.6));
-  const cam = stage.camera(opts.cam || { eye: [0.115 - 0.016 * u, 0.075, 0.86], target: [0.040 - 0.005 * u, -0.002, 0.0], focal: 85, fstop: 2.0, focusAt: [0.02, 0.03, 0.062] });
+  const cam = stage.camera(opts.cam || { eye: [0.115 - 0.016 * u, 0.075, 0.86], target: [0.040 - 0.005 * u, -0.002, 0.0], focal: 85, fstop: 2.0, focusAt: [0.02, -0.045, 0.0322] });       // on the satin ring of the dial's lip: one crisp arc; the dial 3 cm behind it is soft, the drums 4.5 cm behind it softer
   // the needle rests at the foot of its scale; the engine is off. It trembles as the door is shut somewhere: a hair
   const needle = (215 + 0.25 * Math.sin(t * 9) * Math.exp(-t * 1.5)) * Math.PI / 180;
   stage.draw(ctx, { cam, light: L, t, samples: opts.samples || 24, seed: Math.round(t * 24), hit: 0.00005, far: 2, u: { uNeedle: needle } });

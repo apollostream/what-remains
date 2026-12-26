@@ -3,8 +3,11 @@
 // lens is behind the tag: the printed face is the far one, so the figure never faces the lens and shows only as
 // its ghost through the fibres. Behind it, out of focus, the trees across the road with the sun in their gaps, and
 // a row of other tags.   opts: grade ('warm' | 'neutral'), samples (default 24), cam {..} (for looking only)
-// No type here: LISTED 15% UNDER (S05) is the type kit's, set by whoever cuts the shot in.
+// The lower left of the frame is kept dark and quiet, and the tag's left edge stays right of x 440, for the one line
+// of type S05 sets there: LISTED 15% UNDER, drawn by the type kit (its `listed`, T09) when opts.film0 says what film
+// time this scene's zero is (S05: 158.5). S02 gives no film0 and has no type: S02 contains no number.
 import { createStage } from '../world/props/stage.js';
+import { listed } from '../type/type.js';
 export const id = 'kB_tag';
 export const duration = 7.25;
 let stage;
@@ -29,15 +32,10 @@ float fibres(vec2 u){
   }
   return 0.38 * fbm(u * 240.0) + 0.42 * f / 6.0 + 0.30 * lone / 2.0;
 }
-float ink(vec2 u){                                            // the printed face: a ruled line, a struck line of small marks, a line of large ones. Marks, not figures.
-  vec2 a = (u - vec2(-0.023, -0.068)) / vec2(0.0115, 0.022); vec2 c = floor(a), f = fract(a) - 0.5;
-  float hgt = 0.20 + 0.18 * hash11(c.x + 3.0), wid = 0.14 + 0.16 * hash11(c.x + 8.0);
-  float big = (c.y == 0.0 && c.x >= 0.0 && c.x < 4.0) ? smoothstep(0.03, -0.03, sdBox2(f + vec2(0.0, 0.38 - hgt), vec2(wid, hgt)) - 0.10) : 0.0;
-  vec2 b = (u - vec2(-0.017, -0.034)) / vec2(0.0062, 0.010); vec2 d = floor(b), g = fract(b) - 0.5;
-  float small = (d.y == 0.0 && d.x >= 0.0 && d.x < 5.0) ? smoothstep(0.04, -0.04, sdBox2(g, vec2(0.18, 0.26)) - 0.08) : 0.0;
-  float strike = smoothstep(0.0007, 0.0003, abs(u.y + 0.029 - 0.10 * u.x)) * step(abs(u.x + 0.001), 0.019);
+float ink(vec2 u){                                            // the printed face, the far one: a ruled line, and under it where a price would be only a soft smear. No mark here is a figure or a count.
   float rule = smoothstep(0.0005, 0.0002, abs(u.y + 0.016)) * step(abs(u.x), 0.024);
-  return clamp(big + 0.8 * small + strike + 0.7 * rule, 0.0, 1.0);
+  float smear = smoothstep(1.0, 0.25, length((u - vec2(0.001, -0.057)) / vec2(0.0215, 0.0090))) * (0.35 + 0.65 * fbm(u * vec2(190.0, 560.0) + 7.0));
+  return clamp(0.7 * rule + 0.80 * smear, 0.0, 1.0);
 }
 vec2 map(vec3 p){
   vec3 q = tagLocal(p);
@@ -76,7 +74,7 @@ void material(vec3 p, vec3 n, float id, inout Mat m){
     m.rough = 0.8; m.F0 = 0.03; m.fuzz = 0.5; m.thin = 0.15;
   }
 }
-float softTag(vec2 p, vec2 h, float r){ return smoothstep(h.x + r, h.x - r, abs(p.x)) * smoothstep(h.y + r, h.y - r, abs(p.y)) * smoothstep(r, -r, (abs(p.x) + p.y - h.x - h.y * 0.80) * 0.7071); }
+float softTag(vec2 p, vec2 h, float r){ return smoothstep(h.x + r, h.x - r, abs(p.x)) * smoothstep(h.y + r, h.y - r, abs(p.y)) * smoothstep(r, -r, (abs(p.x) * (0.031 / 0.0485 * h.y / h.x) + p.y - h.y * 1.38) * 0.7071); }       // the corners at the hole's end clipped, as the near tag's are, whatever way it is turned
 vec3 backdrop(vec3 pin, vec3 rd){
   vec2 a = vec2(pin.x, pin.y) / max(-pin.z, 1e-3);            // the windscreen's view, in tangent units; the frame is +-0.124 by +-0.052
   float R = uBlurK;                                           // the blur disc of anything far away, as a radius in the same units
@@ -96,18 +94,19 @@ vec3 backdrop(vec3 pin, vec3 rd){
     float rr = R * (0.22 + 0.42 * hash11(fi * 3.0 + 3.0)), d = length(a - o) / rr;
     float disc = smoothstep(1.0, 0.93, d) * (0.70 + 0.30 * smoothstep(0.5, 1.0, d));
     float b = hash11(fi + 30.0);
-    c += uSunCol * (0.006 + 0.22 * b * b * b) * flick * disc * smoothstep(top + 0.02, top - 0.03, o.y);
+    c += uSunCol * (0.006 + 0.22 * b * b * b) * flick * disc * smoothstep(top + 0.02, top - 0.03, o.y) * (1.0 - 0.85 * smoothstep(-0.060, -0.085, o.x) * smoothstep(-0.005, -0.020, o.y));     // the lower left is kept quiet: S05 sets a line of type there
   }
   // the row of other tags: paper lit from behind, each farther and softer than the last
   for (int i = 4; i >= 0; i--) {
     float fi = float(i), dist = 1.30 + 0.50 * fi + 0.10 * fi * fi;
-    float r = R * (1.0 - 0.47 / dist) * (0.20 + 0.03 * fi);        // a declared cheat: a quarter of the blur this lens would give them, so that they are still tags
-    vec2 o = vec2(0.030 + 0.0215 * fi - 0.0012 * fi * fi, 0.047 - 0.045 / dist + 0.004 * hash11(fi + 11.0));
+    float r = R * (1.0 - 0.47 / dist) * (0.13 + 0.035 * fi);       // a declared cheat: a sixth to a quarter of the blur this lens would give them, so that they are still tags
+    vec2 o = vec2(0.040 + 0.0205 * fi - 0.0012 * fi * fi, 0.047 - 0.045 / dist + 0.004 * hash11(fi + 11.0));
     float ang = 0.9 + 0.8 * fi + 0.35 * sin(uT * (0.5 + 0.11 * fi) + fi * 1.7), turn = cos(ang);
     vec2 h = vec2(0.031 * (0.30 + 0.70 * abs(turn)), 0.0485) / dist;
     vec2 q = rot(0.03 * sin(uT * 1.3 + fi * 2.0)) * (a - o) + vec2(0.0, h.y);
     float k = softTag(q, h, r);
     vec3 pc = uPaper * (uSunCol * mix(vec3(1.0), vec3(1.0, 0.845, 0.80), uWarm) * 0.26 * (0.35 + 0.65 * abs(turn)) + uSkyZen * 1.2) * (1.0 - 0.10 * fi);
+    pc *= 1.0 - 0.30 * smoothstep(0.34 * h.x + r, 0.34 * h.x - r, length(q - vec2(0.0, h.y * 0.78)) * (h.x / max(0.031 / dist * 0.30, h.x))) + 0.9 * smoothstep(0.10 * h.x + r * 0.5, 0.0, length(q - vec2(0.0, h.y * 0.78)));       // the washer round its hole holds more light back; the hole lets it through
     c = mix(c, pc, k * 0.96);
     float sl = smoothstep(r * 0.6, 0.0, abs(a.x - o.x)) * step(o.y, a.y) * (0.0012 / dist) / (r * 0.6);       // its string, nearly lost
     c = mix(c, pc * 0.7, clamp(sl, 0.0, 1.0) * (1.0 - k));
@@ -125,18 +124,21 @@ export async function init(ctx) { stage = await createStage(ctx, { glsl: SHOT, s
 const D2R = Math.PI / 180;
 // the tag at time t: the string's twist (a torsion pendulum, slow, barely damped) and a small swing
 export function pose(t) {
-  const yaw = 52 + 6.5 * Math.sin(2 * Math.PI * t / 6.4 + 0.5) * Math.exp(-t / 40) + 1.3 * Math.sin(2 * Math.PI * t / 2.3 + 1.0);
-  const tilt = 0.9 * Math.sin(2 * Math.PI * t / 1.05) * Math.exp(-t / 9) + 0.35 * Math.sin(2 * Math.PI * t / 0.74 + 1);
+  // slow: a 3.6 s twist of three degrees that dies away (its edge moves under two pixels a frame), and the hair's
+  // breadth of swing a thing on a 26 cm string keeps (period 1.02 s). Nothing here is fast enough to need a shutter.
+  const yaw = 52 + 3.0 * Math.sin(2 * Math.PI * t / 3.6 + 0.5) * Math.exp(-t / 6) + 0.5 * Math.sin(2 * Math.PI * t / 5.3 + 1.0);
+  const tilt = 0.07 * Math.sin(2 * Math.PI * t / 1.02) * Math.exp(-t / 8);
   return { yaw: yaw * D2R, tilt: tilt * D2R };
 }
 export function draw(ctx, t, opts = {}) {
   const neutral = opts.grade === 'neutral';
-  const L = stage.light(neutral ? 'neutral' : 'warm', [-0.42, 0.17, -0.89]);
+  const L = stage.light(neutral ? 'neutral' : 'warm', [-0.30, 0.17, -0.94]);       // 20 degrees behind the sheet's plane: enough that its curl never shades it as it turns
   const u = ctx.ease.glide(ctx.ease.span(t, 0, 7.25));
-  const cam = stage.camera(opts.cam || { eye: [0.022 - 0.006 * u, -0.0095, 0.47], target: [0.020 - 0.002 * u, -0.0105, 0], focal: 100, fstop: 4, focusAt: [0.002, -0.014, 0.002] });
+  const cam = stage.camera(opts.cam || { eye: [0.0125 - 0.005 * u, -0.0095, 0.47], target: [0.0105 - 0.0015 * u, -0.0105, 0], focal: 100, fstop: 4, focusAt: [0.002, -0.014, 0.002] });
   const p = pose(t);
   // it hangs from a point 0.26 m above the hole: the swing moves the hole a millimetre or so
   const hang = [0, 0.26, 0], o = [hang[0] + 0.26 * Math.sin(p.tilt), hang[1] - 0.26 * Math.cos(p.tilt), 0];
   stage.draw(ctx, { cam, light: L, t, samples: opts.samples || 24, seed: Math.round(t * 24), hit: 0.00003, far: 1.2,
     u: { uTagO: o, uYaw: p.yaw, uTilt: p.tilt, uBlurK: cam.aperture / cam.focus, uPaper: neutral ? [0.78, 0.78, 0.78] : [0.80, 0.785, 0.755] } });
 }
+export function type(ctx, g, t, opts = {}) { if (opts.film0 != null) listed(ctx, g, opts.film0 + t, opts.listed || {}); }

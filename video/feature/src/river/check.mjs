@@ -45,6 +45,14 @@ for (const [t, g] of [[253, 2], [255.5, 2], [257, 2], [258.5, 2], [331, 3], [333
     if (LIGHTS.gates[i] < g && y > R.GATE_Y[g]) wrong++; }
   ok(far <= WANDER && wrong === 0, `t ${t}: upstream of gate ${g} beyond ${FUNNEL + DRIFT} px a light is ${far.toFixed(1)} px from its place; ${wrong} lit lights below a face they do not pass`);
 }
+// the camera travels one way, downstream (script rule 7), and has stopped by camera-stops; each gate stands in frame from the frame it is cut to; the pack is framed whole with dark water above and below it in every hold
+{ let back = 0, last = -1e9; for (let t = R.ev.run.t0; t < R.ev.open.t0; t += 1 / 24) { const cy = R.state(t).view.cy; if (cy < last - 1e-6) back++; last = cy; }
+  ok(back === 0, `the overhead camera travels upstream on ${back} frames`);
+  ok(Math.abs(R.state(R.ev.stop).view.cy - R.state(R.ev.open.t0).view.cy) < 1e-6, 'the camera has not stopped by camera-stops');
+  for (const g of [2, 3]) { const s = R.state(R.ev.view[g].t0); ok(R.GATE_Y[g] - s.view.top < 790, `gate ${g} is not in frame at ${R.ev.view[g].t0}: its face is at y ${(R.GATE_Y[g] - s.view.top).toFixed(0)}`); }
+  for (const t of [229, 290, 299, 356, 372]) { const s = R.state(t), a = s.packTop - s.view.top, b = s.view.bottom - s.packTop - LP; ok(Math.abs(a - b) < 12 && a > 60, `t ${t}: the pack is not centred: ${a.toFixed(0)} px of water above it, ${b.toFixed(0)} below`); } }
+// the counter reaches 546 on the frame the door's contact ends (events.json T16), and no lit light is one that will stop (the lights that tick against the steel are four of the thread)
+ok(R.state(R.ev.contact[3].t1).counter === COUNTERS[5] && R.state(R.ev.contact[2].t1).counter === COUNTERS[4], `the counter at the end of each contact: ${R.state(R.ev.contact[2].t1).counter}; ${R.state(R.ev.contact[3].t1).counter}`);
 let mono = true, prev = 1e9; for (let t = 128; t < 376; t += 0.25) { const L = R.lights(t, out).lightSum; if (L > prev + 1e-9 && Math.abs(t - 189) > 1.5) mono = false; prev = L; }
 ok(mono, 'the light of the frame never rises before the exposure opens (the blue pulse at 188.5 apart)');
 { const hold = R.lights(432, out).lightSum * 18.31 / 1, peak = R.lights(422.5, out).lightSum * 18.31;                // times the lot's light, after the exposure has opened

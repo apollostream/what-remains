@@ -1,0 +1,31 @@
+{
+ "_": "Draft assembly only (out/render/draft1.timeline.json): fewer passes where a scene costs more than about 3 s a frame at 960 by 402, and the adapter round cr_page (see src/scenes/ed_page.js). Keys are shot ids or scene ids. The master cut, src/timeline.json, takes none of this.",
+ "kB_door": {
+  "samples": 10
+ },
+ "kB_folder": {
+  "samples": 8
+ },
+ "kB_card": {
+  "samples": 8
+ },
+ "kB_keys": {
+  "samples": 6
+ },
+ "kA_shadows": {
+  "quality": {
+   "samples": 12,
+   "steps": 130,
+   "shadow": 48,
+   "haze": 16,
+   "refl": 64,
+   "scale": 1
+  }
+ },
+ "ed_rewind": {
+  "per": 2
+ },
+ "S12-page": {
+  "scene": "ed_page"
+ }
+}

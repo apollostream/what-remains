@@ -10,14 +10,18 @@
 //            camera sees them in perspective and stones, paper, steel and banks can ask what light reaches them.
 //   streak   in the low view: its reflection lying on the water toward the camera, broken by the ripples.
 // and the water, the bed under it, the banks, the far haze and the sky show only that light: the surface is a
-// field of ripples that run downstream; from overhead it carries caustics on the bed (which lies deeper, so it
-// slides against the lights as the camera travels) and glints; seen low it mirrors the glow that the far lights
-// put into the haze above the horizon. Nothing else gives light (the stones keep a small floor so the bar of 85 can
-// be found in the dark: script rule 4).
+// field of ripples that run downstream (their trains cross at small angles); from overhead the glow lies where the
+// lights are thick and dies away to black water between (the pack is filaments and dark reaches: state.js), with
+// a net of caustics on the bed, which lies deeper and slides against the lights as the camera travels, and glints;
+// seen low it mirrors the glow that the far lights put into the haze above the horizon, and mist lies along both
+// banks. Nothing else gives light (the stones keep a small floor so the bar of 85 can be found in the dark: script
+// rule 4). The descent (S09): the plane of focus stays in the pack until the camera is low, a light's reflection
+// parts from it below 50 degrees and lengthens from nothing, and the door and the embers upstream go into the haze.
 // RULE 4 (brightness is count) is kept by measurement, not by hoping the shares add up: once the lights run, the
 // finished frame is measured (its mean, exactly, at a quarter size) and scaled so that its mean scene-linear light
 // is M0 * (lights lit / 10,000) * exposure. The gain is a pure function of the frame, so of the time.
-// The lot is the kerb team's cell (src/world, baked once), laid a hundred times.
+// The lot is the kerb team's cell (src/world, baked once), laid a hundred times: its pool softened and given a hot
+// heart, and part of each lamp's light (SPILL) let fall on the car beside it; the light of a lamp is unchanged.
 // opts: { only: 'lights' } the possibility light alone, for the meter; { type: false } no type; { norm: false } the
 // frame before it is scaled to its count (to see how far the scaling has to reach: tools/meter.cjs gives its mean).
 import { HYP } from '../../truth/facts.mjs';
@@ -43,7 +47,7 @@ const LIFT = 16;                                    // low view: a light rides t
 const OVAL = 0.74;                                  // a scope lens: the out-of-focus light is this wide for its height
 const FALL = 6;                                    // overhead: circle of confusion in the corner of the frame, px
 const WHITE_POOL = 0.3;                             // of the decision light's extra brightness, the part that goes into halo, pools and reflection: the rest stays in the flame, so the white water is still lights
-const EMBER = 0.9, STONE_K = 20.0, STONE_FLOOR = 0.010, PAPER_K = 27.0, STEEL_K = 9.0;
+const EMBER = 0.9, STONE_K = 20.0, STONE_FLOOR = 0.010, PAPER_K = 22.0, STEEL_K = 9.0;
 const THIN = 0.55;                                  // overhead: glow thinner than this share of the even glow dies away to black water, so the glow lies where the lights are thick
 const SPILL = 0.22;                                 // the lot: of a lamp's light, the part that falls beyond its pool, on the car beside it and the road
 const COS_REFL = Math.cos(50 * Math.PI / 180);      // the descent: a light's reflection begins to part from it when the camera is 50 degrees above the water
@@ -99,7 +103,8 @@ const GATES = `
       float gy = Y - uGate2.x;
       if (gy > -22.0 && gy < uGate2.y + 30.0) {
         float so = solid(X, uG2x, uG2w);
-        vec3 Lp = lightAt(vec2(X, uGate2.x - 8.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 40.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 90.0));
+        vec3 Lp = lightAt(vec2(X, uGate2.x - 8.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 40.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 90.0))
+          + 0.55 * lightAt(vec2(X, uGate2.x - 150.0)) + 0.5 * lightAt(vec2(X, uGate2.x - 220.0)) + 0.45 * lightAt(vec2(X, uGate2.x - 300.0));   // cream paper stands out of the dark before the water reaches it: it takes the glow of the water coming
         float u = (X + gy * 0.14) / 21.0 + 1.3 * vnoise(vec2(X / 41.0, 5.0)), si = floor(u), f = fract(u), hh = hash21(vec2(si, 3.0));
         float deep = uGate2.y * (0.72 + 0.28 * hh), fig = 0.0;
         for (int k = 0; k < 4; k++) fig = max(fig, smoothstep(46.0, 20.0, abs(X - uLab[k])) * smoothstep(24.0, 9.0, abs(gy - 22.0)));   // where a figure is printed
@@ -118,7 +123,7 @@ const GATES = `
       gy = Y - uGate3.x;
       if (gy > -1.0 && gy < uGate3.y + 30.0) {
         float so = solid(X, uG3x, uG3w);
-        vec3 Lp = lightAt(vec2(X, uGate3.x - 8.0)) + 0.5 * lightAt(vec2(X, uGate3.x - 36.0));
+        vec3 Lp = lightAt(vec2(X, uGate3.x - 8.0)) + 0.5 * lightAt(vec2(X, uGate3.x - 36.0)) + 0.3 * lightAt(vec2(X, uGate3.x - 110.0)) + 0.3 * lightAt(vec2(X, uGate3.x - 200.0));   // (steel takes less of the glow that is coming: a dark band, but a band)
         float body = smoothstep(-uPx, uPx, gy) * smoothstep(uGate3.y + uPx, uGate3.y - uPx, gy) * so * uGateK;
         float brush = 0.55 + 0.6 * vnoise(vec2(X / 70.0, gy * 0.9)) + 0.25 * vnoise(vec2(X / 3.0, gy * 0.15));
         float seam = 1.0 - 0.7 * smoothstep(1.5, 0.5, abs(fract(X / 147.0) - 0.5) * 147.0);

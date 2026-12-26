@@ -6,8 +6,9 @@ import { HOUSE } from './house.js';
 // car the left half, the house the right; the lit window sits just right of centre, clear of the car's nose.
 export const DOOR_CAM = { eye: [1.9, 1.25, 11.0], target: [1.9, 1.65, -4.3], focal: 25, fstop: 2.8, focusAt: [0.5, 0.8, 0.9] };
 
-// What the room's light is: a warm white of low saturation, kept away from amber and orange (ruling 3, the job).
-export const WINDOW_HEX = '#f7e4d6';
+// What the room's light is: the first telling's own warmth (tokens.json firstTelling.key, hue 35: a peach-rose that sits
+// away from amber), a little fuller than the key because it is a lamp and not a sky. Not #ffc9a0: the tokens forbid it.
+export const WINDOW_HEX = '#ffc1af';
 
 // The lights the plates are baked under. Each is a whole rig of the kerb world (src/world/rigs.js): the seasons
 // are four states of light, dissolved in the compositor exactly as the script asks.
@@ -29,9 +30,9 @@ export function homeRigs(world) {
     flat:   { ...base, glowDir, skyZen: [1, 1, 1], skyHor: [1, 1, 1], fog: 0 },
     // the room's light coming out through the window: a broad soft source behind the wall, falling 20 degrees
     spill:  { ...base, ...sun(262, 20), glowDir, sunCol: [1, 1, 1], sunSize: 0.24, fog: 0 },
-    // leaves: a pale sun from the right, sixteen degrees up, through thin haze; the road half dry
-    autumn: { ...base, ...sun(48, 16), sunCol: mul(unit([1.0, 0.86, 0.78]), 1.9), sunSize: 0.035, skyZen: mul(greyU, 0.20), skyHor: mul(greyU, 0.26), skyGlow: mul(paleU, 0.22),
-              fog: 0.022, wet: 0.55, dapple: 0.55, dappleShift: 2.0, bounce: mul(keyU, 0.02) },
+    // leaves: a low pale sun raking along the street from beyond the nose, eleven degrees up, through thin haze; the road half dry
+    autumn: { ...base, ...sun(16, 11), sunCol: mul(unit([1.0, 0.86, 0.78]), 2.7), sunSize: 0.035, skyZen: mul(greyU, 0.15), skyHor: mul(greyU, 0.20), skyGlow: mul(paleU, 0.26),
+              fog: 0.024, wet: 0.35, dapple: 0.45, dappleShift: 2.0, bounce: mul(keyU, 0.02) },
     // low snow light: a closed white sky, no sun
     winter: { ...base, glowDir, skyZen: mul(greyU, 0.42), skyHor: mul(greyU, 0.34), skyGlow: mul(coolU, 0.10), fog: 0.034, wet: 0.8 },
     // blossom: a high clear morning, the sun over the camera's right shoulder

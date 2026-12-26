@@ -74,6 +74,7 @@ export async function createWorld(ctx, { prop = null } = {}) {
       uSunSize: rig.sunSize, uBounce: rig.bounce, uSkyline: rig.skyline, uTrees: rig.trees, uDapple: rig.dapple, uDappleShift: rig.dappleShift, uAureole: rig.aureole,
       uLampCol: rig.lampCol, uLampCone: rig.lampCone, uLampSpill: rig.lampSpill, uLampHead: rig.lampHead, uLampGlare: rig.lampGlare, uGlow: rig.glow,
       uFog: rig.fog, uHaze: rig.haze, uWet: rig.wet, uCarLamp: rig.carLamp, uCarFlag: rig.carFlag, uNear: rig.near, uDebug: debug, uTop: top, uProf: profTex,
+      uCarGlare: rig.carGlare ?? 1, uPool: rig.pool ?? 0, uStreak: rig.streak ?? 1, uStreet: rig.street ?? 0, uWorn: rig.worn ?? 0, uSheen: rig.sheen ?? 0,
       uFigA0: figA(figures[0]), uFigB0: figB(figures[0]), uFigA1: figA(figures[1]), uFigB1: figB(figures[1]),
       uPropC: prop ? (propU.box || prop.box).c : [0, -9, 0], uPropH: prop ? (propU.box || prop.box).h : [0, 0, 0],
       ...propU,
@@ -88,15 +89,18 @@ export async function createWorld(ctx, { prop = null } = {}) {
   //            In the shader's terms facing f puts its front along (-sin f, 0, cos f): 0 looks at the road, -90 at the nose.
   //            They are never seen: they only shade the sun and the lamp.
   //   prop: values for the prop's own uniforms, and box {c, h} if it has moved.
+  //   figureMotion: s => figures, for figures that move: each pass shades with the figures of its own instant (s as for motion),
+  //            so a walking shadow is blurred along its way. Give figures as well.
   //   motion: s => cam, for a moving camera. s runs from -0.5 to 0.5 across the open shutter; each pass is drawn
   //            through the camera of its own instant, so the frame is motion blurred at no cost (a 180 degree
   //            shutter is the camera at t + s / 48). Give cam as well: it is the camera at the frame time.
-  function draw(ctx, { cam, rig = rigs.DUSK, t = 0, quality = QUALITY.standard, debug = 0, top = 0, seed = 0, figures = [], prop: propU = {}, motion = null }) {
+  function draw(ctx, { cam, rig = rigs.DUSK, t = 0, quality = QUALITY.standard, debug = 0, top = 0, seed = 0, figures = [], prop: propU = {}, motion = null, figureMotion = null }) {
     const q = typeof quality === 'string' ? QUALITY[quality] : quality;
     const full = (q.scale ?? 1) === 1, tgt = full ? ctx.out : ctx.temp(Math.round(ctx.W * q.scale), Math.round(ctx.H * q.scale));
     const u = uniforms(cam, rig, t, q, seed, figures, propU, debug, top);
     if (!full) ctx.clear([0, 0, 0, 0], tgt);
     for (let k = 0; k < q.samples; k++) {
+      if (figureMotion) { const fg = figureMotion((k + 0.5) / q.samples - 0.5); u.uFigA0 = figA(fg[0]); u.uFigB0 = figB(fg[0]); u.uFigA1 = figA(fg[1]); u.uFigB1 = figB(fg[1]); }
       if (motion) { const c = motion((k + 0.5) / q.samples - 0.5); u.uEye = c.eye; u.uRight = c.right; u.uUp = c.up; u.uFwd = c.fwd; u.uTan = c.tan; u.uFocus = c.focus ?? 15; u.uAperture = c.aperture ?? 0; }
       u.uSample = k; ctx.pass(prog, u, { target: tgt, blend: 'add' });
     }

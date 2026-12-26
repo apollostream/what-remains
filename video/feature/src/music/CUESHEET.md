@@ -21,7 +21,8 @@ loudness (400 ms) of the music **as rendered**. The mixer is expected to add 6 d
 
 Whole score: integrated -35.0 LUFS, loudest 400 ms -16.7 LUFS (the door), true peak -6.8 dBTP. Stem peaks:
 strings -17.4, brass -8.3, woodwinds -17.0, harp, keys and percussion -8.3 dBFS. At the mix gain the door peaks
-near -0.8 dBTP, so the mixer has no headroom to spare above +6 dB without a limiter on that one bar.
+at -0.8 dBTP, which is above the film's ceiling of -1.5 dBTP (ruling 9): the mixer must hold the music at +5.3 dB
+or less, or limit that one bar. The cue was meant to peak near -7.5 dBFS and peaks at -6.8.
 
 To rebuild: `out/venv/bin/python src/music/render_score.py all` (about eight minutes if every cue changed),
 then `out/venv/bin/python src/music/supervise.py --deliver`.
@@ -38,15 +39,15 @@ The plan's twelve cues live in five files: `cues/c01.py` (c01), `c1.py` (c02, c0
 | c03 | The rewind | 107.0 (1:47:00) | 119.6 (1:59:14) | S03, S04 | D | the strings stem of 11.0 to 90.0, reversed in 8 s; solo viola | derived audio, then the film's first D begun again | -33.2 at 107.4 | 21.2 dB (N0303_1) |
 | c04 | A hundred kerbs | 130.792 (2:10:19) | 160.0 (2:40:00) | S04 | D minor | 100 players, a choir at a time | the belief chord at 55/20/15/10; R plucked in the basses; Q's leap twice | -35.9 at 159.2 | 15.9 dB (N0404_3) |
 | c05 | The price | 160.0 (2:40:00) | 205.0 (3:25:00) | S05 | D minor | tutti for one beat, then 37 | R closes once; the strike; the chord of 37 at 30/32/22/16 | -23.3 at 175.9 | 16.0 dB (N0501_1) |
-| c06 | Ten thousand | 205.0 (3:25:00) | 230.0 (3:50:00) | S06 | D Dorian | cellos, violas, harp, clarinet, flute, two horns | R bowed; W from clarinet to flute; the tritone F against B left standing | -35.9 at 222.5 | 24.8 dB (N0601_1) |
-| c07 | The folder | 230.0 (3:50:00) | 305.0 (5:05:00) | S07 | F major, no ground | strings (28 at most), harp, flute, clarinet, two horns, one drum | gate 2; the chord of 17 at 46/25/20/9; Q in F on three violins and a clarinet | -33.8 at 255.0 (gate); -36.5 (Q in F) | 21.0 dB (N0706_1) |
+| c06 | Ten thousand | 205.0 (3:25:00) | 230.0 (3:50:00) | S06 | D Dorian | cellos, plucked basses, violas, a few second violins, harp, clarinet, flute, two horns | R bowed; W from clarinet to flute; the tritone F against B left standing | -35.9 at 222.5 | 24.8 dB (N0601_1) |
+| c07 | The folder | 230.0 (3:50:00) | 305.0 (5:05:00) | S07 | F major, no ground | strings (28 at most), harp, vibraphone, flute, clarinet, bassoon, horns, one drum | gate 2; the chord of 17 at 46/25/20/9; Q in F on three violins and a clarinet | -33.8 at 255.0 (gate); -36.5 (Q in F) | 21.0 dB (N0706_1) |
 | c08 | The small thing | 306.25 (5:06:06) | 357.5 (5:57:12) | S08 | D minor | bass clarinet, bassoon, tuba, trombones, cellos, one muted horn; the door; then three players | R; Q darkened; zero; the door; cello, horn and harp on A | -41.9 before; **-16.7 at 333.0**; -48.4 after | 26.8 dB (N0801_1) |
 | c09 | What remains | 357.5 (5:57:12) | 442.5 (7:22:12) | S09 | D minor to D major | 3, then 6, 17, 37, 100 | the belief chord at 11/46/30/12 from three players to forte; three turns to D; R in the major; the one string line | -21.9 at 389.3 | 14.0 dB (N0903_1) |
 | c10 | A hundred endings | 452.5 (7:32:12) | 493.8 (8:13:19) | S10 | D major | solo violin, solo viola | the first telling for two; they stop at 470.0 and resume at 473.0 | -40.9 at 482.3 | 21.5 dB (N1003_1) |
 | c11 | Whatever remains | 511.792 (8:31:19) | 550.0 (9:10:00) | S11 | D major | one horn; then the orchestra at piano; then one violin | Q complete over W in the bass; plagal close; the line stops on E | -30.6 at 537.8 | 14.4 dB (N1103_1) |
-| c12 | The page | 559.5 (9:19:12) | 605.0 (10:05:00) | S12 | D major | pizzicato strings, bassoon, clarinet, flute, piano; thirteen colours over growing strings; tutti | R rising; the page tune; the chaconne; the last chord at 11.28/46.15/30.21/12.36 | -27.7 at 599.1; last chord -32.2 | 12.7 dB (N1201_3) |
+| c12 | The page | 559.5 (9:19:12) | 605.0 (10:05:00) | S12 | D major | pizzicato strings, bassoon, clarinet, flute, piano; thirteen colours over strings growing from 2 to 64; tutti | R rising; the page tune; the chaconne; the last chord at 11.28/46.15/30.21/12.36 | -27.7 at 599.1; last chord -32.2 | 12.7 dB (N1201_3) |
 
-Music sounds for 483 of the film's 605 seconds.
+The stems stand above -70 LUFS for 521 of the film's 605 seconds, tails included.
 
 ## 3. The arc
 
@@ -96,7 +97,7 @@ viola); the plucked ground under them is at +9 to +14 ms in every variation.
 |---|---|---|
 | 0 to 11.0 | by writing | below -110 dBFS (2.7e-6 from 10.9: the viola sample's lead-in; not digital zero) |
 | 90.0 to 107.0 | **digital zero**, cut by the runner | every stem exactly 0.0; -33.3 dBFS in the last 50 ms before, -38.9 in the first 50 ms after |
-| 120.0 to 130.79 | by writing | hall only, under -97 LUFS |
+| 120.0 to 130.79 | by writing | the viola's tail, then under -97 LUFS from 122.0 |
 | 327.5 to 332.5 | **digital zero**, cut by the runner | every stem exactly 0.0; -48.3 dBFS before, the door after |
 | 335.0 to 341.5 | nothing starts | the door's decay; tam-tam damped from 339.0; below -66 LUFS by 340.5 |
 | 442.5 to 452.5 | by writing | tail gone (exact zero) by 446.1 |
@@ -222,7 +223,7 @@ The cue files as the writers left them are in `out/tmp/supervisor/before/`.
 | `cues/c3.py` | The E choir of the seventeen raised 1.5 dB. | It measured 1.5 dB under its share over the whole chord (a trim had been applied without measuring again); now 1.1 under. |
 | `cues/c4.py` | The first note of each variation's colour is marked as a hit; the strings' chords are tight. | Woodblock 11 ms, snare 8 ms, muted trumpet 18 ms, plucked violas 12 ms before their frames; none is early now. |
 | `cues/c4.py` | The last chord's brass and woodwinds follow the strings' decay in dB, and its trims were measured again on the chord as played. | The chord had been balanced standing still. As it decays in the film it measured 8.0 / 37.6 / 39.4 / 15.0 (woodwinds over the horns); it now measures 11.26 / 46.17 / 30.25 / 12.33. |
-| `cues/c4.py` | Violins of variations 9 and 10 stand back a little further under "A friend who has gone quiet." | Four windows had 8.0 to 10.9 dB; the sentence now has 13.4 dB. |
+| `cues/c4.py` | Violins of variations 9 and 10 stand back a little further under "A friend who has gone quiet." | Four windows had 8.5 to 10.9 dB and the sentence 13.0. The sentence now has 13.4; its worst window is unchanged at 8.6, so this bought little. |
 | `supervise.py` | New. The bench that made this sheet. | |
 
 Tried and withdrawn: beginning the S09 diminuendo a second before the voice returns (instead of 0.6 s). It
@@ -251,3 +252,16 @@ dynamic. The writer's curve is back, and the script's four seconds of forte with
    stage. It is true to the seating; whether it reads as lopsided over forty seconds needs ears.
 7. **Not digital zero before 11.0**: a residue at -111 dBFS from 10.9 s. Inaudible; listed because the plan
    says nothing sounds.
+8. **The runner renders unchanged cues again.** `render_score.py` computes a cue's digest after earlier cues
+   in the same run have been performed, and performing shortens slurred notes in the shared list, so a cue
+   rendered second in one run looks changed in the next. The audio is identical each time (the mix hash is
+   stable: `11bca6c7fe5858b8`); it costs minutes. The fix is to compute every digest before the first
+   render. The runner is the music director's file and was left alone.
+
+## 14. For the listener
+
+Five excerpts cut from the delivered stems at the mix gain, each as music alone and with the first recording
+of the voice, in `out/music/excerpts/score_*.wav`: statement 2 under the voice (40 to 58), statement 3 and the
+cut (68 to 90.5), zero, the door and its decay (325 to 345), the three turns into D major (411.5 to 425), the
+chaconne and the last chord (583 to 605). The writers' own excerpts of 40 to 50, 80 to 90.5, 411.5 to 425 and
+583 to 605 in the same folder predate the changes of section 12.

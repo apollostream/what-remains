@@ -21,6 +21,8 @@ export function makeRigs(tokens, hexLin) {
     sunSize: 0, bounce: [0, 0, 0], skyline: 0, trees: 0, dapple: 0, dappleShift: 0, aureole: 0,
     fog: 0.024, haze: 0.0135, wet: 1, carLamp: 1, near: 0.32,
     carFlag: 0.12,                                               // the lantern's skirt is flagged off the paint, as a gaffer would: the car keeps the line of the glass, not a lit roof
+    // opt-in fields; at these values nothing is drawn differently (world.js gives the same defaults to a rig without them)
+    carGlare: 1, streak: 1, pool: 0, street: 0, worn: 0, sheen: 0,
   };
   // S11: the sky closes; the lantern's skirt goes and its beam draws in a little, until only its pool on the kerb
   // is left. The car leaves all light (carLamp 0): a declared cheat, since a real lamp would still rim it.
@@ -51,7 +53,18 @@ export function makeRigs(tokens, hexLin) {
   // things laid there throw long shadows toward the kerb. Nothing else changes.
   const table = { sunDir: dirFrom(100, 13), glowDir: norm([dirFrom(100, 13)[0], 0, dirFrom(100, 13)[2]]) };
   const LOW_SUN_TABLE = { ...LOW_SUN, ...table }, NEUTRAL_TABLE = { ...NEUTRAL, ...table };
-  return { DUSK, NIGHT, LOW_SUN, NEUTRAL, LOW_SUN_TABLE, NEUTRAL_TABLE };
+  // The wide shots of the first telling (kA_open, kA_shadows; rulings 14 and 24 after dailies). LOW_SUN's sun, with:
+  // a key that is a pale peach, not a rose (the token's lightness, hue 50, chroma kept under what the meter reads as a hue);
+  // a dome half as strong and cooler, so that a shadow on level ground is a third of the light beside it and not a half;
+  // a sky that is warm low on the sun's side and cool and darker overhead; the road still wet from Shot K;
+  // the far side of the street standing (street), the pavement worn (worn), the car polished (sheen).
+  const peach = unit([1.0, 0.585, 0.45]);                             // OKLCH hue 41 at the token's lightness: between the token's rose (35) and the gold the dailies asked for
+  const GOLDEN = { ...LOW_SUN,
+    sunCol: mul(peach, 5.2), bounce: mul(peach, 0.03),
+    skyZen: mul(unit([0.50, 0.80, 1.0]), 0.075), skyHor: mul(unit([0.55, 0.82, 1.0]), 0.11), skyGlow: mul(unit([1.0, 0.59, 0.42]), 0.10), aureole: 0.6,
+    wet: 1, fog: 0.008, near: 0.085, street: 1, worn: 1, sheen: 1,
+  };
+  return { DUSK, NIGHT, LOW_SUN, NEUTRAL, LOW_SUN_TABLE, NEUTRAL_TABLE, GOLDEN };
 }
 
 // mixRig(a, b, u): every light of a goes to b in linear light; directions are turned, not cross-faded.

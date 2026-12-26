@@ -39,6 +39,7 @@ uniform vec3 uSunDir, uSunCol, uBounce; uniform float uSunSize;   // low sun (ir
 uniform vec3 uLampCol; uniform vec2 uLampCone; uniform float uLampSpill, uLampHead, uLampGlare, uGlow;   // radiant intensity; cos of the outer and inner edge of the beam; the lantern's wide skirt
 uniform float uFog, uHaze, uWet, uNear, uSkyline, uTrees, uDapple, uDappleShift, uAureole;                      // uNear: how high the dark houses on the camera's side stand (tan of elevation)
 uniform float uCarLamp, uCarFlag;
+uniform float uCarGlare, uPool, uStreak, uStreet, uWorn, uSheen;   // opt-in, all 0 (uCarGlare, uStreak: 1) in the rigs that do not name them: the lantern's line on the car; the lantern's pool taken up by the road; its streak; the far side of the street; a worn pavement; the car dressed for the first telling
 uniform vec4 uFigA0, uFigB0, uFigA1, uFigB1;                             // figures that only cast shadows: (x, z, heading, height; 0 = none), (arm raise, arm azimuth, lean, stride)
 uniform vec3 uPropC, uPropH;                                 // the prop's bounding box
 ${prop && prop.uniforms || ''} uniform int uDebug, uTop;            // uCarLamp: 1; 0 takes the car out of all light (NIGHT, a declared cheat). uTop 1: the plan view of the lot
@@ -53,6 +54,7 @@ const vec3 LAMP_K = vec3(${f(LAMP.x)}, ${f(LAMP.headY)}, ${f(LAMP.headZ)}), LAMP
 #define LAMP (uTop == 1 ? LAMP_PLAN : LAMP_K)
 const vec3 POST = vec3(${f(LAMP.x)}, 0.0, ${f(LAMP.postZ)}); const float POST_R = ${f(LAMP.postR)};
 const float PILLAR_B = ${f(PILLAR_B)};
+const float FZ = 6.4, WZ = 9.2, TZ = 12.0;                    // the far side of the street (uStreet): its kerb, its hedge, its trees (the trees whose shadows dapple() lays on the road)
 
 ivec2 gPix; vec3 gSun;                                    // gSun: this sample's point on the sun's disc (shadow rays go there)
 vec2 rnd2(int dim){                                         // a low-discrepancy pair per pixel, per sample, per use
@@ -184,19 +186,21 @@ float sdFigure(vec3 p, vec4 a, vec4 b){
   float d = min(min(sdCap(q, hR, kR, 0.076), sdCap(q, kR, aR, 0.056)), min(sdCap(q, hL, kL, 0.076), sdCap(q, kL, aL, 0.056)));
   d = min(d, min(sdCap(q, aR - vec3(0.0, 0.03, 0.03), aR + vec3(0.0, -0.035, 0.17), 0.042), sdCap(q, aL - vec3(0.0, 0.03, 0.03), aL + vec3(0.0, -0.035, 0.17), 0.042)));
   // trunk: hips, a waist, a chest, square shoulders
-  d = smin(d, sdCap(vec3(q.x * 0.80, q.y, q.z * 1.15), vec3(0.0, 0.95, 0.0), vec3(0.0, 1.06, 0.0), 0.142), 0.03);
-  d = smin(d, sdCap(vec3(q.x * 0.84, q.y, q.z * 1.20), vec3(0.0, 1.12, 0.0), vec3(0.0, 1.34, 0.0), 0.150), 0.06);
-  d = smin(d, sdCap(q, vec3(-0.165, 1.435, 0.0), vec3(0.165, 1.435, 0.0), 0.068), 0.04);
-  d = min(d, sdCap(q, vec3(0.0, 1.44, 0.0), vec3(0.0, 1.56, 0.01), 0.052));         // neck
-  vec3 hd = (q - vec3(0.0, 1.645, 0.015)) / vec3(0.092, 0.118, 0.104);              // head: longer than it is wide
-  d = min(d, (length(hd) - 1.0) * 0.092);
+  d = smin(d, sdCap(vec3(q.x * 0.86, q.y, q.z * 1.15), vec3(0.0, 0.95, 0.0), vec3(0.0, 1.03, 0.0), 0.140), 0.03);     // hips
+  d = smin(d, sdCap(vec3(q.x * 0.95, q.y, q.z * 1.20), vec3(0.0, 1.10, 0.0), vec3(0.0, 1.18, 0.0), 0.118), 0.05);     // a waist
+  d = smin(d, sdCap(vec3(q.x * 0.90, q.y, q.z * 1.20), vec3(0.0, 1.25, 0.0), vec3(0.0, 1.33, 0.0), 0.150), 0.06);     // a chest
+  d = smin(d, min(sdCap(q, vec3(0.0, 1.455, 0.0), vec3(0.185, 1.405, 0.0), 0.052), sdCap(q, vec3(0.0, 1.455, 0.0), vec3(-0.185, 1.405, 0.0), 0.052)), 0.04);   // shoulders that fall from the neck
+  d = min(d, sdCap(q, vec3(0.0, 1.46, 0.0), vec3(0.0, 1.57, 0.01), 0.043));         // neck
+  vec3 hd = (q - vec3(0.0, 1.655, 0.015)) / vec3(0.088, 0.112, 0.100);              // head: longer than it is wide
+  d = min(d, (length(hd) - 1.0) * 0.088);
   // the left arm hangs a little clear of the hip, bent at the elbow; the right can be raised (b.x) toward b.y
-  d = min(d, min(sdCap(q, vec3(-0.225, 1.42, 0.0), vec3(-0.275, 1.13, -0.01), 0.050), sdCap(q, vec3(-0.275, 1.13, -0.01), vec3(-0.27, 0.86, 0.06), 0.042)));
-  vec3 sh = vec3(0.225, 1.42, 0.0);
+  d = min(d, min(sdCap(q, vec3(-0.215, 1.40, 0.0), vec3(-0.300, 1.12, -0.01), 0.046), sdCap(q, vec3(-0.300, 1.12, -0.01), vec3(-0.300, 0.86, 0.06), 0.040)));
+  d = min(d, length(q - vec3(-0.300, 0.80, 0.07)) - 0.048);                          // its hand
+  vec3 sh = vec3(0.215, 1.40, 0.0);
   float ph = b.x * 1.75; vec3 out_ = vec3(cos(b.y), 0.0, sin(b.y));
-  vec3 hand = sh + 0.60 * (out_ * sin(ph) - vec3(0.0, 1.0, 0.0) * cos(ph)) + vec3(0.04, 0.0, 0.04) * (1.0 - b.x);
-  vec3 el = mix(sh, hand, 0.47) + vec3(0.0, -0.13 * sin(ph) * (1.0 - 0.6 * b.x), -0.01);        // the elbow hangs under a half-raised arm: the forearm is nearer level than the upper arm
-  d = min(d, min(sdCap(q, sh, el, 0.050), sdCap(q, el, hand, 0.042)));
+  vec3 hand = sh + 0.60 * (out_ * sin(ph) - vec3(0.0, 1.0, 0.0) * cos(ph)) + vec3(0.075, 0.0, 0.04) * (1.0 - b.x);
+  vec3 el = mix(sh, hand, 0.47) + vec3(0.0, -0.045 * sin(ph), -0.01);                             // an arm held out to be shaken is nearly straight
+  d = min(d, min(sdCap(q, sh, el, 0.046), sdCap(q, el, hand, 0.040)));
   d = min(d, length(q - hand) - 0.050);                                              // the hand
   return d * (a.w / 1.75) * 0.9;                                                     // the scaled parts are not exact distances: step short
 }
@@ -307,12 +311,31 @@ float shadow(vec3 ro, vec3 rd, float tmax, float k){
   res = clamp(res, 0.0, 1.0);
   return res * res * (3.0 - 2.0 * res);
 }
+// One row of avenue trees (uStreet), x along the row, y up: a trunk every 7.3 m and a crown on it, round, ragged at
+// its edge, with sky in it toward the rim. Returns (trunk, crown, thin): thin is the rim of the crown, where leaves are few.
+vec3 treeAt(float x, float y, float sway, float wide, out vec2 dd){     // wide: a crown is a ball, not a card: seen along the row it keeps its width (1 / sine of the angle to the row)
+  float cell = floor(x / 7.3); vec3 r = vec3(0.0); dd = vec2(0.0);
+  vec2 qr = mat2(0.80, 0.60, -0.60, 0.80) * vec2(x / wide, y);
+  float n1 = fbm2o(qr * 0.42 + 5.0), n2 = vnoise(qr * 1.9 + 9.0);                 // two octaves and one: a row seen along its length must not turn to streaks
+  for (int k = -1; k <= 1; k++) {
+    float c = cell + float(k), h1 = hash11(c + 40.0), h2 = hash11(c + 71.0);
+    float cx = (c + 0.5 + 0.25 * (h1 - 0.5)) * 7.3;
+    vec2 d = vec2(x - cx - sway * max(y - 3.0, 0.0) * 0.25, y - (5.9 + 1.4 * h2)) / vec2((3.2 + 1.2 * h2) * wide, 2.9 + 0.9 * h1);
+    float rr = length(d) + 0.55 * (n1 - 0.5) + 0.16 * (n2 - 0.5);
+    float crown = smoothstep(1.0, 0.90, rr) * (1.0 - 0.8 * smoothstep(0.62, 0.74, n2 + 0.2 * rr) * smoothstep(0.70, 1.0, rr));
+    if (crown > r.y) { r.y = crown; dd = d; }
+    r.z = max(r.z, crown * smoothstep(0.60, 0.98, rr));
+    if (k == 0) r.x = smoothstep(0.20, 0.12, abs(x - cx) / wide + 0.02 * (vnoise(vec2(y * 2.0, c)) - 0.5)) * smoothstep(6.0, 5.0, y);
+  }
+  return r;
+}
 // The low sun comes through the trees and gardens across the road (never in frame): trunks, and crowns with gaps.
 // 1 where a ray of sun gets through. The pattern lies long across the road and moves a little, as leaves do.
 float dapple(vec3 p){
   if (uDapple <= 0.0 || gSun.z < 0.05) return 1.0;
   vec3 q = p + gSun * ((12.0 - p.z) / gSun.z);
   float x = q.x + uDappleShift, sway = 0.10 * sin(uT * 0.8 + x * 0.6) + 0.05 * sin(uT * 1.9 + x * 2.3);
+  if (uStreet > 0.0) { vec2 dd; vec3 tr = treeAt(x, q.y, sway, 1.0, dd); return 1.0 - uDapple * clamp(max(tr.x, tr.y), 0.0, 1.0); }      // the trees that are seen are the trees that shade
   float cell = floor(x / 7.3), tx = (fract(x / 7.3) - 0.5 - 0.25 * (hash11(cell + 40.0) - 0.5)) * 7.3;
   float trunk = smoothstep(0.20, 0.12, abs(tx)) * smoothstep(5.5, 4.5, q.y);
   float top = 7.5 + 3.0 * vnoise(vec2(x * 0.15, 1.0));
@@ -322,7 +345,8 @@ float dapple(vec3 p){
   return 1.0 - uDapple * clamp(max(trunk, crown), 0.0, 1.0);
 }
 float shadow(vec3 ro, vec3 rd, float tmax, float k);
-float sunShade(vec3 p, float tmax){ float d = dapple(p); return d > 0.004 ? d * shadow(p, gSun, tmax, 72.0) : 0.0; }
+float sunShadeK(vec3 p, float tmax, float k){ float d = dapple(p); return d > 0.004 ? d * shadow(p, gSun, tmax, k) : 0.0; }
+float sunShade(vec3 p, float tmax){ return sunShadeK(p, tmax, 72.0); }
 float occl(vec3 p, vec3 n){                                  // how much of the sky a point sees past the car
   if (length(max(abs(p - CAR_C) - CAR_H, 0.0)) > 0.8) return 1.0;
   float o = 0.0, sca = 1.0;
@@ -347,6 +371,11 @@ vec3 sky(vec3 d){
   vec3 c = mix(hor, uSkyZen, 1.0 - exp(-e * 2.4));
   float s = max(dot(d, uSunDir), 0.0);
   c *= 1.0 + uAureole * pow(0.5 + 0.5 * dot(d, uSunDir), 3.0);                     // the whole sky is brighter toward a low sun
+  if (uStreet > 0.0) {                                        // the last hour: the air lies bright and warm along the horizon on the sun's side, and the sky deepens quickly above it
+    float band = exp(-e * 9.0);
+    c *= 1.0 + uStreet * (1.5 * band - 0.40 * (1.0 - exp(-e * 5.0)));
+    c = mix(c, lum(c) * uSkyGlow / max(lum(uSkyGlow), 1e-6), uStreet * 0.75 * az * az * band);
+  }
   c += uSunCol * (0.05 * pow(s, 24.0) + 0.012 * pow(s, 3.0));                      // the sun's glow; its disc is the specular term
   float azn = atan(d.x, d.z), roofs = 0.55 + 0.9 * vnoise(vec2(azn * 5.0, 3.0)) + 0.35 * vnoise(vec2(azn * 17.0, 8.0));          // gardens and trees across the road: a soft, uneven line
   float nr = max(uNear, 1e-3) * mix(1.0, roofs, uSkyline), wall = (1.0 - smoothstep(nr * mix(0.88, 0.75, uSkyline), nr * mix(1.12, 1.25, uSkyline), d.y / hl)) * smoothstep(0.05, 0.30, d.z / hl) * step(2e-3, uNear);
@@ -383,7 +412,11 @@ vec3 fogged(vec3 c, vec3 ro, vec3 rd, float t){
 
 // ---------------------------------------------------------------- the street
 // The hedge is clipped: its top wanders a hand's width over several metres.
-float hedgeTop(float x){ return HH + 0.11 * (vnoise(vec2(x * 0.23, 3.0)) - 0.5) + 0.06 * (vnoise(vec2(x * 1.1, 9.0)) - 0.5) + 0.05 * (vnoise(vec2(x * 2.6, 7.0)) - 0.5); }
+float hedgeTop(float x){
+  float h = HH + 0.11 * (vnoise(vec2(x * 0.23, 3.0)) - 0.5) + 0.06 * (vnoise(vec2(x * 1.1, 9.0)) - 0.5) + 0.05 * (vnoise(vec2(x * 2.6, 7.0)) - 0.5);
+  if (uStreet > 0.0) h += uStreet * (0.20 * (vnoise(vec2(x * 0.71, 21.0)) - 0.5) + 0.10 * (vnoise(vec2(x * 5.3, 13.0)) - 0.5) + 0.07 * (vnoise(vec2(x * 13.0, 17.0)) - 0.5));   // a hedge nobody has cut this year: shoots and gaps
+  return h;
+}
 // ground: t of the nearest of road, pavement and kerb face. m: 1 road, 2 pavement, 3 kerb face, 4 verge. 0: none.
 float groundHit(vec3 ro, vec3 rd, out int m, out vec3 n){
   float tb = 1e9; m = 0; n = vec3(0.0, 1.0, 0.0);
@@ -408,6 +441,10 @@ float hedgeHit(vec3 ro, vec3 rd, out vec3 n, out float edge){
     float t = (HZ - ro.z) / rd.z; vec3 p = ro + rd * t; float top = hedgeTop(p.x);
     if (t > 0.0 && p.y < top) { tb = t; edge = smoothstep(0.0, 0.10, top - p.y); n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y), 1.0)); }
   }
+  if (uStreet > 0.0 && rd.z > 1e-6) {                         // the hedge across the road, a little taller
+    float t = (WZ - ro.z) / rd.z; vec3 p = ro + rd * t; float top = hedgeTop(p.x + 57.0) + 0.30;
+    if (t > 0.0 && p.y < top) { tb = t; edge = smoothstep(0.0, 0.10, top - p.y) * uStreet; n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y), -1.0)); }
+  }
   return tb;
 }
 vec3 hedgeCol(vec3 p, vec3 n){
@@ -416,16 +453,39 @@ vec3 hedgeCol(vec3 p, vec3 n){
   float body = 0.62 + 0.55 * clump * mass + 0.25 * mass;                            // a few large soft clumps
   vec3 alb = vec3(0.058, 0.059, 0.057) * body;
   vec3 nn = normalize(n + vec3(0.0, 0.35, 0.0) + 1.1 * vec3(clump - 0.5, mass - 0.5, 0.0));
+  if (uStreet > 0.0) {                                        // leaves: each takes the low sun or misses it
+    vec2 lq = mat2(0.80, 0.60, -0.60, 0.80) * p.xy * 9.0; float lf = fbm(lq + 2.0), lg = vnoise(lq * 3.1 + 40.0);
+    nn = normalize(nn + uStreet * 1.6 * vec3(lf - 0.5, 0.6 * (lg - 0.5), 0.0));
+    alb *= 1.0 + uStreet * (0.9 * (lg - 0.4) + 0.5 * (lf - 0.5)) - uStreet * 0.45 * smoothstep(0.5, 0.0, p.y);   // and the foot of the hedge is deep
+  }
   vec3 l; vec3 Li = lampAt(p, l);
   vec3 Ls = uSunCol;
   if (dot(Ls, vec3(1.0)) > 1e-4) Ls *= sunShade(p + n * 0.02, 40.0);       // the car's long shadow climbs the hedge
   if (dot(Li, vec3(1.0)) > 1e-4) Li *= shadow(p + n * 0.02, l, length(LAMP - p), 10.0);
   return alb * (Li * max(dot(nn, l), 0.0) / PI + Ls * max(dot(nn, uSunDir), 0.0) / PI + skyAmb(nn) * smoothstep(-0.2, 0.9, p.y / HH));
 }
+// A row of trees on the plane z = pz, seen (uStreet). At pz = TZ they are the very trunks and crowns whose shadows
+// dapple() lays on the road. front 0: against the low sun, so the bodies are dark and the thin edge of every mass
+// burns. front 1: taking the sun full on, each clump lit on its sunward shoulder. air: how much of the row is haze.
+vec3 treeRow(vec3 ro, vec3 rd, vec3 s, float pz, float off, float air, float front){
+  float tt = (pz - ro.z) / rd.z; vec3 q = ro + rd * tt;
+  float x = q.x + uDappleShift + off, sway = 0.10 * sin(uT * 0.8 + x * 0.6) + 0.05 * sin(uT * 1.9 + x * 2.3);
+  vec2 dd; vec3 tr = treeAt(x, q.y, sway, 1.0 / max(abs(rd.z) / length(rd.xz), 0.14), dd);      // seen along the row the crowns close into one canopy
+  float cover = clamp(max(tr.x, tr.y), 0.0, 1.0);
+  if (cover <= 0.0) return s;
+  float toSun = pow(max(dot(rd, uSunDir), 0.0), 2.0);
+  // front-lit: a crown is a ball of leaves, bright on the shoulder it turns to the sun, deep underneath, with a little of both everywhere
+  float ball = clamp(0.55 + 0.30 * dd.x * sign(uSunDir.x) + 0.16 * dd.y, 0.0, 1.0);
+  float clump = 0.70 + 0.7 * (vnoise(vec2(x, q.y) * 1.3 + 3.0) - 0.5) + 0.5 * (vnoise(vec2(x, q.y) * 3.9) - 0.5);                // leaves in masses, not a cloud's one shoulder
+  vec3 sunOn = uSunCol * mix(0.012 + 0.75 * tr.z * (0.25 + toSun) * (1.0 - tr.x), max(abs(uSunDir.z), 0.3) * (0.06 + 0.94 * ball * ball) * clump * (1.0 - 0.6 * tr.x), front) / PI;
+  vec3 lit = vec3(0.066, 0.072, 0.060) * mix(1.0, 1.7, front) * (0.8 * skyAmb(vec3(0.0, 0.3, front > 0.5 ? 1.0 : -1.0)) + sunOn);
+  return mix(s, mix(lit, s, 1.0 - (1.0 - air) * exp(-0.006 * tt)), cover * uStreet);
+}
 // what a ray sees when it meets no object and no ground: the hedge or the sky
 vec3 backdrop(vec3 ro, vec3 rd){
   vec3 n; float edge; float t = hedgeHit(ro, rd, n, edge);
   vec3 s = sky(rd);
+  if (uStreet > 0.0 && rd.z > 1e-4 && uTop == 0) { s = treeRow(ro, rd, s, 27.0, 41.3, 0.55, 0.0); s = treeRow(ro, rd, s, TZ, 0.0, 0.10, 0.0); }
   if (rd.z < -1e-4 && uTop == 0 && uTrees < 1.0) {            // beyond the field a bank of mist: no tips, no edge
     float tt = (-34.0 - ro.z) / rd.z; vec3 q = ro + rd * tt;
     float top = 4.6 + 1.6 * (vnoise(vec2(q.x * 0.02, 1.0)) - 0.5);
@@ -440,8 +500,9 @@ vec3 backdrop(vec3 ro, vec3 rd){
     float cover = smoothstep(-0.6, 2.4, top - q.y - 2.4 * (leaf - 0.5)) * smoothstep(0.18, 0.40, leaf + 0.6 * smoothstep(0.5, 4.0, top - q.y));
     float sunny = smoothstep(0.30, 0.75, leaf + 0.25 * (fine - 0.5) + 0.25 * smoothstep(3.0, 0.0, top - q.y));        // the crowns' outsides take the sun; their insides are deep
     vec3 lit = vec3(0.085, 0.070, 0.056) * (0.6 + 0.8 * fine) * (uSunCol * max(uSunDir.z, 0.0) * sunny * sunny / PI + 0.6 * skyAmb(vec3(0.0, 0.4, 1.0)));
-    s = mix(s, fogged(lit, ro, rd, tt), cover * uTrees);
+    s = mix(s, fogged(lit, ro, rd, tt), cover * uTrees * (1.0 - uStreet));
   }
+  if (uStreet > 0.0 && rd.z < -1e-4 && uTop == 0) { s = treeRow(ro, rd, s, -62.0, 17.0, 0.72, 1.0); s = treeRow(ro, rd, s, -34.0, 83.0, 0.38, 1.0); }
   if (t > 1e8) return s;
   return mix(s, fogged(hedgeCol(ro + rd * t, n), ro, rd, t), edge);
 }
@@ -456,6 +517,13 @@ void roadMat(vec3 p, out vec3 alb, out float alpha, out float water){
   float film = 0.050 + 0.016 * (fine - 0.5) + 0.008 * agg + 0.05 * damp;             // one wet film
   alpha = mix(mix(0.36, film, uWet), 0.012, water);
   alb = mix(vec3(0.058, 0.059, 0.061) * (0.85 + 0.3 * fine) * (0.9 + 0.2 * agg) * mix(2.4, 1.0, uWet) * (1.0 + 0.35 * damp), vec3(0.022, 0.023, 0.024), water);
+  if (uStreet > 0.0 && p.z > FZ - 0.07) {                     // the other kerb and its pavement, drawn on the flat: a dark gutter, a pale kerb stone, slabs
+    vec2 g = vec2(p.x + 0.37 * SLAB * floor((p.z - FZ) / SLAB), p.z - FZ) / SLAB, fr = abs(fract(g) - 0.5);
+    float kb = step(p.z, FZ + KW), joint = smoothstep(0.480, 0.497, max(fr.x, fr.y)) * (1.0 - kb);
+    vec3 st = mix(vec3(0.105, 0.105, 0.103), vec3(0.135, 0.135, 0.133), kb) * (0.8 + 0.4 * fine) * (1.0 - 0.7 * joint) * mix(1.8, 1.0, uWet);
+    st *= 1.0 - 0.75 * smoothstep(0.0, -0.07, p.z - FZ) - 0.55 * smoothstep(0.05, 0.0, p.z - FZ);                    // the kerb's face is turned from the sun
+    alb = mix(alb, st, uStreet); alpha = mix(alpha, 0.30, uStreet); water *= 1.0 - uStreet;
+  }
 }
 void paveMat(vec3 p, out vec3 alb, out float alpha, out float water){
   float kerb = step(KZ - KW, p.z);
@@ -465,9 +533,27 @@ void paveMat(vec3 p, out vec3 alb, out float alpha, out float water){
   float tone = 0.86 + 0.28 * hash21(c + vec2(11.0, kerb * 40.0));
   float mott = fbm(p.xz * 6.0);
   alb = mix(vec3(0.105, 0.105, 0.103), vec3(0.135, 0.135, 0.133), kerb) * tone * (0.8 + 0.4 * mott) * (1.0 - 0.7 * joint) * mix(1.8, 1.0, uWet);   // dry stone is paler
-  water = smoothstep(0.56, 0.70, fbm(p.xz * 0.9 + 21.0) + 0.1 * (mott - 0.5)) * (1.0 - kerb) * uWet;
+  water = smoothstep(0.56, 0.70, fbm(p.xz * 0.9 + 21.0) + 0.1 * (mott - 0.5)) * (1.0 - kerb) * uWet * (1.0 - 0.9 * uWorn);     // a worn pavement drains: it dries before the road does
   alpha = mix(0.24 + 0.12 * mott, 0.035, water);
   alb *= mix(1.0, 0.6, water);
+  if (uWorn > 0.0 && kerb < 0.5) {                            // thirty years of feet: joints that have opened, corners gone, grit, a few dead leaves
+    float h1 = hash21(c + 5.0), h2 = hash21(c + 9.0);
+    float open = smoothstep(0.487 - 0.014 * h1, 0.497, max(fr.x, fr.y) + 0.006 * (vnoise(p.xz * 14.0) - 0.5));
+    float chip = step(0.55, h2) * smoothstep(0.065 + 0.07 * h1, 0.0, length(0.5 - fr) + 0.02 * (vnoise(p.xz * 23.0) - 0.5));
+    float stain = smoothstep(0.42, 0.5, max(fr.x, fr.y)) * (0.5 + 0.5 * vnoise(p.xz * 3.0 + 9.0));
+    float grit = smoothstep(0.80, 0.86, vnoise(p.xz * 170.0)) * smoothstep(0.35, 0.65, vnoise(p.xz * 2.1 + 5.0));
+    alb *= 1.0 - uWorn * (0.7 * max(open, chip) * (1.0 - joint) + 0.16 * stain + 0.45 * grit);
+    alb *= 1.0 + uWorn * 0.22 * (vnoise(p.xz * 0.9 + 70.0) - 0.5);                                   // and no two slabs weathered alike
+    vec2 lc = floor(p.xz / 0.43), lp = p.xz - (lc + 0.25 + 0.5 * vec2(hash21(lc + 1.0), hash21(lc + 2.0))) * 0.43;
+    if (hash21(lc + 3.0) > 0.80) {
+      float a = 6.2832 * hash21(lc + 4.0); vec2 ax = vec2(cos(a), sin(a));
+      vec2 sdw = lp + normalize(uSunDir.xz + vec2(1e-5, 0.0)) * 0.022;                                // its shadow lies away from the sun
+      float lf = smoothstep(1.0, 0.8, length(vec2(dot(lp, ax) / 0.026, dot(lp, vec2(-ax.y, ax.x)) / 0.013)));
+      float ls = smoothstep(1.0, 0.55, length(vec2(dot(sdw, ax) / 0.029, dot(sdw, vec2(-ax.y, ax.x)) / 0.016)));
+      alb *= 1.0 - uWorn * 0.6 * ls * (1.0 - lf);
+      alb = mix(alb, vec3(0.115, 0.108, 0.096) * (0.7 + 0.6 * hash21(lc + 6.0)), lf * uWorn);
+    }
+  }
 }
 
 // A cheap look at the ground for rays that are already a reflection: lamp, dome, a flat sheen. No further bounce.
@@ -565,7 +651,7 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
       flake = 0.0; coatF0 = 0.012; alphaC = 0.45;
     } else if (tz < 0.034 && rr < 0.152) { alb = vec3(0.05); flake = 0.35 * (0.8 + 0.4 * vnoise(vec2(rr * 400.0, 1.0))); alphaB = 0.25; coatF0 = 0.0; alphaC = 0.4; }   // the disc, turned steel
     else if (tz < 0.02) { alb = vec3(0.006); flake = 0.0; coatF0 = 0.01; alphaC = 0.6; }                                // the barrel behind the spokes
-    else { alb = vec3(0.05, 0.052, 0.055); flake = 0.50; alphaB = 0.24; coatF0 = 0.04; alphaC = 0.06;                 // alloy, lacquered
+    else { alb = vec3(0.05, 0.052, 0.055) * mix(1.0, 0.32, uSheen); flake = mix(0.50, 0.07, uSheen); alphaB = 0.24; coatF0 = 0.04; alphaC = 0.06;                 // alloy, lacquered (uSheen: gunmetal, so that a wheel in the sun is a glint on its rim and no more)
       if (rr < 0.022) { alb = vec3(0.01); flake = 0.0; }                                                               // the cap's badge
       else if (rr < 0.058 && abs(length(vec2(abs(fract(atan(q.y, q.x) / (2.0 * PI) * 4.0) - 0.5) * 2.0 * PI / 4.0 * rr, rr - 0.041)) ) < 0.007) { alb = vec3(0.01); flake = 0.1; }   // four bolts
     }
@@ -589,8 +675,8 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
       if (inLamp) {                                             // head lamps, unlit: a clear lens over a bright bowl and one dark projector
         float pr = length(vec2(az - 0.565, yq - 0.697));
         float edge = min(min(yq - lampLo, lampHi - yq), az - 0.36);
-        float rib = 0.75 + 0.5 * step(0.5, fract(az * 42.0));                                              // the bowl is fluted: it gathers what light there is
-        alb = vec3(0.06) * rib; flake = 0.30; alphaB = 0.30; coatF0 = 0.07; alphaC = 0.03; catchK = 0.36 * rib * smoothstep(0.0, 0.03, edge);
+        float rib = mix(0.75 + 0.5 * step(0.5, fract(az * 42.0)), 0.8, uSheen);                           // the bowl is fluted: it gathers what light there is
+        alb = vec3(0.06) * rib; flake = 0.30; alphaB = 0.30; coatF0 = 0.07; alphaC = 0.03; catchK = 0.36 * rib * smoothstep(0.0, 0.03, edge) * mix(1.0, 0.35, uSheen);
         if (pr < 0.040) { alb = vec3(0.010); flake = 0.0; catchK = 0.9 * smoothstep(0.030, 0.036, pr) + 0.25 * smoothstep(0.016, 0.0, length(vec2(az - 0.573, yq - 0.702))); }   // one projector: a bright ring, a dark eye, a point of light in it
         if (edge < 0.006) { alb = vec3(0.010); flake = 0.0; catchK = 0.0; }
       } else if (ue < 0.3 && az < 0.352 && yq > 0.635 && yq < 0.722 && n.x > 0.2 && length(vec2(az, yq - 0.679)) < 0.052) {   // the badge: a bright ring on black
@@ -603,7 +689,7 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
       } else if (ue < 0.45 && box2(vec2(az, yq), vec2(0.735, 0.345), vec2(0.065, 0.040), 0.02) < 0.0) {       // fog lamp recesses
         alb = vec3(0.008); flake = 0.0; alphaC = 0.3; coatF0 = 0.03;
       } else if (ue < 0.2 && n.x > 0.3 && plate < 0.012) {                                                  // the plate: blank, in a dark surround
-        if (plate < 0.0) { alb = vec3(0.46, 0.47, 0.46); flake = 0.0; alphaC = 0.5; coatF0 = 0.015; }
+        if (plate < 0.0) { alb = vec3(0.46, 0.47, 0.46) * mix(1.0, 0.4, uSheen); flake = 0.0; alphaC = 0.5; coatF0 = 0.015; }
         else { alb = vec3(0.008); flake = 0.0; alphaC = 0.4; }
       } else if (p.y < 0.232) { alb = vec3(0.010); flake = 0.0; alphaC = 0.5; coatF0 = 0.03; }
       else {
@@ -645,6 +731,7 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
     }
     alb *= 1.0 - 0.9 * line; flake *= 1.0 - line; coatF0 *= 1.0 - 0.8 * line;
   }
+  if (dBody <= dWheel && dBody <= dMir && alb.g > 0.09) { alb *= mix(1.0, 0.50, uSheen); flake = mix(flake, 0.055, uSheen); alphaB = mix(alphaB, 0.17, uSheen); }   // uSheen: the paint polished: less of it scatters, more of it mirrors
   if (glass) { alb = vec3(0.002); flake = 0.0; coatF0 = 0.05; alphaC = 0.03; }
 
   if (uDebug == 1) return n * 0.5 + 0.5;
@@ -658,7 +745,7 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
   if (dot(Li, vec3(1.0)) > 1e-4 && dot(n, l) > 0.0) sh = shadow(p + n * 0.012, l, length(LAMP - p), 14.0);
   Li *= sh;
   vec3 Ls = uSunCol;
-  if (dot(Ls, vec3(1.0)) > 1e-4 && dot(n, uSunDir) > 0.0) Ls *= sunShade(p + n * 0.012, 30.0);
+  if (dot(Ls, vec3(1.0)) > 1e-4 && dot(n, uSunDir) > 0.0) Ls *= sunShadeK(p + n * 0.012, 30.0, mix(72.0, 20.0, uSheen));   // uSheen: where the body turns from the sun the light leaves it gradually, as it does a real panel
   if (uDebug == 5) return vec3(lum(Li) * ggx(n, v, l, alphaC, coatF0), sh, lum(Li) * 0.1);
   vec3 r = reflect(-v, n);
   if (uDebug == 6) return vec3(lum(Ls) / max(lum(uSunCol), 1e-6), ao, flake * lum(envRough(p, r)) * 4.0);
@@ -673,9 +760,9 @@ vec3 shadeCar(vec3 p, vec3 v, bool lite){
   if (glass && !lite) c += throughCabin(p - n * 0.01, -v);
   if (catchK > 0.0) c += catchK * ao * sky(normalize(vec3(v.x, 0.55, v.z)));           // bright metal behind glass: it finds the sky wherever the sky is
   // the lantern's glass is half a metre long: the lacquer holds it as a short bright line wherever a panel turns to it
-  vec3 dl = LAMP - p; vec3 Lg = uLampCol * (uLampGlare * 4.0 * sh / max(dot(dl, dl), 1.0));
+  vec3 dl = LAMP - p; vec3 Lg = uLampCol * (uLampGlare * 4.0 * sh / max(dot(dl, dl), 1.0)) * uCarGlare;
   c = c * (1.0 - F) + F * env * mix(aoS, 1.0, 0.25) + Li * uCarFlag * ggx(n, v, l, max(alphaC, 0.24), coatF0) + Lg * ggx(n, v, l, max(alphaC, 0.06), max(coatF0, 0.03))
-    + Ls * ggx(n, v, uSunDir, clamp(alphaC * 0.55, 0.03, 0.2), coatF0);
+    + Ls * ggx(n, v, uSunDir, clamp(alphaC * mix(0.55, 0.26, uSheen), mix(0.03, 0.015, uSheen), 0.2), mix(coatF0, max(coatF0, 0.13), uSheen));   // uSheen: a fresh polish, so the sun is a line and not a band
   return c * uCarLamp;
 }
 vec3 shadePost(vec3 p){
@@ -683,7 +770,7 @@ vec3 shadePost(vec3 p){
   vec3 n = normalize(e.xyy * sdPost(p + e.xyy) + e.yyx * sdPost(p + e.yyx) + e.yxy * sdPost(p + e.yxy) + e.xxx * sdPost(p + e.xxx));
   vec3 l; vec3 Li = lampAt(p, l);
   if (sdBowl(p) < 0.004) return uLampCol * uLampHead * (0.55 + 0.45 * max(-n.y, 0.0)) + 0.04 * skyAmb(n);   // the lit glass of the lantern
-  vec3 alb = vec3(0.045, 0.047, 0.050);                         // galvanised steel gone grey
+  vec3 alb = vec3(0.045, 0.047, 0.050) * mix(1.0, 2.6, uSheen);  // galvanised steel gone grey (uSheen: pale enough to take the low sun down one side)
   if (p.y < 1.1 && p.y > 0.45 && abs(p.y - 0.75) > 0.24 && p.z > POST.z) alb *= 0.5;                // the seam of the door in the base
   Li *= 0.30 * smoothstep(0.2, 2.6, LAMP.y - p.y);                // the luminaire shades its own column: lit low down, dark under the arm
   float ss = dot(uSunCol, vec3(1.0)) > 1e-4 ? sunShade(p + n * 0.02, 30.0) : 1.0;
@@ -755,6 +842,7 @@ vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
   if (dot(uSunCol, vec3(1.0)) > 1e-4) ss = sunShade(p + n * 0.01, 40.0);
   float ao = occl(p, n);
   vec3 c = alb * (Li * sh * max(dot(nb, l), 0.0) / PI + uSunCol * ss * max(dot(nb, uSunDir), 0.0) / PI + skyAmb(n) * ao);
+  if (m == 1 && uPool > 0.0) c += uPool * vec3(0.105, 0.105, 0.103) * Li * sh * max(dot(nb, l), 0.0) / PI;   // the stones that stand proud of the film take the lantern as the paving does: its pool does not stop at the kerb
   float F0 = 0.022;
   float gloss = m == 1 ? mix(0.6, 1.0, water) : 1.0;            // the stones of a wet road shade part of its sheen
   if (uTop == 1) return c;                                      // no glint of the lantern in a plan
@@ -764,6 +852,7 @@ vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
     // Declared: the lobe is drawn out toward the eye (0.035 across, 0.30 along), as a road polished along its length holds a lamp.
     vec3 ax = normalize(vec3(l.x, 0.0, l.z)), ay = vec3(-ax.z, 0.0, ax.x), h = normalize(v + l);
     float grain = 0.75 + 0.5 * vnoise(p.xz * vec2(3.0, 3.0) + 5.0) + 0.25 * (vnoise(p.xz * 30.0) - 0.5);
+    if (uStreak < 1.0) grain *= uStreak * mix(1.0, 0.25 + 1.5 * vnoise(p.xz * vec2(1.1, 6.0) + 3.0) * vnoise(p.xz * vec2(4.0, 19.0) + 8.0) * 1.6, min((1.0 - uStreak) * 2.0, 1.0));   // drawn down, and broken by the road's own ripple
     vec2 sl = vec2(dot(h, ay) / 0.035, dot(h, ax) / 0.30) / max(h.y, 1e-3);
     float D = 1.0 / (PI * 0.035 * 0.30 * pow(1.0 + dot(sl, sl), 2.0));
     float Fs = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(v, h), 0.0, 1.0), 5.0);
@@ -794,6 +883,7 @@ vec3 shadeGround(vec3 p, int m, vec3 n, vec3 v, float tView){
   if (rough > 0.0) { vec3 r0 = reflect(-v, nb); rc = mix(rc, envRough(p, normalize(vec3(r0.x, max(r0.y, 0.03), r0.z))) * (obj == 1 ? 0.5 : 1.0), rough); F = mix(F, schlick(dot(v, nb), F0) * mix(0.16, 0.55, uWet), rough); }
   float top = 0.7 * max(lum(uLampCol) / 300.0, 0.0) + 4.0 * lum(uSkyHor + uSkyGlow) + 0.4 * lum(uSunCol);     // no one sample of the mirror may outshine the pool
   rc *= min(1.0, top / max(lum(rc), 1e-6));
+  if (uStreet > 0.0) rc *= mix(1.0, mix(0.40, 1.0, ss), uStreet);   // declared: under a low sun most of a wet road's shine is the sun's own scatter, so a shadow lies in it
   return c * (1.0 - F) + F * rc;
 }
 
