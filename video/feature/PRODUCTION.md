@@ -40,3 +40,13 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - The golden-hour car (LOW_SUN) read as a clay model; being rebuilt.
 - The river needed a water surface, movement in holds, a far end in the low view.
 - Nobody on the crew can hear: all audio is judged by measurement until the owner listens.
+
+## Round 2 (started 2026-12-26)
+
+- Draft 1 is done: `out/what-remains-draft1.mp4` (half size, first mix), sheets in `out/dailies/draft1/`, round 1 team reports in `out/dailies/round1/*.json`.
+- Rulings 27 to 31 in DIRECTOR.md set round 2: S02 redrawn as a picture book (`src/book/`, scenes `bA_`, `bB_`, `bC_`), final conversational voice in `out/vo3/` (placement `src/edit/placement.json`, `src/voice/timing3.json`), edit re-timed, score up under speech, lift from Shot K to the lot, second assembly `out/what-remains-draft2.mp4`, jury reviews in `out/dailies/draft2/jury_*.md`.
+- Running workflow: run id `wf_be55cdb3-920`, script
+  `~/.claude/projects/-home-mlthomps-projects-visionary/74815e8f-d443-47d7-8f57-1b968a9e05e7/workflows/scripts/what-remains-round2-wf_be55cdb3-920.js`.
+  If interrupted: `Workflow({scriptPath: <that>, resumeFromRunId: "wf_be55cdb3-920"})`.
+- Owner listening pages: `out/vo2/compare.html` (conversational take), `out/tts2/listen.html` (other engines; row 3 is the only candidate), later `out/vo3/listen.html`.
+- After round 2: director's review of draft 2 and the jury notes, round 3 refinements, full-size render and final mix, then the reinvention rounds.
