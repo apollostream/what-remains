@@ -50,3 +50,14 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
   If interrupted: `Workflow({scriptPath: <that>, resumeFromRunId: "wf_be55cdb3-920"})`.
 - Owner listening pages: `out/vo2/compare.html` (conversational take), `out/tts2/listen.html` (other engines; row 3 is the only candidate), later `out/vo3/listen.html`.
 - After round 2: director's review of draft 2 and the jury notes, round 3 refinements, full-size render and final mix, then the reinvention rounds.
+
+## Round 3 (started 2026-12-26 afternoon)
+
+- Draft 2 is done: `out/what-remains-draft2.mp4`, sheets and four jury reviews in `out/dailies/draft2/`, round 2 reports in `out/dailies/round2/*.json`. Jury scores 6.5, 6.5, 7, 7.
+- Owner approved the vo3 voice (`out/vo3/`) as narration of record.
+- Rulings 32 to 41 set round 3: no more straight-overhead camera (new lot unit `src/lot/`, river travelled at water level), numbers on screen, one car, clean hand-over, S10 as the image to leave with, credits without interface footage, editor's trims.
+- Running workflow: run id `wf_2d41f54d-fde`, script
+  `~/.claude/projects/-home-mlthomps-projects-visionary/74815e8f-d443-47d7-8f57-1b968a9e05e7/workflows/scripts/what-remains-round3-wf_2d41f54d-fde.js`.
+  If interrupted: `Workflow({scriptPath: <that>, resumeFromRunId: "wf_2d41f54d-fde"})`.
+- Output: `out/what-remains-draft3.mp4`, `out/dailies/draft3/` (sheets, jury reviews).
+- Then: draft 4 = first full-size, full-settings render (owner: never lower quality in the final; cheaper only by reusing identical work); draft 5 = reinvention pass and final polish. Ask the owner to watch draft 3 for the picture-book decision.
