@@ -140,8 +140,8 @@ L = [
  ("N0208",  82.5, 5.0, "warm, content",
   "It feels like a good car.", {}),
 
- ("N0301",  94.5, 0.7, "plain, friendly, no blame",
-  "That's how the day felt. But in that telling there's only one car.", {}),
+ ("N0301",  97.0, 0.7, "plain, friendly, no blame; the first words after the long hold on the end card, and few of them",
+  "But in that telling there's only one car.", {}),
  ("N0302", 101.2, 1.7, "direct, curious; a beat after the question",
   "Would you have bought it? Keep your answer.", {"breaks": {1: 0.7}}),
  ("N0303", 111.0, 1.5, "plain instruction, laid over the tail of the rewind",
@@ -150,11 +150,11 @@ L = [
  ("N0401", 120.0, 0.7, "plain, thinking aloud",
   "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
   {}),
- ("N0402", 131.0, 0.7, "plain, thinking aloud",
-  "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.", {}),
- ("N0403", 142.5, 0.8, "plain; the number said as an ordinary choice",
-  "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.", {}),
- ("N0404", 150.5, 1.0, "letting a friend in on a trick; the second and third sentences are the rule, and the type sets with them",
+ ("N0402", 130.0, 0.7, "plain, thinking aloud; the three kinds of wrong named lightly, each as its group lights",
+  "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which.", {}),
+ ("N0403", 143.0, 0.8, "plain; the number said as an ordinary choice; the last sentence points at the stones, which are in the picture by then",
+  "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones.", {}),
+ ("N0404", 153.0, 1.0, "letting a friend in on a trick; the second and third sentences are the rule, and the type sets with them",
   "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.", {}),
 
  ("N0501", 160.5, 1.5, "plain",
@@ -162,13 +162,13 @@ L = [
  ("N0502", 164.5, 3.0, "a real question, then the two counts said plainly",
   "How often is a sound car priced like that? One in five. But with something wrong, it's more than half.", {}),
  ("N0503", 181.5, 1.0, "after five seconds of dark; counts said plainly",
-  "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.", {}),
- ("N0504", 191.5, 2.0, "plain, kind",
+  "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred.", {}),
+ ("N0504", 192.0, 2.0, "plain, kind",
   "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.", {}),
 
  ("N0601", 203.0, 1.0, "plain, close",
-  "One lamp isn't quite out.", {}),
- ("N0602", 207.0, 10.0, "plain, widening; then ten seconds for the orchestra",
+  "One lamp isn't quite out: the counts don't come out even.", {}),
+ ("N0602", 208.0, 10.0, "plain, widening; then ten seconds for the orchestra",
   "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.", {}),
  ("N0603", 226.0, 0.6, "thoughtful, a little surprised",
   "You know more than you did, and you're less sure.", {}),
@@ -265,8 +265,8 @@ VOICE_NOTES = (
  "seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; speed 0.92 is the "
  "ordinary pace and a lower figure is slower in proportion. It is a planning figure and is to be replaced by the rendered "
  "length. Lines marked with a long pause_after are followed by passages that belong to the orchestra; do not fill them. "
- "TEXT. Numbers are spelled as they are to be said. The word for a possible world is spelled curb here so the synthesiser reads "
- "it reliably; on screen the film sets it as kerb. No proper names are spoken; the source of the quotation in N1101 is set in "
+ "TEXT. Numbers are spelled as they are to be said. The word is curb, spoken and printed (the narrator is American: DIRECTOR.md ruling 34). "
+ "The film's words for what is counted are curb, lamp and light; the word world is never spoken. No proper names are spoken; the source of the quotation in N1101 is set in "
  "type. The wording of the quotation is exact. N0802 repeats the first two sentences of N0205 word for word, over the same "
  "frames. The rule in N0404 is printed on screen as it is spoken. "
  "LISTEN CHECKS. Wording was chosen so that a recogniser returns it: ask if, not ask to (heard as asked); out of a hundred, "
@@ -504,8 +504,11 @@ def appendix():
      ("One in five", "likelihood .20"),
      ("with something wrong, it's more than half", f"likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = {fmt(others1, 1)}%"),
      ("sixty-three go dark ... Thirty-seven are left, and eleven of them are sound", f"100 - {fmt(lit[1])} = {fmt(100 - lit[1])}; {fmt(lit[1])}; 11"),
+     ("That's about thirty out of a hundred", f"eleven of thirty-seven is {fmt(1100 / 37, 1)}%; exactly, 11 of 37.25, {fmt(s1[0], 1)}%, the figure N0706 starts from"),
+     ("a fault the seller knows about, hidden damage, or something else", "the three kinds of wrong, in the order they light (orange 20, green 15, amber 10); the same three are named again in N0904"),
+     ("That's the line of stones", "the bar of 85, drawn as the row of stones"),
      ("luck is only eleven of these curbs. The other twenty-six have this price too.", "11 sound; 12 + 8 + 6 = 26 lit kerbs that are not sound (26.25 with the quarter lamp). Every lit kerb has the low price; that is what lit means."),
-     ("One lamp isn't quite out", "15 x .55 = 8.25"),
+     ("One lamp isn't quite out: the counts don't come out even", "15 x .55 = 8.25: a hundred cars cannot hold a quarter of a car, so one lamp stays at a quarter"),
      ("each lamp is a hundred lights, ten thousand in all", "100 lamps x 100 lights"),
      ("You know more than you did, and you're less sure",
       f"largest share falls from 55% to {fmt(s1[1])}%; entropy rises from {fmt(ent[0])} to {fmt(ent[1])} bits (then {fmt(ent[2])}, {fmt(ent[3])})"),

@@ -44,8 +44,8 @@ FILM_S = 605.0
 VO3 = os.path.join(ROOT, "out", "vo3")
 TARGET_LUFS = -18.0
 SEQ_START = {"S01": 0.0, "S02": 22.5, "S03": 90.0, "S04": 115.0, "S05": 160.0, "S06": 202.5, "S07": 230.0,
-             "S08": 305.0, "S09": 357.5, "S10": 442.5, "S11": 502.5, "S12": 557.5, "END": 605.0}
-SEQS = list(SEQ_START)
+             "S08": 305.0, "S09": 352.5, "S10": 432.5, "S11": 502.5, "S12": 557.5, "END": 605.0}
+SEQS = list(SEQ_START)   # round 3: four bars went from the dark (S08, S09) to S10; truth/events.build.mjs SEQ_LOCKED says the same
 MIN_GAP = 0.25           # least silence between two lines, or two separately placed pieces, before it is a misfit
 
 

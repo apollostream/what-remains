@@ -1,0 +1,885 @@
+{
+ "voice_notes": "One narrator for the whole film, second person, present tense, American, talking to one person the way a bright friend tells you about something over a drink: natural, relaxed, quick, never recited and never portentous. The cast and the speed are set in src/voice/record2.py (DIRECTOR.md ruling 22 and the owner's note after listening). Nothing is shouted, whispered, laughed or ironic. The first telling (N0201 to N0208) is the same voice mixed close with a short warm room; from N0301 on it is dry and centred. The difference is made in the mix, not by casting or by acting. RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; the pieces of the quotation in N1101 are split at its commas) or breaks (a held silence of the given seconds after the numbered sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that take three times: pitch and length are then identical by construction. TIMING. earliest_start is film time in seconds; a line may start later but not earlier. pause_after is the least silence before the next line. est_duration is the expected length of the line, from the measured rate of this voice: a call lasts 0.25 seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; speed 0.92 is the ordinary pace and a lower figure is slower in proportion. It is a planning figure and is to be replaced by the rendered length. Lines marked with a long pause_after are followed by passages that belong to the orchestra; do not fill them. TEXT. Numbers are spelled as they are to be said. The word for a possible world is spelled curb here so the synthesiser reads it reliably; on screen the film sets it as kerb. No proper names are spoken; the source of the quotation in N1101 is set in type. The wording of the quotation is exact. N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 is printed on screen as it is spoken. LISTEN CHECKS. Wording was chosen so that a recogniser returns it: ask if, not ask to (heard as asked); out of a hundred, not in a hundred (heard as and a hundred); drive home, not drive it home (heard as drive at home); hidden damage, not covered damage (heard as cover damage); hoped for, not wanted, at the end of N1104 (heard as want it). The speed, sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a reader that does not need them.",
+ "lines": [
+  {
+   "id": "N0101",
+   "seq": "S01",
+   "text": "You've found the car.",
+   "earliest_start": 8.0,
+   "pause_after": 5.0,
+   "delivery": "plain, close, said to one person; six seconds of nothing after it",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You've found the car."
+   ],
+   "est_duration": 1.36
+  },
+  {
+   "id": "N0102",
+   "seq": "S01",
+   "text": "Look at it.",
+   "earliest_start": 16.0,
+   "pause_after": 2.0,
+   "delivery": "the same, lightly",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Look at it."
+   ],
+   "est_duration": 1.08
+  },
+  {
+   "id": "N0201",
+   "seq": "S02",
+   "text": "You've already decided. You only came to make sure.",
+   "earliest_start": 23.5,
+   "pause_after": 1.0,
+   "delivery": "warm, easy, a little amused at yourself",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You've already decided. You only came to make sure."
+   ],
+   "est_duration": 3.2
+  },
+  {
+   "id": "N0202",
+   "seq": "S02",
+   "text": "It's clean, the miles are low, and the seller's friendly.",
+   "earliest_start": 29.5,
+   "pause_after": 0.8,
+   "delivery": "warm, quick, one breath",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "It's clean, the miles are low, and the seller's friendly."
+   ],
+   "est_duration": 3.03
+  },
+  {
+   "id": "N0203",
+   "seq": "S02",
+   "text": "And it's priced fifteen percent under the others, so you're in luck.",
+   "earliest_start": 36.5,
+   "pause_after": 1.5,
+   "delivery": "warm, pleased",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "And it's priced fifteen percent under the others, so you're in luck."
+   ],
+   "est_duration": 3.58
+  },
+  {
+   "id": "N0204",
+   "seq": "S02",
+   "text": "There's even a folder, with every service and every receipt in order. Somebody cared for this car.",
+   "earliest_start": 44.5,
+   "pause_after": 0.6,
+   "delivery": "warm, reassured",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "There's even a folder, with every service and every receipt in order. Somebody cared for this car."
+   ],
+   "est_duration": 5.42
+  },
+  {
+   "id": "N0205",
+   "seq": "S02",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's a small thing.",
+   "earliest_start": 52.5,
+   "pause_after": 1.0,
+   "delivery": "warm, light; the last sentence thrown away, as if of no account",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's a small thing."
+   ],
+   "est_duration": 8.65
+  },
+  {
+   "id": "N0206",
+   "seq": "S02",
+   "text": "So you take the keys.",
+   "earliest_start": 65.0,
+   "pause_after": 1.5,
+   "delivery": "warm, settled",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "So you take the keys."
+   ],
+   "est_duration": 1.64
+  },
+  {
+   "id": "N0207",
+   "seq": "S02",
+   "text": "You drive home. You park it outside your door. You drive it to work in the rain. And you keep it for years.",
+   "earliest_start": 68.8,
+   "pause_after": 2.0,
+   "delivery": "warm, unhurried; each piece lands on its own shot",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You drive home.",
+    "You park it outside your door.",
+    "You drive it to work in the rain.",
+    "And you keep it for years."
+   ],
+   "est_duration": 10.65,
+   "cues": [
+    {
+     "text": "You drive home.",
+     "at": 68.8,
+     "speed": 0.92
+    },
+    {
+     "text": "You park it outside your door.",
+     "at": 70.9,
+     "speed": 0.92
+    },
+    {
+     "text": "You drive it to work in the rain.",
+     "at": 73.4,
+     "speed": 0.92
+    },
+    {
+     "text": "And you keep it for years.",
+     "at": 77.5,
+     "speed": 0.9
+    }
+   ]
+  },
+  {
+   "id": "N0208",
+   "seq": "S02",
+   "text": "It feels like a good car.",
+   "earliest_start": 82.5,
+   "pause_after": 5.0,
+   "delivery": "warm, content",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "It feels like a good car."
+   ],
+   "est_duration": 1.92
+  },
+  {
+   "id": "N0301",
+   "seq": "S03",
+   "text": "That's how the day felt. But in that telling there's only one car.",
+   "earliest_start": 94.5,
+   "pause_after": 0.7,
+   "delivery": "plain, friendly, no blame",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "That's how the day felt. But in that telling there's only one car."
+   ],
+   "est_duration": 4.31
+  },
+  {
+   "id": "N0302",
+   "seq": "S03",
+   "text": "Would you have bought it? Keep your answer.",
+   "earliest_start": 101.2,
+   "pause_after": 1.7,
+   "delivery": "direct, curious; a beat after the question",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Would you have bought it?",
+    "Keep your answer."
+   ],
+   "breaks": [
+    {
+     "after_sentence": 1,
+     "seconds": 0.7
+    }
+   ],
+   "est_duration": 3.42
+  },
+  {
+   "id": "N0303",
+   "seq": "S03",
+   "text": "Now go back to the curb.",
+   "earliest_start": 111.0,
+   "pause_after": 1.5,
+   "delivery": "plain instruction, laid over the tail of the rewind",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Now go back to the curb."
+   ],
+   "est_duration": 1.92
+  },
+  {
+   "id": "N0401",
+   "seq": "S04",
+   "text": "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
+   "earliest_start": 120.0,
+   "pause_after": 0.7,
+   "delivery": "plain, thinking aloud",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller."
+   ],
+   "est_duration": 6.64
+  },
+  {
+   "id": "N0402",
+   "seq": "S04",
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.",
+   "earliest_start": 131.0,
+   "pause_after": 0.7,
+   "delivery": "plain, thinking aloud",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which."
+   ],
+   "est_duration": 8.2
+  },
+  {
+   "id": "N0403",
+   "seq": "S04",
+   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.",
+   "earliest_start": 142.5,
+   "pause_after": 0.8,
+   "delivery": "plain; the number said as an ordinary choice",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave."
+   ],
+   "est_duration": 6.53
+  },
+  {
+   "id": "N0404",
+   "seq": "S04",
+   "text": "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
+   "earliest_start": 150.5,
+   "pause_after": 1.0,
+   "delivery": "letting a friend in on a trick; the second and third sentences are the rule, and the type sets with them",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen."
+   ],
+   "est_duration": 5.87
+  },
+  {
+   "id": "N0501",
+   "seq": "S05",
+   "text": "First, the price.",
+   "earliest_start": 160.5,
+   "pause_after": 1.5,
+   "delivery": "plain",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "First, the price."
+   ],
+   "est_duration": 1.08
+  },
+  {
+   "id": "N0502",
+   "seq": "S05",
+   "text": "How often is a sound car priced like that? One in five. But with something wrong, it's more than half.",
+   "earliest_start": 164.5,
+   "pause_after": 3.0,
+   "delivery": "a real question, then the two counts said plainly",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "How often is a sound car priced like that? One in five. But with something wrong, it's more than half."
+   ],
+   "est_duration": 6.71
+  },
+  {
+   "id": "N0503",
+   "seq": "S05",
+   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.",
+   "earliest_start": 181.5,
+   "pause_after": 1.0,
+   "delivery": "after five seconds of dark; counts said plainly",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound."
+   ],
+   "est_duration": 6.26
+  },
+  {
+   "id": "N0504",
+   "seq": "S05",
+   "text": "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.",
+   "earliest_start": 191.5,
+   "pause_after": 2.0,
+   "delivery": "plain, kind",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too."
+   ],
+   "est_duration": 5.98
+  },
+  {
+   "id": "N0601",
+   "seq": "S06",
+   "text": "One lamp isn't quite out.",
+   "earliest_start": 203.0,
+   "pause_after": 1.0,
+   "delivery": "plain, close",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "One lamp isn't quite out."
+   ],
+   "est_duration": 1.64
+  },
+  {
+   "id": "N0602",
+   "seq": "S06",
+   "text": "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.",
+   "earliest_start": 207.0,
+   "pause_after": 10.0,
+   "delivery": "plain, widening; then ten seconds for the orchestra",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level."
+   ],
+   "est_duration": 7.09
+  },
+  {
+   "id": "N0603",
+   "seq": "S06",
+   "text": "You know more than you did, and you're less sure.",
+   "earliest_start": 226.0,
+   "pause_after": 0.6,
+   "delivery": "thoughtful, a little surprised",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You know more than you did, and you're less sure."
+   ],
+   "est_duration": 3.03
+  },
+  {
+   "id": "N0701",
+   "seq": "S07",
+   "text": "Now the folder.",
+   "earliest_start": 230.5,
+   "pause_after": 1.0,
+   "delivery": "plain",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Now the folder."
+   ],
+   "est_duration": 1.08
+  },
+  {
+   "id": "N0702",
+   "seq": "S07",
+   "text": "You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one?",
+   "earliest_start": 233.0,
+   "pause_after": 1.2,
+   "delivery": "gentle, direct",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one?"
+   ],
+   "est_duration": 6.81
+  },
+  {
+   "id": "N0703",
+   "seq": "S07",
+   "text": "And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+   "earliest_start": 244.0,
+   "pause_after": 5.0,
+   "delivery": "fair, warm",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three."
+   ],
+   "est_duration": 7.92
+  },
+  {
+   "id": "N0704",
+   "seq": "S07",
+   "text": "A clue can only ever put lights out, so even the sound cars lose some.",
+   "earliest_start": 260.5,
+   "pause_after": 0.9,
+   "delivery": "plain, exact",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "A clue can only ever put lights out, so even the sound cars lose some."
+   ],
+   "est_duration": 4.42
+  },
+  {
+   "id": "N0705",
+   "seq": "S07",
+   "text": "But the others lose more, and what you believe doesn't go by the count. It goes by the share.",
+   "earliest_start": 267.0,
+   "pause_after": 10.0,
+   "delivery": "plain; the last clause a small discovery, not sung; then the orchestra alone while the water levels",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "But the others lose more, and what you believe doesn't go by the count. It goes by the share."
+   ],
+   "est_duration": 5.98
+  },
+  {
+   "id": "N0706",
+   "seq": "S07",
+   "text": "Thirty out of a hundred becomes forty-six.",
+   "earliest_start": 286.5,
+   "pause_after": 2.0,
+   "delivery": "plain, a little lighter; after the readout has stopped",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Thirty out of a hundred becomes forty-six."
+   ],
+   "est_duration": 2.19
+  },
+  {
+   "id": "N0707",
+   "seq": "S07",
+   "text": "Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
+   "earliest_start": 291.0,
+   "pause_after": 3.0,
+   "delivery": "steady; the last five words arrive with the picture of the curb",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there."
+   ],
+   "est_duration": 6.53
+  },
+  {
+   "id": "N0801",
+   "seq": "S08",
+   "text": "Then the small thing.",
+   "earliest_start": 305.5,
+   "pause_after": 0.8,
+   "delivery": "plain",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Then the small thing."
+   ],
+   "est_duration": 1.36
+  },
+  {
+   "id": "N0802",
+   "seq": "S08",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't.",
+   "earliest_start": 308.0,
+   "pause_after": 2.0,
+   "delivery": "plain, no weight on it; the same words as in the first telling",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You ask if you can take it to your own mechanic. The seller would rather you didn't."
+   ],
+   "est_duration": 5.42
+  },
+  {
+   "id": "N0803",
+   "seq": "S08",
+   "text": "Be fair: the seller of a sound car can say that. Eight out of a hundred do, but with something wrong it's about half.",
+   "earliest_start": 317.0,
+   "pause_after": 13.0,
+   "delivery": "fair, even; counts said plainly; nothing is said again until nine seconds after the door",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Be fair: the seller of a sound car can say that. Eight out of a hundred do, but with something wrong it's about half."
+   ],
+   "est_duration": 7.37
+  },
+  {
+   "id": "N0804",
+   "seq": "S08",
+   "text": "The seller is still friendly, and the folder is still full.",
+   "earliest_start": 341.5,
+   "pause_after": 1.2,
+   "delivery": "quiet, level, no accusation",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "The seller is still friendly, and the folder is still full."
+   ],
+   "est_duration": 3.31
+  },
+  {
+   "id": "N0805",
+   "seq": "S08",
+   "text": "But forty-six falls to eleven.",
+   "earliest_start": 347.5,
+   "pause_after": 1.5,
+   "delivery": "plain",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "But forty-six falls to eleven."
+   ],
+   "est_duration": 1.64
+  },
+  {
+   "id": "N0806",
+   "seq": "S08",
+   "text": "It was the shortest moment of the day, and it moved you further than anything else.",
+   "earliest_start": 351.0,
+   "pause_after": 1.0,
+   "delivery": "quiet",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "It was the shortest moment of the day, and it moved you further than anything else."
+   ],
+   "est_duration": 4.69
+  },
+  {
+   "id": "N0901",
+   "seq": "S09",
+   "text": "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen.",
+   "earliest_start": 358.5,
+   "pause_after": 1.5,
+   "delivery": "quiet, steady, in the dark",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen."
+   ],
+   "est_duration": 5.7
+  },
+  {
+   "id": "N0902",
+   "seq": "S09",
+   "text": "Let your eyes adjust, because what's left is all there is.",
+   "earliest_start": 369.5,
+   "pause_after": 18.0,
+   "delivery": "quiet, then open; eighteen seconds for the orchestra after it",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Let your eyes adjust, because what's left is all there is."
+   ],
+   "est_duration": 3.31
+  },
+  {
+   "id": "N0903",
+   "seq": "S09",
+   "text": "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.",
+   "earliest_start": 393.0,
+   "pause_after": 1.5,
+   "delivery": "plain, exact, working it out",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault."
+   ],
+   "est_duration": 9.76
+  },
+  {
+   "id": "N0904",
+   "seq": "S09",
+   "text": "So ask each one: what would you do? A known fault. Walk away. Hidden damage. Walk away. Something else. Walk away.",
+   "earliest_start": 408.5,
+   "pause_after": 2.0,
+   "delivery": "a list read plainly; the words Walk away are one take, used three times",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "So ask each one: what would you do?",
+    "A known fault.",
+    "Walk away.",
+    "Hidden damage.",
+    "Walk away.",
+    "Something else.",
+    "Walk away."
+   ],
+   "est_duration": 12.21,
+   "cues": [
+    {
+     "text": "So ask each one: what would you do?",
+     "at": 408.5,
+     "speed": 0.92
+    },
+    {
+     "text": "A known fault.",
+     "at": 411.7,
+     "speed": 0.92
+    },
+    {
+     "text": "Walk away.",
+     "at": 413.5,
+     "speed": 0.92
+    },
+    {
+     "text": "Hidden damage.",
+     "at": 414.9,
+     "speed": 0.92
+    },
+    {
+     "text": "Walk away.",
+     "at": 416.7,
+     "speed": 0.92
+    },
+    {
+     "text": "Something else.",
+     "at": 418.1,
+     "speed": 0.92
+    },
+    {
+     "text": "Walk away.",
+     "at": 419.9,
+     "speed": 0.92
+    }
+   ]
+  },
+  {
+   "id": "N0905",
+   "seq": "S09",
+   "text": "Three problems, but one thing to do. That's eighty-nine out of a hundred.",
+   "earliest_start": 423.5,
+   "pause_after": 1.5,
+   "delivery": "plain, settled; begins two seconds after the light arrives",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Three problems, but one thing to do. That's eighty-nine out of a hundred."
+   ],
+   "est_duration": 4.31
+  },
+  {
+   "id": "N0906",
+   "seq": "S09",
+   "text": "You don't know what's wrong with this car. But you know what to do about it.",
+   "earliest_start": 430.5,
+   "pause_after": 6.0,
+   "delivery": "unhurried and friendly; one thought completed",
+   "speed": 0.88,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You don't know what's wrong with this car. But you know what to do about it."
+   ],
+   "est_duration": 5.35
+  },
+  {
+   "id": "N1001",
+   "seq": "S10",
+   "text": "So you hold out the keys.",
+   "earliest_start": 445.0,
+   "pause_after": 4.0,
+   "delivery": "quiet, close",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "So you hold out the keys."
+   ],
+   "est_duration": 1.92
+  },
+  {
+   "id": "N1002",
+   "seq": "S10",
+   "text": "You kept an answer. This is what leaving costs.",
+   "earliest_start": 452.5,
+   "pause_after": 1.0,
+   "delivery": "quiet, level",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You kept an answer. This is what leaving costs."
+   ],
+   "est_duration": 3.2
+  },
+  {
+   "id": "N1003",
+   "seq": "S10",
+   "text": "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.",
+   "earliest_start": 458.5,
+   "pause_after": 15.0,
+   "delivery": "quiet; then the strings alone",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good."
+   ],
+   "est_duration": 6.81
+  },
+  {
+   "id": "N1004",
+   "seq": "S10",
+   "text": "You were right to walk, and you may have walked away from a good car. Both are true.",
+   "earliest_start": 486.5,
+   "pause_after": 3.0,
+   "delivery": "level; the last three words on their own, said, not declaimed; three seconds of quiet after",
+   "speed": 0.9,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You were right to walk, and you may have walked away from a good car.",
+    "Both are true."
+   ],
+   "breaks": [
+    {
+     "after_sentence": 1,
+     "seconds": 0.8
+    }
+   ],
+   "est_duration": 6.41
+  },
+  {
+   "id": "N1005",
+   "seq": "S10",
+   "text": "You'll never find out which afternoon this was.",
+   "earliest_start": 498.0,
+   "pause_after": 3.0,
+   "delivery": "quiet",
+   "speed": 0.9,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You'll never find out which afternoon this was."
+   ],
+   "est_duration": 2.52
+  },
+  {
+   "id": "N1101",
+   "seq": "S11",
+   "text": "A detective in a story once said: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   "earliest_start": 505.0,
+   "pause_after": 1.2,
+   "delivery": "the attribution plain; the quotation in four phrases, each landing with its line of type",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "A detective in a story once said:",
+    "when you have eliminated the impossible,",
+    "whatever remains,",
+    "however improbable,",
+    "must be the truth."
+   ],
+   "est_duration": 12.81,
+   "cues": [
+    {
+     "text": "A detective in a story once said:",
+     "at": 505.0,
+     "speed": 0.92
+    },
+    {
+     "text": "when you have eliminated the impossible,",
+     "at": 508.4,
+     "speed": 0.88
+    },
+    {
+     "text": "whatever remains,",
+     "at": 511.8,
+     "speed": 0.88
+    },
+    {
+     "text": "however improbable,",
+     "at": 514.1,
+     "speed": 0.88
+    },
+    {
+     "text": "must be the truth.",
+     "at": 516.4,
+     "speed": 0.88
+    }
+   ]
+  },
+  {
+   "id": "N1102",
+   "seq": "S11",
+   "text": "But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on.",
+   "earliest_start": 519.5,
+   "pause_after": 6.5,
+   "delivery": "plain, kind correction; ends before the title forms, and the orchestra has the title alone",
+   "speed": 0.9,
+   "sentence_gap": 0.45,
+   "calls": [
+    "But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on."
+   ],
+   "est_duration": 9.55
+  },
+  {
+   "id": "N1103",
+   "seq": "S11",
+   "text": "You came to make sure. You leave knowing how sure you are.",
+   "earliest_start": 539.0,
+   "pause_after": 5.0,
+   "delivery": "calm, close",
+   "speed": 0.9,
+   "sentence_gap": 0.45,
+   "calls": [
+    "You came to make sure. You leave knowing how sure you are."
+   ],
+   "est_duration": 4.11
+  },
+  {
+   "id": "N1104",
+   "seq": "S11",
+   "text": "About one time in nine, it's the car you hoped for.",
+   "earliest_start": 551.0,
+   "pause_after": 1.5,
+   "delivery": "calm, plain, no fall into sadness",
+   "speed": 0.9,
+   "sentence_gap": 0.45,
+   "calls": [
+    "About one time in nine, it's the car you hoped for."
+   ],
+   "est_duration": 3.37
+  },
+  {
+   "id": "N1201",
+   "seq": "S12",
+   "text": "It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
+   "earliest_start": 580.0,
+   "pause_after": 2.0,
+   "delivery": "plain, lighter; each example lands on its own case",
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "It doesn't care what the question is.",
+    "A message from your bank.",
+    "A test result.",
+    "A friend who has gone quiet."
+   ],
+   "est_duration": 15.42,
+   "cues": [
+    {
+     "text": "It doesn't care what the question is.",
+     "at": 580.0,
+     "speed": 0.92
+    },
+    {
+     "text": "A message from your bank.",
+     "at": 583.5,
+     "speed": 0.92
+    },
+    {
+     "text": "A test result.",
+     "at": 586.0,
+     "speed": 0.92
+    },
+    {
+     "text": "A friend who has gone quiet.",
+     "at": 593.5,
+     "speed": 0.92
+    }
+   ]
+  }
+ ]
+}

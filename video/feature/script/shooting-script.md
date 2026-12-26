@@ -27,7 +27,7 @@ A hundred copies of the car at the door. Eighty-nine have stopped. In eleven the
 | Change | Why |
 |---|---|
 | Fourteen sequences became twelve. "Another order" is cut from the body; its two-line drawing survives as a silent figure in the credits. "The page" and the thirteen cases are now the credit sequence. | Nothing diagrammatic stands between the verdict (S09), the keys and the hundred endings (S10), the sentence and the kerb (S11). |
-| 958 words became 787. The voice sounds for 237 of 605 seconds (39%), down from an estimated 68%. | The orchestra and the picture now have eleven named passages to themselves, five of them ten seconds or longer (A6). |
+| 958 words became 811. The voice sounds for 244 of 605 seconds (40%), down from an estimated 68%. | The orchestra and the picture now have eleven named passages to themselves, five of them ten seconds or longer (A6). |
 | Every line is planned at the measured rate of the voice, one call a sentence, with the silences built in the mix. | The first estimate was wrong in both directions: the voice is faster than planned and runs sentences together. |
 | The first strike moves from 3:18 to 2:55. S03 loses 12.5 s and S04 10 s. | The second telling has to start happening sooner. |
 | The dark is unbroken from the door (332.5 s) to the exposure opening (375.0 s). Shot K is used four times, not five. | A cut to a lit dusk shot reset the adaptation S09 depends on. |
@@ -60,19 +60,19 @@ Ground #101317. Ink #eef1ec. The decision light is warm white #fff1d6 and is use
 |---|---|---|---|---|---|---|---|---|
 | S01 | The kerb | 0:00.0 | 0:22.5 | 22.5 | 1 to 9 | 7 | 2 | 2 |
 | S02 | The first telling: how it felt | 0:22.5 | 1:30.0 | 67.5 | 10 to 36 | 109 | 33 | 8 |
-| S03 | The stop | 1:30.0 | 1:55.0 | 25 | 37 to 46 | 27 | 8 | 3 |
-| S04 | A hundred kerbs | 1:55.0 | 2:40.0 | 45 | 47 to 64 | 88 | 25 | 4 |
-| S05 | The price, counted | 2:40.0 | 3:22.5 | 42.5 | 65 to 81 | 62 | 18 | 4 |
-| S06 | Ten thousand | 3:22.5 | 3:50.0 | 27.5 | 82 to 92 | 38 | 11 | 3 |
+| S03 | The stop | 1:30.0 | 1:55.0 | 25 | 37 to 46 | 22 | 7 | 3 |
+| S04 | A hundred kerbs | 1:55.0 | 2:40.0 | 45 | 47 to 64 | 104 | 30 | 4 |
+| S05 | The price, counted | 2:40.0 | 3:22.5 | 42.5 | 65 to 81 | 69 | 20 | 4 |
+| S06 | Ten thousand | 3:22.5 | 3:50.0 | 27.5 | 82 to 92 | 44 | 13 | 3 |
 | S07 | The folder, counted | 3:50.0 | 5:05.0 | 75 | 93 to 122 | 113 | 33 | 7 |
 | S08 | The small thing, counted | 5:05.0 | 5:57.5 | 52.5 | 123 to 143 | 77 | 23 | 6 |
 | S09 | What remains | 5:57.5 | 7:22.5 | 85 | 144 to 177 | 110 | 34 | 6 |
 | S10 | A hundred endings | 7:22.5 | 8:22.5 | 60 | 178 to 201 | 63 | 19 | 5 |
 | S11 | Whatever remains | 8:22.5 | 9:17.5 | 55 | 202 to 223 | 72 | 22 | 4 |
 | S12 | Credits: the page | 9:17.5 | 10:05.0 | 47.5 | 224 to 242 | 21 | 7 | 1 |
-| | Total | | 10:05.0 | 605 | 242 | 787 | 237 | 53 |
+| | Total | | 10:05.0 | 605 | 242 | 811 | 244 | 53 |
 
-Voice, s is the time the voice is sounding, planned at the measured rate. With the gaps built between the sentences of each line the narration occupies 275 seconds.
+Voice, s is the time the voice is sounding, planned at the measured rate. With the gaps built between the sentences of each line the narration occupies 282 seconds.
 
 ---
 
@@ -160,7 +160,7 @@ On screen: *The End*; `CONCEIVED AND DIRECTED BY MICHAEL L. THOMPSON`; `WORLDS L
 
 **NARRATION.** From here to the end of the film the voice is dry and centred.
 
-- **N0301** (94.5 to 98.8 s) That's how the day felt. But in that telling there's only one car.
+- **N0301** (97 to 99.5 s) But in that telling there's only one car.
 - **N0302** (101.2 to 104.6 s) Would you have bought it? Keep your answer.
 - **N0303** (111 to 112.9 s) Now go back to the curb.
 
@@ -189,9 +189,9 @@ On screen: `WORLDS LIT 100 OF 100`; the four counts and names; `ENOUGH TO ACT 85
 **NARRATION.**
 
 - **N0401** (120 to 126.6 s) From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.
-- **N0402** (131 to 139.2 s) Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.
-- **N0403** (142.5 to 149.0 s) Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.
-- **N0404** (150.5 to 156.4 s) There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.
+- **N0402** (130 to 141.3 s) Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which.
+- **N0403** (143 to 151.4 s) Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones.
+- **N0404** (153 to 158.9 s) There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.
 
 **MUSIC.** Under Shot K, nothing but the last D of the reversed cue. The other three sections of the orchestra are heard for the first time, one as each group lights: horns and low brass on F for the known fault, woodwinds on A for the covered damage, harp, celesta and glockenspiel on E for something else, over the strings on D. The belief chord at its opening balance 55 / 20 / 15 / 10. Theme R, the ground bass (D, C, B flat, A, one note to a bar), begins at 142.5 in pizzicato basses as the stones are laid, and does not stop until the silences named below. D minor. Piano to mezzo piano.
 
@@ -220,8 +220,8 @@ On screen: `LISTED 15% UNDER`; `.20 .60 .55 .60`; `HOW OFTEN THE PRICE IS THIS L
 
 - **N0501** (160.5 to 161.6 s) First, the price.
 - **N0502** (164.5 to 171.2 s) How often is a sound car priced like that? One in five. But with something wrong, it's more than half.
-- **N0503** (181.5 to 187.8 s) So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.
-- **N0504** (191.5 to 197.5 s) You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.
+- **N0503** (181.5 to 190.2 s) So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred.
+- **N0504** (192 to 198.0 s) You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.
 
 **MUSIC.** Theme R closes once: its fourth bar resolves onto the frame the lamps go out. Tutti strike, bass drum and tam-tam, low brass, forte, and then 63 of every hundred voices are gone: what plays on is a chamber group, the belief chord rebalanced to 30 / 32 / 22 / 16 so that the horns' F stands just above the strings' D. No melody from 176.3 to 181.5, only the decay of the strike in the hall.
 
@@ -247,8 +247,8 @@ On screen: `WORLDS LIT 3,725 OF 10,000`; the stones.
 
 **NARRATION.**
 
-- **N0601** (203 to 204.6 s) One lamp isn't quite out.
-- **N0602** (207 to 214.1 s) So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.
+- **N0601** (203 to 206.3 s) One lamp isn't quite out: the counts don't come out even.
+- **N0602** (208 to 215.1 s) So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.
 - **N0603** (226 to 229.0 s) You know more than you did, and you're less sure.
 
 From 215.8 to 226.0 the picture and the orchestra are alone.
@@ -289,7 +289,7 @@ On screen: `.70` `.35` `.40` `.25` at the openings; `WORLDS LIT 1,670 OF 10,000`
 - **N0706** (286.5 to 288.7 s) Thirty out of a hundred becomes forty-six.
 - **N0707** (291 to 297.5 s) Forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.
 
-Nothing is said from 253.8 to 260.5 (the gate) or from 274.4 to 286.5 (the levelling).
+Nothing is said from 251.9 to 260.5 (the gate) or from 273.0 to 286.5 (the levelling).
 
 **MUSIC.** F major, 3/4 inside the bar. The gate is a harp chord and one soft timpani stroke, not a blow. Fewer players than before (the texture thins as worlds go dark) and more of them strings: the strings' D grows to 46% of the chord, balance 46 / 25 / 20 / 9, while the whole ensemble shrinks, so hope and loss are heard together. From 275.0 to 286.0, Theme Q in the major, complete in its notes, in the wrong key and without a cadence, alone with the picture. This should be the most beautiful music in the film and it must not sound like a trap. At 291.0 the harmony declines to close; Shot K plays over a held chord with no bass.
 
@@ -392,7 +392,7 @@ On screen: no words, no numbers. The split of the eighty-nine is not labelled.
 - **N1004** (486.5 to 492.9 s) You were right to walk, and you may have walked away from a good car. Both are true.
 - **N1005** (498 to 500.5 s) You'll never find out which afternoon this was.
 
-The answer kept in S03 is collected in N1002. From 467.0 to 486.5 nothing is said. After "Both are true." three seconds are held before the last line.
+The answer kept in S03 is collected in N1002. From 465.3 to 486.5 nothing is said. After "Both are true." three seconds are held before the last line.
 
 **MUSIC.** Nothing under the keys but the D major chord's tail. From 452.5 the first telling's string cue, thinned to what eleven tiles in a hundred are owed: one quiet violin line and a viola under it, in tune, unhurried, in D major. When the eighty-nine stop, the two players stop with them for three seconds, the hall's reverberation only; they begin again at 473.0 and have the picture to themselves until 486.5. The rest of the orchestra says nothing in this sequence.
 
@@ -425,7 +425,7 @@ On screen: the Holmes sentence; the attribution; *What Remains*.
 - **N1103** (539 to 543.1 s) You came to make sure. You leave knowing how sure you are.
 - **N1104** (551 to 554.4 s) About one time in nine, it's the car you hoped for.
 
-N1101 is five pieces: the attribution at 505.0 at the usual speed, then the four phrases of the quotation at speed 0.88, each starting with its line of type. They are a little slower than the rest of the film, and said, not declaimed. N1102 ends at 531.9, before the title forms.
+N1101 is five pieces: the attribution at 505.0 at the usual speed, then the four phrases of the quotation at speed 0.88, each starting with its line of type. They are a little slower than the rest of the film, and said, not declaimed. N1102 ends at 529.1, before the title forms.
 
 **MUSIC.** Room tone only under the attribution and the first phrase. On "whatever remains" (511.8) a single horn begins Theme Q and holds its second note under N1102. At 532.0, as the title forms, Theme Q is heard complete for the only time (D, A, F sharp, E, D, and the rising extension D, F sharp, A, D) on the full orchestra at a low dynamic, with the cadence the first telling took too early. Nothing is spoken over it. Plagal close, G to D, one glockenspiel D at 538.5. Under Shot K and the night: no orchestra but the one string line, which stops at 550.0, before the last sentence.
 
@@ -518,7 +518,7 @@ Smaller points:
 - **Spoken numbers.** Seventeen figures are spoken; nine carry the film. The four priors are shown and only 55 is said. The three problems are named aloud once, at the verdict, where naming them is the point.
 - **The bar applies to buying too.** N0403 says so in five words ("to buy or to leave") and N0707 relies on it. Only the bar for leaving is drawn; buying stood at 55 at the start and never came nearer to 85.
 - **The seller is never "he"**, never accused, and never seen except as a shadow. The eight in a hundred is said of the seller of a sound car, not of an honest seller: the four possibilities are about the car.
-- **"Kerb" is spelled "curb" in `narration.json`** for the synthesiser. On screen it is "kerbs".
+- **The word is "curb"**, spoken and printed: the narrator is American (DIRECTOR.md ruling 34). The sequence text below still writes "kerb" where it describes the picture; anything set in type reads "curb".
 - **No price and no mileage is shown**, because neither is in the fixed facts. The tag is turned from the lens and the odometer is out of focus.
 - **The quotation.** The wording is exact: The Sign of the Four, chapter 6, first published in Lippincott's Monthly Magazine, February 1890. In the novel it closes a question ("How often have I said to you that when you have eliminated the impossible..."); the film quotes the clause and capitalises its first word. The title is given in its 1890 form, with the second "the".
 - **Unspiked shots this script depends on:** rain on glass (S02); the neutral regrade and tiling of cached frames (S05, S07, S08, S10) and the push into one tile at full resolution (S10); the reverse read of cached frames (S03); the live continuation of Shot K into night (S11); page capture as a lit texture (S12). The river, gates, lot, exposure change and type are within the measured standard tier. Shot K is the one hero-tier render.
@@ -530,7 +530,7 @@ Smaller points:
 | Note | Decision | Reason |
 |---|---|---|
 | Ear: "Each was only made less likely" (N1102) | Not taken | It is false in share, as the facts doctor showed for "made rarer": three of the four possibilities ended more likely than they began. The line is now "Each lost lights, and none lost them all", which is true and has no tongue-twister. |
-| Cinema: cut to about 720 words | Taken to 787 | The brief sets a floor of 750. Voice time is 39% of the film, under the 50% asked for. |
+| Cinema: cut to about 720 words | Taken to 811 | The brief sets a floor of 750. Voice time is 40% of the film, under the 50% asked for. |
 | Cinema: total 597.5 s with S09 at 80 and credits at 50 | 605 s; S09 85, S04 45, S06 27.5, credits 47.5 | At the measured rate the verdict needs 85 seconds to keep fourteen seconds of exposure, the cued "Walk away" lines and a slow N0906; S04 needs 45 to say the rule once without hurry. |
 | Cinema: hold eight seconds after N0906 | 4.7 s of white water, then the cut to the keys, where nothing is said for 2.5 s more | The cut from "You know what to do about it" to the keys is better taken on the bar than delayed. |
 | Cinema and ear: reduce N1304 to "The car has not changed." | Cut whole | Six closing statements were named as a fault. The fourth identical use of Shot K says this without a voice. |
@@ -615,8 +615,11 @@ The figure draws only the two paths of the blue edge: x 1,056, 567, 885, 217 in 
 | One in five | likelihood .20 |
 | with something wrong, it's more than half | likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = 58.3% |
 | sixty-three go dark ... Thirty-seven are left, and eleven of them are sound | 100 - 37.25 = 62.75; 37.25; 11 |
+| That's about thirty out of a hundred | eleven of thirty-seven is 29.7%; exactly, 11 of 37.25, 29.5%, the figure N0706 starts from |
+| a fault the seller knows about, hidden damage, or something else | the three kinds of wrong, in the order they light (orange 20, green 15, amber 10); the same three are named again in N0904 |
+| That's the line of stones | the bar of 85, drawn as the row of stones |
 | luck is only eleven of these curbs. The other twenty-six have this price too. | 11 sound; 12 + 8 + 6 = 26 lit kerbs that are not sound (26.25 with the quarter lamp). Every lit kerb has the low price; that is what lit means. |
-| One lamp isn't quite out | 15 x .55 = 8.25 |
+| One lamp isn't quite out: the counts don't come out even | 15 x .55 = 8.25: a hundred cars cannot hold a quarter of a car, so one lamp stays at a quarter |
 | each lamp is a hundred lights, ten thousand in all | 100 lamps x 100 lights |
 | You know more than you did, and you're less sure | largest share falls from 55% to 32.21%; entropy rises from 1.68 to 1.95 bits (then 1.79, 1.76) |
 | Seven sound cars in ten have a folder like this | likelihood .70 |
@@ -645,15 +648,15 @@ Figures spoken at least once: fifteen percent; a hundred; fifty-five; eighty-fiv
 
 The first casting was planned one call a sentence, with silences of 0.6 to 0.8 s built between sentences in the mix; the owner heard that as recitation. The recast narrator talks: a line is one call, so the voice carries its own flow and sets its own gaps. A line is split only into its cued pieces, or after a held pause (N0302 after the question, N1004 before the last three words). Measured on the recording (src/voice/timing2.json): about 3.6 words a second inside a call at the ordinary pace, and about 0.45 s between the sentences of a call. A call is taken to last 0.25 s + words / 3.6 (the second term scales with 0.92 / speed) + 0.45 s for each sentence boundary inside it. The build checks, for every line, that start + length + pause_after is not later than the next line's start, and that the line ends inside its sequence.
 
-- Words: 787. Lines: 53.
-- Voice sounding: 237 s of 605 (39%). Lines with their built gaps: 275 s (45%).
+- Words: 811. Lines: 53.
+- Voice sounding: 244 s of 605 (40%). Lines with their built gaps: 282 s (47%).
 - Passages with no voice, from the end of one line to the start of the next:
 
 | Passage | From | To | Seconds |
 |---|---|---|---|
 | S01, the car alone | 9.4 | 16.0 | 6.6 |
 | S05, the lamps out | 171.2 | 181.5 | 10.3 |
-| S06, the lights run downhill and level | 214.1 | 226.0 | 11.9 |
+| S06, the lights run downhill and level | 215.1 | 226.0 | 10.9 |
 | S07, the folder gate | 251.9 | 260.5 | 8.6 |
 | S07, the water levels, thirty to forty-six | 273.0 | 286.5 | 13.5 |
 | S08, the silence, the door, and the dark after it | 324.4 | 341.5 | 17.1 |

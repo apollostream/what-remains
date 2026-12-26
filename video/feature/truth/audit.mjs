@@ -182,8 +182,8 @@ export function stateAt(t) {
     if (exp) { if (exp.ramp) { st.light_range = [exp.light_from, exp.light_to].sort((a, b) => a - b); st.gain_range = [exp.gain_from ?? exp.gain, exp.gain_to ?? exp.gain]; } else { st.light = exp.light; st.gain = exp.gain; } }
     st.chord = passed < 3 ? STAGE_PCT[passed] : STAGE[3].map(p => round(p * 100, 2));
   }
-  const r = EVENTS.text.find(x => x.readout);
-  if (t >= r.t0 && t < r.t1) st.readout = t < r.counts.t1 ? [r.from, r.to] : r.to;
+  const r = EVENTS.text.find(x => x.readout && t >= x.t0 && t < x.t1);              // 30 to 46 (S07) and, since ruling 33c, 46 to 11 (S08)
+  if (r) st.readout = t < r.counts.t1 ? [r.from, r.to].sort((a, b) => a - b) : r.to;
   if (t >= ev("tiles-divide-100").t && seq === "S10") { st.tiles = 100; st.tiles_by_kind = t >= ev("tiles-stop").t1 ? ENDINGS.counts : null; st.warm_tiles = t >= ev("tiles-stop").t1 ? ENDINGS.warm : [ENDINGS.warm, 100]; }
   st.shot_k = EVENTS.shot_k.find(k => t >= k.t0 && t < k.t1)?.use ?? null;
   st.digital_zero = EVENTS.digital_zero.some(z => t >= z.t0 && t < z.t1);
@@ -225,8 +225,8 @@ export function auditFrame(claim) {
   if (claim.chord) { const want = st.chord ?? (claim.t >= ev("gate-3-contact").t1 ? STAGE[3].map(p => round(p * 100, 2)) : STAGE_PCT[0]); say(claim.chord.every((x, i) => Math.abs(x - want[i]) <= .006) && claim.chord.length === 4 ? "ok" : "FAIL", "belief chord balance", want, claim.chord); }
   for (const v of claim.numbers ?? []) say(legal(v) ? "ok" : "FAIL", `number ${v}` + (legal(v) ? `: ${FILM_LEGAL.get(key(v))[0]}` : " is not a fact"), "a fact", v);
   for (const s of claim.texts ?? []) {
-    const sched = EVENTS.text.filter(x => x.string === s || (x.readout && /^\d+$/.test(s) && +s >= x.from && +s <= x.to && st.readout !== undefined));
-    if (/^WORLDS LIT/.test(s)) { say(st.counter === s || (st.lit_range && COUNTERS.length && /^WORLDS LIT [\d,]+ OF [\d,]+$/.test(s) && within(+s.split(" ")[2].replace(/,/g, ""), st.lit_range)) ? "ok" : "FAIL", "the counter is true on this frame", st.counter ?? (st.lit_range ? `between ${st.lit_range}` : "no counter"), s); if (!st.texts.some(x => x.startsWith("WORLDS LIT")) && !st.lit_range) say("FAIL", "the counter is not on screen at this time", st.texts, s); continue; }
+    const sched = EVENTS.text.filter(x => x.string === s || (x.readout && /^\d+$/.test(s) && +s >= Math.min(x.from, x.to) && +s <= Math.max(x.from, x.to) && st.readout !== undefined));
+    if (/^(CURBS|LIGHTS|WORLDS) LIT/.test(s)) { say(st.counter === s || (st.lit_range && COUNTERS.length && /^(CURBS|LIGHTS) LIT [\d,]+ OF [\d,]+$/.test(s) && within(+s.split(" ")[2].replace(/,/g, ""), st.lit_range)) ? "ok" : "FAIL", "the counter is true on this frame", st.counter ?? (st.lit_range ? `between ${st.lit_range}` : "no counter"), s); if (!st.texts.some(x => /^(CURBS|LIGHTS) LIT/.test(x)) && !st.lit_range) say("FAIL", "the counter is not on screen at this time", st.texts, s); continue; }
     if (st.shot_k) { say("FAIL", "nothing is ever laid over Shot K", [], s); continue; }
     const a = sched.some(x => x.readout) ? { hits: [], numbers: 0 } : auditSpoken(s);     // a readout's figure is checked against the edge, above
     if (a.hits.length) say("FAIL", `text "${s}" carries a number that is not a fact`, "facts only", a.hits.map(h => h.token).join(", "));
@@ -249,15 +249,19 @@ export function selfTest() {
   ok(auditText("blue 567 px, orange 619; openings 397, 216, 170, 77; 18.3 times; 62.75; .70").length === 0 && auditText("blue 568 px; .71; 18.4 times").length === 3, "the wide audit knows the geometry and flags near misses");
   ok(findNumbers("#338ced x 288 .35 1,670 forty-six").map(x => x.value).join() === "288,0.35,1670,46", "numbers are found in digits, leading-dot decimals and words; colours are not numbers");
   if (EVENTS) {
-    const s = stateAt(262), d = stateAt(340), o = stateAt(400), l = stateAt(280);
+    // sample times come from events.json wherever the edit can move them (the dark, the verdict and S10 moved in round 3)
+    const P_ = id => EVENTS.picture.find(p => p.id === id), X_ = id => EVENTS.text.find(x => x.id === id), mid = e => (e.t0 + e.t1) / 2;
+    const tDark = (P_("gate-3-contact").t1 + P_("level-3").t0) / 2, tHalf = mid(X_("T17")), t89 = mid(X_("T18")), tTiles = P_("tiles-stop").t1 + 2, l3 = stateAt(mid(P_("level-3")));
+    const s = stateAt(262), d = stateAt(tDark), o = stateAt(tHalf), l = stateAt(280);
     ok(s.lit === 1670 && s.counter === COUNTERS[4] && s.widths.join() === "567,619,425,309" && Math.abs(s.light - .167) < 1e-12 && s.gates_passed === 2 && s.levellings_done === 1, "at 262.0: 1,670 lit, widths still 567, 619, 425, 309, light 0.167");
-    ok(d.lit === 546 && d.light === SURVIVAL[3] && d.gain === 1 && d.blue_edge === 885 && o.light === 1 && Math.abs(o.gain - 18.31) < .005 && o.blue_edge === 217 && o.texts.includes("ONE HALF"), "at 340.0 the frame is at 0.0546; at 400.0 it is back at 1 with ONE HALF on screen");
+    ok(d.lit === 546 && d.light === SURVIVAL[3] && d.gain === 1 && d.blue_edge === 885 && o.light === 1 && Math.abs(o.gain - 18.31) < .005 && o.blue_edge === 217 && o.texts.includes("ONE HALF"), "after the door the frame is at 0.0546; under ONE HALF it is back at 1");
+    ok(l3.in_levelling === 3 && l3.blue_edge_range.join() === "217,885" && l3.readout.join() === "11,46" && stateAt(P_("level-3").t1 + 1).readout === 11 && stateAt(mid(X_("T41"))).texts.includes("30"), "in the third levelling the readout is between 11 and 46, and rests at 11; 30 stands in the lot after about thirty");
     ok(l.in_levelling === 2 && l.blue_edge_range.join() === "567,885" && l.readout.join() === "30,46", "at 280.0 the water is levelling and the readout is counting");
     ok(stateAt(117).shot_k === 2 && stateAt(117).texts.length === 0 && stateAt(330).digital_zero && stateAt(170).counter === COUNTERS[1] && stateAt(190).counter === COUNTERS[2] && stateAt(190).lit_by_kind.join() === "11,12,8,6", "Shot K carries nothing; 330.0 is digital zero; the lot's counters");
     ok(bad(auditFrame({ t: 262, texts: [COUNTERS[4]], lit: 1670, of: 10000, lit_by_kind: [770, 420, 330, 150], widths: [567, 619, 425, 309], blue_edge: 567, stones_x: 288, light: .167, gain: 1, chord: [46, 25, 20, 9] })) === 0, "a true frame passes");
     ok(bad(auditFrame({ t: 262, texts: [COUNTERS[3]], lit: 1671, widths: [885, 483, 379, 173], light: .37 })) === 5, "a false frame fails five times: old counter, wrong count, levelled too soon, too bright, and brighter than its count");
-    ok(bad(auditFrame({ t: 400, texts: ["46"], light: 1, lit: 546, gain: EXPOSURE.gain })) === 1 && bad(auditFrame({ t: 428, texts: ["89"], numbers: [89, 88] })) === 1 && bad(auditFrame({ t: 117, texts: ["WORLDS LIT 100 OF 100"] })) >= 1, "a readout out of its time, an 88 and type over Shot K are caught");
-    ok(bad(auditFrame({ t: 280, blue_edge: 700, readout: 36, widths: [700, 560, 400, 260] })) === 0 && bad(auditFrame({ t: 280, blue_edge: 700, readout: 46 })) === 1 && bad(auditFrame({ t: 472, tiles_by_kind: [11, 46, 30, 12] })) === 1, "a levelling frame is checked between its ends; the readout follows the edge; 11, 46, 30, 12 is refused");
+    ok(bad(auditFrame({ t: tHalf, texts: ["46"], light: 1, lit: 546, gain: EXPOSURE.gain })) === 1 && bad(auditFrame({ t: t89, texts: ["89"], numbers: [89, 88] })) === 1 && bad(auditFrame({ t: 117, texts: [COUNTERS[1]] })) >= 1 && bad(auditFrame({ t: 170, texts: ["WORLDS LIT 100 OF 100"] })) >= 1, "a readout out of its time, an 88 and type over Shot K are caught");
+    ok(bad(auditFrame({ t: 280, blue_edge: 700, readout: 36, widths: [700, 560, 400, 260] })) === 0 && bad(auditFrame({ t: 280, blue_edge: 700, readout: 46 })) === 1 && bad(auditFrame({ t: tTiles, tiles_by_kind: [11, 46, 30, 12] })) === 1, "a levelling frame is checked between its ends; the readout follows the edge; 11, 46, 30, 12 is refused");
   }
   return { ok: fails.length === 0, checks: n, fails };
 }

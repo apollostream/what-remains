@@ -237,7 +237,7 @@ On screen: `.70` `.35` `.40` `.25` at the openings; `WORLDS LIT 1,670 OF 10,000`
 
 «NARR S07»
 
-Nothing is said from 253.8 to 260.5 (the gate) or from 274.4 to 286.5 (the levelling).
+Nothing is said from 251.9 to 260.5 (the gate) or from 273.0 to 286.5 (the levelling).
 
 **MUSIC.** F major, 3/4 inside the bar. The gate is a harp chord and one soft timpani stroke, not a blow. Fewer players than before (the texture thins as worlds go dark) and more of them strings: the strings' D grows to 46% of the chord, balance 46 / 25 / 20 / 9, while the whole ensemble shrinks, so hope and loss are heard together. From 275.0 to 286.0, Theme Q in the major, complete in its notes, in the wrong key and without a cadence, alone with the picture. This should be the most beautiful music in the film and it must not sound like a trap. At 291.0 the harmony declines to close; Shot K plays over a held chord with no bass.
 
@@ -320,7 +320,7 @@ On screen: no words, no numbers. The split of the eighty-nine is not labelled.
 
 «NARR S10»
 
-The answer kept in S03 is collected in N1002. From 467.0 to 486.5 nothing is said. After "Both are true." three seconds are held before the last line.
+The answer kept in S03 is collected in N1002. From 465.3 to 486.5 nothing is said. After "Both are true." three seconds are held before the last line.
 
 **MUSIC.** Nothing under the keys but the D major chord's tail. From 452.5 the first telling's string cue, thinned to what eleven tiles in a hundred are owed: one quiet violin line and a viola under it, in tune, unhurried, in D major. When the eighty-nine stop, the two players stop with them for three seconds, the hall's reverberation only; they begin again at 473.0 and have the picture to themselves until 486.5. The rest of the orchestra says nothing in this sequence.
 
@@ -348,7 +348,7 @@ On screen: the Holmes sentence; the attribution; *What Remains*.
 
 «NARR S11»
 
-N1101 is five pieces: the attribution at 505.0 at the usual speed, then the four phrases of the quotation at speed 0.88, each starting with its line of type. They are a little slower than the rest of the film, and said, not declaimed. N1102 ends at 531.9, before the title forms.
+N1101 is five pieces: the attribution at 505.0 at the usual speed, then the four phrases of the quotation at speed 0.88, each starting with its line of type. They are a little slower than the rest of the film, and said, not declaimed. N1102 ends at 529.1, before the title forms.
 
 **MUSIC.** Room tone only under the attribution and the first phrase. On "whatever remains" (511.8) a single horn begins Theme Q and holds its second note under N1102. At 532.0, as the title forms, Theme Q is heard complete for the only time (D, A, F sharp, E, D, and the rising extension D, F sharp, A, D) on the full orchestra at a low dynamic, with the cadence the first telling took too early. Nothing is spoken over it. Plagal close, G to D, one glockenspiel D at 538.5. Under Shot K and the night: no orchestra but the one string line, which stops at 550.0, before the last sentence.
 
@@ -439,7 +439,7 @@ Smaller points:
 - **Spoken numbers.** Seventeen figures are spoken; nine carry the film. The four priors are shown and only 55 is said. The three problems are named aloud once, at the verdict, where naming them is the point.
 - **The bar applies to buying too.** N0403 says so in five words ("to buy or to leave") and N0707 relies on it. Only the bar for leaving is drawn; buying stood at 55 at the start and never came nearer to 85.
 - **The seller is never "he"**, never accused, and never seen except as a shadow. The eight in a hundred is said of the seller of a sound car, not of an honest seller: the four possibilities are about the car.
-- **"Kerb" is spelled "curb" in `narration.json`** for the synthesiser. On screen it is "kerbs".
+- **The word is "curb"**, spoken and printed: the narrator is American (DIRECTOR.md ruling 34). The sequence text below still writes "kerb" where it describes the picture; anything set in type reads "curb".
 - **No price and no mileage is shown**, because neither is in the fixed facts. The tag is turned from the lens and the odometer is out of focus.
 - **The quotation.** The wording is exact: The Sign of the Four, chapter 6, first published in Lippincott's Monthly Magazine, February 1890. In the novel it closes a question ("How often have I said to you that when you have eliminated the impossible..."); the film quotes the clause and capitalises its first word. The title is given in its 1890 form, with the second "the".
 - **Unspiked shots this script depends on:** rain on glass (S02); the neutral regrade and tiling of cached frames (S05, S07, S08, S10) and the push into one tile at full resolution (S10); the reverse read of cached frames (S03); the live continuation of Shot K into night (S11); page capture as a lit texture (S12). The river, gates, lot, exposure change and type are within the measured standard tier. Shot K is the one hero-tier render.

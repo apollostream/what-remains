@@ -1,18 +1,26 @@
 {
- "about": "Where each narration line starts in the film, seconds. THE EDITOR'S (director's ruling 28): the reasons for every start are in src/edit/EDIT_NOTES.md. start: the line's clip (out/vo3/lines/<id>.wav) begins here. pieces (cued lines only): film time at which each later piece begins; leave a piece out and it follows the one before it as the voice said it; leave pieces out altogether and the line plays unbroken. Piece ids, their natural gaps and which are separable: out/vo3/lines.json. Build with: out/venv/bin/python src/voice/place.py && out/venv/bin/python src/edit/voice_words.py && node truth/events.build.mjs && node src/edit/cutlist.mjs",
+ "about": "Where each narration line starts in the film, seconds. THE EDITOR'S (director's rulings 28 and, for round 3, 32 to 40): the reasons for every start are in src/edit/EDIT_NOTES.md. start: the line's clip (out/vo3/lines/<id>.wav) begins here. pieces (cued lines only): film time at which each later piece begins; leave a piece out and it follows the one before it as the voice said it; leave pieces out altogether and the line plays unbroken. Piece ids, their natural gaps and which are separable: out/vo3/lines.json. Build with: out/venv/bin/python src/voice/place.py && out/venv/bin/python src/edit/voice_words.py && node truth/events.build.mjs && node src/edit/cutlist.mjs",
  "notes": [
-  "place.py reports a line that starts before the script's earliest_start, or closer to the line before than the script's pause_after, as a MISFIT. Under ruling 28 those are the edit, not faults: the script's starts were planned for a slower voice. Only 'overlaps', 'crowds', 'piece starts before', 'outside its sequence' and 'runs past' are faults here.",
-  "N0207: 'You drive home.' is said over the keys and the cut to the door (69.0) falls in the breath before 'You park it outside your door.'; c2 is left with c1 (one breath).",
-  "N0904: the three pairs are a bar apart, so each Walk away begins on a bar line (412.5, 415.0, 417.5); each name stays with its Walk away (one breath). The verdict that follows is one bar earlier than the script.",
+  "ROUND 3 (after the draft 2 jury). Four bars are out of the dark between the door and the opening of the exposure, and S10 has them: S09 starts at 352.5 and S10 at 432.5 (they were 357.5 and 442.5). Every line from N0804 to N1005 was placed again; N0903 to N0906 are exactly ten seconds earlier. In S02 everything from the keys to the end card is one bar earlier (jury, editor).",
+  "place.py reports a line that starts before the script's earliest_start, or closer to the line before than the script's pause_after, as a MISFIT. Under ruling 28 those are the edit, not faults. Only 'overlaps', 'crowds', 'piece starts before', 'outside its sequence' and 'runs past' are faults here.",
+  "N0102 is a second later (17.0): the hand-over to the drawing now starts at 21.75 and the car turns on You've (ruling 36).",
+  "N0207: 'You drive home.' is said over the keys and the cut to the door (66.5) falls in the breath before 'You park it outside your door.'; the rain (cut 70.5) and the years (cut 74.0) are each named half a second to a second after their cut.",
+  "N0301 has lost its first sentence. The end card stands halted and silent for 6.5 s before it; the counter answers 'there's only one car' (ruling 33f); N0302 follows the counter by 1.25 s, two seconds are held after the question, and the digital zero keeps 1.6 s.",
+  "S04 holds its four lines of record back to back (N0401 starts a quarter second into the lift; half a second between lines), so that the stones and Theme R keep 142.5 and the second line of the rule is on screen 4.4 s. The alternate short N0401 is not used.",
+  "N0504 waits 2.2 s after 'about thirty out of a hundred' so that the figure 30 can be read with the eleven.",
+  "N0804 starts with the third levelling (338.0), one bar after the door. N0805 is placed so that 'eleven' is said as the readout arrives at 11.",
+  "N0901 follows N0806 by 1.1 s and leaves 1.7 s before Let your eyes adjust: with four bars out of the dark, the longer of the two breaths is kept for the line the opening answers.",
+  "N0904: the three pairs are a bar apart, so each Walk away begins on a bar line (402.5, 405.0, 407.5); each name stays with its Walk away.",
+  "N1004: said over the one house as the shadow passes it; 'Both are true.' 1.3 s later, as the pull-back begins. N1005 is said over all hundred, two seconds after the pull-back ends.",
   "N1101: the attribution, then 'when you have eliminated the impossible,' after 1.15 s, then 'whatever remains, however improbable, must be the truth.' after 0.6 s, unbroken.",
-  "N0302: two seconds are held after the question. N1004: 1.3 s before 'Both are true.' and 3.3 s after it."
+  "N1201: the page is gone (ruling 39). 'It doesn't care what the question is.' is said over the two lines of the figure after they have met; each example is spoken two frames after its case cuts in (578.5, 581.0, 588.5)."
  ],
  "lines": {
   "N0101": {
    "start": 8.0
   },
   "N0102": {
-   "start": 16.0
+   "start": 17.0
   },
   "N0201": {
    "start": 23.5
@@ -30,41 +38,41 @@
    "start": 53.0
   },
   "N0206": {
-   "start": 65.0
+   "start": 62.5
   },
   "N0207": {
-   "start": 67.95,
+   "start": 65.45,
    "pieces": {
-    "N0207_c3": 73.5,
-    "N0207_c4": 77.5
+    "N0207_c3": 71.0,
+    "N0207_c4": 75.0
    }
   },
   "N0208": {
-   "start": 82.5
+   "start": 80.0
   },
   "N0301": {
-   "start": 94.5
+   "start": 96.5
   },
   "N0302": {
-   "start": 100.5,
+   "start": 101.0,
    "pieces": {
-    "N0302_c2": 103.66
+    "N0302_c2": 104.16
    }
   },
   "N0303": {
    "start": 112.5
   },
   "N0401": {
-   "start": 121.0
+   "start": 120.25
   },
   "N0402": {
-   "start": 131.0
+   "start": 128.5
   },
   "N0403": {
    "start": 142.5
   },
   "N0404": {
-   "start": 152.0
+   "start": 152.25
   },
   "N0501": {
    "start": 160.5
@@ -76,7 +84,7 @@
    "start": 181.5
   },
   "N0504": {
-   "start": 192.0
+   "start": 193.0
   },
   "N0601": {
    "start": 203.0
@@ -118,53 +126,53 @@
    "start": 317.5
   },
   "N0804": {
-   "start": 341.5
+   "start": 338.0
   },
   "N0805": {
-   "start": 347.5
+   "start": 343.5
   },
   "N0806": {
-   "start": 351.5
+   "start": 347.0
   },
   "N0901": {
-   "start": 359.5
+   "start": 353.0
   },
   "N0902": {
-   "start": 369.75
+   "start": 360.5
   },
   "N0903": {
-   "start": 396.0
+   "start": 386.0
   },
   "N0904": {
-   "start": 409.355,
+   "start": 399.355,
    "pieces": {
-    "N0904_c4": 414.105,
-    "N0904_c6": 416.66
+    "N0904_c4": 404.105,
+    "N0904_c6": 406.66
    }
   },
   "N0905": {
-   "start": 421.0
+   "start": 411.0
   },
   "N0906": {
-   "start": 431.0
+   "start": 421.0
   },
   "N1001": {
-   "start": 445.0
+   "start": 435.0
   },
   "N1002": {
-   "start": 453.0
+   "start": 443.0
   },
   "N1003": {
-   "start": 459.25
+   "start": 449.25
   },
   "N1004": {
-   "start": 488.0,
+   "start": 481.5,
    "pieces": {
-    "N1004_c2": 492.86
+    "N1004_c2": 486.4
    }
   },
   "N1005": {
-   "start": 497.5
+   "start": 494.5
   },
   "N1101": {
    "start": 505.5,
@@ -183,11 +191,11 @@
    "start": 551.0
   },
   "N1201": {
-   "start": 580.75,
+   "start": 576.25,
    "pieces": {
-    "N1201_c2": 583.54,
-    "N1201_c3": 586.04,
-    "N1201_c4": 593.54
+    "N1201_c2": 578.54,
+    "N1201_c3": 581.04,
+    "N1201_c4": 588.54
    }
   }
  }

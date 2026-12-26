@@ -39,8 +39,14 @@ def ok(cond, what):
 near = lambda a, b, tol=1e-9: abs(a - b) <= tol
 
 # ---- sequences
-ok([(s["id"], s["title"], s["seconds"]) for s in E["sequences"]] == [(a, b, c) for a, b, c in G["SEQS"]], "sequence ids, titles and durations are the generator's")
-ok(all(near(s["t0"], G["START"][s["id"]]) and near(s["t1"], G["START"][s["id"]] + G["DUR"][s["id"]]) for s in E["sequences"]), "sequence starts are the generator's")
+# Round 3 (rulings 38 and the jury's pacing notes): four bars went from the dark after the door (S08, S09) to the hundred endings (S10).
+# A sequence that moved keeps the script's own line beside it (script: {t0, t1, seconds}), and it is that which is the generator's.
+SQ = [dict(s, **s.get("script", {})) for s in E["sequences"]]
+ok([(s["id"], s["title"], s["seconds"]) for s in SQ] == [(a, b, c) for a, b, c in G["SEQS"]], "sequence ids, titles and the script's durations are the generator's")
+ok(all(near(s["t0"], G["START"][s["id"]]) and near(s["t1"], G["START"][s["id"]] + G["DUR"][s["id"]]) for s in SQ), "the script's sequence starts are the generator's")
+movedq = [s for s in E["sequences"] if "script" in s]
+ok([s["id"] for s in movedq] == ["S08", "S09", "S10"] and near(sum(s["seconds"] for s in E["sequences"]), G["TOTAL"]) and all(near(a["t1"], b["t0"]) for a, b in zip(E["sequences"], E["sequences"][1:]))
+   and all(float(s["t0"] / 2.5).is_integer() and float((s["t0"] - s["script"]["t0"]) / 2.5).is_integer() for s in movedq), "the edit moves two sequence lines (S09, S10) by whole bars; the twelve still tile 605 s")
 ok(all(s["bar0"] == int(round(s["t0"] / 2.5)) + 1 and s["bar1"] == int(round(s["t1"] / 2.5)) for s in E["sequences"]), "sequence bars are the generator's")
 ok(near(E["meta"]["seconds"], G["TOTAL"]) and E["meta"]["frames"] == round(G["TOTAL"] * 24) and E["meta"]["bars"] == int(G["TOTAL"] / 2.5), "605 s, 14,520 frames, 242 bars")
 
@@ -78,7 +84,7 @@ ok([(x["id"], x["text"], x["t0"], x["t1"]) for e in E["narration"] for x in e["s
 sent = {x["id"]: x for x in V["sentences"]}
 ok(all(near(c["t"], sent[c["sentence"]]["start"]) and c["text"] == sent[c["sentence"]]["text"] for e in E["narration"] for c in e.get("cues", [])), "every cued piece stands where its sentence was recorded")
 moved = [(k, e) for k in ("shots", "text", "picture", "music", "sound") for e in E[k] if "script" in e]
-ok(len(moved) == E["lock"]["events_moved"] and all(e.get("cue") and e.get("why") and e.get("locked_by") for k, e in moved), "every moved event says what it is cued to and why")
+ok(len(moved) + len(movedq) == E["lock"]["events_moved"] and all(e.get("cue") and e.get("why") and e.get("locked_by") for k, e in moved), "every moved event says what it is cued to and why")
 ok(all(abs(e[k] * 24 - round(e[k] * 24)) < 0.013 for _, e in moved for k in e["script"] if not e.get("stone")), "every moved time is on a frame")
 ok(all(not any(x["t0"] + 1e-9 < z["t1"] and x["t1"] - 1e-9 > z["t0"] for e in E["narration"] for x in e["sentences"]) or any(w["id"].startswith("voice-over") for w in E["lock"]["warnings"]) for z in E["digital_zero"]), "no sentence sounds inside a digital zero, or the lock says so in its warnings")
 q = {(a, b): G["QUIET_LEN"][nm] for nm, a, b in G["QUIET"]}
@@ -117,14 +123,20 @@ for t in E["text"]:
     variants = [s, s.replace("  ", " ")]
     if not any(v in SCRIPT for v in variants):
         missing.append((t["id"], s))
-ok(not missing, f"every string in events.json is in the shooting script word for word {missing}")
+# Strings the rulings after draft 2 put on screen (33: the figures, the captions, the counter's words; 34: curbs) are not in the script's
+# body yet. Each must say which ruling asked for it; they are listed below as notes for the script's owner. Any other stray string fails.
+by_id = {t["id"]: t for t in E["text"]}
+ruled = [(i, s_) for i, s_ in missing if by_id[i].get("ruling")]
+missing = [(i, s_) for i, s_ in missing if not by_id[i].get("ruling")]
+ok(not missing, f"every string in events.json is in the shooting script word for word, or names the ruling that set it {missing}")
+ok(not any("world" in (t["string"] or "").lower() or "kerb" in (t["string"] or "").lower() for t in E["text"]), "no string on screen says world or kerb (rulings 33f and 34)")
 
 # ---- every time written in the script's sequences is an event
 body = SCRIPT[SCRIPT.index("## S01."):SCRIPT.index("## Recurring motifs")]
 uncovered = []
 for sec in re.split(r"\n(?=## S\d\d\.)", body):
     sid = sec[3:6]
-    q_ = [s for s in E["sequences"] if s["id"] == sid][0]
+    q_ = [s for s in SQ if s["id"] == sid][0]
     for line in sec.split("\n"):
         if line.startswith("**Start"):
             continue
@@ -132,12 +144,9 @@ for sec in re.split(r"\n(?=## S\d\d\.)", body):
             v = float(m.group(1))
             if q_["t0"] - 1e-9 <= v <= q_["t1"] + 2.5 and round(v, 3) not in times and not any(near(v, t_, 0.051) for t_ in times):
                 uncovered.append((sid, m.group(1), line.strip()[:70]))
-# Four line ends in the script's prose are those of the wording before the conversational rewrite: narration.json and
-# the line headers were regenerated, these sentences of the template were not. They are named here, one by one, so that
-# the check still catches any other time; each must still be in the script, so the list cannot outlive the fault.
-# For the script's owner (script/tools/shooting-script.template.md). Added by the editor at the re-lock of ruling 28.
-STALE_PROSE = {("S07", "253.8"): "N0703 is now planned to end at 251.9", ("S07", "274.4"): "N0705 is now planned to end at 273.0",
-               ("S10", "467.0"): "N1003 is now planned to end at 465.3", ("S11", "531.9"): "N1102 is now planned to end at 529.1"}
+# Round 2 listed four stale line ends of the script's prose here. They were corrected in the template at the round 3 re-lock
+# (script/tools/shooting-script.template.md: 251.9, 273.0, 465.3, 529.1), so the list is empty and any stray time fails.
+STALE_PROSE = {}
 stale = [u for u in uncovered if (u[0], u[1]) in STALE_PROSE]
 uncovered = [u for u in uncovered if (u[0], u[1]) not in STALE_PROSE]
 ok(not uncovered, f"every time in the script's sequence text is in events.json: {uncovered}")
@@ -147,6 +156,8 @@ ok(len({(u[0], u[1]) for u in stale}) == len(STALE_PROSE), f"the stale times nam
 print(f"check_events.py: generator assertions passed; {n - len(fails)} of {n} comparisons passed.")
 off = sorted(t_ for t_ in times if abs(t_ * 24 - round(t_ * 24)) > 1e-6)
 print(f"  {len(times)} distinct times; {len(off)} are not on a frame boundary (f is the nearest frame), e.g. {off[:8]}")
+for i, s_ in ruled:
+    print(f"  NOTE, not counted as a failure: {i} \"{s_}\" is on screen by ruling {by_id[i]['ruling']} and is not in the script's text yet")
 for sid, tm, line in stale:
     print(f"  NOTE, not counted as a failure: the script's prose in {sid} still says {tm} ({STALE_PROSE[(sid, tm)]}): {line}")
 if fails:

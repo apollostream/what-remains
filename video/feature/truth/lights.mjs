@@ -180,8 +180,11 @@ export const EMBERS = LIT.map(x => WORLDS - x);                 // 0, 6275, 8330
 /** The lamp-level picture after the price, per kind: lamps lit, part-lit, out. */
 export const LAMP_PICTURE = HYP.map((h, k) => { const mine = LAMPS.filter(l => l.kind === k); return { kind: k, hue: h.hue, lamps: mine.length, lit: mine.filter(l => l.lit === 1).length, part: mine.filter(l => l.lit > 0 && l.lit < 1).length, out: mine.filter(l => l.lit === 0).length, light: sum(mine.map(l => l.lit)) }; });
 
-/** The counter, rule 8. counterText(3725, 10000) = "WORLDS LIT 3,725 OF 10,000". */
-export const counterText = (lit, of) => `WORLDS LIT ${lit.toLocaleString("en-US")} OF ${of.toLocaleString("en-US")}`;
+/** The counter, rule 8, in the narrator's words (director's ruling 33f): curbs while the film counts a hundred of them (S03 to S05),
+ *  lights once each lamp is a hundred (S06 on). counterText(37, 100) = "CURBS LIT 37 OF 100"; counterText(3725, 10000) = "LIGHTS LIT 3,725 OF 10,000".
+ *  Nobody says world, so the counter never does. The unit follows `of`: up to a hundred are curbs. */
+export const counterUnit = of => of <= CARS ? "CURBS" : "LIGHTS";
+export const counterText = (lit, of) => `${counterUnit(of)} LIT ${lit.toLocaleString("en-US")} OF ${of.toLocaleString("en-US")}`;
 export const COUNTERS = [counterText(1, 1), counterText(CARS, CARS), counterText(HUNDRED[1].left, CARS), ...LIT.slice(1).map(n => counterText(n, WORLDS))];
 
 /* ---------------------------------------------------------------- geometry */
@@ -363,7 +366,7 @@ export function selfTest() {
   ok(h.warm && h.col < 5 && h.col >= 3 && h.row >= 3 && h.row <= 6 && [-11, -10, -9, -1, 1, 9, 10, 11].every(d => !ENDINGS.tiles[h.tile + d].warm), "the tile the camera enters is warm, left of centre, and every neighbour has stopped");
 
   // the counter (rule 8, A2)
-  ok(eq(COUNTERS, ["WORLDS LIT 1 OF 1", "WORLDS LIT 100 OF 100", "WORLDS LIT 37 OF 100", "WORLDS LIT 3,725 OF 10,000", "WORLDS LIT 1,670 OF 10,000", "WORLDS LIT 546 OF 10,000"]), "the six counter strings");
+  ok(eq(COUNTERS, ["CURBS LIT 1 OF 1", "CURBS LIT 100 OF 100", "CURBS LIT 37 OF 100", "LIGHTS LIT 3,725 OF 10,000", "LIGHTS LIT 1,670 OF 10,000", "LIGHTS LIT 546 OF 10,000"]) && counterText(149, 400) === "LIGHTS LIT 149 OF 400", "the six counter strings: curbs, then lights (ruling 33f)");
   ok(FRAME.FRAMES === 14520 && FRAME.BARS * FRAME.BAR_SECONDS === FRAME.SECONDS, "605 s, 14,520 frames, 242 bars");
   return { ok: fails.length === 0, checks: n, fails };
 }

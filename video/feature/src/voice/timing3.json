@@ -3,17 +3,17 @@
  "sample_rate": 48000,
  "about": "Built by src/voice/place.py from src/edit/placement.json and out/vo3/lines.json. A take is a piece of a line (the whole line unless it is cued): start..end is where its samples lie, sound_start..sound_end where it is heard. Sentence and take ids are those of timing2.json; was_start and was_end are the line in timing2.json. A sentence starts where its sound starts (the first of a line: where the clip starts, 20 ms earlier). Word times are a recogniser's, good to about 0.1 s; the first and last word of every sentence are set on the waveform.",
  "summary": {
-  "words": 787,
+  "words": 811,
   "calls": 53,
   "pieces": 71,
-  "sentences": 102,
+  "sentences": 103,
   "lines": 53,
-  "voiced_seconds": 248.17,
-  "percent_of_film": 41.0,
-  "words_per_minute_while_speaking": 190.3,
-  "words_per_minute_inside_pieces": 179.6,
-  "words_per_minute_over_lines": 166.3,
-  "seconds_in_voice_free_blocks_of_8s_or_more": 175.5
+  "voiced_seconds": 256.51,
+  "percent_of_film": 42.4,
+  "words_per_minute_while_speaking": 189.7,
+  "words_per_minute_inside_pieces": 179.0,
+  "words_per_minute_over_lines": 166.4,
+  "seconds_in_voice_free_blocks_of_8s_or_more": 179.8
  },
  "voice_free_blocks": [
   {
@@ -22,9 +22,9 @@
    "seconds": 8.0
   },
   {
-   "from": 84.65,
-   "to": 94.5,
-   "seconds": 9.85
+   "from": 82.15,
+   "to": 96.5,
+   "seconds": 14.35
   },
   {
    "from": 171.97,
@@ -48,23 +48,23 @@
   },
   {
    "from": 324.59,
-   "to": 341.5,
-   "seconds": 16.91
+   "to": 338.0,
+   "seconds": 13.41
   },
   {
-   "from": 373.57,
-   "to": 396.0,
-   "seconds": 22.43
+   "from": 364.32,
+   "to": 386.0,
+   "seconds": 21.68
   },
   {
-   "from": 435.13,
-   "to": 445.0,
+   "from": 425.13,
+   "to": 435.0,
    "seconds": 9.87
   },
   {
-   "from": 467.07,
-   "to": 488.0,
-   "seconds": 20.93
+   "from": 457.07,
+   "to": 481.5,
+   "seconds": 24.43
   },
   {
    "from": 529.49,
@@ -73,13 +73,13 @@
   },
   {
    "from": 554.6,
-   "to": 580.75,
-   "seconds": 26.15
+   "to": 576.25,
+   "seconds": 21.65
   },
   {
-   "from": 595.4,
+   "from": 590.4,
    "to": 605.0,
-   "seconds": 9.6
+   "seconds": 14.6
   }
  ],
  "misfits": [
@@ -102,16 +102,58 @@
    "earliest_start": 44.5
   },
   {
+   "id": "N0206",
+   "kind": "starts before the script's earliest_start",
+   "start": 62.5,
+   "earliest_start": 65.0
+  },
+  {
    "id": "N0207",
    "kind": "starts before the script's earliest_start",
-   "start": 67.95,
+   "start": 65.45,
    "earliest_start": 68.8
+  },
+  {
+   "id": "N0208",
+   "kind": "starts before the script's earliest_start",
+   "start": 80.0,
+   "earliest_start": 82.5
+  },
+  {
+   "id": "N0301",
+   "kind": "starts before the script's earliest_start",
+   "start": 96.5,
+   "earliest_start": 97.0
   },
   {
    "id": "N0302",
    "kind": "starts before the script's earliest_start",
-   "start": 100.5,
+   "start": 101.0,
    "earliest_start": 101.2
+  },
+  {
+   "id": "N0402",
+   "kind": "starts before the script's earliest_start",
+   "start": 128.5,
+   "earliest_start": 130.0
+  },
+  {
+   "id": "N0403",
+   "kind": "starts before the script's earliest_start",
+   "start": 142.5,
+   "earliest_start": 143.0
+  },
+  {
+   "id": "N0404",
+   "kind": "starts before the script's earliest_start",
+   "start": 152.25,
+   "earliest_start": 153.0
+  },
+  {
+   "id": "N0602",
+   "kind": "starts before the script's earliest_start",
+   "start": 207.75,
+   "earliest_start": 208.0
   },
   {
    "id": "N0703",
@@ -120,16 +162,94 @@
    "earliest_start": 244.0
   },
   {
+   "id": "N0804",
+   "kind": "starts before the script's earliest_start",
+   "start": 338.0,
+   "earliest_start": 341.5
+  },
+  {
+   "id": "N0805",
+   "kind": "starts before the script's earliest_start",
+   "start": 343.5,
+   "earliest_start": 347.5
+  },
+  {
+   "id": "N0806",
+   "kind": "starts before the script's earliest_start",
+   "start": 347.0,
+   "earliest_start": 351.0
+  },
+  {
+   "id": "N0901",
+   "kind": "starts before the script's earliest_start",
+   "start": 353.0,
+   "earliest_start": 358.5
+  },
+  {
+   "id": "N0902",
+   "kind": "starts before the script's earliest_start",
+   "start": 360.5,
+   "earliest_start": 369.5
+  },
+  {
+   "id": "N0903",
+   "kind": "starts before the script's earliest_start",
+   "start": 386.0,
+   "earliest_start": 393.0
+  },
+  {
+   "id": "N0904",
+   "kind": "starts before the script's earliest_start",
+   "start": 399.355,
+   "earliest_start": 408.5
+  },
+  {
    "id": "N0905",
    "kind": "starts before the script's earliest_start",
-   "start": 421.0,
+   "start": 411.0,
    "earliest_start": 423.5
+  },
+  {
+   "id": "N0906",
+   "kind": "starts before the script's earliest_start",
+   "start": 421.0,
+   "earliest_start": 430.5
+  },
+  {
+   "id": "N1001",
+   "kind": "starts before the script's earliest_start",
+   "start": 435.0,
+   "earliest_start": 445.0
+  },
+  {
+   "id": "N1002",
+   "kind": "starts before the script's earliest_start",
+   "start": 443.0,
+   "earliest_start": 452.5
+  },
+  {
+   "id": "N1003",
+   "kind": "starts before the script's earliest_start",
+   "start": 449.25,
+   "earliest_start": 458.5
+  },
+  {
+   "id": "N1004",
+   "kind": "starts before the script's earliest_start",
+   "start": 481.5,
+   "earliest_start": 486.5
   },
   {
    "id": "N1005",
    "kind": "starts before the script's earliest_start",
-   "start": 497.5,
+   "start": 494.5,
    "earliest_start": 498.0
+  },
+  {
+   "id": "N1201",
+   "kind": "starts before the script's earliest_start",
+   "start": 576.25,
+   "earliest_start": 580.0
   },
   {
    "id": "N0207",
@@ -138,10 +258,40 @@
    "pause_after": 1.5
   },
   {
+   "id": "N0402",
+   "kind": "closer than the script's pause_after",
+   "silence": 0.48,
+   "pause_after": 0.7
+  },
+  {
+   "id": "N0403",
+   "kind": "closer than the script's pause_after",
+   "silence": 0.655,
+   "pause_after": 0.7
+  },
+  {
+   "id": "N0404",
+   "kind": "closer than the script's pause_after",
+   "silence": 0.51,
+   "pause_after": 0.8
+  },
+  {
+   "id": "N0602",
+   "kind": "closer than the script's pause_after",
+   "silence": 0.955,
+   "pause_after": 1.0
+  },
+  {
    "id": "N0702",
    "kind": "closer than the script's pause_after",
    "silence": 0.93,
    "pause_after": 1.0
+  },
+  {
+   "id": "N0806",
+   "kind": "closer than the script's pause_after",
+   "silence": 1.06,
+   "pause_after": 1.5
   }
  ],
  "lines": [
@@ -159,14 +309,14 @@
    "speed": 0.85,
    "was_start": 8.0,
    "was_end": 9.445,
-   "silence_after": 6.31
+   "silence_after": 7.31
   },
   {
    "id": "N0102",
    "seq": "S01",
    "text": "Look at it.",
-   "start": 16.0,
-   "end": 17.12,
+   "start": 17.0,
+   "end": 18.12,
    "duration": 1.12,
    "script_start": 16.0,
    "script_est_duration": 1.08,
@@ -175,7 +325,7 @@
    "speed": 0.85,
    "was_start": 16.0,
    "was_end": 16.965,
-   "silence_after": 6.38
+   "silence_after": 5.38
   },
   {
    "id": "N0201",
@@ -255,14 +405,14 @@
    "speed": 0.85,
    "was_start": 53.37,
    "was_end": 60.93,
-   "silence_after": 3.705
+   "silence_after": 1.205
   },
   {
    "id": "N0206",
    "seq": "S02",
    "text": "So you take the keys.",
-   "start": 65.0,
-   "end": 66.74,
+   "start": 62.5,
+   "end": 64.24,
    "duration": 1.74,
    "script_start": 65.0,
    "script_est_duration": 1.64,
@@ -277,8 +427,8 @@
    "id": "N0207",
    "seq": "S02",
    "text": "You drive home. You park it outside your door. You drive it to work in the rain. And you keep it for years.",
-   "start": 67.95,
-   "end": 79.125,
+   "start": 65.45,
+   "end": 76.625,
    "duration": 11.175,
    "script_start": 68.8,
    "script_est_duration": 10.65,
@@ -293,8 +443,8 @@
    "id": "N0208",
    "seq": "S02",
    "text": "It feels like a good car.",
-   "start": 82.5,
-   "end": 84.65,
+   "start": 80.0,
+   "end": 82.15,
    "duration": 2.15,
    "script_start": 82.5,
    "script_est_duration": 1.92,
@@ -303,30 +453,30 @@
    "speed": 0.85,
    "was_start": 82.5,
    "was_end": 84.41,
-   "silence_after": 9.85
+   "silence_after": 14.35
   },
   {
    "id": "N0301",
    "seq": "S03",
-   "text": "That's how the day felt. But in that telling there's only one car.",
-   "start": 94.5,
-   "end": 98.75,
-   "duration": 4.25,
-   "script_start": 94.5,
-   "script_est_duration": 4.31,
+   "text": "But in that telling there's only one car.",
+   "start": 96.5,
+   "end": 99.33,
+   "duration": 2.83,
+   "script_start": 97.0,
+   "script_est_duration": 2.47,
    "pause_after": 0.7,
-   "clip_duration": 4.25,
+   "clip_duration": 2.83,
    "speed": 0.85,
    "was_start": 94.5,
    "was_end": 98.28,
-   "silence_after": 1.75
+   "silence_after": 1.67
   },
   {
    "id": "N0302",
    "seq": "S03",
    "text": "Would you have bought it? Keep your answer.",
-   "start": 100.5,
-   "end": 104.885,
+   "start": 101.0,
+   "end": 105.385,
    "duration": 4.385,
    "script_start": 101.2,
    "script_est_duration": 3.42,
@@ -335,7 +485,7 @@
    "speed": 0.85,
    "was_start": 101.205,
    "was_end": 104.645,
-   "silence_after": 7.615
+   "silence_after": 7.115
   },
   {
    "id": "N0303",
@@ -351,14 +501,14 @@
    "speed": 0.85,
    "was_start": 111.0,
    "was_end": 112.765,
-   "silence_after": 6.615
+   "silence_after": 5.865
   },
   {
    "id": "N0401",
    "seq": "S04",
    "text": "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
-   "start": 121.0,
-   "end": 128.77,
+   "start": 120.25,
+   "end": 128.02,
    "duration": 7.77,
    "script_start": 120.0,
    "script_est_duration": 6.64,
@@ -367,55 +517,55 @@
    "speed": 0.85,
    "was_start": 120.0,
    "was_end": 127.16,
-   "silence_after": 2.23
+   "silence_after": 0.48
   },
   {
    "id": "N0402",
    "seq": "S04",
-   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.",
-   "start": 131.0,
-   "end": 139.745,
-   "duration": 8.745,
-   "script_start": 131.0,
-   "script_est_duration": 8.2,
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which.",
+   "start": 128.5,
+   "end": 141.845,
+   "duration": 13.345,
+   "script_start": 130.0,
+   "script_est_duration": 11.26,
    "pause_after": 0.7,
-   "clip_duration": 8.745,
+   "clip_duration": 13.345,
    "speed": 0.85,
    "was_start": 131.32,
    "was_end": 139.335,
-   "silence_after": 2.755
+   "silence_after": 0.655
   },
   {
    "id": "N0403",
    "seq": "S04",
-   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.",
+   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones.",
    "start": 142.5,
-   "end": 150.01,
-   "duration": 7.51,
-   "script_start": 142.5,
-   "script_est_duration": 6.53,
+   "end": 151.74,
+   "duration": 9.24,
+   "script_start": 143.0,
+   "script_est_duration": 8.37,
    "pause_after": 0.8,
-   "clip_duration": 7.51,
+   "clip_duration": 9.24,
    "speed": 0.85,
    "was_start": 142.67,
    "was_end": 149.505,
-   "silence_after": 1.99
+   "silence_after": 0.51
   },
   {
    "id": "N0404",
    "seq": "S04",
    "text": "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
-   "start": 152.0,
-   "end": 157.4,
+   "start": 152.25,
+   "end": 157.65,
    "duration": 5.4,
-   "script_start": 150.5,
+   "script_start": 153.0,
    "script_est_duration": 5.87,
    "pause_after": 1.0,
    "clip_duration": 5.4,
    "speed": 0.85,
    "was_start": 151.625,
    "was_end": 156.685,
-   "silence_after": 3.1
+   "silence_after": 2.85
   },
   {
    "id": "N0501",
@@ -452,50 +602,50 @@
   {
    "id": "N0503",
    "seq": "S05",
-   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.",
+   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred.",
    "start": 181.5,
-   "end": 188.56,
-   "duration": 7.06,
+   "end": 190.765,
+   "duration": 9.265,
    "script_start": 181.5,
-   "script_est_duration": 6.26,
+   "script_est_duration": 8.65,
    "pause_after": 1.0,
-   "clip_duration": 7.06,
+   "clip_duration": 9.265,
    "speed": 0.85,
    "was_start": 181.5,
    "was_end": 188.02,
-   "silence_after": 3.44
+   "silence_after": 2.235
   },
   {
    "id": "N0504",
    "seq": "S05",
    "text": "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.",
-   "start": 192.0,
-   "end": 198.525,
+   "start": 193.0,
+   "end": 199.525,
    "duration": 6.525,
-   "script_start": 191.5,
+   "script_start": 192.0,
    "script_est_duration": 5.98,
    "pause_after": 2.0,
    "clip_duration": 6.525,
    "speed": 0.85,
    "was_start": 192.79,
    "was_end": 198.745,
-   "silence_after": 4.475
+   "silence_after": 3.475
   },
   {
    "id": "N0601",
    "seq": "S06",
-   "text": "One lamp isn't quite out.",
+   "text": "One lamp isn't quite out: the counts don't come out even.",
    "start": 203.0,
-   "end": 205.0,
-   "duration": 2.0,
+   "end": 206.795,
+   "duration": 3.795,
    "script_start": 203.0,
-   "script_est_duration": 1.64,
+   "script_est_duration": 3.31,
    "pause_after": 1.0,
-   "clip_duration": 2.0,
+   "clip_duration": 3.795,
    "speed": 0.85,
    "was_start": 203.61,
    "was_end": 205.4,
-   "silence_after": 2.75
+   "silence_after": 0.955
   },
   {
    "id": "N0602",
@@ -504,7 +654,7 @@
    "start": 207.75,
    "end": 215.82,
    "duration": 8.07,
-   "script_start": 207.0,
+   "script_start": 208.0,
    "script_est_duration": 7.09,
    "pause_after": 10.0,
    "clip_duration": 8.07,
@@ -687,14 +837,14 @@
    "speed": 0.85,
    "was_start": 317.0,
    "was_end": 323.115,
-   "silence_after": 16.91
+   "silence_after": 13.41
   },
   {
    "id": "N0804",
    "seq": "S08",
    "text": "The seller is still friendly, and the folder is still full.",
-   "start": 341.5,
-   "end": 345.13,
+   "start": 338.0,
+   "end": 341.63,
    "duration": 3.63,
    "script_start": 341.5,
    "script_est_duration": 3.31,
@@ -703,14 +853,14 @@
    "speed": 0.85,
    "was_start": 341.5,
    "was_end": 344.765,
-   "silence_after": 2.37
+   "silence_after": 1.87
   },
   {
    "id": "N0805",
    "seq": "S08",
    "text": "But forty-six falls to eleven.",
-   "start": 347.5,
-   "end": 349.94,
+   "start": 343.5,
+   "end": 345.94,
    "duration": 2.44,
    "script_start": 347.5,
    "script_est_duration": 1.64,
@@ -719,14 +869,14 @@
    "speed": 0.85,
    "was_start": 347.77,
    "was_end": 349.88,
-   "silence_after": 1.56
+   "silence_after": 1.06
   },
   {
    "id": "N0806",
    "seq": "S08",
    "text": "It was the shortest moment of the day, and it moved you further than anything else.",
-   "start": 351.5,
-   "end": 356.37,
+   "start": 347.0,
+   "end": 351.87,
    "duration": 4.87,
    "script_start": 351.0,
    "script_est_duration": 4.69,
@@ -735,14 +885,14 @@
    "speed": 0.85,
    "was_start": 351.655,
    "was_end": 356.055,
-   "silence_after": 3.13
+   "silence_after": 1.13
   },
   {
    "id": "N0901",
    "seq": "S09",
    "text": "Almost all of it is dark now. But the dark isn't a warning, it's just what didn't happen.",
-   "start": 359.5,
-   "end": 365.305,
+   "start": 353.0,
+   "end": 358.805,
    "duration": 5.805,
    "script_start": 358.5,
    "script_est_duration": 5.7,
@@ -751,14 +901,14 @@
    "speed": 0.85,
    "was_start": 358.5,
    "was_end": 363.665,
-   "silence_after": 4.445
+   "silence_after": 1.695
   },
   {
    "id": "N0902",
    "seq": "S09",
    "text": "Let your eyes adjust, because what's left is all there is.",
-   "start": 369.75,
-   "end": 373.57,
+   "start": 360.5,
+   "end": 364.32,
    "duration": 3.82,
    "script_start": 369.5,
    "script_est_duration": 3.31,
@@ -767,14 +917,14 @@
    "speed": 0.85,
    "was_start": 369.5,
    "was_end": 372.955,
-   "silence_after": 22.43
+   "silence_after": 21.68
   },
   {
    "id": "N0903",
    "seq": "S09",
    "text": "You still can't say what's wrong. A known fault is at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.",
-   "start": 396.0,
-   "end": 406.445,
+   "start": 386.0,
+   "end": 396.445,
    "duration": 10.445,
    "script_start": 393.0,
    "script_est_duration": 9.76,
@@ -789,8 +939,8 @@
    "id": "N0904",
    "seq": "S09",
    "text": "So ask each one: what would you do? A known fault. Walk away. Hidden damage. Walk away. Something else. Walk away.",
-   "start": 409.355,
-   "end": 418.32,
+   "start": 399.355,
+   "end": 408.32,
    "duration": 8.965,
    "script_start": 408.5,
    "script_est_duration": 12.21,
@@ -805,8 +955,8 @@
    "id": "N0905",
    "seq": "S09",
    "text": "Three problems, but one thing to do. That's eighty-nine out of a hundred.",
-   "start": 421.0,
-   "end": 425.48,
+   "start": 411.0,
+   "end": 415.48,
    "duration": 4.48,
    "script_start": 423.5,
    "script_est_duration": 4.31,
@@ -821,8 +971,8 @@
    "id": "N0906",
    "seq": "S09",
    "text": "You don't know what's wrong with this car. But you know what to do about it.",
-   "start": 431.0,
-   "end": 435.135,
+   "start": 421.0,
+   "end": 425.135,
    "duration": 4.135,
    "script_start": 430.5,
    "script_est_duration": 5.35,
@@ -837,8 +987,8 @@
    "id": "N1001",
    "seq": "S10",
    "text": "So you hold out the keys.",
-   "start": 445.0,
-   "end": 447.005,
+   "start": 435.0,
+   "end": 437.005,
    "duration": 2.005,
    "script_start": 445.0,
    "script_est_duration": 1.92,
@@ -853,8 +1003,8 @@
    "id": "N1002",
    "seq": "S10",
    "text": "You kept an answer. This is what leaving costs.",
-   "start": 453.0,
-   "end": 456.5,
+   "start": 443.0,
+   "end": 446.5,
    "duration": 3.5,
    "script_start": 452.5,
    "script_est_duration": 3.2,
@@ -869,8 +1019,8 @@
    "id": "N1003",
    "seq": "S10",
    "text": "Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good.",
-   "start": 459.25,
-   "end": 467.075,
+   "start": 449.25,
+   "end": 457.075,
    "duration": 7.825,
    "script_start": 458.5,
    "script_est_duration": 6.81,
@@ -879,15 +1029,15 @@
    "speed": 0.82,
    "was_start": 458.5,
    "was_end": 465.39,
-   "silence_after": 20.925
+   "silence_after": 24.425
   },
   {
    "id": "N1004",
    "seq": "S10",
    "text": "You were right to walk, and you may have walked away from a good car. Both are true.",
-   "start": 488.0,
-   "end": 494.135,
-   "duration": 6.135,
+   "start": 481.5,
+   "end": 487.675,
+   "duration": 6.175,
    "script_start": 486.5,
    "script_est_duration": 6.41,
    "pause_after": 3.0,
@@ -895,14 +1045,14 @@
    "speed": 0.82,
    "was_start": 486.5,
    "was_end": 492.275,
-   "silence_after": 3.365
+   "silence_after": 6.825
   },
   {
    "id": "N1005",
    "seq": "S10",
    "text": "You'll never find out which afternoon this was.",
-   "start": 497.5,
-   "end": 500.52,
+   "start": 494.5,
+   "end": 497.52,
    "duration": 3.02,
    "script_start": 498.0,
    "script_est_duration": 2.52,
@@ -911,7 +1061,7 @@
    "speed": 0.82,
    "was_start": 498.0,
    "was_end": 500.535,
-   "silence_after": 4.98
+   "silence_after": 7.98
   },
   {
    "id": "N1101",
@@ -975,15 +1125,15 @@
    "speed": 0.82,
    "was_start": 551.0,
    "was_end": 554.23,
-   "silence_after": 26.15
+   "silence_after": 21.65
   },
   {
    "id": "N1201",
    "seq": "S12",
    "text": "It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet.",
-   "start": 580.75,
-   "end": 595.405,
-   "duration": 14.655,
+   "start": 576.25,
+   "end": 590.405,
+   "duration": 14.155,
    "script_start": 580.0,
    "script_est_duration": 15.42,
    "pause_after": 2.0,
@@ -991,7 +1141,7 @@
    "speed": 0.85,
    "was_start": 580.0,
    "was_end": 595.42,
-   "silence_after": 9.595
+   "silence_after": 14.595
   }
  ],
  "takes": [
@@ -1016,10 +1166,10 @@
    "file": "lines/N0102.wav",
    "from": 0.0,
    "to": 1.12,
-   "start": 16.0,
-   "end": 17.12,
-   "sound_start": 16.0,
-   "sound_end": 17.12,
+   "start": 17.0,
+   "end": 18.12,
+   "sound_start": 17.0,
+   "sound_end": 18.12,
    "speed": 0.85,
    "cued": false
   },
@@ -1100,10 +1250,10 @@
    "file": "lines/N0206.wav",
    "from": 0.0,
    "to": 1.74,
-   "start": 65.0,
-   "end": 66.74,
-   "sound_start": 65.0,
-   "sound_end": 66.74,
+   "start": 62.5,
+   "end": 64.24,
+   "sound_start": 62.5,
+   "sound_end": 64.24,
    "speed": 0.85,
    "cued": false
   },
@@ -1114,10 +1264,10 @@
    "file": "lines/N0207.wav",
    "from": 0.0,
    "to": 1.061,
-   "start": 67.95,
-   "end": 69.011,
-   "sound_start": 67.95,
-   "sound_end": 68.96,
+   "start": 65.45,
+   "end": 66.511,
+   "sound_start": 65.45,
+   "sound_end": 66.46,
    "speed": 0.85,
    "cued": false
   },
@@ -1128,10 +1278,10 @@
    "file": "lines/N0207.wav",
    "from": 1.061,
    "to": 2.705,
-   "start": 69.011,
-   "end": 70.655,
-   "sound_start": 69.045,
-   "sound_end": 70.575,
+   "start": 66.511,
+   "end": 68.155,
+   "sound_start": 66.545,
+   "sound_end": 68.075,
    "speed": 0.85,
    "cued": false
   },
@@ -1142,10 +1292,10 @@
    "file": "lines/N0207.wav",
    "from": 2.955,
    "to": 4.81,
-   "start": 73.5,
-   "end": 75.355,
-   "sound_start": 73.54,
-   "sound_end": 75.275,
+   "start": 71.0,
+   "end": 72.855,
+   "sound_start": 71.04,
+   "sound_end": 72.775,
    "speed": 0.85,
    "cued": true
   },
@@ -1156,10 +1306,10 @@
    "file": "lines/N0207.wav",
    "from": 4.95,
    "to": 6.575,
-   "start": 77.5,
-   "end": 79.125,
-   "sound_start": 77.54,
-   "sound_end": 79.125,
+   "start": 75.0,
+   "end": 76.625,
+   "sound_start": 75.04,
+   "sound_end": 76.625,
    "speed": 0.85,
    "cued": true
   },
@@ -1170,24 +1320,24 @@
    "file": "lines/N0208.wav",
    "from": 0.0,
    "to": 2.15,
-   "start": 82.5,
-   "end": 84.65,
-   "sound_start": 82.5,
-   "sound_end": 84.65,
+   "start": 80.0,
+   "end": 82.15,
+   "sound_start": 80.0,
+   "sound_end": 82.15,
    "speed": 0.85,
    "cued": false
   },
   {
    "id": "N0301_c1",
    "line": "N0301",
-   "text": "That's how the day felt. But in that telling there's only one car.",
+   "text": "But in that telling there's only one car.",
    "file": "lines/N0301.wav",
    "from": 0.0,
-   "to": 4.25,
-   "start": 94.5,
-   "end": 98.75,
-   "sound_start": 94.5,
-   "sound_end": 98.75,
+   "to": 2.83,
+   "start": 96.5,
+   "end": 99.33,
+   "sound_start": 96.5,
+   "sound_end": 99.33,
    "speed": 0.85,
    "cued": false
   },
@@ -1198,10 +1348,10 @@
    "file": "lines/N0302.wav",
    "from": 0.0,
    "to": 1.305,
-   "start": 100.5,
-   "end": 101.805,
-   "sound_start": 100.5,
-   "sound_end": 101.725,
+   "start": 101.0,
+   "end": 102.305,
+   "sound_start": 101.0,
+   "sound_end": 102.225,
    "speed": 0.85,
    "cued": false
   },
@@ -1212,10 +1362,10 @@
    "file": "lines/N0302.wav",
    "from": 1.38,
    "to": 2.605,
-   "start": 103.66,
-   "end": 104.885,
-   "sound_start": 103.7,
-   "sound_end": 104.885,
+   "start": 104.16,
+   "end": 105.385,
+   "sound_start": 104.2,
+   "sound_end": 105.385,
    "speed": 0.85,
    "cued": true
   },
@@ -1240,38 +1390,38 @@
    "file": "lines/N0401.wav",
    "from": 0.0,
    "to": 7.77,
-   "start": 121.0,
-   "end": 128.77,
-   "sound_start": 121.0,
-   "sound_end": 128.77,
+   "start": 120.25,
+   "end": 128.02,
+   "sound_start": 120.25,
+   "sound_end": 128.02,
    "speed": 0.85,
    "cued": false
   },
   {
    "id": "N0402_c1",
    "line": "N0402",
-   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.",
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which.",
    "file": "lines/N0402.wav",
    "from": 0.0,
-   "to": 8.745,
-   "start": 131.0,
-   "end": 139.745,
-   "sound_start": 131.0,
-   "sound_end": 139.745,
+   "to": 13.345,
+   "start": 128.5,
+   "end": 141.845,
+   "sound_start": 128.5,
+   "sound_end": 141.845,
    "speed": 0.85,
    "cued": false
   },
   {
    "id": "N0403_c1",
    "line": "N0403",
-   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.",
+   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones.",
    "file": "lines/N0403.wav",
    "from": 0.0,
-   "to": 7.51,
+   "to": 9.24,
    "start": 142.5,
-   "end": 150.01,
+   "end": 151.74,
    "sound_start": 142.5,
-   "sound_end": 150.01,
+   "sound_end": 151.74,
    "speed": 0.85,
    "cued": false
   },
@@ -1282,10 +1432,10 @@
    "file": "lines/N0404.wav",
    "from": 0.0,
    "to": 5.4,
-   "start": 152.0,
-   "end": 157.4,
-   "sound_start": 152.0,
-   "sound_end": 157.4,
+   "start": 152.25,
+   "end": 157.65,
+   "sound_start": 152.25,
+   "sound_end": 157.65,
    "speed": 0.85,
    "cued": false
   },
@@ -1320,14 +1470,14 @@
   {
    "id": "N0503_c1",
    "line": "N0503",
-   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.",
+   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred.",
    "file": "lines/N0503.wav",
    "from": 0.0,
-   "to": 7.06,
+   "to": 9.265,
    "start": 181.5,
-   "end": 188.56,
+   "end": 190.765,
    "sound_start": 181.5,
-   "sound_end": 188.56,
+   "sound_end": 190.765,
    "speed": 0.85,
    "cued": false
   },
@@ -1338,24 +1488,24 @@
    "file": "lines/N0504.wav",
    "from": 0.0,
    "to": 6.525,
-   "start": 192.0,
-   "end": 198.525,
-   "sound_start": 192.0,
-   "sound_end": 198.525,
+   "start": 193.0,
+   "end": 199.525,
+   "sound_start": 193.0,
+   "sound_end": 199.525,
    "speed": 0.85,
    "cued": false
   },
   {
    "id": "N0601_c1",
    "line": "N0601",
-   "text": "One lamp isn't quite out.",
+   "text": "One lamp isn't quite out: the counts don't come out even.",
    "file": "lines/N0601.wav",
    "from": 0.0,
-   "to": 2.0,
+   "to": 3.795,
    "start": 203.0,
-   "end": 205.0,
+   "end": 206.795,
    "sound_start": 203.0,
-   "sound_end": 205.0,
+   "sound_end": 206.795,
    "speed": 0.85,
    "cued": false
   },
@@ -1534,10 +1684,10 @@
    "file": "lines/N0804.wav",
    "from": 0.0,
    "to": 3.63,
-   "start": 341.5,
-   "end": 345.13,
-   "sound_start": 341.5,
-   "sound_end": 345.13,
+   "start": 338.0,
+   "end": 341.63,
+   "sound_start": 338.0,
+   "sound_end": 341.63,
    "speed": 0.85,
    "cued": false
   },
@@ -1548,10 +1698,10 @@
    "file": "lines/N0805.wav",
    "from": 0.0,
    "to": 2.44,
-   "start": 347.5,
-   "end": 349.94,
-   "sound_start": 347.5,
-   "sound_end": 349.94,
+   "start": 343.5,
+   "end": 345.94,
+   "sound_start": 343.5,
+   "sound_end": 345.94,
    "speed": 0.85,
    "cued": false
   },
@@ -1562,10 +1712,10 @@
    "file": "lines/N0806.wav",
    "from": 0.0,
    "to": 4.87,
-   "start": 351.5,
-   "end": 356.37,
-   "sound_start": 351.5,
-   "sound_end": 356.37,
+   "start": 347.0,
+   "end": 351.87,
+   "sound_start": 347.0,
+   "sound_end": 351.87,
    "speed": 0.85,
    "cued": false
   },
@@ -1576,10 +1726,10 @@
    "file": "lines/N0901.wav",
    "from": 0.0,
    "to": 5.805,
-   "start": 359.5,
-   "end": 365.305,
-   "sound_start": 359.5,
-   "sound_end": 365.305,
+   "start": 353.0,
+   "end": 358.805,
+   "sound_start": 353.0,
+   "sound_end": 358.805,
    "speed": 0.85,
    "cued": false
   },
@@ -1590,10 +1740,10 @@
    "file": "lines/N0902.wav",
    "from": 0.0,
    "to": 3.82,
-   "start": 369.75,
-   "end": 373.57,
-   "sound_start": 369.75,
-   "sound_end": 373.57,
+   "start": 360.5,
+   "end": 364.32,
+   "sound_start": 360.5,
+   "sound_end": 364.32,
    "speed": 0.85,
    "cued": false
   },
@@ -1604,10 +1754,10 @@
    "file": "lines/N0903.wav",
    "from": 0.0,
    "to": 10.445,
-   "start": 396.0,
-   "end": 406.445,
-   "sound_start": 396.0,
-   "sound_end": 406.445,
+   "start": 386.0,
+   "end": 396.445,
+   "sound_start": 386.0,
+   "sound_end": 396.445,
    "speed": 0.85,
    "cued": false
   },
@@ -1618,10 +1768,10 @@
    "file": "lines/N0904.wav",
    "from": 0.0,
    "to": 2.24,
-   "start": 409.355,
-   "end": 411.595,
-   "sound_start": 409.355,
-   "sound_end": 411.515,
+   "start": 399.355,
+   "end": 401.595,
+   "sound_start": 399.355,
+   "sound_end": 401.515,
    "speed": 0.85,
    "cued": false
   },
@@ -1632,10 +1782,10 @@
    "file": "lines/N0904.wav",
    "from": 2.27,
    "to": 3.152,
-   "start": 411.625,
-   "end": 412.507,
-   "sound_start": 411.665,
-   "sound_end": 412.505,
+   "start": 401.625,
+   "end": 402.507,
+   "sound_start": 401.665,
+   "sound_end": 402.505,
    "speed": 0.85,
    "cued": false
   },
@@ -1646,10 +1796,10 @@
    "file": "lines/N0904.wav",
    "from": 3.152,
    "to": 3.965,
-   "start": 412.507,
-   "end": 413.32,
-   "sound_start": 412.51,
-   "sound_end": 413.24,
+   "start": 402.507,
+   "end": 403.32,
+   "sound_start": 402.51,
+   "sound_end": 403.24,
    "speed": 0.85,
    "cued": false
   },
@@ -1660,10 +1810,10 @@
    "file": "lines/N0904.wav",
    "from": 4.295,
    "to": 5.193,
-   "start": 414.105,
-   "end": 415.003,
-   "sound_start": 414.145,
-   "sound_end": 415.0,
+   "start": 404.105,
+   "end": 405.003,
+   "sound_start": 404.145,
+   "sound_end": 405.0,
    "speed": 0.85,
    "cued": true
   },
@@ -1674,10 +1824,10 @@
    "file": "lines/N0904.wav",
    "from": 5.193,
    "to": 6.02,
-   "start": 415.003,
-   "end": 415.83,
-   "sound_start": 415.005,
-   "sound_end": 415.75,
+   "start": 405.003,
+   "end": 405.83,
+   "sound_start": 405.005,
+   "sound_end": 405.75,
    "speed": 0.85,
    "cued": false
   },
@@ -1688,10 +1838,10 @@
    "file": "lines/N0904.wav",
    "from": 6.32,
    "to": 7.163,
-   "start": 416.66,
-   "end": 417.503,
-   "sound_start": 416.7,
-   "sound_end": 417.5,
+   "start": 406.66,
+   "end": 407.503,
+   "sound_start": 406.7,
+   "sound_end": 407.5,
    "speed": 0.85,
    "cued": true
   },
@@ -1702,10 +1852,10 @@
    "file": "lines/N0904.wav",
    "from": 7.163,
    "to": 7.98,
-   "start": 417.503,
-   "end": 418.32,
-   "sound_start": 417.505,
-   "sound_end": 418.32,
+   "start": 407.503,
+   "end": 408.32,
+   "sound_start": 407.505,
+   "sound_end": 408.32,
    "speed": 0.85,
    "cued": false
   },
@@ -1716,10 +1866,10 @@
    "file": "lines/N0905.wav",
    "from": 0.0,
    "to": 4.48,
-   "start": 421.0,
-   "end": 425.48,
-   "sound_start": 421.0,
-   "sound_end": 425.48,
+   "start": 411.0,
+   "end": 415.48,
+   "sound_start": 411.0,
+   "sound_end": 415.48,
    "speed": 0.85,
    "cued": false
   },
@@ -1730,10 +1880,10 @@
    "file": "lines/N0906.wav",
    "from": 0.0,
    "to": 4.135,
-   "start": 431.0,
-   "end": 435.135,
-   "sound_start": 431.0,
-   "sound_end": 435.135,
+   "start": 421.0,
+   "end": 425.135,
+   "sound_start": 421.0,
+   "sound_end": 425.135,
    "speed": 0.82,
    "cued": false
   },
@@ -1744,10 +1894,10 @@
    "file": "lines/N1001.wav",
    "from": 0.0,
    "to": 2.005,
-   "start": 445.0,
-   "end": 447.005,
-   "sound_start": 445.0,
-   "sound_end": 447.005,
+   "start": 435.0,
+   "end": 437.005,
+   "sound_start": 435.0,
+   "sound_end": 437.005,
    "speed": 0.82,
    "cued": false
   },
@@ -1758,10 +1908,10 @@
    "file": "lines/N1002.wav",
    "from": 0.0,
    "to": 3.5,
-   "start": 453.0,
-   "end": 456.5,
-   "sound_start": 453.0,
-   "sound_end": 456.5,
+   "start": 443.0,
+   "end": 446.5,
+   "sound_start": 443.0,
+   "sound_end": 446.5,
    "speed": 0.82,
    "cued": false
   },
@@ -1772,10 +1922,10 @@
    "file": "lines/N1003.wav",
    "from": 0.0,
    "to": 7.825,
-   "start": 459.25,
-   "end": 467.075,
-   "sound_start": 459.25,
-   "sound_end": 467.075,
+   "start": 449.25,
+   "end": 457.075,
+   "sound_start": 449.25,
+   "sound_end": 457.075,
    "speed": 0.82,
    "cued": false
   },
@@ -1786,10 +1936,10 @@
    "file": "lines/N1004.wav",
    "from": 0.0,
    "to": 3.665,
-   "start": 488.0,
-   "end": 491.665,
-   "sound_start": 488.0,
-   "sound_end": 491.585,
+   "start": 481.5,
+   "end": 485.165,
+   "sound_start": 481.5,
+   "sound_end": 485.085,
    "speed": 0.82,
    "cued": false
   },
@@ -1800,10 +1950,10 @@
    "file": "lines/N1004.wav",
    "from": 4.035,
    "to": 5.31,
-   "start": 492.86,
-   "end": 494.135,
-   "sound_start": 492.9,
-   "sound_end": 494.135,
+   "start": 486.4,
+   "end": 487.675,
+   "sound_start": 486.44,
+   "sound_end": 487.675,
    "speed": 0.82,
    "cued": true
   },
@@ -1814,10 +1964,10 @@
    "file": "lines/N1005.wav",
    "from": 0.0,
    "to": 3.02,
-   "start": 497.5,
-   "end": 500.52,
-   "sound_start": 497.5,
-   "sound_end": 500.52,
+   "start": 494.5,
+   "end": 497.52,
+   "sound_start": 494.5,
+   "sound_end": 497.52,
    "speed": 0.82,
    "cued": false
   },
@@ -1940,10 +2090,10 @@
    "file": "lines/N1201.wav",
    "from": 0.0,
    "to": 1.96,
-   "start": 580.75,
-   "end": 582.71,
-   "sound_start": 580.75,
-   "sound_end": 582.63,
+   "start": 576.25,
+   "end": 578.21,
+   "sound_start": 576.25,
+   "sound_end": 578.13,
    "speed": 0.85,
    "cued": false
   },
@@ -1954,10 +2104,10 @@
    "file": "lines/N1201.wav",
    "from": 2.325,
    "to": 3.785,
-   "start": 583.54,
-   "end": 585.0,
-   "sound_start": 583.58,
-   "sound_end": 584.92,
+   "start": 578.54,
+   "end": 580.0,
+   "sound_start": 578.58,
+   "sound_end": 579.92,
    "speed": 0.85,
    "cued": true
   },
@@ -1968,10 +2118,10 @@
    "file": "lines/N1201.wav",
    "from": 3.905,
    "to": 5.115,
-   "start": 586.04,
-   "end": 587.25,
-   "sound_start": 586.08,
-   "sound_end": 587.17,
+   "start": 581.04,
+   "end": 582.25,
+   "sound_start": 581.08,
+   "sound_end": 582.17,
    "speed": 0.85,
    "cued": true
   },
@@ -1982,10 +2132,10 @@
    "file": "lines/N1201.wav",
    "from": 5.265,
    "to": 7.13,
-   "start": 593.54,
-   "end": 595.405,
-   "sound_start": 593.58,
-   "sound_end": 595.405,
+   "start": 588.54,
+   "end": 590.405,
+   "sound_start": 588.58,
+   "sound_end": 590.405,
    "speed": 0.85,
    "cued": true
   }
@@ -2004,8 +2154,8 @@
    "line": "N0102",
    "take": "N0102_c1",
    "text": "Look at it.",
-   "start": 16.0,
-   "end": 17.12
+   "start": 17.0,
+   "end": 18.12
   },
   {
    "id": "N0201_1",
@@ -2084,80 +2234,72 @@
    "line": "N0206",
    "take": "N0206_c1",
    "text": "So you take the keys.",
-   "start": 65.0,
-   "end": 66.74
+   "start": 62.5,
+   "end": 64.24
   },
   {
    "id": "N0207_1",
    "line": "N0207",
    "take": "N0207_c1",
    "text": "You drive home.",
-   "start": 67.95,
-   "end": 68.96
+   "start": 65.45,
+   "end": 66.46
   },
   {
    "id": "N0207_2",
    "line": "N0207",
    "take": "N0207_c2",
    "text": "You park it outside your door.",
-   "start": 69.045,
-   "end": 70.575
+   "start": 66.545,
+   "end": 68.075
   },
   {
    "id": "N0207_3",
    "line": "N0207",
    "take": "N0207_c3",
    "text": "You drive it to work in the rain.",
-   "start": 73.54,
-   "end": 75.275
+   "start": 71.04,
+   "end": 72.775
   },
   {
    "id": "N0207_4",
    "line": "N0207",
    "take": "N0207_c4",
    "text": "And you keep it for years.",
-   "start": 77.54,
-   "end": 79.125
+   "start": 75.04,
+   "end": 76.625
   },
   {
    "id": "N0208_1",
    "line": "N0208",
    "take": "N0208_c1",
    "text": "It feels like a good car.",
-   "start": 82.5,
-   "end": 84.65
+   "start": 80.0,
+   "end": 82.15
   },
   {
    "id": "N0301_1",
    "line": "N0301",
    "take": "N0301_c1",
-   "text": "That's how the day felt.",
-   "start": 94.5,
-   "end": 95.855
-  },
-  {
-   "id": "N0301_2",
-   "line": "N0301",
-   "take": "N0301_c1",
    "text": "But in that telling there's only one car.",
-   "start": 96.205,
-   "end": 98.75
+   "start": 96.5,
+   "end": 99.33
   },
   {
    "id": "N0302_1",
    "line": "N0302",
    "take": "N0302_c1",
    "text": "Would you have bought it?",
-   "start": 100.5,
-   "end": 101.725
+   "start": 101.0,
+   "end": 102.225
   },
   {
    "id": "N0302_2",
    "line": "N0302",
    "take": "N0302_c2",
    "text": "Keep your answer.",
-   "start": 103.7,
-   "end": 104.885
+   "start": 104.2,
+   "end": 105.385
   },
   {
    "id": "N0303_1",
@@ -2172,24 +2314,24 @@
    "line": "N0401",
    "take": "N0401_c1",
    "text": "From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller.",
-   "start": 121.0,
-   "end": 128.77
+   "start": 120.25,
+   "end": 128.02
   },
   {
    "id": "N0402_1",
    "line": "N0402",
    "take": "N0402_c1",
-   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong.",
-   "start": 131.0,
-   "end": 136.55
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else.",
+   "start": 128.5,
+   "end": 138.685
   },
   {
    "id": "N0402_2",
    "line": "N0402",
    "take": "N0402_c1",
    "text": "You're at one of these curbs, and you don't know which.",
-   "start": 137.16,
-   "end": 139.745
+   "start": 139.315,
+   "end": 141.845
   },
   {
    "id": "N0403_1",
@@ -2197,39 +2339,47 @@
    "take": "N0403_c1",
    "text": "Before anything happens, decide how sure you need to be.",
    "start": 142.5,
-   "end": 145.92
+   "end": 145.725
   },
   {
    "id": "N0403_2",
    "line": "N0403",
    "take": "N0403_c1",
    "text": "Say eighty-five out of a hundred, to buy or to leave.",
-   "start": 146.5,
-   "end": 150.01
+   "start": 146.225,
+   "end": 149.64
+  },
+  {
+   "id": "N0403_3",
+   "line": "N0403",
+   "take": "N0403_c1",
+   "text": "That's the line of stones.",
+   "start": 150.16,
+   "end": 151.74
   },
   {
    "id": "N0404_1",
    "line": "N0404",
    "take": "N0404_c1",
    "text": "There's just one rule.",
-   "start": 152.0,
-   "end": 153.26
+   "start": 152.25,
+   "end": 153.51
   },
   {
    "id": "N0404_2",
    "line": "N0404",
    "take": "N0404_c1",
    "text": "Don't ask what it means.",
-   "start": 153.605,
-   "end": 154.895
+   "start": 153.855,
+   "end": 155.145
   },
   {
    "id": "N0404_3",
    "line": "N0404",
    "take": "N0404_c1",
    "text": "Ask at how many curbs it would happen.",
-   "start": 155.365,
-   "end": 157.4
+   "start": 155.615,
+   "end": 157.65
   },
   {
    "id": "N0501_1",
@@ -2269,39 +2419,47 @@
    "take": "N0503_c1",
    "text": "So sixty-three go dark, and you're not at any of those.",
    "start": 181.5,
-   "end": 184.79
+   "end": 184.92
   },
   {
    "id": "N0503_2",
    "line": "N0503",
    "take": "N0503_c1",
    "text": "Thirty-seven are left, and eleven of them are sound.",
-   "start": 185.385,
-   "end": 188.56
+   "start": 185.46,
+   "end": 188.53
+  },
+  {
+   "id": "N0503_3",
+   "line": "N0503",
+   "take": "N0503_c1",
+   "text": "That's about thirty out of a hundred.",
+   "start": 189.045,
+   "end": 190.765
   },
   {
    "id": "N0504_1",
    "line": "N0504",
    "take": "N0504_c1",
    "text": "You called it luck, but luck is only eleven of these curbs.",
-   "start": 192.0,
-   "end": 195.605
+   "start": 193.0,
+   "end": 196.605
   },
   {
    "id": "N0504_2",
    "line": "N0504",
    "take": "N0504_c1",
    "text": "The other twenty-six have this price too.",
-   "start": 196.16,
-   "end": 198.525
+   "start": 197.16,
+   "end": 199.525
   },
   {
    "id": "N0601_1",
    "line": "N0601",
    "take": "N0601_c1",
-   "text": "One lamp isn't quite out.",
+   "text": "One lamp isn't quite out: the counts don't come out even.",
    "start": 203.0,
-   "end": 205.0
+   "end": 206.795
   },
   {
    "id": "N0602_1",
@@ -2460,224 +2618,224 @@
    "line": "N0804",
    "take": "N0804_c1",
    "text": "The seller is still friendly, and the folder is still full.",
-   "start": 341.5,
-   "end": 345.13
+   "start": 338.0,
+   "end": 341.63
   },
   {
    "id": "N0805_1",
    "line": "N0805",
    "take": "N0805_c1",
    "text": "But forty-six falls to eleven.",
-   "start": 347.5,
-   "end": 349.94
+   "start": 343.5,
+   "end": 345.94
   },
   {
    "id": "N0806_1",
    "line": "N0806",
    "take": "N0806_c1",
    "text": "It was the shortest moment of the day, and it moved you further than anything else.",
-   "start": 351.5,
-   "end": 356.37
+   "start": 347.0,
+   "end": 351.87
   },
   {
    "id": "N0901_1",
    "line": "N0901",
    "take": "N0901_c1",
    "text": "Almost all of it is dark now.",
-   "start": 359.5,
-   "end": 361.655
+   "start": 353.0,
+   "end": 355.155
   },
   {
    "id": "N0901_2",
    "line": "N0901",
    "take": "N0901_c1",
    "text": "But the dark isn't a warning, it's just what didn't happen.",
-   "start": 362.105,
-   "end": 365.305
+   "start": 355.605,
+   "end": 358.805
   },
   {
    "id": "N0902_1",
    "line": "N0902",
    "take": "N0902_c1",
    "text": "Let your eyes adjust, because what's left is all there is.",
-   "start": 369.75,
-   "end": 373.57
+   "start": 360.5,
+   "end": 364.32
   },
   {
    "id": "N0903_1",
    "line": "N0903",
    "take": "N0903_c1",
    "text": "You still can't say what's wrong.",
-   "start": 396.0,
-   "end": 397.795
+   "start": 386.0,
+   "end": 387.795
   },
   {
    "id": "N0903_2",
    "line": "N0903",
    "take": "N0903_c1",
    "text": "A known fault is at forty-six, right where the sound car stood.",
-   "start": 398.355,
-   "end": 402.55
+   "start": 388.355,
+   "end": 392.55
   },
   {
    "id": "N0903_3",
    "line": "N0903",
    "take": "N0903_c1",
    "text": "That wasn't enough to buy, and it isn't enough to name the fault.",
-   "start": 403.095,
-   "end": 406.445
+   "start": 393.095,
+   "end": 396.445
   },
   {
    "id": "N0904_1",
    "line": "N0904",
    "take": "N0904_c1",
    "text": "So ask each one: what would you do?",
-   "start": 409.355,
-   "end": 411.515
+   "start": 399.355,
+   "end": 401.515
   },
   {
    "id": "N0904_2",
    "line": "N0904",
    "take": "N0904_c2",
    "text": "A known fault.",
-   "start": 411.665,
-   "end": 412.505
+   "start": 401.665,
+   "end": 402.505
   },
   {
    "id": "N0904_3",
    "line": "N0904",
    "take": "N0904_c3",
    "text": "Walk away.",
-   "start": 412.51,
-   "end": 413.24
+   "start": 402.51,
+   "end": 403.24
   },
   {
    "id": "N0904_4",
    "line": "N0904",
    "take": "N0904_c4",
    "text": "Hidden damage.",
-   "start": 414.145,
-   "end": 415.0
+   "start": 404.145,
+   "end": 405.0
   },
   {
    "id": "N0904_5",
    "line": "N0904",
    "take": "N0904_c5",
    "text": "Walk away.",
-   "start": 415.005,
-   "end": 415.75
+   "start": 405.005,
+   "end": 405.75
   },
   {
    "id": "N0904_6",
    "line": "N0904",
    "take": "N0904_c6",
    "text": "Something else.",
-   "start": 416.7,
-   "end": 417.5
+   "start": 406.7,
+   "end": 407.5
   },
   {
    "id": "N0904_7",
    "line": "N0904",
    "take": "N0904_c7",
    "text": "Walk away.",
-   "start": 417.505,
-   "end": 418.32
+   "start": 407.505,
+   "end": 408.32
   },
   {
    "id": "N0905_1",
    "line": "N0905",
    "take": "N0905_c1",
    "text": "Three problems, but one thing to do.",
-   "start": 421.0,
-   "end": 423.25
+   "start": 411.0,
+   "end": 413.25
   },
   {
    "id": "N0905_2",
    "line": "N0905",
    "take": "N0905_c1",
    "text": "That's eighty-nine out of a hundred.",
-   "start": 423.715,
-   "end": 425.48
+   "start": 413.715,
+   "end": 415.48
   },
   {
    "id": "N0906_1",
    "line": "N0906",
    "take": "N0906_c1",
    "text": "You don't know what's wrong with this car.",
-   "start": 431.0,
-   "end": 433.1
+   "start": 421.0,
+   "end": 423.1
   },
   {
    "id": "N0906_2",
    "line": "N0906",
    "take": "N0906_c1",
    "text": "But you know what to do about it.",
-   "start": 433.55,
-   "end": 435.135
+   "start": 423.55,
+   "end": 425.135
   },
   {
    "id": "N1001_1",
    "line": "N1001",
    "take": "N1001_c1",
    "text": "So you hold out the keys.",
-   "start": 445.0,
-   "end": 447.005
+   "start": 435.0,
+   "end": 437.005
   },
   {
    "id": "N1002_1",
    "line": "N1002",
    "take": "N1002_c1",
    "text": "You kept an answer.",
-   "start": 453.0,
-   "end": 454.21
+   "start": 443.0,
+   "end": 444.21
   },
   {
    "id": "N1002_2",
    "line": "N1002",
    "take": "N1002_c1",
    "text": "This is what leaving costs.",
-   "start": 454.53,
-   "end": 456.5
+   "start": 444.53,
+   "end": 446.5
   },
   {
    "id": "N1003_1",
    "line": "N1003",
    "take": "N1003_c1",
    "text": "Here are a hundred afternoons that went exactly like this one.",
-   "start": 459.25,
-   "end": 463.045
+   "start": 449.25,
+   "end": 453.045
   },
   {
    "id": "N1003_2",
    "line": "N1003",
    "take": "N1003_c1",
    "text": "In eleven of them, the car is good, and stays good.",
-   "start": 463.695,
-   "end": 467.075
+   "start": 453.695,
+   "end": 457.075
   },
   {
    "id": "N1004_1",
    "line": "N1004",
    "take": "N1004_c1",
    "text": "You were right to walk, and you may have walked away from a good car.",
-   "start": 488.0,
-   "end": 491.585
+   "start": 481.5,
+   "end": 485.085
   },
   {
    "id": "N1004_2",
    "line": "N1004",
    "take": "N1004_c2",
    "text": "Both are true.",
-   "start": 492.9,
-   "end": 494.135
+   "start": 486.44,
+   "end": 487.675
   },
   {
    "id": "N1005_1",
    "line": "N1005",
    "take": "N1005_c1",
    "text": "You'll never find out which afternoon this was.",
-   "start": 497.5,
-   "end": 500.52
+   "start": 494.5,
+   "end": 497.52
   },
   {
    "id": "N1101_1",
@@ -2780,32 +2938,32 @@
    "line": "N1201",
    "take": "N1201_c1",
    "text": "It doesn't care what the question is.",
-   "start": 580.75,
-   "end": 582.63
+   "start": 576.25,
+   "end": 578.13
   },
   {
    "id": "N1201_2",
    "line": "N1201",
    "take": "N1201_c2",
    "text": "A message from your bank.",
-   "start": 583.58,
-   "end": 584.92
+   "start": 578.58,
+   "end": 579.92
   },
   {
    "id": "N1201_3",
    "line": "N1201",
    "take": "N1201_c3",
    "text": "A test result.",
-   "start": 586.08,
-   "end": 587.17
+   "start": 581.08,
+   "end": 582.17
   },
   {
    "id": "N1201_4",
    "line": "N1201",
    "take": "N1201_c4",
    "text": "A friend who has gone quiet.",
-   "start": 593.58,
-   "end": 595.405
+   "start": 588.58,
+   "end": 590.405
   }
  ],
  "words": [
@@ -2845,24 +3003,24 @@
    "line": "N0102",
    "take": "N0102_c1",
    "word": "Look",
-   "start": 16.0,
-   "end": 16.36,
+   "start": 17.0,
+   "end": 17.36,
    "exact": true
   },
   {
    "line": "N0102",
    "take": "N0102_c1",
    "word": "at",
-   "start": 16.36,
-   "end": 16.74,
+   "start": 17.36,
+   "end": 17.74,
    "exact": true
   },
   {
    "line": "N0102",
    "take": "N0102_c1",
    "word": "it",
-   "start": 16.74,
-   "end": 17.12,
+   "start": 17.74,
+   "end": 18.12,
    "exact": true
   },
   {
@@ -3469,440 +3627,400 @@
    "line": "N0206",
    "take": "N0206_c1",
    "word": "So",
-   "start": 65.0,
-   "end": 65.3,
+   "start": 62.5,
+   "end": 62.8,
    "exact": true
   },
   {
    "line": "N0206",
    "take": "N0206_c1",
    "word": "you",
-   "start": 65.3,
-   "end": 65.48,
+   "start": 62.8,
+   "end": 62.98,
    "exact": true
   },
   {
    "line": "N0206",
    "take": "N0206_c1",
    "word": "take",
-   "start": 65.48,
-   "end": 65.76,
+   "start": 62.98,
+   "end": 63.26,
    "exact": true
   },
   {
    "line": "N0206",
    "take": "N0206_c1",
    "word": "the",
-   "start": 65.76,
-   "end": 66.0,
+   "start": 63.26,
+   "end": 63.5,
    "exact": true
   },
   {
    "line": "N0206",
    "take": "N0206_c1",
    "word": "keys",
-   "start": 66.0,
-   "end": 66.74,
+   "start": 63.5,
+   "end": 64.24,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c1",
    "word": "You",
-   "start": 67.95,
-   "end": 68.09,
+   "start": 65.45,
+   "end": 65.59,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c1",
    "word": "drive",
-   "start": 68.09,
-   "end": 68.41,
+   "start": 65.59,
+   "end": 65.91,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c1",
    "word": "home",
-   "start": 68.41,
-   "end": 68.96,
+   "start": 65.91,
+   "end": 66.46,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c2",
    "word": "You",
-   "start": 69.045,
-   "end": 69.15,
+   "start": 66.545,
+   "end": 66.65,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c2",
    "word": "park",
-   "start": 69.15,
-   "end": 69.35,
+   "start": 66.65,
+   "end": 66.85,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c2",
    "word": "it",
-   "start": 69.35,
-   "end": 69.51,
+   "start": 66.85,
+   "end": 67.01,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c2",
    "word": "outside",
-   "start": 69.51,
-   "end": 69.91,
+   "start": 67.01,
+   "end": 67.41,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c2",
    "word": "your",
-   "start": 69.91,
-   "end": 70.17,
+   "start": 67.41,
+   "end": 67.67,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c2",
    "word": "door",
-   "start": 70.17,
-   "end": 70.575,
+   "start": 67.67,
+   "end": 68.075,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "You",
-   "start": 73.54,
-   "end": 73.645,
+   "start": 71.04,
+   "end": 71.145,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "drive",
-   "start": 73.645,
-   "end": 73.965,
+   "start": 71.145,
+   "end": 71.465,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "it",
-   "start": 73.965,
-   "end": 74.145,
+   "start": 71.465,
+   "end": 71.645,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "to",
-   "start": 74.145,
-   "end": 74.265,
+   "start": 71.645,
+   "end": 71.765,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "work",
-   "start": 74.265,
-   "end": 74.445,
+   "start": 71.765,
+   "end": 71.945,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "in",
-   "start": 74.445,
-   "end": 74.645,
+   "start": 71.945,
+   "end": 72.145,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "the",
-   "start": 74.645,
-   "end": 74.765,
+   "start": 72.145,
+   "end": 72.265,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c3",
    "word": "rain",
-   "start": 74.765,
-   "end": 75.275,
+   "start": 72.265,
+   "end": 72.775,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c4",
    "word": "And",
-   "start": 77.54,
-   "end": 77.63,
+   "start": 75.04,
+   "end": 75.13,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c4",
    "word": "you",
-   "start": 77.63,
-   "end": 77.77,
+   "start": 75.13,
+   "end": 75.27,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c4",
    "word": "keep",
-   "start": 77.77,
-   "end": 78.01,
+   "start": 75.27,
+   "end": 75.51,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c4",
    "word": "it",
-   "start": 78.01,
-   "end": 78.17,
+   "start": 75.51,
+   "end": 75.67,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c4",
    "word": "for",
-   "start": 78.17,
-   "end": 78.37,
+   "start": 75.67,
+   "end": 75.87,
    "exact": true
   },
   {
    "line": "N0207",
    "take": "N0207_c4",
    "word": "years",
-   "start": 78.37,
-   "end": 79.125,
+   "start": 75.87,
+   "end": 76.625,
    "exact": true
   },
   {
    "line": "N0208",
    "take": "N0208_c1",
    "word": "It",
-   "start": 82.5,
-   "end": 82.76,
+   "start": 80.0,
+   "end": 80.26,
    "exact": true
   },
   {
    "line": "N0208",
    "take": "N0208_c1",
    "word": "feels",
-   "start": 82.76,
-   "end": 83.1,
+   "start": 80.26,
+   "end": 80.6,
    "exact": true
   },
   {
    "line": "N0208",
    "take": "N0208_c1",
    "word": "like",
-   "start": 83.1,
-   "end": 83.48,
+   "start": 80.6,
+   "end": 80.98,
    "exact": true
   },
   {
    "line": "N0208",
    "take": "N0208_c1",
    "word": "a",
-   "start": 83.48,
-   "end": 83.68,
+   "start": 80.98,
+   "end": 81.18,
    "exact": true
   },
   {
    "line": "N0208",
    "take": "N0208_c1",
    "word": "good",
-   "start": 83.68,
-   "end": 83.88,
+   "start": 81.18,
+   "end": 81.38,
    "exact": true
   },
   {
    "line": "N0208",
    "take": "N0208_c1",
    "word": "car",
-   "start": 83.88,
-   "end": 84.65,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "That's",
-   "start": 94.5,
-   "end": 94.8,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "how",
-   "start": 94.8,
-   "end": 94.96,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "the",
-   "start": 94.96,
-   "end": 95.12,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "day",
-   "start": 95.12,
-   "end": 95.32,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "felt",
-   "start": 95.32,
-   "end": 95.855,
+   "start": 81.38,
+   "end": 82.15,
    "exact": true
   },
   {
    "line": "N0301",
    "take": "N0301_c1",
    "word": "But",
-   "start": 96.205,
-   "end": 96.36,
+   "start": 96.5,
+   "end": 96.64,
    "exact": true
   },
   {
    "line": "N0301",
    "take": "N0301_c1",
    "word": "in",
-   "start": 96.36,
-   "end": 96.5,
+   "start": 96.64,
+   "end": 96.78,
    "exact": true
   },
   {
    "line": "N0301",
    "take": "N0301_c1",
    "word": "that",
-   "start": 96.5,
-   "end": 96.7,
+   "start": 96.78,
+   "end": 97.02,
    "exact": true
   },
   {
    "line": "N0301",
    "take": "N0301_c1",
    "word": "telling",
-   "start": 96.7,
-   "end": 97.1,
+   "start": 97.02,
+   "end": 97.48,
    "exact": true
   },
   {
    "line": "N0301",
    "take": "N0301_c1",
    "word": "there's",
-   "start": 97.32,
-   "end": 97.42,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "only",
-   "start": 97.42,
-   "end": 97.72,
-   "exact": true
-  },
-  {
-   "line": "N0301",
-   "take": "N0301_c1",
-   "word": "one",
-   "start": 97.72,
+   "start": 97.9,
    "end": 98.04,
    "exact": true
   },
   {
    "line": "N0301",
    "take": "N0301_c1",
-   "word": "car",
+   "word": "only",
    "start": 98.04,
-   "end": 98.75,
+   "end": 98.34,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "one",
+   "start": 98.34,
+   "end": 98.66,
+   "exact": true
+  },
+  {
+   "line": "N0301",
+   "take": "N0301_c1",
+   "word": "car",
+   "start": 98.66,
+   "end": 99.33,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c1",
    "word": "Would",
-   "start": 100.5,
-   "end": 100.76,
+   "start": 101.0,
+   "end": 101.26,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c1",
    "word": "you",
-   "start": 100.76,
-   "end": 100.92,
+   "start": 101.26,
+   "end": 101.42,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c1",
    "word": "have",
-   "start": 100.92,
-   "end": 101.04,
+   "start": 101.42,
+   "end": 101.54,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c1",
    "word": "bought",
-   "start": 101.04,
-   "end": 101.38,
+   "start": 101.54,
+   "end": 101.88,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c1",
    "word": "it",
-   "start": 101.38,
-   "end": 101.725,
+   "start": 101.88,
+   "end": 102.225,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c2",
    "word": "Keep",
-   "start": 103.7,
-   "end": 103.86,
+   "start": 104.2,
+   "end": 104.36,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c2",
    "word": "your",
-   "start": 103.86,
-   "end": 104.08,
+   "start": 104.36,
+   "end": 104.58,
    "exact": true
   },
   {
    "line": "N0302",
    "take": "N0302_c2",
    "word": "answer",
-   "start": 104.08,
-   "end": 104.885,
+   "start": 104.58,
+   "end": 105.385,
    "exact": true
   },
   {
@@ -3957,400 +4075,488 @@
    "line": "N0401",
    "take": "N0401_c1",
    "word": "From",
-   "start": 121.0,
-   "end": 121.2,
+   "start": 120.25,
+   "end": 120.45,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "here",
-   "start": 121.2,
-   "end": 121.54,
+   "start": 120.45,
+   "end": 120.79,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "this",
-   "start": 121.68,
-   "end": 121.86,
+   "start": 120.93,
+   "end": 121.11,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "car",
-   "start": 121.86,
-   "end": 122.2,
+   "start": 121.11,
+   "end": 121.45,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "is",
-   "start": 122.2,
-   "end": 122.44,
+   "start": 121.45,
+   "end": 121.69,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "one",
-   "start": 122.44,
-   "end": 122.6,
+   "start": 121.69,
+   "end": 121.85,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "of",
-   "start": 122.6,
-   "end": 122.72,
+   "start": 121.85,
+   "end": 121.97,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "a",
-   "start": 122.72,
-   "end": 122.8,
+   "start": 121.97,
+   "end": 122.05,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "hundred",
-   "start": 122.8,
-   "end": 123.08,
+   "start": 122.05,
+   "end": 122.33,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "you",
-   "start": 123.08,
-   "end": 123.28,
+   "start": 122.33,
+   "end": 122.53,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "can't",
-   "start": 123.28,
-   "end": 123.58,
+   "start": 122.53,
+   "end": 122.83,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "tell",
-   "start": 123.58,
-   "end": 123.76,
+   "start": 122.83,
+   "end": 123.01,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "apart",
-   "start": 123.76,
-   "end": 124.16,
+   "start": 123.01,
+   "end": 123.41,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "the",
-   "start": 124.92,
-   "end": 125.0,
+   "start": 124.17,
+   "end": 124.25,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "same",
-   "start": 125.0,
-   "end": 125.28,
+   "start": 124.25,
+   "end": 124.53,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "paint",
-   "start": 125.28,
-   "end": 125.66,
+   "start": 124.53,
+   "end": 124.91,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "the",
-   "start": 125.94,
-   "end": 126.02,
+   "start": 125.19,
+   "end": 125.27,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "same",
-   "start": 126.02,
-   "end": 126.28,
+   "start": 125.27,
+   "end": 125.53,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "miles",
-   "start": 126.28,
-   "end": 126.74,
+   "start": 125.53,
+   "end": 125.99,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "the",
-   "start": 127.26,
-   "end": 127.32,
+   "start": 126.51,
+   "end": 126.57,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "same",
-   "start": 127.32,
-   "end": 127.68,
+   "start": 126.57,
+   "end": 126.93,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "friendly",
-   "start": 127.68,
-   "end": 128.12,
+   "start": 126.93,
+   "end": 127.37,
    "exact": true
   },
   {
    "line": "N0401",
    "take": "N0401_c1",
    "word": "seller",
-   "start": 128.12,
-   "end": 128.77,
+   "start": 127.37,
+   "end": 128.02,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "Fifty-five",
-   "start": 131.0,
-   "end": 131.42,
+   "start": 128.5,
+   "end": 128.92,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "of",
-   "start": 131.42,
-   "end": 131.9,
+   "start": 128.92,
+   "end": 129.42,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "them",
-   "start": 131.9,
-   "end": 132.08,
+   "start": 129.42,
+   "end": 129.6,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "are",
-   "start": 132.08,
-   "end": 132.34,
+   "start": 129.6,
+   "end": 129.84,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "sound",
-   "start": 132.34,
-   "end": 132.78,
+   "start": 129.84,
+   "end": 130.28,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "cars",
-   "start": 132.78,
-   "end": 133.24,
+   "start": 130.28,
+   "end": 130.72,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "at",
-   "start": 133.24,
-   "end": 133.48,
+   "start": 130.72,
+   "end": 130.94,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "a",
-   "start": 133.48,
-   "end": 133.6,
+   "start": 130.94,
+   "end": 131.08,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "fair",
-   "start": 133.6,
-   "end": 133.82,
+   "start": 131.08,
+   "end": 131.3,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "price",
-   "start": 133.82,
-   "end": 134.3,
+   "start": 131.3,
+   "end": 131.78,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "and",
-   "start": 134.66,
-   "end": 134.94,
+   "start": 132.12,
+   "end": 132.36,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "the",
-   "start": 134.94,
-   "end": 135.06,
+   "start": 132.36,
+   "end": 132.48,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "rest",
-   "start": 135.06,
-   "end": 135.32,
+   "start": 132.48,
+   "end": 132.76,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "have",
-   "start": 135.32,
-   "end": 135.62,
+   "start": 132.76,
+   "end": 133.02,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "something",
-   "start": 135.62,
-   "end": 136.02,
+   "start": 133.02,
+   "end": 133.4,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "wrong",
-   "start": 136.02,
-   "end": 136.55,
+   "start": 133.4,
+   "end": 133.8,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
-   "word": "You're",
-   "start": 137.16,
+   "word": "a",
+   "start": 134.54,
+   "end": 134.64,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "fault",
+   "start": 134.64,
+   "end": 134.92,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "the",
+   "start": 134.92,
+   "end": 135.14,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "seller",
+   "start": 135.14,
+   "end": 135.46,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "knows",
+   "start": 135.46,
+   "end": 135.8,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "about",
+   "start": 135.8,
+   "end": 136.24,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "hidden",
+   "start": 136.58,
+   "end": 136.76,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "damage",
+   "start": 136.76,
    "end": 137.36,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
+   "word": "or",
+   "start": 137.66,
+   "end": 137.7,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "something",
+   "start": 137.7,
+   "end": 138.14,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "else",
+   "start": 138.14,
+   "end": 138.685,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
+   "word": "You're",
+   "start": 139.315,
+   "end": 139.52,
+   "exact": true
+  },
+  {
+   "line": "N0402",
+   "take": "N0402_c1",
    "word": "at",
-   "start": 137.36,
-   "end": 137.46,
+   "start": 139.52,
+   "end": 139.62,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "one",
-   "start": 137.46,
-   "end": 137.62,
+   "start": 139.62,
+   "end": 139.76,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "of",
-   "start": 137.62,
-   "end": 137.72,
+   "start": 139.76,
+   "end": 139.88,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "these",
-   "start": 137.72,
-   "end": 137.92,
+   "start": 139.88,
+   "end": 140.04,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "curbs",
-   "start": 137.92,
-   "end": 138.48,
+   "start": 140.04,
+   "end": 140.6,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "and",
-   "start": 138.48,
-   "end": 138.66,
+   "start": 140.6,
+   "end": 140.8,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "you",
-   "start": 138.66,
-   "end": 138.8,
+   "start": 140.8,
+   "end": 140.94,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "don't",
-   "start": 138.8,
-   "end": 139.0,
+   "start": 140.94,
+   "end": 141.12,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "know",
-   "start": 139.0,
-   "end": 139.14,
+   "start": 141.12,
+   "end": 141.26,
    "exact": true
   },
   {
    "line": "N0402",
    "take": "N0402_c1",
    "word": "which",
-   "start": 139.14,
-   "end": 139.745,
+   "start": 141.26,
+   "end": 141.845,
    "exact": true
   },
   {
@@ -4374,287 +4580,327 @@
    "take": "N0403_c1",
    "word": "happens",
    "start": 143.12,
-   "end": 143.84,
+   "end": 143.74,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "decide",
-   "start": 144.18,
-   "end": 144.48,
+   "start": 144.04,
+   "end": 144.28,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "how",
-   "start": 144.48,
-   "end": 144.8,
+   "start": 144.28,
+   "end": 144.62,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "sure",
-   "start": 144.8,
-   "end": 145.08,
+   "start": 144.62,
+   "end": 144.9,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "you",
-   "start": 145.08,
-   "end": 145.28,
+   "start": 144.9,
+   "end": 145.1,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "need",
-   "start": 145.28,
-   "end": 145.46,
+   "start": 145.1,
+   "end": 145.28,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "to",
-   "start": 145.46,
-   "end": 145.6,
+   "start": 145.28,
+   "end": 145.44,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "be",
-   "start": 145.6,
-   "end": 145.92,
+   "start": 145.44,
+   "end": 145.725,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "Say",
-   "start": 146.5,
-   "end": 146.74,
+   "start": 146.225,
+   "end": 146.46,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "eighty-five",
-   "start": 146.74,
-   "end": 147.48,
+   "start": 146.46,
+   "end": 147.22,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "out",
-   "start": 147.48,
-   "end": 147.8,
+   "start": 147.22,
+   "end": 147.52,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "of",
-   "start": 147.8,
-   "end": 147.86,
+   "start": 147.52,
+   "end": 147.6,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "a",
-   "start": 147.86,
-   "end": 148.02,
+   "start": 147.6,
+   "end": 147.75,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "hundred",
-   "start": 148.02,
-   "end": 148.18,
+   "start": 147.75,
+   "end": 147.9,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "to",
-   "start": 148.18,
-   "end": 148.56,
+   "start": 147.9,
+   "end": 148.26,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "buy",
-   "start": 148.56,
-   "end": 148.88,
+   "start": 148.26,
+   "end": 148.6,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "or",
-   "start": 148.88,
-   "end": 149.26,
+   "start": 148.6,
+   "end": 148.96,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "to",
-   "start": 149.26,
-   "end": 149.42,
+   "start": 148.96,
+   "end": 149.14,
    "exact": true
   },
   {
    "line": "N0403",
    "take": "N0403_c1",
    "word": "leave",
-   "start": 149.42,
-   "end": 150.01,
+   "start": 149.14,
+   "end": 149.64,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "That's",
+   "start": 150.16,
+   "end": 150.38,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "the",
+   "start": 150.38,
+   "end": 150.52,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "line",
+   "start": 150.52,
+   "end": 150.76,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "of",
+   "start": 150.76,
+   "end": 150.94,
+   "exact": true
+  },
+  {
+   "line": "N0403",
+   "take": "N0403_c1",
+   "word": "stones",
+   "start": 150.94,
+   "end": 151.74,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "There's",
-   "start": 152.0,
-   "end": 152.28,
+   "start": 152.25,
+   "end": 152.53,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "just",
-   "start": 152.28,
-   "end": 152.44,
+   "start": 152.53,
+   "end": 152.69,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "one",
-   "start": 152.44,
-   "end": 152.76,
+   "start": 152.69,
+   "end": 153.01,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "rule",
-   "start": 152.76,
-   "end": 153.26,
+   "start": 153.01,
+   "end": 153.51,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "Don't",
-   "start": 153.605,
-   "end": 153.84,
+   "start": 153.855,
+   "end": 154.09,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "ask",
-   "start": 153.84,
-   "end": 154.04,
+   "start": 154.09,
+   "end": 154.29,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "what",
-   "start": 154.04,
-   "end": 154.22,
+   "start": 154.29,
+   "end": 154.47,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "it",
-   "start": 154.22,
-   "end": 154.36,
+   "start": 154.47,
+   "end": 154.61,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "means",
-   "start": 154.36,
-   "end": 154.895,
+   "start": 154.61,
+   "end": 155.145,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "Ask",
-   "start": 155.365,
-   "end": 155.62,
+   "start": 155.615,
+   "end": 155.87,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "at",
-   "start": 155.62,
-   "end": 155.82,
+   "start": 155.87,
+   "end": 156.07,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "how",
-   "start": 155.82,
-   "end": 156.0,
+   "start": 156.07,
+   "end": 156.25,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "many",
-   "start": 156.0,
-   "end": 156.18,
+   "start": 156.25,
+   "end": 156.43,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "curbs",
-   "start": 156.18,
-   "end": 156.64,
+   "start": 156.43,
+   "end": 156.89,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "it",
-   "start": 156.64,
-   "end": 156.74,
+   "start": 156.89,
+   "end": 156.99,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "would",
-   "start": 156.74,
-   "end": 156.84,
+   "start": 156.99,
+   "end": 157.09,
    "exact": true
   },
   {
    "line": "N0404",
    "take": "N0404_c1",
    "word": "happen",
-   "start": 156.84,
-   "end": 157.4,
+   "start": 157.09,
+   "end": 157.65,
    "exact": true
   },
   {
@@ -4846,150 +5092,150 @@
    "take": "N0503_c1",
    "word": "So",
    "start": 181.5,
-   "end": 181.72,
+   "end": 181.74,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "sixty-three",
-   "start": 181.72,
-   "end": 182.26,
+   "start": 181.74,
+   "end": 182.32,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "go",
-   "start": 182.26,
-   "end": 182.76,
+   "start": 182.32,
+   "end": 182.88,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "dark",
-   "start": 182.76,
-   "end": 183.12,
+   "start": 182.88,
+   "end": 183.24,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "and",
-   "start": 183.12,
-   "end": 183.4,
+   "start": 183.24,
+   "end": 183.5,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "you're",
-   "start": 183.4,
-   "end": 183.58,
+   "start": 183.5,
+   "end": 183.7,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "not",
-   "start": 183.58,
-   "end": 183.78,
+   "start": 183.7,
+   "end": 183.88,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "at",
-   "start": 183.78,
-   "end": 183.94,
+   "start": 183.88,
+   "end": 184.04,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "any",
-   "start": 183.94,
-   "end": 184.1,
+   "start": 184.04,
+   "end": 184.2,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "of",
-   "start": 184.1,
-   "end": 184.24,
+   "start": 184.2,
+   "end": 184.38,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "those",
-   "start": 184.24,
-   "end": 184.79,
+   "start": 184.38,
+   "end": 184.92,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "Thirty-seven",
-   "start": 185.385,
-   "end": 185.82,
+   "start": 185.46,
+   "end": 185.84,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "are",
-   "start": 185.82,
-   "end": 186.34,
+   "start": 185.84,
+   "end": 186.42,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "left",
-   "start": 186.34,
-   "end": 186.68,
+   "start": 186.42,
+   "end": 186.76,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "and",
-   "start": 186.68,
-   "end": 187.1,
+   "start": 186.76,
+   "end": 187.12,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "eleven",
-   "start": 187.1,
-   "end": 187.38,
+   "start": 187.12,
+   "end": 187.4,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "of",
-   "start": 187.38,
-   "end": 187.6,
+   "start": 187.4,
+   "end": 187.62,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "them",
-   "start": 187.6,
-   "end": 187.7,
+   "start": 187.62,
+   "end": 187.74,
    "exact": true
   },
   {
    "line": "N0503",
    "take": "N0503_c1",
    "word": "are",
-   "start": 187.7,
+   "start": 187.74,
    "end": 187.92,
    "exact": true
   },
@@ -4998,159 +5244,215 @@
    "take": "N0503_c1",
    "word": "sound",
    "start": 187.92,
-   "end": 188.56,
+   "end": 188.53,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "That's",
+   "start": 189.045,
+   "end": 189.26,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "about",
+   "start": 189.26,
+   "end": 189.46,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "thirty",
+   "start": 189.46,
+   "end": 189.98,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "out",
+   "start": 189.98,
+   "end": 190.24,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "of",
+   "start": 190.24,
+   "end": 190.4,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "a",
+   "start": 190.4,
+   "end": 190.51,
+   "exact": true
+  },
+  {
+   "line": "N0503",
+   "take": "N0503_c1",
+   "word": "hundred",
+   "start": 190.51,
+   "end": 190.765,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "You",
-   "start": 192.0,
-   "end": 192.16,
+   "start": 193.0,
+   "end": 193.16,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "called",
-   "start": 192.16,
-   "end": 192.42,
+   "start": 193.16,
+   "end": 193.42,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "it",
-   "start": 192.42,
-   "end": 192.56,
+   "start": 193.42,
+   "end": 193.56,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "luck",
-   "start": 192.56,
-   "end": 192.88,
+   "start": 193.56,
+   "end": 193.88,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "but",
-   "start": 193.12,
-   "end": 193.2,
+   "start": 194.12,
+   "end": 194.2,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "luck",
-   "start": 193.2,
-   "end": 193.54,
+   "start": 194.2,
+   "end": 194.54,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "is",
-   "start": 193.54,
-   "end": 193.8,
+   "start": 194.54,
+   "end": 194.8,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "only",
-   "start": 193.8,
-   "end": 194.18,
+   "start": 194.8,
+   "end": 195.18,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "eleven",
-   "start": 194.18,
-   "end": 194.56,
+   "start": 195.18,
+   "end": 195.56,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "of",
-   "start": 194.56,
-   "end": 194.76,
+   "start": 195.56,
+   "end": 195.76,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "these",
-   "start": 194.76,
-   "end": 194.96,
+   "start": 195.76,
+   "end": 195.96,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "curbs",
-   "start": 194.96,
-   "end": 195.605,
+   "start": 195.96,
+   "end": 196.605,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "The",
-   "start": 196.16,
-   "end": 196.26,
+   "start": 197.16,
+   "end": 197.26,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "other",
-   "start": 196.26,
-   "end": 196.46,
+   "start": 197.26,
+   "end": 197.46,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "twenty-six",
-   "start": 196.46,
-   "end": 197.0,
+   "start": 197.46,
+   "end": 198.0,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "have",
-   "start": 197.0,
-   "end": 197.36,
+   "start": 198.0,
+   "end": 198.36,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "this",
-   "start": 197.36,
-   "end": 197.62,
+   "start": 198.36,
+   "end": 198.62,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "price",
-   "start": 197.62,
-   "end": 197.88,
+   "start": 198.62,
+   "end": 198.88,
    "exact": true
   },
   {
    "line": "N0504",
    "take": "N0504_c1",
    "word": "too",
-   "start": 197.88,
-   "end": 198.525,
+   "start": 198.88,
+   "end": 199.525,
    "exact": true
   },
   {
@@ -5158,39 +5460,87 @@
    "take": "N0601_c1",
    "word": "One",
    "start": 203.0,
-   "end": 203.44,
+   "end": 203.36,
    "exact": true
   },
   {
    "line": "N0601",
    "take": "N0601_c1",
    "word": "lamp",
-   "start": 203.44,
-   "end": 203.84,
+   "start": 203.36,
+   "end": 203.64,
    "exact": true
   },
   {
    "line": "N0601",
    "take": "N0601_c1",
    "word": "isn't",
-   "start": 203.84,
-   "end": 204.24,
+   "start": 203.64,
+   "end": 203.96,
    "exact": true
   },
   {
    "line": "N0601",
    "take": "N0601_c1",
    "word": "quite",
-   "start": 204.24,
-   "end": 204.42,
+   "start": 203.96,
+   "end": 204.14,
    "exact": true
   },
   {
    "line": "N0601",
    "take": "N0601_c1",
    "word": "out",
-   "start": 204.42,
-   "end": 205.0,
+   "start": 204.14,
+   "end": 204.5,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "the",
+   "start": 204.98,
+   "end": 205.04,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "counts",
+   "start": 205.04,
+   "end": 205.38,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "don't",
+   "start": 205.38,
+   "end": 205.72,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "come",
+   "start": 205.72,
+   "end": 205.88,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "out",
+   "start": 205.88,
+   "end": 206.12,
+   "exact": true
+  },
+  {
+   "line": "N0601",
+   "take": "N0601_c1",
+   "word": "even",
+   "start": 206.12,
+   "end": 206.795,
    "exact": true
   },
   {
@@ -6725,1640 +7075,1640 @@
    "line": "N0804",
    "take": "N0804_c1",
    "word": "The",
-   "start": 341.5,
-   "end": 341.64,
+   "start": 338.0,
+   "end": 338.14,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "seller",
-   "start": 341.64,
-   "end": 341.92,
+   "start": 338.14,
+   "end": 338.42,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "is",
-   "start": 341.92,
-   "end": 342.18,
+   "start": 338.42,
+   "end": 338.68,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "still",
-   "start": 342.18,
-   "end": 342.42,
+   "start": 338.68,
+   "end": 338.92,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "friendly",
-   "start": 342.42,
-   "end": 342.94,
+   "start": 338.92,
+   "end": 339.44,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "and",
-   "start": 342.94,
-   "end": 343.5,
+   "start": 339.44,
+   "end": 340.0,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "the",
-   "start": 343.5,
-   "end": 343.64,
+   "start": 340.0,
+   "end": 340.14,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "folder",
-   "start": 343.64,
-   "end": 343.98,
+   "start": 340.14,
+   "end": 340.48,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "is",
-   "start": 343.98,
-   "end": 344.24,
+   "start": 340.48,
+   "end": 340.74,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "still",
-   "start": 344.24,
-   "end": 344.5,
+   "start": 340.74,
+   "end": 341.0,
    "exact": true
   },
   {
    "line": "N0804",
    "take": "N0804_c1",
    "word": "full",
-   "start": 344.5,
-   "end": 345.13,
+   "start": 341.0,
+   "end": 341.63,
    "exact": true
   },
   {
    "line": "N0805",
    "take": "N0805_c1",
    "word": "But",
-   "start": 347.5,
-   "end": 347.7,
+   "start": 343.5,
+   "end": 343.7,
    "exact": true
   },
   {
    "line": "N0805",
    "take": "N0805_c1",
    "word": "forty-six",
-   "start": 347.7,
-   "end": 348.2,
+   "start": 343.7,
+   "end": 344.2,
    "exact": true
   },
   {
    "line": "N0805",
    "take": "N0805_c1",
    "word": "falls",
-   "start": 348.2,
-   "end": 348.92,
+   "start": 344.2,
+   "end": 344.92,
    "exact": true
   },
   {
    "line": "N0805",
    "take": "N0805_c1",
    "word": "to",
-   "start": 348.92,
-   "end": 349.24,
+   "start": 344.92,
+   "end": 345.24,
    "exact": true
   },
   {
    "line": "N0805",
    "take": "N0805_c1",
    "word": "eleven",
-   "start": 349.24,
-   "end": 349.94,
+   "start": 345.24,
+   "end": 345.94,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "It",
-   "start": 351.5,
-   "end": 351.62,
+   "start": 347.0,
+   "end": 347.12,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "was",
-   "start": 351.62,
-   "end": 351.74,
+   "start": 347.12,
+   "end": 347.24,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "the",
-   "start": 351.74,
-   "end": 351.94,
+   "start": 347.24,
+   "end": 347.44,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "shortest",
-   "start": 351.94,
-   "end": 352.32,
+   "start": 347.44,
+   "end": 347.82,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "moment",
-   "start": 352.32,
-   "end": 352.68,
+   "start": 347.82,
+   "end": 348.18,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "of",
-   "start": 352.68,
-   "end": 352.94,
+   "start": 348.18,
+   "end": 348.44,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "the",
-   "start": 352.94,
-   "end": 353.08,
+   "start": 348.44,
+   "end": 348.58,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "day",
-   "start": 353.08,
-   "end": 353.36,
+   "start": 348.58,
+   "end": 348.86,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "and",
-   "start": 353.82,
-   "end": 354.04,
+   "start": 349.32,
+   "end": 349.54,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "it",
-   "start": 354.04,
-   "end": 354.14,
+   "start": 349.54,
+   "end": 349.64,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "moved",
-   "start": 354.14,
-   "end": 354.44,
+   "start": 349.64,
+   "end": 349.94,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "you",
-   "start": 354.44,
-   "end": 354.68,
+   "start": 349.94,
+   "end": 350.18,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "further",
-   "start": 354.68,
-   "end": 354.96,
+   "start": 350.18,
+   "end": 350.46,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "than",
-   "start": 354.96,
-   "end": 355.26,
+   "start": 350.46,
+   "end": 350.76,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "anything",
-   "start": 355.26,
-   "end": 355.66,
+   "start": 350.76,
+   "end": 351.16,
    "exact": true
   },
   {
    "line": "N0806",
    "take": "N0806_c1",
    "word": "else",
-   "start": 355.66,
-   "end": 356.37,
+   "start": 351.16,
+   "end": 351.87,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "Almost",
-   "start": 359.5,
-   "end": 359.96,
+   "start": 353.0,
+   "end": 353.46,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "all",
-   "start": 359.96,
-   "end": 360.34,
+   "start": 353.46,
+   "end": 353.84,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "of",
-   "start": 360.34,
-   "end": 360.5,
+   "start": 353.84,
+   "end": 354.0,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "it",
-   "start": 360.5,
-   "end": 360.62,
+   "start": 354.0,
+   "end": 354.12,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "is",
-   "start": 360.62,
-   "end": 360.8,
+   "start": 354.12,
+   "end": 354.3,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "dark",
-   "start": 360.8,
-   "end": 361.16,
+   "start": 354.3,
+   "end": 354.66,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "now",
-   "start": 361.16,
-   "end": 361.655,
+   "start": 354.66,
+   "end": 355.155,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "But",
-   "start": 362.105,
-   "end": 362.26,
+   "start": 355.605,
+   "end": 355.76,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "the",
-   "start": 362.26,
-   "end": 362.42,
+   "start": 355.76,
+   "end": 355.92,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "dark",
-   "start": 362.42,
-   "end": 362.76,
+   "start": 355.92,
+   "end": 356.26,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "isn't",
-   "start": 362.76,
-   "end": 363.08,
+   "start": 356.26,
+   "end": 356.58,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "a",
-   "start": 363.08,
-   "end": 363.18,
+   "start": 356.58,
+   "end": 356.68,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "warning",
-   "start": 363.18,
-   "end": 363.6,
+   "start": 356.68,
+   "end": 357.1,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "it's",
-   "start": 363.92,
-   "end": 364.08,
+   "start": 357.42,
+   "end": 357.58,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "just",
-   "start": 364.08,
-   "end": 364.22,
+   "start": 357.58,
+   "end": 357.72,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "what",
-   "start": 364.22,
-   "end": 364.44,
+   "start": 357.72,
+   "end": 357.94,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "didn't",
-   "start": 364.44,
-   "end": 364.78,
+   "start": 357.94,
+   "end": 358.28,
    "exact": true
   },
   {
    "line": "N0901",
    "take": "N0901_c1",
    "word": "happen",
-   "start": 364.78,
-   "end": 365.305,
+   "start": 358.28,
+   "end": 358.805,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "Let",
-   "start": 369.75,
-   "end": 369.97,
+   "start": 360.5,
+   "end": 360.72,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "your",
-   "start": 369.97,
-   "end": 370.15,
+   "start": 360.72,
+   "end": 360.9,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "eyes",
-   "start": 370.15,
-   "end": 370.55,
+   "start": 360.9,
+   "end": 361.3,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "adjust",
-   "start": 370.55,
-   "end": 371.03,
+   "start": 361.3,
+   "end": 361.78,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "because",
-   "start": 371.49,
-   "end": 371.77,
+   "start": 362.24,
+   "end": 362.52,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "what's",
-   "start": 371.77,
-   "end": 372.13,
+   "start": 362.52,
+   "end": 362.88,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "left",
-   "start": 372.13,
-   "end": 372.33,
+   "start": 362.88,
+   "end": 363.08,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "is",
-   "start": 372.33,
-   "end": 372.57,
+   "start": 363.08,
+   "end": 363.32,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "all",
-   "start": 372.57,
-   "end": 372.79,
+   "start": 363.32,
+   "end": 363.54,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "there",
-   "start": 372.79,
-   "end": 373.01,
+   "start": 363.54,
+   "end": 363.76,
    "exact": true
   },
   {
    "line": "N0902",
    "take": "N0902_c1",
    "word": "is",
-   "start": 373.01,
-   "end": 373.57,
+   "start": 363.76,
+   "end": 364.32,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "You",
-   "start": 396.0,
-   "end": 396.14,
+   "start": 386.0,
+   "end": 386.14,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "still",
-   "start": 396.14,
-   "end": 396.38,
+   "start": 386.14,
+   "end": 386.38,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "can't",
-   "start": 396.38,
-   "end": 396.78,
+   "start": 386.38,
+   "end": 386.78,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "say",
-   "start": 396.78,
-   "end": 397.0,
+   "start": 386.78,
+   "end": 387.0,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "what's",
-   "start": 397.0,
-   "end": 397.32,
+   "start": 387.0,
+   "end": 387.32,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "wrong",
-   "start": 397.32,
-   "end": 397.795,
+   "start": 387.32,
+   "end": 387.795,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "A",
-   "start": 398.355,
-   "end": 398.46,
+   "start": 388.355,
+   "end": 388.46,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "known",
-   "start": 398.46,
-   "end": 398.7,
+   "start": 388.46,
+   "end": 388.7,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "fault",
-   "start": 398.7,
-   "end": 399.08,
+   "start": 388.7,
+   "end": 389.08,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "is",
-   "start": 399.08,
-   "end": 399.3,
+   "start": 389.08,
+   "end": 389.3,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "at",
-   "start": 399.3,
-   "end": 399.46,
+   "start": 389.3,
+   "end": 389.46,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "forty-six",
-   "start": 399.46,
-   "end": 400.04,
+   "start": 389.46,
+   "end": 390.04,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "right",
-   "start": 400.7,
-   "end": 400.96,
+   "start": 390.7,
+   "end": 390.96,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "where",
-   "start": 400.96,
-   "end": 401.2,
+   "start": 390.96,
+   "end": 391.2,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "the",
-   "start": 401.2,
-   "end": 401.4,
+   "start": 391.2,
+   "end": 391.4,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "sound",
-   "start": 401.4,
-   "end": 401.72,
+   "start": 391.4,
+   "end": 391.72,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "car",
-   "start": 401.72,
-   "end": 402.0,
+   "start": 391.72,
+   "end": 392.0,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "stood",
-   "start": 402.0,
-   "end": 402.55,
+   "start": 392.0,
+   "end": 392.55,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "That",
-   "start": 403.095,
-   "end": 403.26,
+   "start": 393.095,
+   "end": 393.26,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "wasn't",
-   "start": 403.26,
-   "end": 403.62,
+   "start": 393.26,
+   "end": 393.62,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "enough",
-   "start": 403.62,
-   "end": 403.82,
+   "start": 393.62,
+   "end": 393.82,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "to",
-   "start": 403.82,
-   "end": 404.02,
+   "start": 393.82,
+   "end": 394.02,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "buy",
-   "start": 404.02,
-   "end": 404.3,
+   "start": 394.02,
+   "end": 394.3,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "and",
-   "start": 404.66,
-   "end": 404.7,
+   "start": 394.66,
+   "end": 394.7,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "it",
-   "start": 404.7,
-   "end": 404.84,
+   "start": 394.7,
+   "end": 394.84,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "isn't",
-   "start": 404.84,
-   "end": 405.14,
+   "start": 394.84,
+   "end": 395.14,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "enough",
-   "start": 405.14,
-   "end": 405.34,
+   "start": 395.14,
+   "end": 395.34,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "to",
-   "start": 405.34,
-   "end": 405.54,
+   "start": 395.34,
+   "end": 395.54,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "name",
-   "start": 405.54,
-   "end": 405.7,
+   "start": 395.54,
+   "end": 395.7,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "the",
-   "start": 405.7,
-   "end": 405.92,
+   "start": 395.7,
+   "end": 395.92,
    "exact": true
   },
   {
    "line": "N0903",
    "take": "N0903_c1",
    "word": "fault",
-   "start": 405.92,
-   "end": 406.445,
+   "start": 395.92,
+   "end": 396.445,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "So",
-   "start": 409.355,
-   "end": 409.555,
+   "start": 399.355,
+   "end": 399.555,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "ask",
-   "start": 409.695,
-   "end": 409.855,
+   "start": 399.695,
+   "end": 399.855,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "each",
-   "start": 409.855,
-   "end": 410.075,
+   "start": 399.855,
+   "end": 400.075,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "one",
-   "start": 410.075,
-   "end": 410.355,
+   "start": 400.075,
+   "end": 400.355,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "what",
-   "start": 410.615,
-   "end": 410.775,
+   "start": 400.615,
+   "end": 400.775,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "would",
-   "start": 410.775,
-   "end": 410.915,
+   "start": 400.775,
+   "end": 400.915,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "you",
-   "start": 410.915,
-   "end": 411.055,
+   "start": 400.915,
+   "end": 401.055,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c1",
    "word": "do",
-   "start": 411.055,
-   "end": 411.515,
+   "start": 401.055,
+   "end": 401.515,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c2",
    "word": "A",
-   "start": 411.665,
-   "end": 411.755,
+   "start": 401.665,
+   "end": 401.755,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c2",
    "word": "known",
-   "start": 411.755,
-   "end": 412.015,
+   "start": 401.755,
+   "end": 402.015,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c2",
    "word": "fault",
-   "start": 412.015,
-   "end": 412.505,
+   "start": 402.015,
+   "end": 402.505,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c3",
    "word": "Walk",
-   "start": 412.51,
-   "end": 412.735,
+   "start": 402.51,
+   "end": 402.735,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c3",
    "word": "away",
-   "start": 412.735,
-   "end": 413.24,
+   "start": 402.735,
+   "end": 403.24,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c4",
    "word": "Hidden",
-   "start": 414.145,
-   "end": 414.37,
+   "start": 404.145,
+   "end": 404.37,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c4",
    "word": "damage",
-   "start": 414.37,
-   "end": 415.0,
+   "start": 404.37,
+   "end": 405.0,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c5",
    "word": "Walk",
-   "start": 415.005,
-   "end": 415.23,
+   "start": 405.005,
+   "end": 405.23,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c5",
    "word": "away",
-   "start": 415.23,
-   "end": 415.75,
+   "start": 405.23,
+   "end": 405.75,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c6",
    "word": "Something",
-   "start": 416.7,
-   "end": 417.04,
+   "start": 406.7,
+   "end": 407.04,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c6",
    "word": "else",
-   "start": 417.04,
-   "end": 417.5,
+   "start": 407.04,
+   "end": 407.5,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c7",
    "word": "Walk",
-   "start": 417.505,
-   "end": 417.7,
+   "start": 407.505,
+   "end": 407.7,
    "exact": true
   },
   {
    "line": "N0904",
    "take": "N0904_c7",
    "word": "away",
-   "start": 417.7,
-   "end": 418.32,
+   "start": 407.7,
+   "end": 408.32,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "Three",
-   "start": 421.0,
-   "end": 421.32,
+   "start": 411.0,
+   "end": 411.32,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "problems",
-   "start": 421.32,
-   "end": 421.88,
+   "start": 411.32,
+   "end": 411.88,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "but",
-   "start": 421.88,
-   "end": 422.14,
+   "start": 411.88,
+   "end": 412.14,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "one",
-   "start": 422.14,
-   "end": 422.42,
+   "start": 412.14,
+   "end": 412.42,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "thing",
-   "start": 422.42,
-   "end": 422.66,
+   "start": 412.42,
+   "end": 412.66,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "to",
-   "start": 422.66,
-   "end": 422.86,
+   "start": 412.66,
+   "end": 412.86,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "do",
-   "start": 422.86,
-   "end": 423.25,
+   "start": 412.86,
+   "end": 413.25,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "That's",
-   "start": 423.715,
-   "end": 424.0,
+   "start": 413.715,
+   "end": 414.0,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "eighty-nine",
-   "start": 424.0,
-   "end": 424.66,
+   "start": 414.0,
+   "end": 414.66,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "out",
-   "start": 424.66,
-   "end": 425.02,
+   "start": 414.66,
+   "end": 415.02,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "of",
-   "start": 425.02,
-   "end": 425.14,
+   "start": 415.02,
+   "end": 415.14,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "a",
-   "start": 425.14,
-   "end": 425.23,
+   "start": 415.14,
+   "end": 415.23,
    "exact": true
   },
   {
    "line": "N0905",
    "take": "N0905_c1",
    "word": "hundred",
-   "start": 425.23,
-   "end": 425.48,
+   "start": 415.23,
+   "end": 415.48,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "You",
-   "start": 431.0,
-   "end": 431.24,
+   "start": 421.0,
+   "end": 421.24,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "don't",
-   "start": 431.24,
-   "end": 431.44,
+   "start": 421.24,
+   "end": 421.44,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "know",
-   "start": 431.44,
-   "end": 431.58,
+   "start": 421.44,
+   "end": 421.58,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "what's",
-   "start": 431.58,
-   "end": 431.9,
+   "start": 421.58,
+   "end": 421.9,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "wrong",
-   "start": 431.9,
-   "end": 432.14,
+   "start": 421.9,
+   "end": 422.14,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "with",
-   "start": 432.14,
-   "end": 432.38,
+   "start": 422.14,
+   "end": 422.38,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "this",
-   "start": 432.38,
-   "end": 432.56,
+   "start": 422.38,
+   "end": 422.56,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "car",
-   "start": 432.56,
-   "end": 433.1,
+   "start": 422.56,
+   "end": 423.1,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "But",
-   "start": 433.55,
-   "end": 433.62,
+   "start": 423.55,
+   "end": 423.62,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "you",
-   "start": 433.62,
-   "end": 433.76,
+   "start": 423.62,
+   "end": 423.76,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "know",
-   "start": 433.76,
-   "end": 433.92,
+   "start": 423.76,
+   "end": 423.92,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "what",
-   "start": 433.92,
-   "end": 434.12,
+   "start": 423.92,
+   "end": 424.12,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "to",
-   "start": 434.12,
-   "end": 434.28,
+   "start": 424.12,
+   "end": 424.28,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "do",
-   "start": 434.28,
-   "end": 434.48,
+   "start": 424.28,
+   "end": 424.48,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "about",
-   "start": 434.48,
-   "end": 434.72,
+   "start": 424.48,
+   "end": 424.72,
    "exact": true
   },
   {
    "line": "N0906",
    "take": "N0906_c1",
    "word": "it",
-   "start": 434.72,
-   "end": 435.135,
+   "start": 424.72,
+   "end": 425.135,
    "exact": true
   },
   {
    "line": "N1001",
    "take": "N1001_c1",
    "word": "So",
-   "start": 445.0,
-   "end": 445.3,
+   "start": 435.0,
+   "end": 435.3,
    "exact": true
   },
   {
    "line": "N1001",
    "take": "N1001_c1",
    "word": "you",
-   "start": 445.3,
-   "end": 445.48,
+   "start": 435.3,
+   "end": 435.48,
    "exact": true
   },
   {
    "line": "N1001",
    "take": "N1001_c1",
    "word": "hold",
-   "start": 445.48,
-   "end": 445.8,
+   "start": 435.48,
+   "end": 435.8,
    "exact": true
   },
   {
    "line": "N1001",
    "take": "N1001_c1",
    "word": "out",
-   "start": 445.8,
-   "end": 446.06,
+   "start": 435.8,
+   "end": 436.06,
    "exact": true
   },
   {
    "line": "N1001",
    "take": "N1001_c1",
    "word": "the",
-   "start": 446.06,
-   "end": 446.26,
+   "start": 436.06,
+   "end": 436.26,
    "exact": true
   },
   {
    "line": "N1001",
    "take": "N1001_c1",
    "word": "keys",
-   "start": 446.26,
-   "end": 447.005,
+   "start": 436.26,
+   "end": 437.005,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "You",
-   "start": 453.0,
-   "end": 453.18,
+   "start": 443.0,
+   "end": 443.18,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "kept",
-   "start": 453.18,
-   "end": 453.38,
+   "start": 443.18,
+   "end": 443.38,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "an",
-   "start": 453.38,
-   "end": 453.56,
+   "start": 443.38,
+   "end": 443.56,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "answer",
-   "start": 453.56,
-   "end": 454.21,
+   "start": 443.56,
+   "end": 444.21,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "This",
-   "start": 454.53,
-   "end": 454.78,
+   "start": 444.53,
+   "end": 444.78,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "is",
-   "start": 454.78,
-   "end": 455.0,
+   "start": 444.78,
+   "end": 445.0,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "what",
-   "start": 455.0,
-   "end": 455.22,
+   "start": 445.0,
+   "end": 445.22,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "leaving",
-   "start": 455.22,
-   "end": 455.58,
+   "start": 445.22,
+   "end": 445.58,
    "exact": true
   },
   {
    "line": "N1002",
    "take": "N1002_c1",
    "word": "costs",
-   "start": 455.58,
-   "end": 456.5,
+   "start": 445.58,
+   "end": 446.5,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "Here",
-   "start": 459.25,
-   "end": 459.51,
+   "start": 449.25,
+   "end": 449.51,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "are",
-   "start": 459.51,
-   "end": 459.69,
+   "start": 449.51,
+   "end": 449.69,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "a",
-   "start": 459.69,
-   "end": 459.85,
+   "start": 449.69,
+   "end": 449.85,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "hundred",
-   "start": 459.85,
-   "end": 460.21,
+   "start": 449.85,
+   "end": 450.21,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "afternoons",
-   "start": 460.21,
-   "end": 461.15,
+   "start": 450.21,
+   "end": 451.15,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "that",
-   "start": 461.15,
-   "end": 461.37,
+   "start": 451.15,
+   "end": 451.37,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "went",
-   "start": 461.37,
-   "end": 461.55,
+   "start": 451.37,
+   "end": 451.55,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "exactly",
-   "start": 461.55,
-   "end": 462.03,
+   "start": 451.55,
+   "end": 452.03,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "like",
-   "start": 462.03,
-   "end": 462.43,
+   "start": 452.03,
+   "end": 452.43,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "this",
-   "start": 462.43,
-   "end": 462.71,
+   "start": 452.43,
+   "end": 452.71,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "one",
-   "start": 462.71,
-   "end": 463.045,
+   "start": 452.71,
+   "end": 453.045,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "In",
-   "start": 463.695,
-   "end": 463.81,
+   "start": 453.695,
+   "end": 453.81,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "eleven",
-   "start": 463.81,
-   "end": 464.11,
+   "start": 453.81,
+   "end": 454.11,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "of",
-   "start": 464.11,
-   "end": 464.35,
+   "start": 454.11,
+   "end": 454.35,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "them",
-   "start": 464.35,
-   "end": 464.57,
+   "start": 454.35,
+   "end": 454.57,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "the",
-   "start": 464.81,
-   "end": 464.89,
+   "start": 454.81,
+   "end": 454.89,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "car",
-   "start": 464.89,
-   "end": 465.19,
+   "start": 454.89,
+   "end": 455.19,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "is",
-   "start": 465.19,
-   "end": 465.39,
+   "start": 455.19,
+   "end": 455.39,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "good",
-   "start": 465.39,
-   "end": 465.73,
+   "start": 455.39,
+   "end": 455.73,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "and",
-   "start": 465.73,
-   "end": 466.09,
+   "start": 455.73,
+   "end": 456.09,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "stays",
-   "start": 466.09,
-   "end": 466.43,
+   "start": 456.09,
+   "end": 456.43,
    "exact": true
   },
   {
    "line": "N1003",
    "take": "N1003_c1",
    "word": "good",
-   "start": 466.43,
-   "end": 467.075,
+   "start": 456.43,
+   "end": 457.075,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "You",
-   "start": 488.0,
-   "end": 488.26,
+   "start": 481.5,
+   "end": 481.76,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "were",
-   "start": 488.26,
-   "end": 488.4,
+   "start": 481.76,
+   "end": 481.9,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "right",
-   "start": 488.4,
-   "end": 488.62,
+   "start": 481.9,
+   "end": 482.12,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "to",
-   "start": 488.62,
-   "end": 488.82,
+   "start": 482.12,
+   "end": 482.32,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "walk",
-   "start": 488.82,
-   "end": 489.18,
+   "start": 482.32,
+   "end": 482.68,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "and",
-   "start": 489.18,
-   "end": 489.54,
+   "start": 482.68,
+   "end": 483.04,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "you",
-   "start": 489.54,
-   "end": 489.68,
+   "start": 483.04,
+   "end": 483.18,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "may",
-   "start": 489.68,
-   "end": 489.86,
+   "start": 483.18,
+   "end": 483.36,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "have",
-   "start": 489.86,
-   "end": 490.0,
+   "start": 483.36,
+   "end": 483.5,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "walked",
-   "start": 490.0,
-   "end": 490.26,
+   "start": 483.5,
+   "end": 483.76,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "away",
-   "start": 490.26,
-   "end": 490.56,
+   "start": 483.76,
+   "end": 484.06,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "from",
-   "start": 490.56,
-   "end": 490.76,
+   "start": 484.06,
+   "end": 484.26,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "a",
-   "start": 490.76,
-   "end": 490.86,
+   "start": 484.26,
+   "end": 484.36,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "good",
-   "start": 490.86,
-   "end": 491.02,
+   "start": 484.36,
+   "end": 484.52,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c1",
    "word": "car",
-   "start": 491.02,
-   "end": 491.585,
+   "start": 484.52,
+   "end": 485.085,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c2",
    "word": "Both",
-   "start": 492.9,
-   "end": 493.225,
+   "start": 486.44,
+   "end": 486.765,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c2",
    "word": "are",
-   "start": 493.225,
-   "end": 493.525,
+   "start": 486.765,
+   "end": 487.065,
    "exact": true
   },
   {
    "line": "N1004",
    "take": "N1004_c2",
    "word": "true",
-   "start": 493.525,
-   "end": 494.135,
+   "start": 487.065,
+   "end": 487.675,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "You'll",
-   "start": 497.5,
-   "end": 497.74,
+   "start": 494.5,
+   "end": 494.74,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "never",
-   "start": 497.74,
-   "end": 497.96,
+   "start": 494.74,
+   "end": 494.96,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "find",
-   "start": 497.96,
-   "end": 498.38,
+   "start": 494.96,
+   "end": 495.38,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "out",
-   "start": 498.38,
-   "end": 498.64,
+   "start": 495.38,
+   "end": 495.64,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "which",
-   "start": 498.64,
-   "end": 498.9,
+   "start": 495.64,
+   "end": 495.9,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "afternoon",
-   "start": 498.9,
-   "end": 499.52,
+   "start": 495.9,
+   "end": 496.52,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "this",
-   "start": 499.52,
-   "end": 499.84,
+   "start": 496.52,
+   "end": 496.84,
    "exact": true
   },
   {
    "line": "N1005",
    "take": "N1005_c1",
    "word": "was",
-   "start": 499.84,
-   "end": 500.52,
+   "start": 496.84,
+   "end": 497.52,
    "exact": true
   },
   {
@@ -8941,168 +9291,168 @@
    "line": "N1201",
    "take": "N1201_c1",
    "word": "It",
-   "start": 580.75,
-   "end": 580.87,
+   "start": 576.25,
+   "end": 576.37,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c1",
    "word": "doesn't",
-   "start": 580.87,
-   "end": 581.21,
+   "start": 576.37,
+   "end": 576.71,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c1",
    "word": "care",
-   "start": 581.21,
-   "end": 581.39,
+   "start": 576.71,
+   "end": 576.89,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c1",
    "word": "what",
-   "start": 581.39,
-   "end": 581.63,
+   "start": 576.89,
+   "end": 577.13,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c1",
    "word": "the",
-   "start": 581.63,
-   "end": 581.77,
+   "start": 577.13,
+   "end": 577.27,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c1",
    "word": "question",
-   "start": 581.77,
-   "end": 581.99,
+   "start": 577.27,
+   "end": 577.49,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c1",
    "word": "is",
-   "start": 581.99,
-   "end": 582.63,
+   "start": 577.49,
+   "end": 578.13,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c2",
    "word": "A",
-   "start": 583.58,
-   "end": 583.675,
+   "start": 578.58,
+   "end": 578.675,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c2",
    "word": "message",
-   "start": 583.675,
-   "end": 584.015,
+   "start": 578.675,
+   "end": 579.015,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c2",
    "word": "from",
-   "start": 584.015,
-   "end": 584.355,
+   "start": 579.015,
+   "end": 579.355,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c2",
    "word": "your",
-   "start": 584.355,
-   "end": 584.495,
+   "start": 579.355,
+   "end": 579.495,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c2",
    "word": "bank",
-   "start": 584.495,
-   "end": 584.92,
+   "start": 579.495,
+   "end": 579.92,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c3",
    "word": "A",
-   "start": 586.08,
-   "end": 586.175,
+   "start": 581.08,
+   "end": 581.175,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c3",
    "word": "test",
-   "start": 586.175,
-   "end": 586.555,
+   "start": 581.175,
+   "end": 581.555,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c3",
    "word": "result",
-   "start": 586.555,
-   "end": 587.17,
+   "start": 581.555,
+   "end": 582.17,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c4",
    "word": "A",
-   "start": 593.58,
-   "end": 593.755,
+   "start": 588.58,
+   "end": 588.755,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c4",
    "word": "friend",
-   "start": 593.755,
-   "end": 594.055,
+   "start": 588.755,
+   "end": 589.055,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c4",
    "word": "who",
-   "start": 594.055,
-   "end": 594.275,
+   "start": 589.055,
+   "end": 589.275,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c4",
    "word": "has",
-   "start": 594.275,
-   "end": 594.415,
+   "start": 589.275,
+   "end": 589.415,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c4",
    "word": "gone",
-   "start": 594.415,
-   "end": 594.675,
+   "start": 589.415,
+   "end": 589.675,
    "exact": true
   },
   {
    "line": "N1201",
    "take": "N1201_c4",
    "word": "quiet",
-   "start": 594.675,
-   "end": 595.405,
+   "start": 589.675,
+   "end": 590.405,
    "exact": true
   }
  ]

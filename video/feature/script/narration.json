@@ -1,5 +1,5 @@
 {
- "voice_notes": "One narrator for the whole film, second person, present tense, American, talking to one person the way a bright friend tells you about something over a drink: natural, relaxed, quick, never recited and never portentous. The cast and the speed are set in src/voice/record2.py (DIRECTOR.md ruling 22 and the owner's note after listening). Nothing is shouted, whispered, laughed or ironic. The first telling (N0201 to N0208) is the same voice mixed close with a short warm room; from N0301 on it is dry and centred. The difference is made in the mix, not by casting or by acting. RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; the pieces of the quotation in N1101 are split at its commas) or breaks (a held silence of the given seconds after the numbered sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that take three times: pitch and length are then identical by construction. TIMING. earliest_start is film time in seconds; a line may start later but not earlier. pause_after is the least silence before the next line. est_duration is the expected length of the line, from the measured rate of this voice: a call lasts 0.25 seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; speed 0.92 is the ordinary pace and a lower figure is slower in proportion. It is a planning figure and is to be replaced by the rendered length. Lines marked with a long pause_after are followed by passages that belong to the orchestra; do not fill them. TEXT. Numbers are spelled as they are to be said. The word for a possible world is spelled curb here so the synthesiser reads it reliably; on screen the film sets it as kerb. No proper names are spoken; the source of the quotation in N1101 is set in type. The wording of the quotation is exact. N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 is printed on screen as it is spoken. LISTEN CHECKS. Wording was chosen so that a recogniser returns it: ask if, not ask to (heard as asked); out of a hundred, not in a hundred (heard as and a hundred); drive home, not drive it home (heard as drive at home); hidden damage, not covered damage (heard as cover damage); hoped for, not wanted, at the end of N1104 (heard as want it). The speed, sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a reader that does not need them.",
+ "voice_notes": "One narrator for the whole film, second person, present tense, American, talking to one person the way a bright friend tells you about something over a drink: natural, relaxed, quick, never recited and never portentous. The cast and the speed are set in src/voice/record2.py (DIRECTOR.md ruling 22 and the owner's note after listening). Nothing is shouted, whispered, laughed or ironic. The first telling (N0201 to N0208) is the same voice mixed close with a short warm room; from N0301 on it is dry and centred. The difference is made in the mix, not by casting or by acting. RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; the pieces of the quotation in N1101 are split at its commas) or breaks (a held silence of the given seconds after the numbered sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that take three times: pitch and length are then identical by construction. TIMING. earliest_start is film time in seconds; a line may start later but not earlier. pause_after is the least silence before the next line. est_duration is the expected length of the line, from the measured rate of this voice: a call lasts 0.25 seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; speed 0.92 is the ordinary pace and a lower figure is slower in proportion. It is a planning figure and is to be replaced by the rendered length. Lines marked with a long pause_after are followed by passages that belong to the orchestra; do not fill them. TEXT. Numbers are spelled as they are to be said. The word is curb, spoken and printed (the narrator is American: DIRECTOR.md ruling 34). The film's words for what is counted are curb, lamp and light; the word world is never spoken. No proper names are spoken; the source of the quotation in N1101 is set in type. The wording of the quotation is exact. N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 is printed on screen as it is spoken. LISTEN CHECKS. Wording was chosen so that a recogniser returns it: ask if, not ask to (heard as asked); out of a hundred, not in a hundred (heard as and a hundred); drive home, not drive it home (heard as drive at home); hidden damage, not covered damage (heard as cover damage); hoped for, not wanted, at the end of N1104 (heard as want it). The speed, sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a reader that does not need them.",
  "lines": [
   {
    "id": "N0101",
@@ -169,16 +169,16 @@
   {
    "id": "N0301",
    "seq": "S03",
-   "text": "That's how the day felt. But in that telling there's only one car.",
-   "earliest_start": 94.5,
+   "text": "But in that telling there's only one car.",
+   "earliest_start": 97.0,
    "pause_after": 0.7,
-   "delivery": "plain, friendly, no blame",
+   "delivery": "plain, friendly, no blame; the first words after the long hold on the end card, and few of them",
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "That's how the day felt. But in that telling there's only one car."
+    "But in that telling there's only one car."
    ],
-   "est_duration": 4.31
+   "est_duration": 2.47
   },
   {
    "id": "N0302",
@@ -232,36 +232,36 @@
   {
    "id": "N0402",
    "seq": "S04",
-   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which.",
-   "earliest_start": 131.0,
+   "text": "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which.",
+   "earliest_start": 130.0,
    "pause_after": 0.7,
-   "delivery": "plain, thinking aloud",
+   "delivery": "plain, thinking aloud; the three kinds of wrong named lightly, each as its group lights",
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which."
+    "Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which."
    ],
-   "est_duration": 8.2
+   "est_duration": 11.26
   },
   {
    "id": "N0403",
    "seq": "S04",
-   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave.",
-   "earliest_start": 142.5,
+   "text": "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones.",
+   "earliest_start": 143.0,
    "pause_after": 0.8,
-   "delivery": "plain; the number said as an ordinary choice",
+   "delivery": "plain; the number said as an ordinary choice; the last sentence points at the stones, which are in the picture by then",
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave."
+    "Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones."
    ],
-   "est_duration": 6.53
+   "est_duration": 8.37
   },
   {
    "id": "N0404",
    "seq": "S04",
    "text": "There's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
-   "earliest_start": 150.5,
+   "earliest_start": 153.0,
    "pause_after": 1.0,
    "delivery": "letting a friend in on a trick; the second and third sentences are the rule, and the type sets with them",
    "speed": 0.92,
@@ -302,22 +302,22 @@
   {
    "id": "N0503",
    "seq": "S05",
-   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound.",
+   "text": "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred.",
    "earliest_start": 181.5,
    "pause_after": 1.0,
    "delivery": "after five seconds of dark; counts said plainly",
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound."
+    "So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred."
    ],
-   "est_duration": 6.26
+   "est_duration": 8.65
   },
   {
    "id": "N0504",
    "seq": "S05",
    "text": "You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too.",
-   "earliest_start": 191.5,
+   "earliest_start": 192.0,
    "pause_after": 2.0,
    "delivery": "plain, kind",
    "speed": 0.92,
@@ -330,22 +330,22 @@
   {
    "id": "N0601",
    "seq": "S06",
-   "text": "One lamp isn't quite out.",
+   "text": "One lamp isn't quite out: the counts don't come out even.",
    "earliest_start": 203.0,
    "pause_after": 1.0,
    "delivery": "plain, close",
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "One lamp isn't quite out."
+    "One lamp isn't quite out: the counts don't come out even."
    ],
-   "est_duration": 1.64
+   "est_duration": 3.31
   },
   {
    "id": "N0602",
    "seq": "S06",
    "text": "So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level.",
-   "earliest_start": 207.0,
+   "earliest_start": 208.0,
    "pause_after": 10.0,
    "delivery": "plain, widening; then ten seconds for the orchestra",
    "speed": 0.92,

@@ -1,3 +1,46 @@
+# Narration: changes after the draft 2 jury (DIRECTOR.md ruling 33)
+
+The newcomer on the jury (`out/dailies/draft2/jury_newcomer.md`) followed the argument and lost the thread at five places that a few
+words mend. These are the fewest words that mend them, in the same conversational voice.
+
+Words: 787 before, 811 now (+24). Lines changed: 5 of 53: N0301, N0402, N0403, N0503, N0601. No other line's wording changed.
+
+| line | was | now | words | clip was, s | clip now, s | why |
+|---|---|---|---|---|---|---|
+| N0301 | That's how the day felt. But in that telling there's only one car. | But in that telling there's only one car. | -5 | 4.25 | 2.83 | Jury, newcomer: 'I never believed the film was over. The narrator comes back nine seconds after the title, in the same friendly voice, and explains.' The explaining sentence (That's how the day felt.) is cut, and the line is asked for 2.5 s later, so the end card is held longer in silence and the voice says less when it comes. there's only one car stays: the counter waits for it (ruling 33f). N0302 (Would you have bought it? Keep your answer.) is untouched. |
+| N0402 | Fifty-five of them are sound cars at a fair price, and the rest have something wrong. You're at one of these curbs, and you don't know which. | Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which. | +11 | 8.74 | 13.35 | Ruling 33a; jury, newcomer, note 3: the three kinds of wrong are named as their groups light (orange, green, amber, in that order). a fault the seller knows about is the kind's full name once; from N0903 on it is A known fault. hidden damage and something else are word for word what N0904 says and what the captions print. |
+| N0403 | Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. | Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones. | +5 | 7.51 | 9.24 | Ruling 33d; jury, newcomer, note 4: the bar is pointed at once, as a thing in the picture. The stones are down by the time it is said. |
+| N0503 | So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. | So sixty-three go dark, and you're not at any of those. Thirty-seven are left, and eleven of them are sound. That's about thirty out of a hundred. | +7 | 7.06 | 9.27 | Ruling 33b; jury, newcomer, note 2: Thirty out of a hundred (N0706) had never been said. Eleven of thirty-seven is 29.7 in a hundred (exactly 29.5). out of a hundred, not in a hundred, which the recogniser hears as and a hundred. The figure 30 belongs on screen here. |
+| N0601 | One lamp isn't quite out. | One lamp isn't quite out: the counts don't come out even. | +6 | 2.00 | 3.79 | Jury, newcomer, note 11: 'One lamp isn't quite out is never explained. One clause would do.' Fifteen cars with hidden damage, fifty-five in a hundred of them priced low: 8.25. The clause also gives So step back (N0602) its reason. |
+
+## Where the script asks for the lines now
+
+`earliest_start` in `narration.json` is the script's request; the editor's placement (`src/edit/placement.json`) decides.
+
+| line | was | now | why |
+|---|---|---|---|
+| N0301 | 94.5 | 97 | the end card is believed a moment longer: the voice comes 7 s after the halt, not 4.5 |
+| N0402 | 131 | 130 | one second earlier, to make room for the three kinds |
+| N0403 | 142.5 | 143 | N0402 is longer |
+| N0404 | 150.5 | 153 | N0403 is longer; the rule still ends inside S04 |
+| N0504 | 191.5 | 192 | N0503 is longer |
+| N0602 | 207 | 208 | N0601 is longer; the wordless levelling after N0602 keeps ten seconds |
+
+## The film's words for what is counted
+
+Checked by this tool on every build: *world* is never spoken and *kerb* is never written. *curb* is said 5 times (the place you stand, one of a hundred), *lamp* 2 times (what is lit at a curb; the hundred), *light* 3 times (what a lamp becomes when you step back; the ten thousand). A curb has a lamp; a lamp is a hundred lights. No line uses one for another: S04 and S05 count curbs, S06 turns lamps into lights, and from S07 on only lights are lost. A counter on screen should therefore read curbs to the end of S05 and lights from S06 (ruling 33f).
+
+## For the editor, the title designer and picture
+
+- **N0402.** The three kinds are one list in one call. The words to light the groups on are in `out/vo3/lines.json` (`words`): *a fault* (orange), *hidden* (green), *or something else* (amber). The captions, if they return here, read as in S09: A known fault / Hidden damage / Something else.
+- **N0403.** *That's the line of stones.* wants the stones complete and in frame before it is said, and nothing else new on screen with it.
+- **N0503.** *That's about thirty out of a hundred.* is the cue for the figure 30 (ruling 33b), in the place and size the 30 to 46 and 46 to 11 figures will use.
+- **N0301.** The counter stays off the end card until *there's only one car* has been said (ruling 33f).
+- **S04 is now close to full.** The four lines of S04 take 35.8 s of the 39 s between the end of the lift and the end of the sequence. If the rule needs more air than that leaves, the cheapest cut is the tail of N0401 (*the same paint, the same miles, the same friendly seller*, 4.0 s shorter); a clip of N0401 without it is in `out/vo3/alt/` and is not the line of record.
+- Sentence ids: N0301 has one sentence now (`N0301_2` is gone); N0403 and N0503 gain a third (`N0403_3`, `N0503_3`); N0601 stays one sentence; in N0402 the sentence count is unchanged (the list follows a colon).
+
+---
+
 # Narration: the conversational rewrite
 
 Why: the film's owner listened to the recast and found every voice "a tad over-dramatized for the content", like someone

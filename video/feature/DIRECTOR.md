@@ -166,3 +166,44 @@ reads all four jury reviews. Owner's approval: the vo3 voice is the narration of
     the silence before the door filled by the door's climb, palette warmer). Total stays 605 s.
 41. **The rewind may read stored frames of S02** instead of redrawing, only if a side-by-side check shows the same pixels; any
     time saved buys more samples. Final renders use full settings everywhere.
+
+## Owner's notes on draft 2 (2026-12-26), binding. They override rulings 1 (length), 33d, 39 and 40 where they differ.
+
+The owner watched draft 2. In their words: the app "gets short shrift"; the narration "sounds like declarative statements more
+suitable for captions and thus defeating the purpose of a narrator"; they want it "more natural and personable … a more flowing
+story-telling style, with transition phrases, with more melodic and dynamic variation"; the score "is good overall" (they prefer
+draft 2's score to draft 1's) "but it seemed to drop out with gaps of silence in places beyond those of dramatic impact"; and
+"there's nothing that answers a viewer's 'what the hell am I watching?'": the Holmes quote might come before the story, "or
+something to introduce the general topic of decision-making and reasoning under uncertainty".
+
+42. **A prologue answers "what am I watching?"** Before the kerb, about 20 to 30 seconds: the Holmes sentence in full, set
+    plainly ("When you have eliminated the impossible, whatever remains, however improbable, must be the truth."), and the
+    narrator, warmly, in a few sentences: Holmes makes it sound easy; but most days nothing can be ruled out completely: you
+    have a handful of explanations, a few clues, and a decision to make before you can be sure; this is a film about how to
+    think then; and it starts with a used car. Then Shot K. The ending now pays this off: the same sentence returns and is
+    struck down to *whatever remains* (S11 as built). The prologue is spoken to a friend, not announced.
+43. **The narrator tells a story.** The whole narration is rewritten as one person talking someone through an afternoon and an
+    idea: sentences that lead into each other (so, now, here's the thing, which means, and that's when, remember), questions
+    asked and answered, asides, a little humour, "you" and "we", varied sentence length with some long flowing ones; never a
+    row of captions read aloud. What the picture already shows is not also stated; the voice adds the why and the what-next.
+    Numbers stay exact (truth/facts.mjs). Word count may grow by up to about 35 percent. The recording keeps the cast and
+    method of record (vo3) and is directed for melodic and dynamic variation: whole paragraphs in one call where the model
+    allows, punctuation and phrasing chosen for intonation, emphasis words, small speed changes between passages (quicker
+    asides, slower landings), questions that rise. The measures to beat: pitch range per line, share of deep final falls,
+    consecutive-contour likeness, and variation in pace and level between lines.
+44. **The score does not drop out.** Outside the two digital-zero silences and the dramatic silences the script names (each
+    listed by the editor), there is always music sounding; under speech it may thin to a held texture but never to nothing.
+    The supervisor checks the music stem for any gap over 1.5 s outside the named silences and the build fails on one.
+    Draft 2's score is the base; keep its character.
+45. **The app gets its own sequence.** After the title and the night kerb, a real sequence of about 50 to 70 seconds, introduced
+    by the narrator and a caption (for example: "Everything you just watched, you can do yourself."; caption: the page's name).
+    It opens on the page's used-car case and ties each part of the page to the film: the page's four coloured bands shown beside
+    (or dissolving from) the river's four strands; each clue on the page (the price, the folder, the mechanic) shown with a
+    faded inset of its scene from the story (the tag, the folder, the card), the bands moving as they did in the film; the
+    page's 85 line beside the line of stones; the page's verdict beside the white river. Slow, legible moves: nothing scrolls
+    faster than a viewer can read; each screen holds. Then the thirteen other cases, named in plain words, as a closing
+    flourish, and the address held long enough to copy. Captured from the real page (src/page/capture.cjs; out/page/). The
+    credits follow or are woven in. Whether faint page insets should also appear during the story is the director's call: no
+    (the story must be believed first), but the three counting figures in the river may be set in the page's own figure style
+    so the page is recognised when it arrives.
+46. **Length** may grow to at most 660 s to hold the prologue and the app sequence; bars stay 2.5 s. Trim the middle first.
