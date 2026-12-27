@@ -83,9 +83,13 @@ const HUE_TRIM = [-1.5, 5.8, 1.2, 4.2];                // degrees of OKLCH hue, 
 const OV = { rx: 45, ry: 43 };                      // the hundred lights of one lamp stand in an oval about its pool, thick in the middle: no rectangle for the eye
 // Round four: the walls stand up (ruling 32). Heights in valley px: the paper weir, the workshop door. WALL_AMB: how
 // much of the pack's own glow a wall takes from afar (so it is seen on the cut, small, and brightens as it is approached).
-const WALL_H = [120, 430], WALL_AMB = [2.4e6, 3.0e6], BED_N = 512;
-const TRAV = { flame: 0.46, pool: 0.10, wide: 0.10, streak: 0.20, halo: 0.14 };   // the travelling camera: ten thousand lights are lights first, and their glow on the water second
-const HAZE_AMB = 0.25;                             // the travelling camera: the mist far down the valley takes this much of the pack's own glow (nothing else lights it)
+const WALL_H = [120, 300], WALL_AMB = [5.0e6, 8.0e7], BED_N = 512, LINTEL = 52;
+// Round five (dailies): the travelling camera has S09's lens. It is focused on the MARKED ROW; a light farther off opens into a disc
+// (TRAV_COC px at infinity), and a light's glow is its own: small pools on the water, a long reflection, and MIST over the water that
+// takes the light under it (the wide pools' share) and thins with height and distance. Nothing new gives light.
+const TRAV_COC = 26, MIST_H = 240, MIST_K = 0.0050;
+const TRAV = { flame: 0.42, pool: 0.07, wide: 0.11, streak: 0.26, halo: 0.14, dPool: 34, dWide: 150 };   // the travelling camera: ten thousand lights are lights first, and their glow on the water second
+const HAZE_AMB = 0.05;                             // the travelling camera: the mist far down the valley takes this much of the pack's own glow (nothing else lights it)
 let bedTex, bedData;
 
 let river, world, bake, cell, sharp, disc, halo, mapS, mapW, lampU, streak, embers, lampEmbers, comp, profProg, meanProg, gainProg, meanBuf, stoneLayer, ovx, ovy;
@@ -243,36 +247,65 @@ export async function init(ctx) {
   comp = ctx.shader(`
     uniform vec3 uEye, uRight, uUp, uFwd, uStone, uStoneAmb; uniform vec2 uTan, uStoneBR, uCen;
     uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uRoad; uniform vec2 uPoolC;
-    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax; uniform vec3 uPmAdd;
+    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax, uMistK, uPackY, uLintel; uniform vec3 uPmAdd, uPackC;
     ${ctx.NOISE}
     ${GATES}
     // ROUND FOUR: the walls stand up. A face of paper or of steel at a place across the valley X and a height hy above the
     // water. It is lit by the lights at its foot (strongest low down: they ride just over the water) and, from afar, by
     // the glow of the whole pack coming (amb), so it is seen small on the cut and brightens as it is approached.
-    float wallTop(int g, float X){ if (g == 1) return uGh.y; float u = X / 21.0 + 1.3 * vnoise(vec2(X / 41.0, 5.0)); return uGh.x * (0.70 + 0.30 * hash21(vec2(floor(u), 3.0))); }
-    vec3 wallCol(int g, float X, float hy){
+    float valleyY(float z){ return uNearY - uSig * (uKap > 1e-6 ? log(max(1.0 + z / uSpan * (exp(uKap) - 1.0), 1e-6)) / uKap * uLen : z / uZs); }   // the inverse of depthMap()
+    // Round five. THE PAPER WEIR is sheets out of the folder standing in the water: two ranks of them, each sheet with its own
+    // height and a top that leans, bowed a little, ruled with print that is seen when it is close. It is lit from the foot by the
+    // lights against it, from afar by the pack coming, and THROUGH the paper, warm, by the lights that have gone past it.
+    float sheetTop(float X, float w, float sd, out float f, out float hh){ float u = X / w + sd + 0.6 * vnoise(vec2(X / (3.0 * w), sd)), id = floor(u); f = fract(u); hh = hash21(vec2(id, sd));
+      return uGh.x * (0.66 + 0.34 * hh) + (f - 0.5) * 30.0 * (hash21(vec2(id, sd + 9.0)) - 0.5); }
+    float wallTop(int g, float X){ if (g == 1) return uGh.y; float f, hh; return max(sheetTop(X, 88.0, 3.0, f, hh), 0.86 * sheetTop(X, 57.0, 7.7, f, hh)); }
+    // fp: valley px that one frame px covers at the wall (so no structure is drawn finer than the frame can hold)
+    vec3 wallCol(int g, float X, float hy, float fp){
       if (g == 0) {
         vec3 Lp = lightAt(vec2(X, uGate2.x - 8.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 40.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 90.0)) + 0.55 * lightAt(vec2(X, uGate2.x - 150.0)) + 0.5 * lightAt(vec2(X, uGate2.x - 220.0)) + 0.45 * lightAt(vec2(X, uGate2.x - 300.0));
-        float u = X / 21.0 + 1.3 * vnoise(vec2(X / 41.0, 5.0)), si = floor(u), f = fract(u), hh = hash21(vec2(si, 3.0)), top = uGh.x * (0.70 + 0.30 * hh);
-        float shade = max(1.5 * smoothstep(0.13, 0.03, f), mix(0.50, 0.26, f)) * (1.0 - 0.8 * smoothstep(0.86, 0.99, f)) * (0.72 + 0.56 * hh) * (0.88 + 0.24 * vnoise(vec2(X * 0.7, hy * 0.25)));   // a sheet on edge: its lit edge, its face, the dark where the next one stands
-        shade *= 1.0 - 0.55 * smoothstep(9.0, 2.0, hy);                         // wet at the foot
-        shade += 0.5 * smoothstep(5.0, 1.0, top - hy);                           // the top edge catches the light
-        vec3 Lq = uKp * mix(vec3(dot(Lp, LUMA)), Lp, 0.6) * (0.25 + 0.75 / (1.0 + hy * hy / 2600.0)) + uGAmb2 * (0.6 + 0.4 * hy / uGh.x);
+        vec3 Lb = lightAt(vec2(X, uGate2.x + 70.0)) + 0.8 * lightAt(vec2(X, uGate2.x + 160.0)) + 0.6 * lightAt(vec2(X, uGate2.x + 280.0));
+        float fa, ha, fb, hb, ta = sheetTop(X, 88.0, 3.0, fa, ha), tb = 0.86 * sheetTop(X, 57.0, 7.7, fb, hb);
+        bool front = hy < tb; float f = front ? fb : fa, hh = front ? hb : ha, top = front ? tb : ta, wS = front ? 57.0 : 88.0;
+        float near = smoothstep(3.0, 0.9, fp), curl = 0.60 + 0.40 * sin(3.1416 * clamp(f * 1.06, 0.0, 1.0));
+        float gap = 1.0 - 0.6 * smoothstep(max(3.0 * fp, 3.0) / wS, 0.0, f);                                     // the dark where the next sheet begins (never finer than three frame px)
+        float lines = 1.0 - 0.20 * near * step(0.12, f) * step(f, 0.88) * step(0.6, fract(hy / 6.5)) * step(hy, top - 13.0) * step(0.3, hash21(vec2(floor(hy / 6.5), floor(hh * 91.0))));
+        float shade = curl * gap * lines * (0.76 + 0.48 * hh) * (front ? 1.0 : 0.70);
+        shade *= 1.0 - 0.5 * smoothstep(9.0, 2.0, hy);                          // wet at the foot
+        shade += 0.30 * smoothstep(4.0, 1.0, top - hy);                          // the top edge catches the light
+        vec3 Lq = uKp * mix(vec3(dot(Lp, LUMA)), Lp, 0.5) * (0.25 + 0.75 / (1.0 + hy * hy / 2600.0)) + uGAmb2 * (1.25 - 0.6 * hy / uGh.x)
+                + uKp * 0.20 * mix(vec3(dot(Lb, LUMA)), Lb, 0.4) * vec3(1.0, 0.84, 0.62) * (0.45 + 0.55 * curl);                                 // through the paper
         return uPaper * shade * Lq / (1.0 + 1.3 * dot(Lq, LUMA));
       }
       vec3 Lp = lightAt(vec2(X, uGate3.x - 8.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 36.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 110.0)) + 0.7 * lightAt(vec2(X, uGate3.x - 200.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 300.0));
-      // a workshop door of plate steel: plates butted at seams, a rail at its head and a kick plate at its foot, ribs
-      // pressed across it, a row of rivets along rail and plate; brushed, so its shine runs in streaks down it
-      float D = uGh.y, brush = 0.55 + 0.5 * vnoise(vec2(X / 2.4, hy / 90.0)) + 0.35 * vnoise(vec2(X / 60.0, hy / 31.0));
-      float pid = floor(X / 131.0), px0 = (pid + 0.2 + 0.6 * hash21(vec2(pid, 71.0))) * 131.0, seam = 1.0 - 0.85 * smoothstep(2.4, 0.7, abs(X - px0));
-      float rail = smoothstep(D - 34.0, D - 30.0, hy), kick = smoothstep(46.0, 42.0, hy);
-      float rb = abs(fract(hy / 62.0 + 0.18) - 0.5) * 62.0, rib = smoothstep(7.0, 3.0, rb) * (1.0 - rail) * (1.0 - kick);
-      float vid = floor(X / 17.0), vx = (vid + 0.5 + 0.24 * (hash21(vec2(vid, 13.0)) - 0.5)) * 17.0;
-      float rivet = smoothstep(2.6, 1.2, length(vec2(X - vx, hy - 36.0))) + smoothstep(2.6, 1.2, length(vec2(X - vx, hy - (D - 17.0))));
-      float lip = smoothstep(3.5, 0.8, D - hy);
-      float shade = brush * seam * (0.55 + 0.35 * kick + 0.25 * rail + 0.22 * rib) * (1.0 - 0.45 * smoothstep(-3.0, 3.0, rb - 9.0) * smoothstep(16.0, 9.0, rb) * (1.0 - rail) * (1.0 - kick)) + 1.3 * rivet;
-      vec3 Ll = uKs * Lp * (0.10 + 0.90 / (1.0 + hy * hy / 5200.0)) + uGAmb3 * (0.5 + 0.5 * hy / D);
-      return uSteel * (Ll * shade + uGAmb3 * 2.2 * lip + 0.0030 * brush * seam);
+      // THE WORKSHOP DOOR: a roller shutter. Slats across it and nothing else (no seam, no rib, no rivet: one direction of structure):
+      // lit from below, so each slat's lower curve takes the light and the joint above it is dark. A bottom bar in the water, a
+      // steel channel either side of every opening, a lintel over all of it with its underside lit.
+      float D = uGh.y, sl = hy / 22.0, sf = fract(sl), sid = floor(sl), slod = smoothstep(2.2, 5.5, 22.0 / fp);
+      float slat = mix(0.60, (0.26 + 0.95 * pow(1.0 - sf, 1.5)) * (1.0 - 0.55 * smoothstep(0.86, 0.97, sf)), slod);
+      float br = (0.80 + 0.40 * vnoise(vec2(X / 150.0, sid * 1.7 + 0.5))) * (0.82 + 0.36 * fbm(vec2(X / 330.0, hy / 210.0) + 3.0));   // no two slats alike; the whole face dented a little
+      float dj = 1e9; for (int k = 0; k < 4; k++) dj = min(dj, min(abs(X - uG3x[k]), abs(X - uG3x[k] - uG3w[k])));
+      float jw = max(15.0, 3.5 * fp), jamb = smoothstep(jw, jw - 3.0, dj), lint = smoothstep(D - uLintel - 1.0, D - uLintel + 1.0, hy), bar = smoothstep(27.0, 24.0, hy);
+      float shade = mix(slat * br, 1.05 * (0.8 + 0.4 * smoothstep(jw - 4.0, 0.0, dj)), jamb);
+      shade = mix(shade, 0.80 * br + 1.1 * smoothstep(7.0, 1.0, hy - (D - uLintel)), lint);                       // the lintel: its lower edge takes the light from under it
+      shade = mix(shade, 1.25, bar * (1.0 - jamb));
+      float lip = smoothstep(13.0, 2.0, D - hy);
+      vec3 Ll = uKs * Lp * (0.10 + 0.90 / (1.0 + hy * hy / 5200.0)) + uGAmb3 * (1.7 * pow(max(1.0 - 0.80 * hy / D, 0.0), 1.6));            // brightest at the waterline
+      vec3 Lb = lightAt(vec2(X, uGate3.x + 90.0)) + lightAt(vec2(X, uGate3.x + 220.0)) + 0.8 * lightAt(vec2(X, uGate3.x + 380.0));   // the lights that are through: they rim its head from behind
+      return uSteel * (Ll * shade + (uGAmb3 * 0.9 + uKs * 0.5 * Lb) * lip + 0.0016 * br);
+    }
+    // MIST over the water (the travelling camera): the ray's last stretch, under MIST_H, in eight steps; at each the mist takes the
+    // light lying on the water under it (the wide pools: every light's own), thick low down, in banks that drift.
+    vec3 mist(vec3 rd, float tEnd){
+      if (uMistK <= 0.0) return vec3(0.0);
+      float t0 = max((uEye.y - 240.0) / max(-rd.y, 1e-4), 0.0); if (t0 >= tEnd) return vec3(0.0);
+      vec3 acc = vec3(0.0); float dt = (tEnd - t0) / 8.0;
+      for (int i = 0; i < 8; i++) { vec3 P = uEye + rd * (t0 + (float(i) + 0.5) * dt);
+        vec2 uv = (vec2(-P.x, valleyY(P.z)) - uWin.xy) * uWin.zw; uv.y = 1.0 - uv.y;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
+        float den = exp(-max(P.y, 0.0) / 120.0) * (0.25 + 1.5 * smoothstep(0.25, 0.8, fbm(vec2(-P.x, uYw0 - P.z) / vec2(360.0, 620.0) + vec2(0.005 * uT, -0.018 * uT) + P.y / 500.0)));
+        acc += texture(uGw, uv).rgb * (den * dt); }
+      return acc * uMistK;
     }
     // the bed at a place along the valley: r the left bank, g the right bank, b how pinched it is, a the bar's place
     vec4 bed(float Y){ return texture(uBed, vec2((Y - uWin.y) * uWin.w, 0.5)); }
@@ -284,7 +317,6 @@ export async function init(ctx) {
     float ripple(vec2 p){
       return vnoise((p + vec2(0.0, 0.11 * p.x)) / vec2(34.0, 9.0) + vec2(0.05 * uT, -1.45 * uT)) + 0.5 * vnoise((p - vec2(0.0, 0.085 * p.x)) / vec2(15.0, 4.6) + vec2(-0.1 * uT, -3.4 * uT) + 7.0)
            + 0.9 * vnoise(p / vec2(78.0, 26.0) + vec2(0.02 * uT, -0.42 * uT) + 19.0); }
-    float valleyY(float z){ return uNearY - uSig * (uKap > 1e-6 ? log(max(1.0 + z / uSpan * (exp(uKap) - 1.0), 1e-6)) / uKap * uLen : z / uZs); }   // the inverse of depthMap()
     // The water's surface: three trains of ripples, crests across the valley, all running downstream (+y). 0..1, mean 0.5.
     // f: how much of the water one pixel covers; a train finer than that is let go (to its mean), not aliased.
     float wave(vec2 q, float f){
@@ -362,20 +394,20 @@ export async function init(ctx) {
       float wT = 1e9; int wG = -1; vec3 wP = vec3(0.0);
       if (rd.z > 1e-5) for (int g = 0; g < 2; g++) { float zg = g == 0 ? uGz.x : uGz.y, hg = g == 0 ? uGh.x : uGh.y; if (hg <= 0.0 || zg <= uEye.z) continue;
         float tau = (zg - uEye.z) / rd.z; vec3 h = uEye + rd * tau; float Xh = -h.x;
-        if (tau < wT && h.y > 0.0 && Xh > -40.0 && Xh < 1960.0 && h.y < wallTop(g, Xh) && solid(Xh, g == 0 ? uG2x : uG3x, g == 0 ? uG2w : uG3w) > 0.5) { wT = tau; wG = g; wP = h; } }
-      if (wG >= 0) { vec3 wc = wallCol(wG, -wP.x, wP.y); float Tw = exp(-max(wT - 2600.0, 0.0) / uAir);
-        o = vec4(mix(sky(normalize(vec3(rd.x, 0.0015, rd.z)), 0.006, Pm) * (0.8 * uSkyK), wc, Tw) + dir, 1.0); return; }
+        if (tau < wT && h.y > 0.0 && Xh > -40.0 && Xh < 1960.0 && h.y < wallTop(g, Xh) && (solid(Xh, g == 0 ? uG2x : uG3x, g == 0 ? uG2w : uG3w) > 0.5 || (g == 1 && h.y > uGh.y - uLintel))) { wT = tau; wG = g; wP = h; } }
+      if (wG >= 0) { vec3 wc = wallCol(wG, -wP.x, wP.y, wT * 2.0 * uTan.y / 804.0); float Tw = exp(-max(wT - 2600.0, 0.0) / uAir);
+        o = vec4(mix(sky(normalize(vec3(rd.x, 0.0015, rd.z)), 0.006, Pm) * (0.8 * uSkyK), wc, Tw) + dir + mist(rd, wT), 1.0); return; }
       if (gnd < 0.5) { o = vec4(sky(rd, 0.0, Pm) * (uSkyK * uLow) + dir, 1.0); return; }
 
-      vec3 pool = gp + gw, col = vec3(0.0); float dist = length(p - uEye), keep = smoothstep(7.0, 1.8, fw);
+      vec3 pool = gp + gw * (1.0 - 0.75 * uTrav), col = vec3(0.0); float dist = length(p - uEye), keep = smoothstep(7.0, 1.8, fw);
       // The land. The bed's banks are not straight any more (ruling 47): where a clue stands they close to a narrows and
       // open again. The last stretch of the ray, where it is lower than the highest shoulder, is walked in ten steps;
       // where it goes under the land, that is what is seen (so a shoulder hides the water behind it).
       float outside = -1.0, bTop = 0.0, sgB = 1.0; vec3 hpB = p;
       if (uLow > 0.001) { float tG = uEye.y / max(-rd.y, 1e-5), f0 = 1.0 - min(1.0, uTerrMax / uEye.y), fa = f0, oo, tt;
-        for (int i = 0; i < 10; i++) { float f = mix(f0, 1.0, (float(i) + 1.0) / 10.0); vec3 qq = uEye + rd * (tG * f);
+        for (int i = 0; i < 22; i++) { float f = mix(f0, 1.0, (float(i) + 1.0) / 22.0); vec3 qq = uEye + rd * (tG * f);
           if (terr(-qq.x, valleyY(qq.z), oo, tt) >= qq.y - 0.01 && oo > 0.0) {
-            float fb = f; for (int j = 0; j < 4; j++) { float fm = 0.5 * (fa + fb); vec3 qm = uEye + rd * (tG * fm); if (terr(-qm.x, valleyY(qm.z), oo, tt) >= qm.y - 0.01 && oo > 0.0) fb = fm; else fa = fm; }
+            float fb = f; for (int j = 0; j < 11; j++) { float fm = 0.5 * (fa + fb); vec3 qm = uEye + rd * (tG * fm); if (terr(-qm.x, valleyY(qm.z), oo, tt) >= qm.y - 0.01 && oo > 0.0) fb = fm; else fa = fm; }
             hpB = uEye + rd * (tG * fb); float hh = terr(-hpB.x, valleyY(hpB.z), oo, tt); outside = max(oo, 0.01); bTop = step(tt - 0.5, hh); sgB = -hpB.x < 960.0 ? 1.0 : -1.0; break; }
           fa = f; } }
       if (uLow > 0.001 && outside > 0.0) {
@@ -384,15 +416,17 @@ export async function init(ctx) {
         float sg = sgB, top = bTop, d = outside; vec3 hp = hpB;
         float Yb = valleyY(hp.z); vec4 bb = bed(Yb); float ex = sg > 0.0 ? bb.r : bb.g, pin = smoothstep(0.02, 0.6, bb.b);
         vec3 Lr = lightAt(vec2(ex + sg * 34.0, Yb)) + 0.6 * lightAt(vec2(ex + sg * 120.0, Yb));
-        vec2 bq = vec2(d, hp.z);
-        float n1 = fbm(bq / vec2(60.0, 260.0)), n2 = vnoise(bq / vec2(11.0, 70.0)), n3 = fbm(bq / vec2(420.0, 1700.0) + 4.0);
+        Lr = mix(Lr, mix(vec3(dot(Lr, LUMA)), Lr, 0.62), uTrav) * mix(1.0, smoothstep(-60.0, 0.0, Yb), uTrav);   // round five: rock gives back less of a strand's hue than water does; the land above the lot's head is not lit
+        vec2 bq = mix(vec2(d, hp.z), vec2(hp.y * 2.6 + 0.9 * d, hp.z * 0.33), uTrav);   // round five: travelling, the rock has ONE grain (beds, lying along the valley), not two that cross
+        float fpB = length(hp - uEye) * 2.0 * uTan.y / 804.0; float n1 = mix(0.5, fbm(bq / vec2(60.0, 260.0)), smoothstep(30.0, 9.0, fpB)), n2 = mix(0.5, vnoise(bq / vec2(11.0, 70.0)), smoothstep(8.0, 2.5, fpB)), n3 = fbm(bq / vec2(420.0, 1700.0) + 4.0);
         float wet = smoothstep(16.0, 2.0, d), lip = mix(1.0, 0.35, top);
         vec3 alb = vec3(0.090, 0.088, 0.083) * (0.8 + 0.4 * n2) * (0.45 + 1.1 * n1) * mix(1.0, 0.45, wet);
-        alb *= mix(1.0, 0.55 + 0.9 * vnoise(vec2(hp.z / 700.0 + 0.02 * hp.y, hp.y / 19.0)) , pin * (1.0 - top));   // a gorge's shoulder is rock in beds
-        col = alb * Lr * uBankK * lip * (1.0 / (1.0 + d * d / mix(5000.0, 12000.0, pin)) + 0.08 / (1.0 + d * d / 300000.0));
+        alb *= mix(1.0, 0.55 + 0.9 * mix(0.5, vnoise(vec2(hp.z / 700.0 + 0.02 * hp.y, hp.y / 19.0)), smoothstep(11.0, 4.0, fpB)), pin * (1.0 - top) * (1.0 - uTrav));   // a gorge's shoulder is rock in beds
+        col = alb * Lr * uBankK * lip * (1.0 / (1.0 + d * d / mix(5000.0, 12000.0 + 26000.0 * uTrav, pin)) + 0.08 / (1.0 + d * d / 300000.0));
         col += Lr * 0.9 * wet * smoothstep(0.62, 0.92, vnoise(bq / vec2(4.0, 30.0))) * mix(1.0, keep, uTrav);
-        col *= mix(1.0, 0.42 * (0.45 + 1.1 * fbm(bq / vec2(23.0, 90.0) + 5.0)), uTrav);                // the wet edge catches points of the water's light
+        col *= mix(1.0, 0.62, uTrav);                // the wet edge catches points of the water's light
         col += alb * Pm * (2.2 * uSkyK) * (0.25 + 0.75 * top) * (0.4 + 1.2 * n3);   // the sky's glow on the land
+        { float dY = Yb - uPackY; col += alb * uPackC * (0.22 * uTrav) * (0.30 + 0.9 * wet + 0.5 * (1.0 - top)) / (1.0 + dY * dY / 810000.0); }   // round five: the valley's sides, ahead and behind, are found by the glow of the pack itself
         dist = length(hp - uEye);
       } else {
         float A = 1.0;
@@ -434,9 +468,10 @@ export async function init(ctx) {
           float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(-rd, n), 0.0, 1.0), 5.0);
           vec3 mir = sky(rr, 0.004 + 0.03 * (1.0 - kl), Pm) * (uSkyK * fres) * 0.62;
           float kd = smoothstep(80.0, 28.0, fq), dash = mix(1.0, 0.04 + 2.7 * smoothstep(0.47, 0.55, w0), kd);   // crests carry the light, troughs do not
-          float sheet = mix(1.0, 0.35 + 1.5 * smoothstep(0.38, 0.62, wave(qw * 0.45 + 31.0, fq * 0.45)), kd * (1.0 - 0.65 * uTrav));
+          float sheet = mix(1.0, 0.35 + 1.5 * smoothstep(0.38, 0.62, wave(qw * 0.45 + 31.0, fq * 0.45)), kd * (1.0 - 0.92 * uTrav));
+          float dashT = mix(1.0, 0.50 + 1.0 * smoothstep(0.30, 0.70, w0), kd), dashP = mix(dash, 1.0, 0.88 * uTrav); dash = mix(dash, dashT, uTrav);   // round five: travelling, the water is a low swell under long reflections, not a pattern
           vec3 rfl = texture(uS, vUv + vec2((wave(qw * vec2(0.25, 1.9) + 13.0, fq) - 0.5) * uRefl * uRefl * (26.0 * min(1.0, 2.5 / fq) + 7.0 * min(1.0, 9.0 / fq)) / 1920.0, 0.0)).rgb;   // and a reflection wanders from side to side as they pass under it
-          vec3 lowc = mir + Pm * (0.035 * uSkyK) * (0.3 + 0.7 * sheet) * (0.4 + 0.6 * dash) + pool * sheet * (0.45 + 0.55 * dash) + rfl * dash;   // (and all of it carries a little of the glow that hangs over the lights)
+          vec3 lowc = mir + Pm * (0.035 * uSkyK) * (0.3 + 0.7 * sheet) * (0.4 + 0.6 * dash) + pool * sheet * (0.45 + 0.55 * dashP) + rfl * dash;   // (and all of it carries a little of the glow that hangs over the lights)
           lowc = mix(lowc, pool * (0.35 + 0.5 * fbm(q / 37.0)), lot);                // (the lot, seen from the valley: tarmac under its lights, no mirror)
           col = mix(col, lowc, uLow);
         }
@@ -452,7 +487,7 @@ export async function init(ctx) {
         float T = exp(-max(dist - 2600.0, 0.0) / uAir);
         col = mix(col, mix(sky(normalize(vec3(rd.x, 0.0015, rd.z)), 0.006, Pm) * (0.8 * uSkyK), col, T), uLow);
       }
-      vec3 all = col + dir + lamps;
+      vec3 all = col + dir + lamps + mist(rd, dist);
       // the stones: lit by the light around them (so they take the colour of the water they stand in), wet on top,
       // each with its shadow on the water; seen low and against the light they are dark bodies with a lit rim, and
       // each lays a dark reflection toward the camera, which is how the bar is found where the white water crosses it
@@ -471,7 +506,7 @@ export async function init(ctx) {
         vec2 gr = vec2(dot(lightAt(vec2(X + 22.0, Y)) - lightAt(vec2(X - 22.0, Y)), LUMA), dot(lightAt(vec2(X, Y + 22.0)) - lightAt(vec2(X, Y - 22.0)), LUMA));
         vec2 gd = gr / (length(gr) + 0.35 * dot(pool, LUMA) + 1e-6) + vec2(-0.22, -0.25);   // (and a little from the upper left when the light is even, so the row reads as stones and not as beads)
         float lam = mix(max(0.16, 0.34 + 0.50 * nz + 0.95 * dot(nn, gd)), uStoneBR.x + uStoneBR.y * smoothstep(-0.22, -0.62, nn.y), uLow);
-        vec3 Lp2 = mix(vec3(dot(Ls, LUMA)), Ls, mix(0.45, 1.0, uLow));
+        vec3 Lp2 = mix(vec3(dot(Ls, LUMA)), Ls, mix(0.45, 1.0, uLow * (1.0 - 0.72 * uTrav)));
         vec3 lit = uStone * lam * Lp2 / (1.0 + mix(0.8, 1.0, uLow) * dot(Lp2, LUMA));
         lit += (1.0 - uLow) * 0.9 * pow(max(dot(normalize(vec3(nn, nz)), normalize(vec3(0.7 * gd, 1.0))), 0.0), 28.0) * (Lp2 / uStoneK * 6.0);   // wet
         lit += uLow * 1.6 * smoothstep(0.30, 0.08, length(nn - vec2(-0.1, -0.66))) * (pool + 0.6 * hl + 0.5 * uStoneAmb);                // wet: a point of the water's light on its crown
@@ -491,9 +526,9 @@ function drawStones(ctx, st, v, cam, low, dm, hidden) {
     for (let gi = Math.floor(y0 / 40.2); gi <= Math.floor(y1 / 40.2); gi++) {
       const a = gi < STONES.groups ? Math.min(1, Math.max(0, laid - gi)) : laid >= STONES.groups ? 1 : 0; if (a <= 0) continue;
       for (let j = 0; j < 3; j++) {
-        const hs = hash2(gi, j, 7003), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, X = (low > 0 ? river.barX(Y) : STONES.x) + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + mix(1.6, 2.6, v.descent) * low);
+        const hs = hash2(gi, j, 7003), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, X = (low > 0 ? river.barX(Y) : STONES.x) + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), tr = low * (1 - v.descent), rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + mix(1.6, 2.6, v.descent) * low) * mix(1, [0.9, 0.0, 0.38][j], tr);   // travelling: one stone of each three is the one that is counted
         const p = cam.project([-X, 0, dm.wz(Y)]); if (!(p[2] > 1) || hidden(X, 0, dm.wz(Y))) continue;
-        const rx = rad * cam.focalPx / p[2], ry = rx * (0.44 + 0.56 * sin), cy = p[1] - 0.5 * ry * low; if (rx < 0.25) continue;
+        const rx = rad * cam.focalPx / p[2], ry = rx * mix(0.44 + 0.56 * sin, 0.52 + 0.4 * sin, tr), cy = p[1] - 0.5 * ry * low; if (rx < 0.25) continue;
         list.push([p[0], cy, rx, ry, a * Math.min(1, rx / 0.8), hash2(gi, j, 7004)]);
       }
     }
@@ -531,26 +566,26 @@ export function draw(ctx, t, opts) {
   const refl = Math.min(1, Math.max(0, (Math.cos(v.theta) - COS_REFL) / (Math.cos(THETA_LOW) - COS_REFL)));
   const lw = k => mix(TRAV[k], LOW[k], desc);
   const sFlame = mix(SHARE.core + SHARE.skirt, lw('flame'), low) / (SHARE.core + SHARE.skirt), sPool = mix(SHARE.pool, lw('pool'), low), sWide = mix(SHARE.wide, lw('wide'), low), sStreak = lw('streak') * sstep(0, 0.7, refl);
-  const sHalo = mix(SHARE.halo, lw('halo'), low), dPool = mix(D_POOL, LOW.dPool, low), dWide = mix(D_WIDE, LOW.dWide, low), others = sHalo + sPool + sWide + sStreak;   // (the low view keeps the shares it was approved with)
+  const sHalo = mix(SHARE.halo, lw('halo'), low), dPool = mix(D_POOL, mix(TRAV.dPool, LOW.dPool, desc), low), dWide = mix(D_WIDE, mix(TRAV.dWide, LOW.dWide, desc), low), others = sHalo + sPool + sWide + sStreak;   // (the low view keeps the shares it was approved with)
   // 1. how far each light is, and what share of the frame's light a light at that distance gets
   const pw = P_LOW * low; let sw = 0, sg = 0;
   for (let i = 0; i < N; i++) { const d = depthOf(out8[i * 8 + 1]), lv = Math.min(out8[i * 8 + 2], 1); dep[i] = d; if (lv > 0.003 && d > 30) { sw += lv; sg += lv * (pw > 0 ? Math.pow(H0 / d, pw) : 1); } }
   // the plane of focus lies in the middle of the pack until the camera is low; then it settles at FOCUS times the near edge's distance. From high up every light is near that plane and sharp; only as the valley opens out in depth does the near water go soft
-  const nearEnd = sig > 0 ? st.packTop + LP : st.packTop, gn = sg > 0 ? sw / sg : 1, dFocus = mix(depthOf(st.packTop + LP / 2), FOCUS * depthOf(nearEnd), sstep(0.45, 1, desc)), farK = 1 - sstep(0.12, 0.5, desc);
+  const nearEnd = sig > 0 ? st.packTop + LP : st.packTop, gn = sg > 0 ? sw / sg : 1, trav = low * (1 - desc), dFocus = mix(low ? depthOf(st.markY) : depthOf(st.packTop + LP / 2), FOCUS * depthOf(nearEnd), sstep(0.45, 1, desc)), cocFar = mix(low ? TRAV_COC : COC_FAR, COC_FAR, sstep(0.05, 0.5, desc)), farK = 1 - sstep(0.12, 0.5, desc);
   const farHaze = 0.6 * sstep(0.12, 0.45, desc) * (1 - sstep(0.75, 1, desc));   // (the low view itself keeps the far end it was approved with)
   const sd = sharp.data, dd = disc.data, hd = halo.data, md = mapS.data, wd = mapW.data, kd = streak.data, ed = embers.data;
   let ns = 0, nd = 0, nh = 0, nm = 0, nk = 0, ne = 0;
   lampSum.fill(0); lampCnt.fill(0);
   const wallZ = [2, 3].map(g => dm.wz(river.GATE_Y[g])), wallOn = wallZ.map(z => low > 0 && sig < 0 && z > ez + 1 && farK > 0);
   const hidden = (X, hgt, wz) => { for (let g = 0; g < 2; g++) if (wallOn[g] && wz > wallZ[g] + 0.5) { const u = (wallZ[g] - ez) / (wz - ez), hy = ey + (hgt - ey) * u, Xc = -(ex0 + (-X - ex0) * u), G = TRUTH_GATES[g + 1];
-    if (hy < WALL_H[g] && Xc > -40 && Xc < 1960 && !G.x0.some((a, k) => Xc > a && Xc < a + G.px[k])) return true; } return false; };
+    if (hy < WALL_H[g] && Xc > -40 && Xc < 1960 && ((g === 1 && hy > WALL_H[1] - LINTEL) || !G.x0.some((a, k) => Xc > a && Xc < a + G.px[k]))) return true; } return false; };
   let aR = 0, aG = 0, aB = 0;
   for (let i = 0; i < N; i++) {
     const o = i * 8, lvl = out8[o + 2], k = kinds[i], la = lamps[i], d = dep[i];
     lampSum[la] += Math.min(lvl, 1); lampCnt[la]++;
     if (R <= 0 || d < 30) continue;
     let X = out8[o], Y = out8[o + 1];
-    if (runU < 1) { X += ovx[i] * (1 - runU); Y += ovy[i] * (1 - runU); }                 // on the lot: an oval about its lamp's pool
+    if (runU < 1 && !low) { X += ovx[i] * (1 - runU); Y += ovy[i] * (1 - runU); }                 // on the lot: an oval about its lamp's pool
     if (R < 1) { const l = LAMPS[la], px = l.x + cell.px, py = l.y + cell.py; X = px + (X - px) * mix(0.42, 1, R); Y = py + (Y - py) * mix(0.42, 1, R); }   // a pool opening out into its hundred lights
     const wz = dm.wz(Y), sc = H0 / d;                         // sc: screen px per valley px across, at this light
     if (lvl < 1 && !only && !hidden(X, 0, wz)) {                                             // an ember: a grey body where a world went dark
@@ -567,7 +602,7 @@ export function draw(ctx, t, opts) {
     const gW = wh > 0 ? 1 + (DECISION_GAIN * (1 + st.bloom) - 1) * wh : 1, Fo = F / gW * (1 + WHITE_POOL * (gW - 1)), Ff = F * (SHARE.core + SHARE.skirt) * sFlame + (F - Fo) * others;
     aR += F * r; aG += F * g; aB += F * b;
     const hL = LIFT * low, hid = hidden(X, hL, wz), p = cam.project([-X, hL, wz]), pw0 = low > 0 ? cam.project([-X, -hL, wz]) : p, rr2 = ((p[0] - 960) * (p[0] - 960) + (p[1] - 402) * (p[1] - 402)) / (1040 * 1040);
-    const coc = Math.max(low * (d < dFocus ? COC_NEAR * (dFocus / d - 1) / (FOCUS - 1) : COC_FAR * (1 - dFocus / d)), (1 - low) * FALL * rr2 * rr2 * Math.min(1, z)), m = sstep(3, 9, coc);
+    const coc = Math.max(low * (d < dFocus ? COC_NEAR * (dFocus / d - 1) / (FOCUS - 1) : cocFar * (1 - dFocus / d)), (1 - low) * FALL * rr2 * rr2 * Math.min(1, z)), m = sstep(mix(3, 2, trav), mix(9, 6.5, trav), coc);
     const ds = size[i] * sc;                                            // core diameter on screen
     let q = ns * 8; sd[q] = -X; sd[q + 1] = hL; sd[q + 2] = wz; sd[q + 3] = Math.hypot(ds, 0.6 * coc) / sc; sd[q + 4] = r; sd[q + 5] = g; sd[q + 6] = b; sd[q + 7] = Ff * (1 - m) / (SHARE.core + SHARE.skirt); if (!hid) ns++;
     if (m > 0 && !hid) { const hgt = Math.max(coc, 1.6 * ds); q = nd * 8; dd[q] = p[0]; dd[q + 1] = p[1]; dd[q + 2] = hgt * mix(1, OVAL, low); dd[q + 3] = hgt; dd[q + 4] = r; dd[q + 5] = g; dd[q + 6] = b; dd[q + 7] = Ff * m; nd++; }
@@ -575,7 +610,7 @@ export function draw(ctx, t, opts) {
     // its light lying on the water, into the valley map. J: screen px^2 that one valley px^2 covers at this light.
     // It is kept inside its own strand (two kinds of light on one patch of water would make a third colour).
     const rho = Math.hypot(-X - ex0, ey, wz - ez), J = (H0 / rho) * (H0 / rho) * (ey / rho) * dm.stretch(Y), B = Fo / J * sm * sm * squash;
-    const Ea = low ? river.edge(Y, k) : E[k], Eb = low ? river.edge(Y, k + 1) : E[k + 1], inK = (m0) => { const a = Ea + m0 - 14 * low, c = Eb - m0 + 14 * low, mid = (Ea + Eb) / 2; return a < c ? mid + (X - mid) * (c - a) / (Eb - Ea) : mid; };   // (drawn in toward the strand's middle in proportion, not stopped at a line: lights stopped at a line piled their glow into a ridge along the strand's edge)
+    const Ea = low ? river.edge(Y, k) : E[k], Eb = low ? river.edge(Y, k + 1) : E[k + 1], inK = (m0) => { const a = Ea + m0 - (14 + 5 * trav) * low, c = Eb - m0 + (14 + 5 * trav) * low, mid = (Ea + Eb) / 2; return a < c ? mid + (X - mid) * (c - a) / (Eb - Ea) : mid; };   // (drawn in toward the strand's middle in proportion, not stopped at a line: lights stopped at a line piled their glow into a ridge along the strand's edge)
     q = nm * 8; md[q] = (inK(mix(0.22, 0.24, low) * dPool) - wx0) * sm; md[q + 1] = (Y - wy0) * sm * ky; md[q + 2] = 0; md[q + 3] = squash * sm; md[q + 4] = r; md[q + 5] = g; md[q + 6] = b; md[q + 7] = B;
     wd[q] = (inK(mix(0.20, 0.26, low) * dWide) - wx0) * sm; wd[q + 1] = md[q + 1]; wd[q + 2] = 0; wd[q + 3] = md[q + 3]; wd[q + 4] = r; wd[q + 5] = g; wd[q + 6] = b; wd[q + 7] = B; nm++;
     if (sStreak > 0 && !hid) {                                                  // seen low, the light lies in the water toward the camera
@@ -583,7 +618,7 @@ export function draw(ctx, t, opts) {
       q = nk * 8; kd[q] = pw0[0]; kd[q + 1] = pw0[1]; kd[q + 2] = Math.max(3, 2.9 * ds, 0.7 * coc); kd[q + 3] = Math.max(len, 2); kd[q + 4] = r; kd[q + 5] = g; kd[q + 6] = b; kd[q + 7] = Fo * sStreak; nk++;
     }
   }
-  const C = ctx.temp(ctx.W, ctx.H), Hq = ctx.temp(ctx.W / 4, ctx.H / 4), Sh = ctx.temp(ctx.W / 2, ctx.H / 2), Gm = ctx.temp(ctx.W / 4, ctx.H / 4), Gw = ctx.temp(ctx.W / 8, ctx.H / 8);
+  const C = ctx.temp(ctx.W, ctx.H), Hq = ctx.temp(ctx.W / 4, ctx.H / 4), Sh = ctx.temp(ctx.W / 2, ctx.H / 2), Gm = ctx.temp(ctx.W / 2, ctx.H / 2), Gw = ctx.temp(ctx.W / 8, ctx.H / 8);
   ctx.into(C, () => { ctx.clear();
     if (ne) embers.draw(ne, { cam, minPx: 2.5 });
     if (ns) { sharp.draw(ns, { cam, energy: true, minPx: 2, brightMul: SHARE.core }); sharp.draw(ns, { cam, energy: true, minPx: 3, sizeMul: SKIRT_K, brightMul: SHARE.skirt }); }
@@ -610,13 +645,13 @@ export function draw(ctx, t, opts) {
     if (Y < -30) { bedData[o] = 960; bedData[o + 1] = 960; bedData[o + 2] = 0.35; bedData[o + 3] = 0; }      // above the lot the valley ends: land
     else { bedData[o] = river.edge(Y, 0); bedData[o + 1] = river.edge(Y, 4); bedData[o + 2] = river.pinch(Y); bedData[o + 3] = river.barX(Y); } }
   { const gl = ctx.gl; gl.bindTexture(gl.TEXTURE_2D, bedTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, BED_N, 1, 0, gl.RGBA, gl.FLOAT, bedData); gl.bindTexture(gl.TEXTURE_2D, null); }
-  const amb = g => { const D = Math.abs(wallZ[g] - dm.wz(st.packTop + LP / 2)), k = WALL_AMB[g] / (D * D + 1.2e6) / (L0 * N); return [aR * k, aG * k, aB * k]; };
+  const amb = g => { const D = Math.abs(wallZ[g] - dm.wz(st.packTop + LP / 2)), k = WALL_AMB[g] / (D * D + (g ? 9e6 : 1.2e6)) / (L0 * N) * mix(g ? 0.16 : 0.05, 1, sstep(LP + 40, 0, st.packTop + LP - river.GATE_Y[g + 2])); return [aR * k, aG * k, aB * k]; };   // (the glow of the pack coming; none once it has gone by: the face we see is then the dark side)
   const U = { uPaper: paperC, uSteel: steelC, uKp: PAPER_K, uKs: STEEL_K, uGate2: [gates[0].y, gates[0].deep], uGate3: [gates[1].y, gates[1].deep], uPx: 0.7 * v.width / 1920,
     uG2x: gates[0].x0, uG2w: gates[0].px, uG3x: gates[1].x0, uG3w: gates[1].px, uLab: lab, uWin: [wx0, wy0, 1 / (wx1 - wx0), 1 / (wy1 - wy0)], uGm: Gm, uGw: Gw,
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uNearY: v.nearY, uZs: zs, uT: t, uFlat: opts.water === false ? 1 : 0, uCen: [v.cx, v.cy],
-    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
-    uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
-    uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low)), uStoneBR: [mix(0.5, 0.10, whiteNow), mix(1.1, 1.3, whiteNow)],
+    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav, uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uLintel: LINTEL, uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
+    uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)) * (1 + 0.45 * trav), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
+    uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low) * (1 + 1.6 * trav)), uStoneBR: [mix(mix(0.5, 0.10, whiteNow), 0.40, trav), mix(mix(1.1, 1.3, whiteNow), 1.6, trav)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,
     uLotK: 1 - R, uSpillK: cell.spillK, uRoad: cell.road, uPoolC: [cell.px, cell.py], uPoolRef: M0 * st.lightSum * ex * (sPool + sWide), uRefl: refl, uStoneOn: st.stonesLaid >= STONES.groups ? 1 : 0,
     uFig: Type.fade(t, Type.CUE.openings.in, Type.CUE.openings.out).a, uGateK: farK, uLamp: lampU, uDusk: dusk.map(c => c / (1 - R || 1) * M0 * DUSK_SHARE / cell.duskMean), uBakeL: bake.lamp, uBakeD: bake.sky };
@@ -640,7 +675,7 @@ export function draw(ctx, t, opts) {
   }
 }
 // where the four figures of the paper gate stand: on the paper beside each opening (centres, valley px)
-const figureX = G => [G.x0[0] + G.px[0] + 43, G.x0[1] - 43, G.x0[2] - 43, G.x0[3] - 43];
+const figureX = G => G.x0.map((x, k) => x + G.px[k] / 2);   // round five: each over its own opening
 // the blue pulse lifts a lamp above 1: lampSum is capped at 1 a light, so take the lift from one of its lights
 const lvlPulse = l => l.kind === 0 && l.lit === 1 ? Math.max(1, out8[l.lamp * 100 * 8 + 2]) : 1;
 
@@ -666,11 +701,14 @@ export function type(ctx, g, t, opts) {
   const tcam = v.low ? ctx.math.camera({ eye: v.eye, target: v.target, up: v.up, focal: v.focal, near: 20, far: 1e6 }) : null, tdm = v.low ? depthMap(v) : null;
   const O = Type.CUE.openings, oIn = Math.min(...(O.ins || [O.in]));
   if (t >= oIn && t < O.out && tcam) {                                          // the figures on the paper beside each opening, in the strand's hue: they stand on the wall's face and come with it
-    const G = st.gates[0], P4 = figureX(G).map(x => tcam.project([-x, 0.5 * WALL_H[0], tdm.wz(G.y)]));
-    Type.openingFigures(ctx, g, t, { x: P4.map(p => Math.round(p[0])), y: P4.map(p => Math.round(p[1] + 8)), light: st.light, halo: 0.9 });
+    const G = st.gates[0], P4 = figureX(G).map(x => tcam.project([-x, WALL_H[0], tdm.wz(G.y)]));
+    Type.openingFigures(ctx, g, t, { x: P4.map(p => Math.round(p[0])), y: P4.map(p => Math.round(p[1] - 14)), light: st.light, halo: 0.9 });
   }
   // the two readouts ride the blue edge on the marked near row (y 670), where one valley px is one design px: 30 to 46 as the bed opens below the paper, 46 to 11 below the door
-  if (v.low && v.descent === 0) { const E = st.edges; Type.readout(ctx, g, t, { share: st.blueEdge / 1920, edgeX: 960 + (st.blueEdge - v.cx) * v.markScale, y: MARK_Y + 26, light: st.light, halo: 1, min: 6.2 }); }
+  if (v.low && v.descent === 0) { const E = st.edges; const eX = 960 + (st.blueEdge - v.cx) * v.markScale;
+    const val = Type.readout(ctx, g, t, { share: st.blueEdge / 1920, edgeX: eX, y: MARK_Y + 26, light: st.light, halo: 1, min: 6.2 });
+    if (val !== null) { const c = [Type.CUE.readout, Type.CUE.readout2].find(c => t >= c.in && t < c.out), f = Type.fade(t, c.in, c.out);   // a hairline from the figure up to the blue edge it reads, on the marked row
+      g.save(); g.globalAlpha = 0.85 * f.a; g.fillStyle = Type.C.hue[0]; g.fillRect(Math.round(eX) - 1, MARK_Y - 22, 2, 62); g.fillRect(Math.round(eX) - 1, MARK_Y + 38, 13, 2); g.restore(); } }
   if (v.descent === 1) {
     const sAt = y => (y - HORIZON_Y) / (804 - HORIZON_Y);                           // how far down the water a screen row is: 1 at the near edge
     Type.oneHalf(ctx, g, t, { y0: Math.round(HORIZON_Y + 60) });

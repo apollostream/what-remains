@@ -49,7 +49,7 @@ const pic = id => EV.picture.find(p => p.id === id);
 export const T_K0 = EV.shot_k[0].t0, T_PUSH = pic('drift-in').t0, T_HAND0 = pic('hand-over').t0, T_HAND1 = pic('hand-over').t1, T_CAR = pic('car-turns').t;
 export const T_DRAWN = T_HAND1, T_STOP = 53.3, T_GLINT = 55.125, T_END = 55.708;
 const CAR_DIST = 15.3;                       // metres from Shot K's lens to the car's near flank, along the axis
-const LAMP_X = 535, DX = 250, DY = 40;                     // where the rostrum camera has gone by T_STOP: the car on the left third
+const LAMP_X = 535, DX = 250, DY = 70;                     // where the rostrum camera has gone by T_STOP: the car on the left third
 
 // The distance run at time t by something whose speed goes in straight lines through the knots [t, speed]:
 // at rest before the first knot, at the last knot's speed after it. Every move here is one of these.
@@ -154,7 +154,7 @@ export async function init(ctx) {
 // leaves: it frames the open road and does not weigh against the car.
 function bough(t) {
   const sw = 0.007 * Math.sin(t * 0.9) + 0.004 * Math.sin(t * 2.3 + 1), wood = mix('taupe', 'clay', 0.25), dark = mix('clay', 'taupe', 0.45);
-  B.place(1975, 0, { sx: -1, sy: 1 }, () => B.place(-640, 168, { rot: sw }, () => B.place(640, -196, {}, () => {
+  B.place(1975, 80, { sx: -1, sy: 1 }, () => B.place(-640, 168, { rot: sw }, () => B.place(640, -196, {}, () => {
     const S = BOUGH.spine, n = S.length, top = S.map((p, i) => [p[0], p[1] - (11 - 9 * i / n)]), bot = S.map((p, i) => [p[0], p[1] + (11 - 9 * i / n)]).reverse();
     B.fill([...top, ...bot], wood, { seed: 31, edge: 0.8, grain: 0.2 });
     BOUGH.twigs.forEach(([p, q], i) => B.fill(limb(p[0], p[1], q[0], q[1], 3.6, 1.6, 3), wood, { seed: 32 + i, edge: 0.4, brush: 0 }));
@@ -187,7 +187,7 @@ function you(w, ph, sh, sh2) {
 }
 // Your walk up the road. The shadow is thrown from where you stand: you come in at the bottom left corner as the
 // drawing takes over, two steps a second, and stop short of the car as the camera stops. Frame pixels (depth 0).
-const YOU_H = 300, YOU_AT = [70, 776], YOU_DIR = [0.981, -0.196], YOU_V = 112;      // where you stop; the way you come; pixels a second
+const YOU_H = 340, YOU_AT = [70, 776], YOU_DIR = [0.981, -0.196], YOU_V = 112;      // where you stop; the way you come; pixels a second
 const WK = [[T_HAND1, YOU_V], [T_STOP - 0.55, YOU_V], [T_STOP, 0]], YOU_RUN = run(WK, T_STOP);
 
 // The drawn kerb. Shot K's framing at the home camera: the car, the kerb and the lamp post lie on the photographed
@@ -234,7 +234,7 @@ function kerb(t, cam, o) {
   const gone = run(WK, Math.min(t, T_STOP)), left = YOU_RUN - gone, v = Math.min(1, (run(WK, Math.min(t, T_STOP) + 0.02) - run(WK, Math.min(t, T_STOP) - 0.02)) / 0.04 / YOU_V), ph = gone / YOU_V;
   const fx = YOU_AT[0] - YOU_DIR[0] * left, fy = YOU_AT[1] - YOU_DIR[1] * left, dip = 0.024 * YOU_H * v * Math.abs(Math.sin(2 * Math.PI * ph));   // the body is lowest with the legs apart
   B.depth(0);
-  if (t > T_HAND1) B.cast({ y0: fy, ax: fx, kx: 1.7, ky: -0.3, cross: [0.4, 1.02], taper: 0.0006, fade: 0.85, far: 360, edge: 1.6 }, () =>
+  if (t > T_HAND1) B.cast({ y0: fy, ax: fx, kx: 1.9, ky: -0.36, cross: [0.4, 1.02], taper: 0.0006, fade: 0.85, far: 360, edge: 1.6 }, () =>
     B.place(fx - 30 * sh, fy + dip, { sx: YOU_H }, () => T.figure(B, you(v, ph, sh, sh2))));
   if (!o.home && t > T_HAND1) { B.depth(2.6); bough(t); }                // off the frame at the home camera and all through the hand-over: the truck brings it in
   B.end(o.end);

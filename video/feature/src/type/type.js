@@ -660,10 +660,11 @@ export function prologue(ctx, g, T, o = {}) {
 export const PAGE_COLUMN = { page: 1240, x0: GRID.right - 560, x1: GRID.right };
 // The caption and the small address stand on BOTH sides of the one dissolve inside S12 (the river's shot into the
 // page's: the same scene twice). Two layers at the dissolve's weights w and 1 - w do not add up to one (at the middle
-// they make 75%: the caption dipped for a second, seen at round 3's revision), so these two are set at full strength
-// on the layer that has half the weight or more, and at the layer's weight on the other. Nothing else in the kit
-// overwrites the engine's alpha.
-const across = (g, fn) => { g.save(); if (g.globalAlpha >= 0.5 && g.globalAlpha < 1) g.globalAlpha = 1; fn(); g.restore(); };
+// they do not make one: the caption dipped to about 60% for a second, seen on the real cut at round 3's revision), so
+// these two are set at full strength on a layer that is in a dissolve, as credits.js sets the address through the
+// dissolve into S13. Nothing else in the kit overwrites the engine's alpha. (If S12 is ever cut so that a dissolve
+// leads to a shot without the caption, take this out: the caption would cut off, not fade.)
+const across = (g, fn) => { g.save(); if (g.globalAlpha > 0 && g.globalAlpha < 1) g.globalAlpha = 1; fn(); g.restore(); };
 export const CAPTION_AT = { x: PAGE_COLUMN.x0, y: 170, address: 40 };         // the address's baseline is 40 px under the caption's
 export function pageCaption(ctx, g, T, o = {}) {
   const c = { ...CUE.caption, ...o }, f = fade(T, c.in, c.out);
@@ -674,9 +675,12 @@ export function pageCaption(ctx, g, T, o = {}) {
 //   1. small (mono 18, lower case, untracked) under the caption, on the caption's left edge, while the caption stands;
 //   2. small at the foot of the frame, ranged right on the margin (x 1824, y 756: the corner the counter had all
 //      film), through the whole of the page. 1 gives way to 2 over the frames the caption leaves in;
-//   3. on "Go on, ask it something" it grows, in the second events.json gives it, from that corner straight up its
-//      own right edge to reading size (mono 46), with a thin rule in the four hues above it, exactly as wide as the
-//      address, its four lengths the unrounded final shares;
+//   3. on "Go on, ask it something", in the second events.json gives it, the small one goes from its corner (eight
+//      frames) and the address comes up at reading size (mono 46) in the dark above the delta: first a thin rule in
+//      the four hues is drawn from left to right, exactly as wide as the address, its four lengths the unrounded
+//      final shares, and under it the address arrives by opacity (frames 8 to 20). It does not travel: the way from
+//      the corner to its place lies across the delta's names and its thirteen rivers, and for two thirds of a second
+//      a growing line of type was set over saturated stripes (seen on the real cut at round 3's revision);
 //   4. it stands there, ADDRESS_AT, in the dark above the delta (its descenders 50 px clear of the rivers' heads; the
 //      rule on black), and on alone when the delta has fallen back: nine seconds at reading size, to be copied
 //      (ruling 45), the roll coming up under it;
@@ -692,20 +696,19 @@ export const ADDRESS_AT = { x: Math.round(GRID.right - ADDRESS_W), right: GRID.r
 export const addressRuleBox = (o = {}) => ({ x: ADDRESS_AT.x, y: Math.round((o.y ?? ADDRESS_AT.y) - ADDRESS_PX * 0.727 - ADDRESS_AT.ruleGap), w: ADDRESS_AT.w, h: ADDRESS_AT.ruleH });
 // the box the address and its rule stand in at reading size, [x0, y0, x1, y1]: the picture under it must be dark (the app unit keeps the delta and the page's headings out of it)
 export const addressBox = (o = {}) => { const r = addressRuleBox(o); return [r.x, r.y, ADDRESS_AT.right, Math.round((o.y ?? ADDRESS_AT.y) + 0.24 * ADDRESS_PX)]; };
-export function addressRule(ctx, g, alpha = 1, o = {}) {
-  const b = addressRuleBox(o);
-  withAlpha(g, alpha, () => { let x = b.x; STAGE[3].forEach((p, i) => { g.fillStyle = C.hue[i]; g.fillRect(x, b.y, p * b.w, b.h); x += p * b.w; }); });
+export function addressRule(ctx, g, alpha = 1, o = {}) {      // o.drawn: 0..1, how much of it is drawn, from the left
+  const b = addressRuleBox(o), end = b.x + Math.round(b.w * (o.drawn ?? 1));
+  withAlpha(g, alpha, () => { let x = b.x; STAGE[3].forEach((p, i) => { g.fillStyle = C.hue[i]; if (x < end) g.fillRect(x, b.y, Math.min(p * b.w, end - x), b.h); x += p * b.w; }); });
 }
 export function address(ctx, g, T, o = {}) {
   const c = { ...CUE.address, ...o }; if (T < c.in || T >= c.end) return;
   const halo = o.halo ?? 1, haloColour = o.haloColour ?? C.ground, small = { colour: C.ink, track: 0, weight: 400, halo, haloColour };
   if (T < c.foot) { const f = fade(T, c.in, c.foot); across(g, () => mono(g, ADDRESS, o.x ?? CAPTION_AT.x, (o.y ?? CAPTION_AT.y) + CAPTION_AT.address + f.rise, SIZE.small, { ...small, alpha: f.a })); }
-  if (T >= c.foot - 8 * F && T < c.grow) { const f = fade(T, c.foot - 8 * F, c.grow, { inF: 8, cutOut: true }); mono(g, ADDRESS, GRID.right, GRID.foot, SIZE.small, { ...small, align: 'right', alpha: f.a }); }
+  if (T >= c.foot - 8 * F && T < c.grow + 8 * F) { const f = fade(T, c.foot - 8 * F, c.grow + 8 * F, { inF: 8 }); mono(g, ADDRESS, GRID.right, GRID.foot, SIZE.small, { ...small, align: 'right', alpha: f.a }); }
   if (T >= c.grow && T < c.settle + 18 * F) {
-    const u = ctx.ease.glide(span(T, c.grow, c.grown - c.grow)), px = lerp(SIZE.small, ADDRESS_PX, u), y = lerp(GRID.foot, o.yEnd ?? ADDRESS_AT.y, u), w = ADDRESS.length * 0.6 * px;
-    const at = u >= 1 ? [ADDRESS_AT.x, Math.round(y)] : [GRID.right - w, y], a = 1 - smooth(span(T, c.settle - 0.5 * F, 18 * F));
-    ink(g, { font: `400 ${px}px ${MONO}`, kern: false, text: ADDRESS, x: at[0], y: at[1], colour: C.ink, alpha: a, halo, haloColour });
-    addressRule(ctx, g, smooth(span(T, c.grown - 6 * F, 12 * F)) * a, { y: o.yEnd });
+    const a = 1 - smooth(span(T, c.settle - 0.5 * F, 18 * F)), arrive = smooth(span(T, c.grow + 7.5 * F, 12 * F));
+    mono(g, ADDRESS, ADDRESS_AT.x, o.yEnd ?? ADDRESS_AT.y, ADDRESS_PX, { ...small, alpha: a * arrive });
+    addressRule(ctx, g, a, { y: o.yEnd, drawn: ctx.ease.glide(span(T, c.grow, c.grown - c.grow)) });
   }
   if (T >= c.settle) mono(g, ADDRESS, ADDRESS_AT.x, GRID.foot + rollAt(T).second, SIZE.tag, { ...small, alpha: typeOutAt(T) });      // the roll's last line
 }

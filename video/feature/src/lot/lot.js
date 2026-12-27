@@ -107,6 +107,7 @@ uniform sampler2D uState;                 // 20 by 5: each lamp's colour now
 uniform int uMode, uClass;                // 0 the picture; 1 lamps out; 2 own lamps at unit white, no air; 3 the lit air of class uClass at unit white; 4, 5 ids
 uniform float uAir, uHead;                // uAir: how many haze steps for a neighbour's lit air. uHead: the lantern's glass, radiance per unit of lamp colour (the world's uLampHead)
 uniform vec3 uAmbUp;                      // the dusk on a level surface (for the stones)
+uniform float uSpread;                    // S06.2: how far each lamp's pool has broken up into the small pools of its hundred lights (its whole kerb glows)
 const float FEATHER = 1.5;
 ${CELLS_GLSL}
 float boxT(vec3 ro, vec3 rd, vec3 c, vec3 h){ vec3 m = 1.0 / (rd + vec3(equal(rd, vec3(0.0))) * 1e-7), n = m * (ro - c), k = abs(m) * h, t1 = -n - k, t2 = -n + k;
@@ -189,6 +190,8 @@ void main(){
     if (uMode == 0 && seen < 690.0) {
       // light adds: what the lamps round this kerb lend it, and the stones (the held crane position adds both in lot.comp)
       c += borrowed(ro + rd * seen, ground, has ? who.x + who.y * uLot.z : -1.0);
+      if (uSpread > 0.0 && has) { vec3 ps = ro + rd * seen, e = (ps - off - vec3(uCell.x, 0.0, uCell.y)) / vec3(0.46 * uCell.w, 1.0, 0.46 * uCell.z);      // a soft oval of glow over the kerb, not a tile
+        c += stateOf(who) * uSpread * exp(-pow(dot(e.xz, e.xz), 1.5)) * (ground ? 0.050 * (0.55 + 0.9 * vnoise(ps.xz * 1.3 + gJit)) : 0.016) / PI; }
       vec3 sn; float bi, ts = stoneHit(ro, rd, sn, bi);
       if (ts < seen) { c = stoneLit(ro + rd * ts, sn, bi, uAmbUp); seen = ts; }
       else if (ground && uStone.w > 0.0) c *= stoneShade(ro + rd * tgm);
@@ -220,7 +223,7 @@ void main(){
     if (uMode == 5) { o = vec4(idl, seen, ground ? 1.0 : 0.0, 1.0); return; }
   }
   if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
-  o = vec4(clamp(c, vec3(0.0), vec3(8.0)) * uInvSamples, uInvSamples);
+  o = vec4(clamp(c, vec3(0.0), vec3(8.0)) * uInvSamples, (uMode == 0 ? min(seen, 900.0) / 900.0 : 1.0) * uInvSamples);      // a live picture carries how far away it is (for the far haze of lot.comp)
 }`;
 
 // The frame from its layers (or from a live picture): the lamps' colours of this instant, what each kerb borrows,
@@ -230,7 +233,7 @@ uniform sampler2D uAmb, uLamp, uId, uId2, uH0, uH1, uH2, uH3, uState;
 uniform int uLive;
 uniform vec3 uEye, uRight, uUp, uFwd, uBEye, uBRight, uBUp, uBFwd, uHazeCol, uAmbUp; uniform vec2 uTan, uBTan;
 uniform float uT, uLife, uDim, uFar, uFrom, uBFocus, uBAperture;
-uniform vec4 uCell, uLot;
+uniform vec4 uCell, uLot, uGz, uGw; uniform vec3 uG0, uG1, uG2, uG3; uniform float uFarX;      // the four groups' light now, where each stands across the streets, and the lot's far edge
 const vec3 LAMP_K = vec3(${f2(G.LAMP.x)}, ${f2(G.LAMP.headY)}, ${f2(G.LAMP.headZ)});
 ${NOISE}
 ${CELLS_GLSL}
@@ -239,14 +242,14 @@ vec3 st(float id){ return id < -0.5 ? vec3(0.0) : texelFetch(uState, ivec2(int(m
 void main(){
   vec3 rd = normalize(uFwd + uRight * (vUv.x * 2.0 - 1.0) * uTan.x + uUp * (vUv.y * 2.0 - 1.0) * uTan.y);
   float tg = rd.y < -1e-4 ? uEye.y / -rd.y : 900.0; vec3 pg = uEye + rd * tg;
-  vec3 c;
-  if (uLive == 1) c = texelFetch(uAmb, ivec2(gl_FragCoord.xy), 0).rgb;
+  vec3 c; float dist = tg;
+  if (uLive == 1) { vec4 t4 = texelFetch(uAmb, ivec2(gl_FragCoord.xy), 0); c = t4.rgb; dist = t4.a * 900.0; }
   else {
     // the held picture, through the camera of this instant: the road point under this pixel, as the held camera saw it
     vec3 q = pg - uBEye; float z = dot(q, uBFwd); vec2 ub = vec2(dot(q, uBRight) / z / uBTan.x, dot(q, uBUp) / z / uBTan.y) * 0.5 + 0.5;
     vec2 sz = vec2(textureSize(uAmb, 0)); ivec2 ip = ivec2(clamp(ub * sz, vec2(0.0), sz - 1.0));
     vec4 id = texelFetch(uId, ip, 0), i2 = texelFetch(uId2, ip, 0);
-    vec3 rb = normalize(q); float tgb = length(q); vec3 p = uBEye + rb * min(i2.g, tgb);
+    vec3 rb = normalize(q); float tgb = length(q); vec3 p = uBEye + rb * min(i2.g, tgb); dist = length(p - uEye);
     // air at a walking pace across the lot, in slow banks; the wet road stirs under the pools
     float bank = fbm(pg.xz * 0.028 + vec2(uT * 0.016, -uT * 0.0105)), wisp = fbm(pg.xz * 0.13 + vec2(uT * 0.05, -uT * 0.027));
     float drift = 1.0 + uLife * (1.5 * (bank - 0.45) + 0.6 * (wisp - 0.5));
@@ -265,8 +268,13 @@ void main(){
     }
   }
   // the far haze: the lot goes soft and pale with distance, and the air is paler toward the horizon
-  float tr = exp(-uFar * max(tg - uFrom, 0.0));
-  c = c * tr + uHazeCol * (0.55 + 1.25 * smoothstep(-0.62, -0.30, rd.y)) * (1.0 - tr);
+  float banks = 0.62 + 0.76 * fbm(pg.xz * 0.011 + vec2(uT * 0.0061, -uT * 0.0043));                          // the haze lies in banks, and they move
+  float tr = exp(-uFar * banks * max(dist - uFrom, 0.0));
+  // the lot lights the air beyond it: each group's colour stands in the haze over the streets behind its own columns
+  vec4 gw = exp(-pow(max(abs(pg.z - uGz) - uGw, 0.0) / 9.0, vec4(2.0)));
+  float beyond = uFarX - pg.x, gl = beyond > 0.0 ? exp(-beyond / 38.0) : exp(beyond / 5.0);
+  vec3 lotGlow = (uG0 * gw.x + uG1 * gw.y + uG2 * gw.z + uG3 * gw.w) * gl;
+  c = c * tr + (uHazeCol * (0.35 + 1.65 * smoothstep(-0.60, -0.28, rd.y)) * exp(-max(rd.y, 0.0) * 7.0) + lotGlow) * (1.0 - tr);
   o = vec4(c * uDim, 1.0);
 }`;
 
@@ -295,11 +303,11 @@ export async function createLot(ctx) {
   // lantern's line on the lacquer is Shot K's, while its 3 cm streak in the road gives way to the unit's own;
   // the mist of the fields is left to the far haze of the comp (fog 0); the dark houses behind Shot K's camera are not there.
   const k3 = (c, m) => c.map(x => x * m), DOME = 7;
-  const RIG = { ...D, fog: 0, near: 0, lampSpill: 0.30, lampCone: [Math.cos(52 * Math.PI / 180), Math.cos(14 * Math.PI / 180)],
+  const RIG = { ...D, fog: 0, near: 0, lampSpill: 0.15, lampCone: [Math.cos(47 * Math.PI / 180), Math.cos(13 * Math.PI / 180)],
     skyZen: k3(D.skyZen, DOME), skyHor: k3(D.skyHor, DOME), skyGlow: k3(D.skyGlow, 0.5), glowDir: [0.94, 0, 0.34],          // the last of the day is behind the crane
-    lampHead: 0.012, streak: 0.55, glow: 1.6, haze: 0.024, carFlag: 1.0, wet: 1, pool: 1,
-    borrow: 0.42, stoneSkirt: 0.5 };
-  const FAR = 0.0052, HAZE_COL = k3(D.skyHor, 5.0);         // the far haze of the crane position: per metre beyond G.hazeFrom(cam), and its colour
+    lampHead: 0.012, streak: 0.55, glow: 1.6, haze: 0.0085, carFlag: 0.16, wet: 1, pool: 1,
+    borrow: 0.32, stoneSkirt: 0.5 };
+  const FAR = 0.0062, HAZE_COL = k3(D.skyHor, 11.0);         // the far haze of the crane position: per metre beyond G.hazeFrom(cam), and its colour
   const NOFIG = [0, 0, 0, 0], NOSTONE = { uStone: [0, 1, 0, 0], uStoneBox: [0, 1, 0, 0], uStoneSize: [1, 1, 1], uStoneCol: [0, 0, 0] };
   const ambUp = rig => [0, 1, 2].map(i => rig.skyZen[i] * 0.5 + rig.skyHor[i] * 0.42 + rig.skyGlow[i] * 0.10);
   const stoneU = (st, T) => { if (!st) return NOSTONE; const S = G.STONE, s0 = G.stoneAt(0), s1 = G.stoneAt(1);
@@ -314,18 +322,25 @@ export async function createLot(ctx) {
     uCarGlare: rig.carGlare ?? 1, uPool: rig.pool ?? 0, uStreak: 1, uStreet: 0, uWorn: 0, uSheen: 0,
     uFigA0: NOFIG, uFigB0: NOFIG, uFigA1: NOFIG, uFigB1: NOFIG, uPropC: [0, -9, 0], uPropH: [0, 0, 0],
     uCell: [G.CELL.cx, G.CELL.cz, G.CELL.w, G.CELL.h], uLot: [YL.col, YL.row, G.COLS, G.ROWS], uState: state, uStreakK: rig.streak ?? 0.5, uAir: 6, uClass: 0,
-    uBorrow: [rig.borrow ?? 0, rig.stoneSkirt ?? 0.5], uAmbUp: ambUp(rig), ...NOSTONE, ...more });
+    uBorrow: [rig.borrow ?? 0, rig.stoneSkirt ?? 0.5], uAmbUp: ambUp(rig), uSpread: 0, ...NOSTONE, ...more });
   const camU = c => ({ uEye: c.eye, uRight: c.right, uUp: c.up, uFwd: c.fwd, uTan: c.tan, uFocus: c.focus ?? 200, uAperture: c.aperture ?? 0 });
 
+  // the lot's light in the air beyond it (comp): data is the state just set; the mean colour of each group's lamps
+  let glowNow = null;
+  const KIND0 = G.LOT.kindX0, KINDW = G.LOT.colsByKind;
+  function glowU(k = 1.2e-4) { const g = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    if (glowNow) for (let l = 0; l < G.LAMPS.length; l++) { const kd = G.LAMPS[l].kind; for (let i = 0; i < 3; i++) g[kd][i] += glowNow[l * 4 + i] * k / (KINDW[kd] * G.ROWS); }
+    return { uG0: g[0], uG1: g[1], uG2: g[2], uG3: g[3], uGz: KIND0.map((x, i) => G.zOfLotX(x + KINDW[i] * 48)), uGw: KINDW.map(n => n * G.CELL.w / 2), uFarX: G.FAR_X }; }
   function setState(data) {
+    glowNow = data;
     gl.bindTexture(gl.TEXTURE_2D, state.tex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, G.COLS, G.ROWS, gl.RGBA, gl.FLOAT, data);
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
   // the whole picture, through a camera that may move (motion: s => cam, s from -0.5 to 0.5 across the open shutter)
   // stones: { t0, dt, n } and T (film seconds), or nothing: no stones
-  function live(ctx, { cam, motion = null, t = 0, samples = 8, seed = 0, rig = RIG, stones = null, T = 0 }) {
-    const u = uniforms(cam, rig, t, seed, samples, { uMode: 0, ...stoneU(stones, T) });
+  function live(ctx, { cam, motion = null, t = 0, samples = 8, seed = 0, rig = RIG, stones = null, T = 0, spread = 0 }) {
+    const u = uniforms(cam, rig, t, seed, samples, { uMode: 0, uSpread: spread, ...stoneU(stones, T) });
     for (let k = 0; k < samples; k++) {
       if (motion) Object.assign(u, camU(motion((k + 0.5) / samples - 0.5)));
       u.uSample = k; ctx.pass(prog, u, { blend: 'add' });
@@ -357,7 +372,7 @@ export async function createLot(ctx) {
       uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uBEye: B.eye, uBRight: B.right, uBUp: B.up, uBFwd: B.fwd, uBTan: B.tan, uBFocus: B.focus ?? 200, uBAperture: B.aperture ?? 0,
       uT: o.T, uLife: o.life ?? 1, uDim: o.dim ?? 1, uFar: o.far ?? FAR, uFrom: o.from ?? G.hazeFrom(cam),
       uCell: [G.CELL.cx, G.CELL.cz, G.CELL.w, G.CELL.h], uLot: [YL.col, YL.row, G.COLS, G.ROWS], uBorrow: [rig.borrow ?? 0, rig.stoneSkirt ?? 0.5], uAmbUp: ambUp(rig),
-      uHazeCol: o.hazeCol || HAZE_COL, ...(livePic ? NOSTONE : stoneU(o.stones, o.T)) });
+      uHazeCol: o.hazeCol || HAZE_COL, ...glowU(o.glow), ...(livePic ? NOSTONE : stoneU(o.stones, o.T)) });
   }
   return { setState, live, bake, comp, RIG, FAR, HAZE_COL, rigs, tokens, state };
 }

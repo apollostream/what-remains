@@ -51,7 +51,7 @@ What a scene may pass is where its picture is (`x`, `y`), what its picture is li
 | `verdict` | T18 | `89`, mono 72, beside the stones; six frames in, no rise; never nearer than 40 px to an edge | `x`, `y`, `align`, `onWhite` |
 | `holmes` | T19a to T19d, T20, T21, ember-wave-1 to 3 | The sentence line by line in the prologue's place, the three strikes (the shadow takes half as much from *whatever remains,* as from the lines it strikes), the title: w and r leave with "ever", W and R are drawn in over ten frames, the tails never jump | `x`, `y`, `mid` |
 | `pageCaption` | T46 | *What Remains*, Bodoni 72, at the head of the right-hand column (`CAPTION_AT`), one second BEFORE the page draws in (`CUE.caption.in`, 584.33; the lock's T46 is 586.04). Holds full strength across S12's one dissolve | `x`, `y` |
-| `address` | T39 | The address in five states: small under the caption; small in the lower right corner through the page; growing on "Go on" straight up its right edge; at reading size (mono 46) under its four-hue rule at `ADDRESS_AT` (y 200, above the delta) from 645.04 to 653.5; then it goes as the lamp comes up and returns as the roll's last line, mono 24 in ink, at rest on the foot line from 655.5. Leaves with S13's type | `x`, `y`, `yEnd` |
+| `address` | T39 | The address in five states: small under the caption; small in the lower right corner through the page; on "Go on" the four-hue rule is drawn left to right and the address arrives under it by opacity, at reading size (mono 46) at `ADDRESS_AT` (y 200, above the delta), standing to 653.5; then it goes as the lamp comes up and returns as the roll's last line, mono 24 in ink, at rest on the foot line from 655.5. Leaves with S13's type | `x`, `y`, `yEnd` |
 | `inset`, `insetAt` | the six `inset-*` picture events | `insetAt(T, o)` gives `{ id, a, k, box, label, scene }`: blit the story frame into `box` at strength `a`. `inset` draws the hairline frame and the label under it | `y` (top of the box; default centred), `x` |
 | `caseLabel` | T26a to T38a | One case's plain name, Hanken 18 in two lines, centred on `x`, first baseline `y`. `size: 'name'` sets Hanken 28 for a delta in two rows | `n` (**required**), `x`, `y`, `alpha`, `maxWidth`, `size` |
 | `caseForward`, `caseForwardAt` | (the `forward` of T26a, T28a, T34a) | The forward case's name on one line, Hanken 46 in ink, alone (the page's question is not set: it could not be read in two seconds; `question: true` restores it). Returns the case | `x`, `y`, `maxWidth`, `question` |
@@ -109,7 +109,7 @@ load if `events.json`'s working names for the cases change under it.
 - On the picture book's pages type is printed in the book's darkest paint (`PAL.umber` of `src/book/palette.js`).
 - Held type sits on whole pixels. Type is never motion blurred: it is drawn once a frame on its own layer.
 - A function multiplies `g.globalAlpha` and restores it, so dissolves and fades made by the engine work. The one exception is the
-  caption and the small address of S12, which stand on both sides of a dissolve and are set at full strength on the heavier layer.
+  caption and the small address of S12, which stand on both sides of a dissolve and are set at full strength on a layer that is in one.
 
 ## The shots that are only type
 
@@ -118,8 +118,8 @@ load if `events.json`'s working names for the cases change under it.
 picture from the kerb team's `kA_night` (the lamp, its beam and its pool; the prologue asks it for `beam: 29`, which clears the unlit car). `endcard` is a
 page of the picture book: register it with `look: { grain: 0.6 }`. The rewind is the editor's picture: its `type`
 hook calls `endcard.typeAt(ctx, g, T)` (T is film time), which draws for the rewind's first half second only.
-`cr_figure`, `cr_page`, `cr_cases`, `cr_footage` and `cr_capture.cjs` are draft 2's credits; nothing registers
-them and they do not load against this lock.
+Draft 2's credits (`cr_figure`, `cr_page`, `cr_cases`, `cr_footage`, `cr_capture.cjs`) are parked in `src/type/parked/`:
+they do not load against this lock and nothing registers them.
 
 ## Checking
 

@@ -222,3 +222,20 @@ something to introduce the general topic of decision-making and reasoning under 
     river beside or dissolving from a map view of the film's river (the one place a longer top view is allowed), the viewer
     knows it at once. The dimming and the exposure opening in S09 stand as they are. River lead builds it; the editor's shot
     plan and the app unit use it; the keeper of the mathematics checks widths at the narrows and below in pixels.
+
+## The reinvention (owner's decisions, 2026-12-26 night)
+
+The plan is `reinvention/PLAN.md`. The owner has decided:
+
+48. **Yes: shorter, quieter, the page inside the film.** About 9:40; about 600 words with the picture leading; the page moves
+    before the last scene as the instrument the story was played on (one dial doubted, a question left open). This supersedes
+    rulings 43's word count, 45's placement and 46's length. The storyteller manner and the vo4 cast stand.
+49. **Yes: a flipbook before any build.** The whole film at about two frames a second from existing and proof stills with the
+    recorded voice and rough music, for the owner and one person who has been told nothing. Nothing is built out until then.
+50. **Who speaks is NOT settled.** The owner does not get the premise of a child letting go of a parent's hand. Treat that as
+    a finding: if the owner does not get it, an audience will not. The need it answered stands (a person in the film with
+    something to lose; a reason the first telling is a picture book; a cost for being right). The director's preferred
+    answer now: the buyer speaks for themselves, an adult, first person, looking back: "I was the one at the curb, and I
+    wanted that car." The picture book is how they had already told it to themselves before they'd bought it; the cost is
+    plain and adult: the car they needed and had saved for, the bus home, never finding out. One shadow, not two; the seller
+    is the other. No child. To be decided by the owner's ear and the flipbook.

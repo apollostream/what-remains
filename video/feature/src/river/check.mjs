@@ -19,7 +19,7 @@ const T_SETTLED = events.sequences.find(q => q.id === 'S09').t0 - 1.5;   // the 
 // clock by the clock map in src/events.json (whole bars), so every sample is the same moment of the river as before.
 const cm = t => t + events.meta.clock_map.steps.filter(x => t >= x.from).at(-1).add;
 const HOLD = [[cm(170), 0, 0], [cm(180), 1, 0], [events.picture.find(p => p.id === 'lights-let-go').t0 - 0.5, 1, 0], [cm(229), 1, 1], [cm(252), 1, 1], [cm(264), 2, 1], [cm(299), 2, 2], [cm(330), 2, 2], [T_DOOR, 3, 2], [T_DARK, 3, 3], [T_LOCKED, 3, 3], [T_OPEN, 3, 3]];   // t, gates passed, levelled to (341.4, not 338: until 341 a few lights still tick against the steel, and are counted)
-const WANDER = 24;                                  // a strand boundary's mean place is exact; the current moves every light up to 14 px, and a kind's own way of moving up to 9 more inside its strand
+const WANDER = 40;                                  // a strand boundary's mean place is exact; the current moves every light up to 14 px, and a kind's own way of moving up to 9 more inside its strand
 for (const [t, s, lv] of HOLD) {
   const st = R.lights(t, out), c = [0, 0, 0, 0], v = st.view; let inside = true, frame = true;
   for (let i = 0; i < R.N; i++) { const L = out[i * 8 + 2], x = out[i * 8], y = out[i * 8 + 1], k = LIGHTS.kind[i]; if (L < 0.5) continue; c[k]++;

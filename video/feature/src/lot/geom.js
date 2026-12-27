@@ -83,8 +83,8 @@ function over(tilt, markY, width, o) {
 export const tiltAt = (T, times) => { if (!times || T === undefined) return TILT; const t0 = times.hold0, L = times.push[0] - t0, E = 3, x = clamp(T - t0, 0, L);
   return TILT + CREEP * (x < E ? x * x / (2 * E) : x - E / 2) / (L - E / 2); };
 // Focus on the near row; the pupil is far larger than a 35 mm lens has (DECLARED: at 200 m a real lens holds
-// everything sharp; here the far row is let go soft, by about four pixels, and its lanterns are small discs).
-export const CRANE_APERTURE = 3.0;
+// everything sharp; here the far row is let go soft, by two or three pixels).
+export const CRANE_APERTURE = 1.9;
 const craneOf = tilt => { const c = over(tilt, MARK_Y, W); return { ...c, tilt, focus: dot(sub([NEAR_X - 0.6 * CELL.h, 0, c.eye[2]], c.eye), c.fwd), aperture: CRANE_APERTURE }; };
 export const craneCam = (T, times) => craneOf(tiltAt(T, times));          // craneCam(): the frame the lift lands on
 export const bakeCam = () => craneOf(TILT + CREEP / 2);                    // the hold is drawn once from the middle of the creep (lot.js)
@@ -107,7 +107,7 @@ export const arriveCam = () => { const f = tilted(ARRIVE.pitch), up = [-Math.sin
 // sharp in the upper third; the hatchback's roof across the foot of the frame against the lantern's pool, soft; the
 // wet road beside it; one lit lantern of the same hue far beyond, out of focus, to say what a whole lamp is.
 // The hold is not still: the lens goes on closing, CLOSE.zoom of the frame's width in the ten seconds.
-export const CLOSE = { eye: add(QO, [21.0, 1.32, 1.35]), focal: 58, sy: 232, aperture: 0.085, zoom: 0.035, over: 1.05 };
+export const CLOSE = { eye: add(QO, [21.0, 0.55, 1.15]), focal: 58, sy: 196, aperture: 0.085, zoom: 0.035, over: 1.05 };
 const closePitch = (() => { const L = lens(CLOSE.focal), d = sub(QH, CLOSE.eye), el = Math.atan2(d[1], -d[0]); return -(el / R - Math.atan((H / 2 - CLOSE.sy) / L.focalPx) / R); })();
 // u: 0 on the first frame of the hold, 1 on its last (the lens has closed by CLOSE.zoom); null: the frame the hold is drawn from (wider by CLOSE.over)
 export const closeCam = (u = 0) => { const mm = u === null ? CLOSE.focal / CLOSE.over : CLOSE.focal * (1 + CLOSE.zoom * u);
@@ -122,9 +122,12 @@ export function cameraAt(T, times) {
   if (T <= p0) return craneCam(T, times);
   if (T < p1) {
     // The approach: a straight line through the air at one rate from the crane position to arriveCam(), no ease and
-    // no hold; the head does not turn, it only lifts (from the crane's tilt to ARRIVE.pitch over the first 70 percent).
-    const A = craneCam(p0, times), B = arriveCam(), u = (T - p0) / (p1 - p0), e = mix(A.eye, B.eye, u), w = smooth(u / 0.7);
-    return pitched(e, lerp(pitchOf(A), ARRIVE.pitch, w), { focus: lerp(A.focus, B.focus, smooth(u / 0.8)), aperture: A.aperture * Math.pow(B.aperture / A.aperture, smooth(u / 0.8)) });
+    // no hold. The head does not turn; it lifts so that the lantern it is going to rides smoothly from where it
+    // stood in the crane's frame to where it stands on the last frame, and is never out of the picture.
+    const A = craneCam(p0, times), B = arriveCam(), u = (T - p0) / (p1 - p0), e = mix(A.eye, B.eye, u);
+    const el = c => Math.atan2(c[1] - QH[1], c[0] - QH[0]) / R, ya = Math.tan((el(A.eye) - pitchOf(A)) * R), yb = Math.tan((el(B.eye) - pitchOf(B)) * R);
+    const pitch = el(e) - Math.atan(lerp(ya, yb, smooth(u))) / R;
+    return pitched(e, pitch, { focus: lerp(A.focus, B.focus, smooth(u / 0.8)), aperture: A.aperture * Math.pow(B.aperture / A.aperture, smooth(u / 0.8)) });
   }
   if (T <= b0) return closeCam(closeU(T, times));
   // The step back (S06.2): up and away. The lens keeps looking up the streets and only tilts; it leaves the lantern

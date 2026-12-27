@@ -34,6 +34,7 @@ export const BLOOM_PEAK = 0.5;
 // valley until it is within FUNNEL px of the face at most (0.8 px of run for each px it has to cross, so it never
 // goes much faster across than down and is not a dash in the shutter), then bears toward its opening, or to where it stops.
 export const FUNNEL = 150;
+export const WANDER_X = 11;                          // round five: how far a light may stand off its true place across the valley, away from the marked row
 // The far end of the lift from Shot K (ruling 30). The kerb lead's camera rises from the kerb for the first four
 // seconds of the lift and arrives straight above your kerb; this scene's frame must still be close on that kerb
 // then (5.4 cells wide at lift.t0 + 4, and already widening), and only after that does it pull back to the hundred.
@@ -173,12 +174,13 @@ export function makeRiver(events) {
     return mix(mix(hsh(i, j, c), hsh(i + 1, j, c), sx), mix(hsh(i, j + 1, c), hsh(i + 1, j + 1, c), sx), sy); };
   for (let s = 1; s <= 3; s++) for (let j = 0; j < NL; j++) {
     const x = j * LANE, tail = LP * (0.02 + 0.20 * front(x, s) + 0.16 * Math.pow(vn(x / 75, 0.5, 20 + s), 2.0)), head = LP * (1 - 0.015 - 0.13 * front(x + 900, s) - 0.12 * Math.pow(vn(x / 60, 0.5, 30 + s), 2.0));
-    const st0 = 0.03 + 0.5 * Math.pow(vn(x / 48, 1.5, 60 + s), 3), st1 = 0.03 + 0.5 * Math.pow(vn(x / 48, 2.5, 60 + s), 3);     // streamers: some lanes trail lights far up the valley, or send them ahead; most do not
+    const stK = s < 3 ? 1.7 : 1, st0 = stK * (0.03 + 0.5 * Math.pow(vn(x / 48, 1.5, 60 + s), 3)), st1 = stK * (0.03 + 0.5 * Math.pow(vn(x / 48, 2.5, 60 + s), 3));     // streamers: some lanes trail lights far up the valley, or send them ahead; most do not
     const c = new Float32Array(MY + 1); let acc = 0;
     for (let m = 0; m < MY; m++) { const y = (m + 0.5) / MY * LP;
       const xm = x + 60 * Math.sin(y / 150 + 1.7 * s + x / 700) + 26 * Math.sin(y / 57 + x / 210 + s);   // the filaments wind (the lights' places across the valley do not: only where the water is thick)
       const fil = vn(xm / 84, y / 300, 40 + s), fine = vn(xm / 50, y / 90, 50 + s);          // filaments long down the valley; knots in them
-      const body = Math.pow(sstep(tail - 10, tail + LP * 0.07, y), 1.3) * sstep(head + 8, head - LP * 0.045, y);
+      const rag = s < 3 ? 1 : 0;                       // round five: the travelled pack (stages 1, 2) thins out over a fifth of its length at either end; S09's stage keeps the ends it was approved with
+      const body = Math.pow(sstep(tail - 10, tail + LP * mix(0.07, 0.34, rag), y), mix(1.3, 1.7, rag)) * Math.pow(sstep(head + 8, head - LP * mix(0.045, 0.20, rag), y), mix(1, 1.6, rag));
       const d = (0.05 + 2.6 * Math.pow(fil, 2.8) + 1.2 * Math.pow(fine, 3.0)) * Math.max(body, mix(st0, st1, y / LP) * sstep(0, 26, y) * sstep(LP, LP - 16, y)) + 0.002;
       acc += d; c[m + 1] = acc; }
     for (let m = 0; m <= MY; m++) c[m] /= acc; cdf[s].push(c);
@@ -316,8 +318,15 @@ export function makeRiver(events) {
    * Each key: [time, degrees below the horizontal, height as a share of the cruise height at that pitch]. Between
    * keys the move is eased, except the two approaches, which are straight. On the marked row the scale is one
    * whenever the height share is 1. */
-  const KEYS_B = [[ev.view[2].t0, 15, 1], [c2.t0, 15, 1], [c2.t1 + 5, 22, 1], [ev.level[2].t0 - 5.25, 22, 1], [ev.level[2].t0, 30, 1], [ev.level[2].t1, 30, 1], [ev.level[2].t1 + 9, 22, 1]];
-  const KEYS_C = [[ev.view[3].t0, 11, 1], [c3.t0, 9.5, 0.62], [ev.level[3].t0, 30, 1], [ev.level[3].t1, 30, 1], [ev.level[3].t1 + 10, 22, 1]];
+  // Round five (dailies). B: through the contact it DIVES on the paper (to 11 degrees and a third of its height), goes over the
+  // sheets low while the lights are in the narrows, with the gorge's walls passing above the frame; climbs back to the marked
+  // row's scale three seconds before the bed opens and goes on up through the opening (the reveal: count against share).
+  // C: the door is under the frame's top edge on the cut; the dive holds low for 1.4 s of the contact (the thread comes through),
+  // then cranes up over the lintel to 16 degrees for the readout, and from the end of the levelling comes slowly DOWN toward
+  // S09's place (13 degrees at the stop), so the dim stretch is one continuous descent.
+  const KEYS_B = [[ev.view[2].t0, 15, 1], [c2.t0, 15, 1], [c2.t1, 11, 0.55], [c2.t1 + 7.5, 11, 0.55], [ev.level[2].t0 - 3.5, 13, 1], [ev.level[2].t0, 20, 1], [ev.level[2].t1, 30, 1], [ev.level[2].t1 + 9, 22, 1]];
+  const KEYS_C = [[ev.view[3].t0, 11, 1], [c3.t0, 9.5, 0.62], [c3.t0 + 1.4, 9.5, 0.62], [ev.level[3].t0, 16, 1], [ev.level[3].t1, 20, 1], [ev.stop, 13, 1]];
+  const BLUE_SLIT = GATES[2].x0[0] + GATES[2].px[0] / 2;
   const keyed = (K, t, straight) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
     const u = clamp01((t - K[i][0]) / (K[i + 1][0] - K[i][0])), e = i === straight ? u : u * u * (3 - 2 * u);
     return [mix(K[i][1], K[i + 1][1], e) * DEG, mix(K[i][2], K[i + 1][2], e), i === straight ? u : -1]; };
@@ -345,7 +354,8 @@ export function makeRiver(events) {
     const farVis = nearY - sig * mix(Math.min((gt - gb) / zs, 2400), len + 30, w);          // how far down the valley anything is drawn
     // Looking downstream the lens keeps the middle of the BED on the marked row in the middle of the frame, so a narrows
     // is a gorge with a wall on either hand; it leads the water by up to 3.5 s, so the turn into a narrows is a slow one.
-    let cx = 960; if (fwdLook && fit < 1) { let a = 0; for (let j = -1; j <= 7; j++) { const Y = markY(Math.min(t + 0.5 * j, ev.stop)); a += (edge(Y, 0) + edge(Y, 4)) / 18; } cx = mix(a, 960, fit); }
+    let cx = 960; if (fwdLook && fit < 1) { let a = 0; for (let j = -1; j <= 7; j++) { const Y = markY(Math.min(t + 0.5 * j, ev.stop)); a += (edge(Y, 0) + edge(Y, 4)) / 18; } cx = mix(a, 960, fit);
+      cx = mix(cx, BLUE_SLIT, 0.72 * sstep(ev.view[3].t0 + 3, c3.t0 - 0.5, t) * (1 - sstep(c3.t1 - 1.2, ev.level[3].t0, t))); }   // round five: through the dive the lens pans to the BLUE opening, so blue's loss is the frame's subject
     const eye = [-cx, h, -gb], fwd = [0, -Math.sin(th), Math.cos(th)];
     return { cx, cy: (nearY + farVis) / 2, zoom: 1, width, theta: th, descent: w, low: 1, sig, fit, yref: !fwdLook ? FRAME.H : t >= (ev.view[3].t0 + ev.level[2].t1 + 9) / 2 ? packTop(ev.stop) : GATE_Y[2], top: Math.min(nearY, farVis), bottom: Math.max(nearY, farVis), nearY, farY, farVis,
       zs, kap, zspan: zs * len, eye, target: [eye[0] + fwd[0], eye[1] + fwd[1], eye[2] + fwd[2]], up: [0, Math.cos(th), Math.sin(th)], fwd, focal: FOCAL, height: h,
@@ -409,7 +419,7 @@ export function makeRiver(events) {
   function lights(t, out) {
     const st = state(t), P = st.packTop, e = st.level, uy = runY(t), y1 = t < T_FLIP ? ys[1] : ys1b, c = mix(0.62, 1, st.resolve), cy = mix(0.36, 1, st.resolve), amp = st.flow, E = st.edges;
     const bell = sstep(r.t0, r.t0 + 2, t) * (1 - sstep(r.t0 + 2.5, r.t1 - 0.5, t));
-    const tint = LAMPS.map(l => st.tintOf(l.lamp));
+    const tint = LAMPS.map(l => st.tintOf(l.lamp)), wander = sstep(r.t0 + 3, r.t1, t) * (1 - sstep(ev.level[3].t1, ev.stop - 2, t));
     const pb = t - ev.pulse, pulse = pb > 0 && pb < 0.5 ? sstep(0, 0.125, pb) * (1 - sstep(0.125, 0.5, pb)) : 0;   // one stop, up in 3 frames, gone in 12
     let sum = 0;
     for (let i = 0; i < N; i++) {
@@ -446,6 +456,10 @@ export function makeRiver(events) {
             else if (k === 3) { dX += 6 * inK * (Math.sin(0.71 * t + p) + 0.6 * Math.sin(1.93 * t + 3.1 * p)) / 1.6; dY += 6 * Math.sin(1.13 * t + 1.7 * p); }   // unsettled: wander with no period
             X += a * dX; Y += a * dY;
           }
+          // Round five: the strand boundaries are exact on the MARKED ROW (the pack's near end) and nowhere ruled: farther up the pack
+          // a light stands up to WANDER_X px off its place, across a boundary if it is beside one. Seeded, still, mean nothing; none in a
+          // narrows (there the widths are counts) and none once the camera has stopped (S09's picture is the approved one).
+          if (wander > 0) X += wander * wl * WANDER_X * (2 * seeded(i, 1) - 1) * sstep(40, 200, t >= T_FLIP ? yo : LP - yo);
           { const q = q0 + 1;                        // the funnel into the next wall: late and ragged upstream of its face
             if (q <= 3 && g >= q) { const d = GATE_Y[q] - Y, to = q === 3 && tickT[i] < Infinity ? tickX[i] : gx[q][i]; if (d > 0) X = mix(X, to, 1 - sstep(3, reach(to - X), d)); }
             else if (q <= 3 && g === q - 1) X = mix(X, gx[q][i], 1 - sstep(2, reach(gx[q][i] - X), stopY[i] - Y));   // one that will stop bears toward the face it will lie against by the same law as one that will pass
