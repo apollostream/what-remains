@@ -4,17 +4,19 @@
 // The picture. The delta of thirteen is the app unit's: register this shot with a two-second dissolve
 // ("transition": { "type": "dissolve", "duration": 2 }), and the delta runs on under it and falls back to the ground
 // colour in the two seconds events.json gives it (delta-falls-back). The ground holds. Then, over the two seconds
-// before the roll comes to rest (last-card.pool_fades_up), the ground gives way to the film's last picture (ruling 39:
-// the final image is a picture, and is held): the street lamp, its beam and its pool on the wet road, at night, with
-// nothing under it. It is the kerb team's own scene (kA_night, after the car has gone: Shot K's framing), running,
-// not a still: the haze drifts in the beam and the lamp's image moves in the road. Held 4.5 s; picture and type go to
-// #07090b together over the last twelve frames.
+// before everything is at rest (last-card.pool_fades_up), the ground gives way to the film's last picture (ruling 39:
+// the final image is a picture, and is held): the street lamp, its beam and its pool on the wet road, at night. It is
+// the kerb team's own scene (kA_night, Shot K's framing, as S11 left it), running, not a still: the haze drifts in the
+// beam and the lamp's image moves in the road. Picture and type are together 2.5 s; the type leaves (658.0 to 658.5);
+// the lamp holds alone for a second; the picture goes to #07090b over the last twelve frames.
 //
-// The type is all the kit's (Type.lastCard): the address and its rule, standing since S12; the roll that halted when
-// the first telling was stopped, coming in again where it stopped and finishing its rise at the rate it stopped at;
-// the fine print. The lamp fills the left third of the frame, so the card is one column to the right of it, ranged
-// left on x 830 and right on the margin. During the dissolve this shot's type is set at full strength, not at the
-// dissolve's: the address is on both shots in the same place, and the outgoing one fades under it, so it never dips.
+// The type is all the kit's (Type.lastCard). The address stands at reading size, alone at the head of the right-hand
+// column, from the page (645.04) until the lamp begins to come up (653.5): eight and a half seconds to copy it. Under
+// it the roll that halted when the first telling was stopped comes back as it stood, takes up its rise, and comes to
+// rest low on the right, each item stopping dead in its place: the two credits as one unit, the fine print, and last
+// the address again, small (ruling 39: the address small under the licences). The lantern is high on the left and the
+// type low on the right; nothing is set over the lamp. During the dissolve this shot's address is set at full
+// strength, not at the dissolve's: it is on both shots in the same place, and the outgoing one fades under it.
 // Local time 0 is film START. opts.quality: the kerb world's tier for looking (draft, preview); none in the film.
 import * as Type from '../type/type.js';
 export const id = 'credits';

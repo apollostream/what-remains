@@ -64,3 +64,11 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - Then: draft 4 = first full-size, full-settings render (owner: never lower quality in the final; cheaper only by reusing identical work); draft 5 = reinvention pass and final polish. Ask the owner to watch draft 3 for the picture-book decision.
 - Owner approved the vo4 storyteller voice ("good enough to keep").
 - Reinvention interrogation running in parallel with round 3 (read-only on source): run id `wf_91cd2e21-33d`, script `what-remains-interrogation-wf_91cd2e21-33d.js` in the same scripts folder; outputs in `out/reinvention/` (interrogations, pitches, cross-examinations, PLAN.md). Next: director adopts a plan from it for the reinvention round after draft 3.
+
+## Reinvention (2026-12-26 night)
+
+- The interrogation is done: `reinvention/` (copied into git from `out/reinvention/`): four interrogations, four pitches, four cross-examinations, `PLAN.md`. Verdict: draft 2 is 5 to 5.5 on an absolute scale; the current vision's ceiling is 7 to 7.5; the plan ("the short one": a grown man tells the afternoon he stood at a curb as a child; the sheet is the share, the river is the count; about 600 words; about 9:40; the page inside the film) expects 8 to 8.5.
+- Proofs running (cheap stills and recordings, no production files touched): run id `wf_727656b2-582`, script `what-remains-proofs-wf_727656b2-582.js`; outputs `out/proof/{sheet,shadows,lamps,voice}/`, owner listening page `out/proof/voice/listen.html`.
+- Round 3 (`wf_2d41f54d-fde`) is finishing as the control draft; stop it after the mix is married (skip the jury). No further polish rounds on the lot, gorges, tile wall or page tour.
+- Owner decisions pending (PLAN.md section 5): who speaks; shorter, quieter film with the page inside it; watch a flipbook before the build.
+- Working method from here: proof first (a still or two-second clip), build only what passes.

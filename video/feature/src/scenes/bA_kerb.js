@@ -3,25 +3,29 @@
 // time: register it with offset = start.
 //   40.0  to 46.75   the photographed kerb: the kerb world under Shot K's own rig, clock and sample pattern, carried
 //                    on from kA_open's frame at 40.0. The camera pushes along its own axis and does nothing else (a
-//                    drawing can follow a push, and cannot follow a walk round the car): 0.6 m by 48.75.
+//                    drawing can follow a push, and cannot follow a walk round the car): 1.5 m by 48.75, a tenth
+//                    of the way to the car. The drawn car follows it to within a pixel; the lamp post, which is
+//                    farther off, is stood in the drawing where the photographed post is as the sky opens (LAMP_X).
 //   46.75 to 48.75   THE HAND-OVER (ruling 36), one idea and one control: the exposure opens. Nothing is wiped, cut
 //                    out or thresholded; every pixel goes by its own light. The photograph is printed through the
-//                    film's own tone curve with its exposure rising (0 to 15.5 stops), so the lamp's light spreads
-//                    until it is the white of the page; and as each part of the frame lifts, what it lifts to is
-//                    the paper, with the drawing on it. The lamp's pool and the haze round it open first, then the
-//                    wall and the sky, then the road; the dark things are last. The lamp post, the kerb line and the
-//                    car are registered to Shot K's, so they stand where they stood while the light changes round
-//                    them. The car is held back (it is dodged, as a printer holds back a shadow: 3.2 stops, under a
-//                    soft matte of its own drawn silhouette) so that it is the last shape to turn: at 48.5, on
-//                    "You've", the dark photographed car opens into the dark drawn one, shape on shape.
+//                    film's own tone curve with its exposure rising (12 stops), so the lamp's light spreads until
+//                    it is the white of the page; and the page, with the drawing on it, comes up in that white a
+//                    little after it (the light leads the page). The lamp's cone and the sky open first (the sky
+//                    through a graduated filter, so no lid of dusk is left), then the wall, then the road. The car
+//                    is on the same clock, last because it is darkest and held back 1.3 stops: from 47.5 it
+//                    climbs without a pause and has reached the drawn car's own tones on "You've" (48.5). It is
+//                    printed as one dark (the photograph's flank), not as a photograph, so that its lamps and
+//                    grille are never lifted into the day: the dark car opens into the dark drawn one, shape on
+//                    shape, with a hard drawn edge at every frame.
 //   48.75 to 55.708  the drawn kerb in low sun. We come round the front quarter: the camera trucks toward the nose
 //                    and pushes in, so the far street, the car and a bough near the lens slide at three rates and
-//                    the car settles on the left third with the road open in front of it. Your shadow comes with
-//                    you: it lies up the road toward the car, walks four slow steps and stops as the camera stops
-//                    (53.3, after "make sure"); a beat, and it settles its weight onto one leg under "Well, why
-//                    wouldn't you?" (53.6 to 54.3). The sun
-//                    comes along the bonnet's lip from 49.6; at 55.2, on "clean", the sky slides once across the
-//                    side glass, a slash of cream, and is gone in ten frames. The cut is at 55.708.
+//                    the car settles on the left third with the road open in front of it. You arrive: your shadow
+//                    comes in at the bottom left corner from 48.75 and walks up the road toward the car, two steps
+//                    a second, feet and knees in the frame, and stops as the camera stops (53.3, after "make
+//                    sure"); a beat, and the weight goes over onto one leg, the free hand to the hip, under "Well,
+//                    why wouldn't you?" (53.6 to 54.3). The sun comes along the bonnet's lip from 49.6; from
+//                    55.125, on "clean" (55.24), the sky slides once across the side glass, both panes, thirteen
+//                    frames. The cut is at 55.708.
 // It is a pure function of (t, opts) at any t, in any order; before 40.0 it is the photograph at Shot K's camera,
 // past 55.708 the held frame goes on.
 //   opts.drain    0..1: every paint to the grey of its own lightness (the rewind).
@@ -43,19 +47,19 @@ export const duration = 55.708;
 // The editor's clock (src/events.json): Shot K's first use, the drift-in, the hand-over, the word the car turns on.
 const pic = id => EV.picture.find(p => p.id === id);
 export const T_K0 = EV.shot_k[0].t0, T_PUSH = pic('drift-in').t0, T_HAND0 = pic('hand-over').t0, T_HAND1 = pic('hand-over').t1, T_CAR = pic('car-turns').t;
-export const T_DRAWN = T_HAND1, T_STOP = 53.3, T_GLINT = 55.2, T_END = 55.708;
+export const T_DRAWN = T_HAND1, T_STOP = 53.3, T_GLINT = 55.125, T_END = 55.708;
 const CAR_DIST = 15.3;                       // metres from Shot K's lens to the car's near flank, along the axis
-const DX = 250, DY = 40;                     // where the rostrum camera has gone by T_STOP: the car on the left third
+const LAMP_X = 535, DX = 250, DY = 40;                     // where the rostrum camera has gone by T_STOP: the car on the left third
 
 // The distance run at time t by something whose speed goes in straight lines through the knots [t, speed]:
 // at rest before the first knot, at the last knot's speed after it. Every move here is one of these.
 const run = (K, t) => { let s = 0;
   for (let i = 0; i + 1 < K.length && t > K[i][0]; i++) { const [a, va] = K[i], [b, vb] = K[i + 1], x = Math.min(t, b); s += (va + (va + (vb - va) * (x - a) / (b - a))) / 2 * (x - a); }
   const L = K[K.length - 1]; return t > L[0] ? s + L[1] * (t - L[0]) : s; };
-// The push: slow while the photograph is on screen (zoom 1.040 at 48.75 is 0.59 m of camera: the art director's
-// tested figure for registration), quicker once the drawing has taken over, all but at rest by T_STOP with the frame 14% in.
-const VP = 0.04 / (T_HAND1 - T_PUSH - 1);
-const ZK = [[T_PUSH, 0], [T_PUSH + 2, VP], [T_HAND1, VP], [T_HAND1 + 1.45, 0.0294], [T_STOP - 1.2, 0.0294], [T_STOP, 0.0035]];   // (it never quite stops: a third of a percent a second to the cut)
+// The push: zoom 1.109 at 48.75 is 1.5 m of camera (measured against the photograph at 47.5 and 48.2: the car's
+// outline within a pixel at half size; the post by LAMP_X), quicker once the drawing has taken over, at the same rate once the drawing has taken over, all but at rest by T_STOP with the frame 16% in.
+const Z_PUSH = 0.109, VP = Z_PUSH / (T_HAND1 - T_PUSH - 1);
+const ZK = [[T_PUSH, 0], [T_PUSH + 2, VP], [T_HAND1, VP], [T_HAND1 + 1.45, VP], [T_STOP - 1.2, VP], [T_STOP, 0.0035]];   // (it never quite stops: a third of a percent a second to the cut)
 const TK = [[T_HAND1, 0], [T_HAND1 + 1.1, 1], [T_STOP - 1.3, 1], [T_STOP, 0]], TRUCK = run(TK, T_STOP);   // the truck round the front quarter
 export const zoomAt = t => 1 + run(ZK, t);
 export const pushAt = t => CAR_DIST * (1 - 1 / zoomAt(t));          // metres along Shot K's axis: what the photographed camera does
@@ -102,10 +106,15 @@ void main(){
     vec2 r = (vec2(q.x + 16.0 * float(i), 2.0 * 616.0 - q.y + 22.0 * float(j) - 30.0) - uCam.xy) * uCam.z + vec2(960.0, 402.0);
     wet += dot(texture(uM, vec2(r.x / 1920.0, 1.0 - r.y / 804.0)).rgb, LUMA) / uDodge / 20.0; }
   wet = smoothstep(0.0, 0.8, wet) * smoothstep(598.0, 640.0, q.y);
-  for (int i = 0; i < 12; i++) { float a = 0.5236 * float(i), rr = (i & 1) == 0 ? 5.0 : 11.0;   // and a hand's breadth round the car, so that what of the photographed car stands outside the drawn one (a mirror, the roof's rim of lamp light, the tyres' feet) opens early and is gone
-    ring += dot(texture(uM, vUv + uRes.x / 1920.0 * rr * px * vec2(cos(a), sin(a))).rgb, LUMA) / uDodge / 12.0; }
-  ring = smoothstep(0.0, 0.5, ring) * (1.0 - m);
-  float ev = uStops + uSky * sky + uWet * wet * (1.0 - m) + uRing * ring - uLag * m;   // and the car is held back a little: it opens with the street, last
+  vec2 gd = vec2(0.0);
+  for (int i = 0; i < 12; i++) { float a = 0.5236 * float(i), rr = (i & 1) == 0 ? 10.0 : 24.0; vec2 dd = vec2(cos(a), sin(a));
+    float s1 = dot(texture(uM, vUv + uRes.x / 1920.0 * rr * px * dd).rgb, LUMA) / uDodge; ring += s1 / 12.0; gd += s1 * dd; }
+  // What of the photographed car stands outside the drawn one (the far mirror, the roof's rim of lamp light, the
+  // tyres' feet) is taken out of the print before the car opens: within a hand's breadth of the drawn outline
+  // the photograph is read from a little farther out, away from the car, where there is only street.
+  ring = smoothstep(0.0, 0.35, ring) * (1.0 - m) * uRing;
+  if (ring > 0.0 && dot(gd, gd) > 1e-6) P = mix(P, texture(uP, vUv - uRes.x / 1920.0 * 36.0 * px * normalize(gd)).rgb, ring);
+  float ev = uStops + uSky * sky + uWet * wet * (1.0 - m) - uLag * m;   // and the car is held back a little: it opens with the street, last
   vec3 t3 = toLinear(grade(P * exp2(max(ev, 0.0)))) / uCeil;        // the photograph, printed at this exposure
   float t = clamp(dot(t3, LUMA), 0.0, 1.0);
   t3 = mix(t3, vec3(1.0), uOut);  t = mix(t, 1.0, uOut);            // the last frames: whatever has not opened by its own light is let go
@@ -162,20 +171,24 @@ const photo = (ctx, o, straight) => straight ? world.draw(ctx, { rig: world.rigs
 
 // ---------------------------------------------------------------- the hand-over (ruling 36)
 // u: 0 at T_HAND0, 1 at T_HAND1. The exposure, in stops, and the three eases that go with it.
-const STOPS = 12, LAG = 1.3, SKY = 3, WET = 1.6, RING = 3, P0 = 0.004, DODGE = '#b0b0b0';
+const STOPS = 12, LAG = 1.3, SKY = 3, WET = 2.4, RING = 1, P0 = 0.004, DODGE = '#b0b0b0';
 const sm = (x, a, b) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 export const stopsAt = u => STOPS * (0.25 * u * u + 0.75 * u);        // it starts from rest and runs at a steady rate: 0.3 stop a frame
-const openAt = u => ({ uStops: stopsAt(u), uLag: LAG, uSky: SKY * sm(u, 0.05, 0.35), uWet: WET * sm(u, 0.2, 0.5), uRing: RING * sm(u, 0.38, 0.52), uFlat: sm(u, 0.12, 0.36), uP0: P0, uIn: sm(u, 0, 0.1), uPage: sm(u, 0.25, 0.65), uOut: sm(u, 0.86, 1) });
+const openAt = u => ({ uStops: stopsAt(u), uLag: LAG, uSky: SKY * sm(u, 0.05, 0.35), uWet: WET * sm(u, 0.2, 0.5), uRing: RING * sm(u, 0.18, 0.42), uFlat: sm(u, 0.12, 0.36), uP0: P0, uIn: sm(u, 0, 0.1), uPage: sm(u, 0.25, 0.65), uOut: sm(u, 0.86, 1) });
 
 // You, as the shadow knows you: slight, one hand in a jacket pocket (the elbow stands out and light shows through
 // the crook), the legs a little apart. w 0..1: how much of a walk is in it; ph: the stride's phase; sh 0..1: the
 // weight gone over onto one leg (hips first; the shoulders and head follow three frames late: sh2).
 function you(w, ph, sh, sh2) {
-  const s = T.walk(ph, 0.55), m = (a, b) => [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-  return { ...T.YOU, lean: 0.03 * sh - 0.05 * sh2,
-    legR: m([0.13 - 0.1 * sh, 0.05 - 0.03 * sh], s.legR), legL: m([-0.10 - 0.09 * sh, -0.03 + 0.1 * sh], s.legL),
-    armR: m([0.09 + 0.05 * sh2, 0.05 + 0.08 * sh2], s.armR), armL: [-0.62 + 0.05 * w * Math.sin(ph * 2 * Math.PI), 0.74] };
+  const s = T.walk(ph, 0.85), m = (a, b) => [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
+  return { ...T.YOU, lean: 0.05 * sh - 0.11 * sh2 + 0.03 * w * Math.sin(2 * Math.PI * ph),          // walking, the shoulders go against the legs
+    legR: m([0.13 - 0.3 * sh, 0.05 - 0.19 * sh], s.legR), legL: m([-0.10 - 0.34 * sh, -0.03 + 0.42 * sh], s.legL),   // the weight goes onto the right leg, which comes under you; the left knee lets go
+    armR: m([0.09 + 0.2 * sh2, 0.05 + 0.5 * sh2], s.armR), armL: [-0.62 + 0.07 * w * Math.sin(ph * 2 * Math.PI), 0.74] };
 }
+// Your walk up the road. The shadow is thrown from where you stand: you come in at the bottom left corner as the
+// drawing takes over, two steps a second, and stop short of the car as the camera stops. Frame pixels (depth 0).
+const YOU_H = 300, YOU_AT = [70, 776], YOU_DIR = [0.981, -0.196], YOU_V = 112;      // where you stop; the way you come; pixels a second
+const WK = [[T_HAND1, YOU_V], [T_STOP - 0.55, YOU_V], [T_STOP, 0]], YOU_RUN = run(WK, T_STOP);
 
 // The drawn kerb. Shot K's framing at the home camera: the car, the kerb and the lamp post lie on the photographed
 // ones (the car is the photographed car's own body through Shot K's lens: things.js carQuarter, ruling 35). The sun
@@ -194,28 +207,35 @@ function kerb(t, cam, o) {
   B.depth(0.2); T.birds(B, t - 45, { x: 1010 + 40 * k, y: 150 });
   B.depth(0.45); T.backdrop(B, { base: 478 });
   B.depth(1); T.ground(B);
-  B.cast({ y0: T.kerbY(518) - 12, ax: 518, kx: 2.9, ky: -0.13, fade: 0.75, far: 500 }, () => T.lamp(B));
-  T.lamp(B);
-  B.cast({ y0: 603, ax: 1000, kx: 2.9, ky: -0.15, cross: [1, 0], seed: 7, edge: 1.5 }, () => T.carQuarter(B, { ground: false }));
+  // The lamp post stands farther off than the car, so under the push the photographed post grows less than the
+  // car does. The drawn post is stood where the photographed one is as the sky opens behind it (47.5): 17 px
+  // along the pavement from Shot K's (it is within 1.5 px of the photograph from 47.2 to 47.75, measured).
+  const lx = o.home ? 518 : LAMP_X;
+  B.cast({ y0: T.kerbY(lx) - 12, ax: lx, kx: 2.9, ky: -0.085, cross: [0.3, 0.9], fade: 0.8, far: 500 }, () => T.lamp(B, { x: lx }));   // the post's shadow: one line along the pavement
+  T.lamp(B, { x: lx });
+  B.cast({ y0: 603, ax: 1000, kx: 2.9, ky: -0.085, cross: [1, 0], seed: 7, edge: 1.5 }, () => T.carQuarter(B, { ground: false }));   // the car's: its roof line lies out along the pale pavement, short of the hedge
   T.carQuarter(B, { glints: gl });
   // the sun along the bonnet's lip: a drawn line of light that arrives once, as we begin to come round
   const s = e.settle(e.span(t, T_HAND1 + 0.85, 1.1));
   if (s > 0) B.line(K.lip.map(([x, y]) => [x, y + 1]), 'cream', 2.4, { alpha: 0.92 * s, seed: 12 });
-  // and on "clean" the evening sky slides once across the side glass: one slash, ten frames, then gone. It is
-  // painted inside the two panes (the kit's own outlines), so the pillar between them stays in front of it.
-  const g = (t - T_GLINT) / 0.417;
+  // and on "clean" the evening sky slides once across the side glass: a sliver at the rear pillar that widens,
+  // crosses both panes (the pillar between them stays in front of it: it is painted inside the kit's own
+  // outlines) and narrows as it leaves, thirteen frames, done a frame before the cut.
+  const g = (t - T_GLINT) / 0.542;
   if (g > 0 && g < 1) {
-    const x = 706 + 300 * (1 - Math.pow(1 - g, 1.5)), w = 34 * Math.sin(Math.PI * Math.pow(g, 0.7)) + 4;
+    const x = 690 + 330 * (g * (1.3 - 0.3 * g)), w = 2 + 38 * Math.pow(Math.sin(Math.PI * g), 1.4);
     K.glass.forEach((G, i) => B.inside(G, { seed: 18 + i }, () => {
       B.fill([[x + 40, 370], [x + 40 + w, 370], [x + w, 456], [x, 456]], 'cream', { alpha: 0.9, seed: 13, edge: 0.5, brush: 0, cast: false });
-      B.fill([[x - 16, 370], [x - 8, 370], [x - 48, 456], [x - 56, 456]], 'cream', { alpha: 0.9, seed: 14, edge: 0.4, brush: 0, cast: false });
+      if (w > 14) B.fill([[x - 16, 370], [x - 16 + w * 0.22, 370], [x - 56 + w * 0.22, 456], [x - 56, 456]], 'cream', { alpha: 0.9, seed: 14, edge: 0.4, brush: 0, cast: false });
     }));
   }
-  // you, behind the camera: your shadow comes with you, so it is fixed to the frame while the road slides under it
-  const sh = e.settle(e.span(t, T_STOP + 0.3, 0.6)), sh2 = e.settle(e.span(t, T_STOP + 0.425, 0.6)), v = Math.min(1, 1.25 * (run(TK, t + 0.02) - run(TK, t - 0.02)) / 0.04), ph = 2 * k;
+  // you: your shadow walks in up the road from behind us and stops with the camera; a beat, and the weight goes over
+  const sh = e.settle(e.span(t, T_STOP + 0.3, 0.6)), sh2 = e.settle(e.span(t, T_STOP + 0.425, 0.6));
+  const gone = run(WK, Math.min(t, T_STOP)), left = YOU_RUN - gone, v = Math.min(1, (run(WK, Math.min(t, T_STOP) + 0.02) - run(WK, Math.min(t, T_STOP) - 0.02)) / 0.04 / YOU_V), ph = gone / YOU_V;
+  const fx = YOU_AT[0] - YOU_DIR[0] * left, fy = YOU_AT[1] - YOU_DIR[1] * left, dip = 0.024 * YOU_H * v * Math.abs(Math.sin(2 * Math.PI * ph));   // the body is lowest with the legs apart
   B.depth(0);
-  B.cast({ y0: 822, ax: -150, kx: 2.2, ky: -0.44, cross: [0.4, 1.02], taper: 0.0006, fade: 0.85, far: 460, edge: 1.6 }, () =>
-    B.place(-150 - 11 * sh, 822 - 5 * v * Math.abs(Math.sin(2 * Math.PI * ph)), { sx: 384 }, () => T.figure(B, you(v, ph, sh, sh2))));
+  if (t > T_HAND1) B.cast({ y0: fy, ax: fx, kx: 1.7, ky: -0.3, cross: [0.4, 1.02], taper: 0.0006, fade: 0.85, far: 360, edge: 1.6 }, () =>
+    B.place(fx - 30 * sh, fy + dip, { sx: YOU_H }, () => T.figure(B, you(v, ph, sh, sh2))));
   if (!o.home && t > T_HAND1) { B.depth(2.6); bough(t); }                // off the frame at the home camera and all through the hand-over: the truck brings it in
   B.end(o.end);
 }

@@ -26,7 +26,7 @@ function film(Type, ev, frames) {
     set globalAlpha(v) { alpha = v; }, get globalAlpha() { return alpha; }, set font(v) { font = v; }, get font() { return font; },
     set letterSpacing(v) { ls = parseFloat(v); }, set shadowBlur(v) { shadow = v > 0; }, getTransform: () => ({ a: 1 }),
     measureText(t) { const px = parseFloat(font.match(/([\d.]+)px/)[1]); return { width: t.length * (px * 0.6 + ls), actualBoundingBoxLeft: 0, actualBoundingBoxRight: t.length * px * 0.6 }; },
-    translate(x, y) { this.x = x; this.y = y; }, scale(k) { this.k = k; }, strokeText() {}, fillRect() {}, strokeRect() {}, createLinearGradient: () => ({ addColorStop() {} }),
+    translate(x, y) { this.x = x; this.y = y; }, scale(k) { this.k = k; }, strokeText() {}, fillRect() {}, strokeRect() {}, beginPath() {}, rect() {}, clip() {}, createLinearGradient: () => ({ addColorStop() {} }),
     fillText(t) { if (shadow || alpha <= 0) return;
       const m = font.match(/([\d.]+)px "([^"]+)"/), size = Math.round(parseFloat(m[1]) * (this.k || 1) * 10) / 10;
       const r = note(seen, t, { size, fam: m[2] }); note(comps, comp);
@@ -50,10 +50,12 @@ function film(Type, ev, frames) {
 // Where the kit shows a text event: [first frame, one past the last], or a reason it cannot be found.
 function shown(Type, ev, R, t) {
   const { seen, comps } = R, runs = s => (seen.get(s) || [...seen].find(([k]) => fold(k) === fold(s))?.[1])?.runs;
-  const within = (rr, pad = 2) => rr && rr.filter(([a, b]) => a >= t.f0 - pad && b < t.f1 + pad);      // the runs of this event (a string such as 10 is set by more than one event)
+  const f0 = t.id === 'T46' ? Math.round(Type.CUE.caption.in * FPS + ev.text.find(e => e.id === 'T39').f0 - Type.CUE.address.in * FPS) : t.f0;      // the caption comes before the lock's word (see compare)
+  const within = (rr, pad = 2) => rr && rr.filter(([a, b]) => a >= f0 - pad && b < t.f1 + pad);      // the runs of this event (a string such as 10 is set by more than one event)
   const range = rr => rr && rr.length ? [rr[0][0], rr[rr.length - 1][1] + 1, rr] : null;
   const all = (...parts) => { const rs = parts.map(p => range(within(runs(p)))); return rs.every(Boolean) && rs.every(r => r[0] === rs[0][0] && r[1] === rs[0][1]) ? rs[0] : null; };
   if (t.string === null) return range(within(comps.get('attributions')?.runs));
+  if (t.id === 'T10b') return range(within(runs(Type.PLATE_CAPTION_SET)));                   // the plate's caption is set as a statement, in sentence case
   if (t.id === 'T44') return all(...Type.HOLMES);                                           // the sentence whole: the four lines of S11, in S11's place
   if (t.case) return all(...Type.PAGE_CASES[t.case - 1].lines);                             // a case: the kit prints its plain name (src/type/page.json), in two lines
   if (t.id === 'T42') return range(within(comps.get('readout')?.runs));                      // the readout again, falling             // T40: the attributions, whose words are ATTRIBUTION.md's (section 5)
@@ -65,6 +67,7 @@ function shown(Type, ev, R, t) {
   if (t.id === 'T07') return all('ENOUGH TO ACT', '85');                                     // the figure is set apart from its words, in ink
   return null;
 }
+const note = new Set();
 function compare(Type, ev, R, say) {
   const out = {};
   for (const t of ev.text) {
@@ -72,7 +75,14 @@ function compare(Type, ev, R, say) {
     const r = shown(Type, ev, R, t), label = `${t.id} "${(t.string ?? '(the attributions)').slice(0, 44)}"`;
     if (!r) { say(false, `${label} is not set by the kit between ${t.t0} and ${t.t1}`); continue; }
     out[t.id] = r;
-    let ok = Math.abs(r[0] - t.f0) <= 1 && Math.abs(r[1] - t.f1) <= 1, why = '';
+    // Two places where the kit, on the notes of round 3's dailies, does not wait for the lock (both are reported to the editor):
+    //   T22, T23: the roll comes back 20 frames into the dissolve, when the delta's names above it are going;
+    //   T46: the caption comes a second before the page draws in, not on the narrator's word (the owner's first note);
+    //   S13: every text leaves a second and a half before the final fade, so that the last picture is held alone (ruling 39).
+    const D = Math.round((ev.text.find(e => e.id === 'T39').f0 - Type.CUE.address.in * FPS)), want0 = t.id === 'T46' ? Math.round(Type.CUE.caption.in * FPS) + D : /^T2[23]$/.test(t.id) ? Math.round(Type.ROLL_AT.in * FPS) + D : t.f0;      // (the roll comes back when the delta's names have half gone)      // D: the clock's shift, in the second run
+    const want1 = t.seq === 'S13' || t.id === 'T39' ? Math.round(Type.CUE.lastCard.typeOut[1] * FPS) + D : t.f1;
+    if (want0 !== t.f0 || want1 !== t.f1) note.add(`${t.id}: the lock has ${t.t0} to ${t.t1}; the kit sets it ${((want0 - D) / FPS).toFixed(3)} to ${((want1 - D) / FPS).toFixed(3)}`);
+    let ok = Math.abs(r[0] - want0) <= 1 && Math.abs(r[1] - want1) <= 1, why = '';
     if (r[2] && r[2].length > 1) for (let i = 1; i < r[2].length; i++) {                     // a gap: allowed only where rule 9 forbids type (an object shot or Shot K is on screen)
       const a = r[2][i - 1][1] + 1, b = r[2][i][0], c = (t.hidden || []).some(h => Math.abs(h.f0 - a) <= 1 && Math.abs(h.f1 - b) <= 1);
       if (!c) { ok = false; why += ` off screen ${(a / FPS).toFixed(2)} to ${(b / FPS).toFixed(2)}, which events.json does not list as hidden;`; } }
@@ -89,6 +99,7 @@ const here = compare(Type, EV, R, say);
 console.log(`     ${Object.keys(here).length} text events set by the kit, ${bad} difference(s)`);
 for (const t of EV.text) if (t.case && process.argv.includes('--all')) console.log(`     note  ${t.id}: events.json carries the page's working name "${t.string}"; the kit prints "${Type.CASES[t.case - 1]}" (src/type/page.json)`);
 
+for (const n of note) console.log('     note  ' + n);
 console.log('2. the clock is read, not copied: every time in events.json moved by 3.25 s, the kit loaded again');
 { const SHIFT = 3.25, DF = SHIFT * FPS, tmp = path.join(FEATURE, 'out/tmp/titles-check');
   const move = o => { if (Array.isArray(o)) return o.map(move); if (o && typeof o === 'object') { const n = {}; for (const [k, v] of Object.entries(o)) n[k] = typeof v === 'number' && /^(t|t0|t1)$/.test(k) ? v + SHIFT : typeof v === 'number' && /^(f|f0|f1)$/.test(k) ? v + DF : move(v); return n; } return o; };
@@ -113,6 +124,15 @@ const part = /^(CURBS|LIGHTS) LIT|^W$|^w$|^r$|^R$|ever|^,$|hat$|emains$|^\d\d$|^
 for (const [t, r] of R.seen) { const words = t.split(/\s+/).length, need = 1.5 + 0.3 * words, got = r.full / FPS;
   if (got < need && !part.test(t)) console.log(`       short ${got.toFixed(2)} s of ${need.toFixed(1)} s  "${t.slice(0, 60)}"`); }
 
+{ const T44 = EV.text.find(t => t.id === 'T44'), n1 = EV.narration[0], words = T44.string.split(/\s+/).length, full = T44.f0 / FPS + 0.5;
+  console.log(`       T44, the sentence of the prologue: ${words} words, at full strength ${full.toFixed(2)} to ${Type.CUE.prologue.goes.toFixed(2)}; it asks ${(1.5 + 0.3 * words).toFixed(1)} s and has ${(n1.t0 - full).toFixed(1)} s before the narrator begins (${n1.id} at ${n1.t0}), who does not read it aloud`); }
+console.log('4b. the layout of S12: the kit keeps to the right-hand column, the page to the left of it');
+{ const g = { save() {}, restore() {}, measureText(t) { const px = parseFloat(this.font.match(/([\d.]+)px/)[1]); return { width: t.length * px * 0.5, actualBoundingBoxLeft: 0, actualBoundingBoxRight: t.length * px * 0.5 }; } };
+  const B = Type.pageBoxes(g), P = Type.PAGE_COLUMN, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  for (const k of ['caption', 'addressUnder', 'inset', 'insetLabel', 'addressFoot']) say(B[k][0] >= P.page && B[k][2] <= P.x1 + 1, `${k} stands in the column: x ${Math.round(B[k][0])} to ${Math.round(B[k][2])}, y ${Math.round(B[k][1])} to ${Math.round(B[k][3])}`);
+  const ks = ['caption', 'addressUnder', 'inset', 'insetLabel', 'addressFoot']; for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) say(!hit(B[ks[i]], B[ks[j]]), `${ks[i]} and ${ks[j]} do not touch`);
+  const slide = EV.picture.find(p => p.id === 'page-slides-away'); say(Type.CUE.address.grow >= slide.t1, `the address grows (${Type.CUE.address.grow.toFixed(2)}) after the page has slid away (${slide.t1})`);
+  console.log(`       the address at reading size and its rule: x ${B.address[0]} to ${B.address[2]}, y ${B.address[1]} to ${B.address[3]} (the delta's rivers begin at y 262 in app_cases.js)`); }
 console.log('5. the attributions against src/music/ATTRIBUTION.md (the credit line the film owes)');
 { const md = fs.readFileSync(path.join(FEATURE, 'src/music/ATTRIBUTION.md'), 'utf8'), owed = md.slice(md.indexOf('## The credit line the film owes')).split('\n').filter(l => l.startsWith('>')).join(' ').replace(/[>\n]/g, ' ');
   const norm = x => x.toUpperCase().replace(/LICENSED /g, '').replace(/[^A-Z0-9]+/g, ' ').trim(), have = norm(Type.ATTRIBUTIONS.flat().join(' '));

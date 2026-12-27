@@ -78,6 +78,7 @@ const pic = id => { const e = PIC[id]; if (!e) throw new Error(`type.js: src/eve
 const shotAt = id => { const e = SHOTS.find(s => s.id === id); if (!e) throw new Error(`type.js: src/events.json has no shot ${id}`); return e; };
 // the counter is never laid over an object or Shot K (rule 9): events.json lists, for each hold, where it is hidden
 const hiddenOf = e => (e.hidden || []).map(h => [fr(h.t0), fr(h.t1)]);
+const CAPTION_LEAD = 1;                              // seconds before the page draws in
 const CASE_IDS = Array.from({ length: 13 }, (_, i) => `T${26 + i}a`);
 const INSET_IDS = EV.picture.filter(p => p.inset).map(p => p.id);
 export const CUE = (() => {
@@ -90,8 +91,11 @@ export const CUE = (() => {
     // the stop; when the film runs backwards it runs back out of the foot of the frame in the half second events.json
     // gives it (eight times its own rate, the rewind's); in S13 it comes in again where it halted and finishes its rise.
     credit:    { rise: fr(T03.t0), second: fr(T03b.t0), halt: fr(T03.halts.t), back: fr(pic('rewind').t0), cut: fr(T03.t1),
-                 speed: Y(T03.rise_px_per_s_1080), yHalt: Y(T03.halts.y_1080), gap: Y(T03.roll.spacing_px_1080),      // 37.2 px/s; 670; 141.4
-                 again: fr(T22.t0), rest: fr(T22.stops.t), yEnd: Math.round(Y(T22.to.y_1080)), out: fr(T22.t1) },    // 372
+                 // The lock's rate (50 px a second of 1080: 1.55 px a frame of 804) is put on the nearest whole number of pixels a
+                 // frame, 2 (dailies, round 3: at 1.55 the thin horizontals of mono 24 pulse on a 20-frame cycle). The halt is the
+                 // lock's: the first credit on y 670, the second 141 px under it, its capitals half through the bottom edge.
+                 step: Math.max(1, Math.round(Y(T03.rise_px_per_s_1080) / FPS)), yHalt: Math.round(Y(T03.halts.y_1080)), gap: Math.round(Y(T03.roll.spacing_px_1080)),      // 2 px a frame; 670; 141
+                 again: fr(T22.t0), rest: fr(T22.stops.t), out: fr(T22.t1) },
     counter: [                                                                // the holds; between them the scene supplies lit
       hold(T04, T04.t0, T04.t1, 1, 1, 0, { fadeIn: true, fadeOut: true }),
       hold(T05, T05.t0, T05.t1, CARS, CARS, 0, { fadeIn: true, hidden: hiddenOf(T05) }),
@@ -120,14 +124,21 @@ export const CUE = (() => {
     holmes:    { in: ['T19a', 'T19b', 'T19c', 'T19d'].map(id => fr(tx(id).t0)), attribution: fr(tx('T20').t0),
                  strike: ['ember-wave-1', 'ember-wave-2', 'ember-wave-3'].map(id => fr(pic(id).t)),
                  title: fr(tx('T21').t0), out: fr(tx('T21').t1), sentenceOut: fr(tx('T19a').t1) },
-    caption:   { in: fr(T46.t0), out: fr(T46.t1) },
-    address:   { in: fr(T39.t0), foot: fr(T46.t1), grow: fr(T39.grows.t0), grown: fr(T39.grows.t1), fade: fr(T39.fade.t0), end: fr(T39.t1) },
+    // The caption comes BEFORE the page it names (the owner's first note; dailies, round 3): a second before the page
+    // begins to draw in, while the river is still rising on the left and the right-hand column is dark. The lock still
+    // brings it in on the narrator's "called What Remains" (T46), when the page's own headline is arriving; until the
+    // editor moves T46 the kit takes the earlier of the two, and src/type/check.mjs says so.
+    caption:   { in: Math.min(fr(T46.t0), fr(pic('page-draws-in').t0 - CAPTION_LEAD)), out: fr(T46.t1), lock: fr(T46.t0) },
+    address:   { in: fr(T39.t0), foot: fr(T46.t1), grow: fr(T39.grows.t0), grown: fr(T39.grows.t1), settle: fr(pic('last-card').pool_fades_up.t0), fade: fr(T39.fade.t0), end: fr(T39.t1) },
     insets:    Object.fromEntries(INSET_IDS.map(id => { const p = pic(id); return [id, { in: fr(p.t0), out: fr(p.t1), inF: p.in_frames, outF: p.out_frames, strength: p.strength_pct / 100, width: p.width_px, scene: p.scene }]; })),
     cases:     { in: fr(tx('T26a').t0), out: fr(tx('T26a').t1), at: CASE_IDS.map(id => [fr(tx(id).t0), fr(tx(id).t1)]),
                  forward: CASE_IDS.map((id, i) => tx(id).forward && { n: i + 1, t0: fr(tx(id).forward.t0), t1: fr(tx(id).forward.t1) }).filter(Boolean),
                  fall: fr(pic('delta-falls-back').t0) },
     attributions: { in: fr(tx('T40').t0), end: fr(tx('T40').t1) },
-    lastCard:  { in: fr(pic('last-card').t0), pool: [fr(pic('last-card').pool_fades_up.t0), fr(pic('last-card').pool_fades_up.t1)], fade: fr(pic('final-fade').t0), end: fr(pic('final-fade').t1) },
+    // typeOut: all of S13's type leaves over twelve frames, a second and a half before the final fade begins, so that
+    // the lamp and its pool hold alone for a second (ruling 39: the final image is a picture, held; dailies, round 3).
+    lastCard:  { in: fr(pic('last-card').t0), pool: [fr(pic('last-card').pool_fades_up.t0), fr(pic('last-card').pool_fades_up.t1)], fade: fr(pic('final-fade').t0), end: fr(pic('final-fade').t1),
+                 typeOut: [fr(pic('final-fade').t0 - 1.5), fr(pic('final-fade').t0 - 1.0)] },
   };
 })();
 // For the scenes that are only type: a sequence's first second, and a picture event, straight from events.json.
@@ -166,11 +177,13 @@ if (tx('T44').string !== `${HOLMES[0]}, ${HOLMES[1]} ${HOLMES[2]} ${HOLMES[3]}`)
 export const RULE = [tx('T08a').string, tx('T08b').string];
 export const END = tx('T02').string, TITLE = tx('T21').string, ONE_HALF = tx('T17').string, PLATE_CAPTION = tx('T10b').string;
 if (TITLE !== 'What Remains' || HOLMES[1] !== 'whatever remains,') throw new Error('type.js: the title is made of the two lit words; the flight in holmes() is written for these letters');
+export const PLATE_CAPTION_SET = PLATE_CAPTION.charAt(0) + PLATE_CAPTION.slice(1).toLowerCase();      // "How often the price is this low"
 export const NAMES = ['T06e', 'T06f', 'T06g', 'T06h'].map(id => tx(id).string);      // the four kinds, as the lot names them
 export const STRAND_NAMES = ['T43a', 'T43b', 'T43c'].map(id => tx(id).string);      // the three kinds of wrong, again, on their strands (ruling 33a)
 STRAND_NAMES.forEach((s, i) => { if (s !== NAMES[i + 1] || tx('T43' + 'abc'[i]).kind !== i + 1) throw new Error('type.js: the caption on strand ' + (i + 1) + ' is not the name its group had on the lot'); });
 
 /* ------------------------------------------------------------------ small helpers */
+const SAFE = 40;                                      // px: no figure's ink comes nearer an edge of the frame
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const span = (T, t0, dur) => clamp((T - t0) / dur);
 const settle = u => 1 - Math.pow(1 - u, 3);          // arrivals: fast in, soft landing; exactly 0 and 1
@@ -264,13 +277,13 @@ const BODONI_XH = 0.42;                               // of em, measured on the 
 export const midBaseline = (px, mid = GRID.mid) => Math.round(mid + BODONI_XH * px / 2);
 
 // Spline Sans Mono. Capitals are tracked 0.12 em; figures alone are not tracked apart (they are tabular already).
-export function mono(g, text, x, y, px, { weight = 500, align = 'left', colour = C.ink3, alpha = 1, track = 0.12, measure = false, halo = 0, haloColour, off = [0, 0], snap = true } = {}) {
+export function mono(g, text, x, y, px, { weight = 500, align = 'left', colour = C.ink3, alpha = 1, track = 0.12, measure = false, halo = 0, haloColour, haloSpread, off = [0, 0], snap = true } = {}) {
   const font = `${weight} ${px}px ${MONO}`;
   g.save(); g.font = font; g.letterSpacing = `${track * px}px`; g.textRendering = 'geometricPrecision';
   const w = g.measureText(text).width - track * px;                         // the canvas adds the tracking after the last glyph too
   g.restore();
   const ox = Math.round(align === 'centre' ? x - w / 2 : align === 'right' ? x - w : x);
-  if (!measure) ink(g, { font, ls: track * px, kern: false, text, x: ox + off[0], y: (snap ? Math.round(y) : y) + off[1], colour, alpha, halo, haloColour });
+  if (!measure) ink(g, { font, ls: track * px, kern: false, text, x: ox + off[0], y: (snap ? Math.round(y) : y) + off[1], colour, alpha, halo, haloColour, haloSpread });
   return { w, x: ox };
 }
 // Hanken Grotesk, +0.01 em, kerned.
@@ -308,35 +321,46 @@ export function endCard(ctx, g, T, o = {}) {
   const c = { ...CUE.endCard, ...o }, f = fade(T, c.in, c.out, { inF: 12 });
   bodoni(g, END, GRID.centre, midBaseline(SIZE.hero, o.mid), SIZE.hero, { weight: onLight(o) ? 400 : 500, word: END_WORD, align: 'centre', alpha: f.a, colour: o.colour || (onLight(o) ? C.warmShadow : C.ink) });
 }
-// THE ROLL. Two credits, mono 24, 141.4 px apart, ranged left on one edge (they are 45 and 47 characters: one block
-// with one hard edge; on the end card the first is centred on the frame).
-//   S02: it comes up through the bottom edge at 37.2 px a second, one rate, no ease, for four seconds, and halts dead
-//        on the frame of the stop: the first credit at y 670, the second with only the tops of its capitals through
-//        the bottom edge. A moving line is placed to the tenth of a pixel (at 1.55 px a frame whole pixels judder);
-//        halted, it stands on whole pixels.
-//   S03: it stands. When the film runs backwards the roll runs backwards with it, at the rewind's speed, and is out
-//        through the foot of the frame in the half second events.json gives the type (ruling 39: nothing is printed
-//        over the rewind; jury, programmer: "let the type run backwards with the picture").
-//   S13: it comes in again exactly as it stood (the second line cut off by the bottom edge) and finishes its rise at
-//        the rate it stopped at; both lines come to rest together and stand to the end. o.x: the block's left edge
-//        there (the last card's column, ADDRESS_AT.x by default).
-// On the book's page it is the book's umber (o.on = 'dark': the kit's grey); in S13 the first credit brightens from
-// the halted grey to the stones' colour as it rises and the second is the kit's grey.
-const rollLine = (g, s, x, y, o) => { const moving = Math.abs(y - Math.round(y)) > 1e-6; mono(g, s, x, y, SIZE.tag, { ...o, snap: !moving }); };
+// THE ROLL. Two credits, mono 24, ranged left on one edge (they are 45 and 47 characters: one block with one hard
+// edge; on the end card the first is centred on the frame). It moves 2 px a frame, on whole pixels, with no ease.
+//   S02: it comes up through the bottom edge for four seconds and halts dead on the frame of the stop: the first
+//        credit on y 670, the second 141 px under it with only the tops of its capitals through the bottom edge.
+//   S03: it stands. When the film runs backwards the roll runs backwards with it, at the rewind's speed (eight times
+//        its own, 16 px a frame), and is out through the foot of the frame in the half second events.json gives the
+//        type (ruling 39: nothing is printed over the rewind).
+//   S13: it comes back exactly as it stood when the film was stopped (the second line cut off by the bottom edge),
+//        standing, over the eighteen frames before it moves (648.33 to 649.08: the delta's names stand 13 px above
+//        the first credit and are by then under half strength and going; it does not come in under them at full),
+//        then it takes up its rise where it left off, at the same rate. It comes to rest as a roll does that has reached its end, each item stopping dead in
+//        its own place: the first credit on y 430; the second, 73 px under it, two seconds later; and with the second
+//        the fine print and the address, which have followed it up through the bottom edge (ROLL, below). Both
+//        credits are the stones' colour. o.x: the block's left edge there (the last card's column).
+// On the book's page it is the book's umber (o.on = 'dark': the kit's grey).
+const ROLL_IN = 18 * F;
+const ROLL = (() => { const c = CUE.credit, y2 = GRID.foot - 48 - 5 * 24 - 85;      // the second credit at rest: 503. Under it the fine print (588 to 708) and the address (756, the foot line)
+  const n2 = (c.yHalt + c.gap - y2) / c.step, y1 = y2 - 73, n1 = (c.yHalt - y1) / c.step;      // frames each credit still has to rise from where it halted
+  if (n1 % 1 || n2 % 1) throw new Error('type.js: the roll cannot reach its rest on whole pixels');
+  return { y1, y2, go: c.rest - n2 * F, rest1: c.rest - (n2 - n1) * F, n1, n2, in: c.rest - n2 * F - ROLL_IN }; })();      // it moves again at 649.08; the first credit rests at 654.08, everything at 655.5
+// how far (px) the first credit, and the second with everything under it, still have to rise at film time T
+export function rollAt(T) { const c = CUE.credit, k = Math.max(0, Math.round((T - ROLL.go) * FPS));
+  return { first: Math.max(0, ROLL.n1 - k) * c.step, second: Math.max(0, ROLL.n2 - k) * c.step, y1: ROLL.y1, y2: ROLL.y2 }; }
+// S13's type leaves together (CUE.lastCard.typeOut): 1, then to 0 over twelve frames; 0 from then on
+export const typeOutAt = T => { const [a, b] = CUE.lastCard.typeOut; return T >= b - 1e-6 ? 0 : clamp((b - T - 0.5 * F) / (b - a)); };
+export const ROLL_AT = ROLL;                           // { y1, y2: the two credits at rest; in, go, rest1: when it comes back, moves, and the first credit rests }
 export function rollLeft(g) { return mono(g, CREDITS[0], GRID.centre, 0, SIZE.tag, { align: 'centre', measure: true }).x; }      // x 572: where the block stands on the end card
 export function creditLine(ctx, g, T, o = {}) {
   const c = { ...CUE.credit, ...o };
   if (T >= c.rise && T < c.cut) {
-    const back = (c.halt - c.rise) / (c.cut - c.back);                       // how many times its own rate the roll runs back at: 8
-    const y = c.yHalt + c.speed * (T < c.halt ? c.halt - T : T < c.back ? 0 : back * (T - c.back)), x = rollLeft(g);
-    const opt = { colour: o.on === 'dark' ? C.ink3 : C.warmShadow };
-    rollLine(g, CREDITS[0], x, T < c.halt || T >= c.back ? y : Math.round(y), opt);
-    if (T >= c.second) rollLine(g, CREDITS[1], x, T < c.halt || T >= c.back ? y + c.gap : Math.round(y + c.gap), opt);
+    const k = T < c.halt ? Math.round((c.halt - T) * FPS) : T < c.back ? 0 : Math.round((T - c.back) * FPS) * Math.round((c.halt - c.rise) / (c.cut - c.back));   // frames from the halt; the rewind runs it back at 8 frames a frame
+    const y = c.yHalt + c.step * k, x = rollLeft(g), opt = { colour: o.on === 'dark' ? C.ink3 : C.warmShadow };
+    mono(g, CREDITS[0], x, y, SIZE.tag, opt);
+    if (T >= c.second) mono(g, CREDITS[1], x, y + c.gap, SIZE.tag, opt);
   }
   if (T >= c.again && T < c.out) {
-    const u = span(T, c.again, c.rest - c.again), y = T < c.rest ? c.yHalt - c.speed * (T - c.again) : c.yEnd, x = o.x ?? ADDRESS_AT.x;
-    rollLine(g, CREDITS[0], x, y, { colour: mixHex(C.creditHalted, C.stones, u), halo: o.halo ?? 0.9, haloColour: o.haloColour });
-    rollLine(g, CREDITS[1], x, T < c.rest ? y + c.gap : Math.round(c.yEnd + c.gap), { colour: mixHex(C.creditHalted, C.ink3, u), halo: o.halo ?? 0.9, haloColour: o.haloColour });
+    const r = rollAt(T), x = o.x ?? ADDRESS_AT.x, a = smooth(span(T, ROLL.go - ROLL_IN - 0.5 * F, ROLL_IN)) * typeOutAt(T);
+    const opt = { colour: C.stones, alpha: a, halo: o.halo ?? 0.9, haloColour: o.haloColour };
+    mono(g, CREDITS[0], x, r.y1 + r.first, SIZE.tag, opt);
+    mono(g, CREDITS[1], x, r.y2 + r.second, SIZE.tag, opt);
   }
 }
 
@@ -379,26 +403,36 @@ export function counter(ctx, g, T, o = {}) {
 // no numeral sits on a lamp (jury, programmer), groupBoxes() gives the scene the ink box of every count and name
 // for the positions it passes: keep lamp heads out of them, or move the type.
 const four = (v, d) => Array.isArray(v) ? v : [0, 1, 2, 3].map(() => v ?? d);
+// Where the four names stand: each centred on its group and kept 24 px inside the frame; and where two neighbours on
+// one baseline would come within 40 px of each other (from the crane the two narrow groups do: "Hidden damage" ran
+// into "Something else" on the real lot), the right-hand one drops a line (36 px), so the names read as four.
+const NAME_DROP = 36, NAME_AIR = 40;
+function nameRows(g, o = {}) {
+  const yN = [...four(o.yName, Math.round(4 * GRID.row - 9))], at = [];
+  for (let i = 0; i < 4; i++) { const w = hanken(g, NAMES[i], 0, 0, SIZE.name, { measure: true }).w, x = (o.x || GRID.group)[i], cx = Math.max(24 + w / 2, Math.min(x, 1920 - 24 - w / 2)), p = at[i - 1];
+    if (o.stagger !== false && p && Math.abs(yN[i] - p.y) < SIZE.name && cx - w / 2 - (p.cx + p.w / 2) < NAME_AIR) yN[i] += NAME_DROP;
+    at.push({ cx, w, y: yN[i] }); }
+  return at;
+}
 export function groupLabels(ctx, g, T, o = {}) {
-  const c = { ...CUE.groups, ...o }, yC = four(o.yCount, Math.round(GRID.row + 26)), yN = four(o.yName, Math.round(4 * GRID.row - 9)), halo = o.halo ?? 0.9;
+  const c = { ...CUE.groups, ...o }, yC = four(o.yCount, Math.round(GRID.row + 26)), rows = nameRows(g, o), halo = o.halo ?? 0.9;
   for (let i = 0; i < 4; i++) {
     const fc = fade(T, c.in[i], c.countsOut), fn = fade(T, c.in[i], c.namesOut), x = (o.x || GRID.group)[i];
     mono(g, String(PRIOR_PCT[i]), x, yC[i] + fc.rise, SIZE.line, { align: 'centre', colour: C.hue[i], alpha: fc.a, track: -0.02, weight: 500, halo, haloColour: o.haloColour });
-    const w = hanken(g, NAMES[i], 0, 0, SIZE.name, { measure: true }).w, cx = Math.max(24 + w / 2, Math.min(x, 1920 - 24 - w / 2));
-    hanken(g, NAMES[i], cx, yN[i] + fn.rise, SIZE.name, { align: 'centre', alpha: fn.a, halo, haloColour: o.haloColour });
+    hanken(g, NAMES[i], rows[i].cx, rows[i].y + fn.rise, SIZE.name, { align: 'centre', alpha: fn.a, halo, haloColour: o.haloColour });
   }
 }
 export function groupBoxes(g, o = {}) {
-  const yC = four(o.yCount, Math.round(GRID.row + 26)), yN = four(o.yName, Math.round(4 * GRID.row - 9));
-  return [0, 1, 2, 3].map(i => { const x = (o.x || GRID.group)[i], wc = mono(g, String(PRIOR_PCT[i]), 0, 0, SIZE.line, { track: -0.02, measure: true }).w, w = hanken(g, NAMES[i], 0, 0, SIZE.name, { measure: true }).w, cx = Math.max(24 + w / 2, Math.min(x, 1920 - 24 - w / 2));
-    return { count: [x - wc / 2, yC[i] - 0.72 * SIZE.line, x + wc / 2, yC[i]], name: [cx - w / 2, yN[i] - 0.74 * SIZE.name, cx + w / 2, yN[i] + 0.22 * SIZE.name] }; });      // [x0, y0, x1, y1]
+  const yC = four(o.yCount, Math.round(GRID.row + 26)), rows = nameRows(g, o);
+  return [0, 1, 2, 3].map(i => { const x = (o.x || GRID.group)[i], wc = mono(g, String(PRIOR_PCT[i]), 0, 0, SIZE.line, { track: -0.02, measure: true }).w, { cx, w, y } = rows[i];
+    return { count: [x - wc / 2, yC[i] - 0.72 * SIZE.line, x + wc / 2, yC[i]], name: [cx - w / 2, y - 0.74 * SIZE.name, cx + w / 2, y + 0.22 * SIZE.name] }; });      // [x0, y0, x1, y1]
 }
-// ENOUGH TO ACT 85 at the foot of the stones. The figure is the bar: in ink, at the size the verdict's 89 will have
-// beside the same stones (jury, editor: the stones and their tag were the faintest things on the lot, and all of
-// S09 pays off against them). The words are the second voice. o.x, o.y: the foot of the stones in the scene's view.
+// ENOUGH TO ACT 85 at the foot of the stones, words and figure both in ink (jury, editor: the stones and their tag
+// were the faintest things on the lot, and all of S09 pays off against them; dailies, round 3: grey mono 24 over
+// lamps is not enough). The figure is the bar, at the lead size. o.x, o.y: the foot of the stones in the scene's view.
 export function stonesTag(ctx, g, T, o = {}) {
   const c = { ...CUE.stonesTag, ...o }, f = fade(T, c.in, c.out), x = (o.x ?? GRID.stones) + 16, y = (o.y ?? GRID.foot) + f.rise, halo = o.halo ?? 0.9;
-  const m = mono(g, 'ENOUGH TO ACT', x, y, SIZE.tag, { colour: C.ink2, alpha: f.a, halo, haloColour: o.haloColour });
+  const m = mono(g, 'ENOUGH TO ACT', x, y, SIZE.tag, { colour: C.ink, alpha: f.a, halo, haloColour: o.haloColour });
   mono(g, String(BAR_PCT), m.x + m.w + 0.75 * SIZE.tag, y, SIZE.lead, { colour: C.ink, alpha: f.a, track: -0.02, weight: 500, halo, haloColour: o.haloColour });
 }
 // The rule, as it is spoken: Bodoni 72, two lines, each centred on its ink. Each line stands in the lot's own dark,
@@ -421,11 +455,14 @@ export function listed(ctx, g, T, o = {}) {
 }
 // The plate: how often the price is this low under each possibility. Each figure stands on the axis of its own
 // group (o.x, four), in the group's hue, at the lead size (jury, editor: at the tag size they were specks, and they
-// carry "one in five ... more than half"); the caption is centred under them (o.cx).
+// carry "one in five ... more than half"). The caption is what gives the four figures their meaning (the newcomer
+// could not say what they were), so it is a statement, not a tag: Hanken 28 in ink, sentence case, centred under the
+// span of the figures, 48 px below their baseline (o.cx, o.cy move it).
 export function plate(ctx, g, T, o = {}) {
   const c = { ...CUE.plate, ...o }, f = fade(T, c.in, c.out), y = four(o.y, Math.round(GRID.row - 6)), halo = o.halo ?? 0.9;
   CLUES[0].L_PCT.map(likelihood).forEach((s, i) => mono(g, s, (o.x || GRID.group)[i], y[i] + f.rise, SIZE.lead, { align: 'centre', colour: C.hue[i], alpha: f.a, track: -0.02, weight: 500, halo, haloColour: o.haloColour }));
-  mono(g, PLATE_CAPTION, o.cx ?? GRID.centre, (o.cy ?? Math.max(...y) + 34) + f.rise, SIZE.small, { align: 'centre', colour: C.ink2, alpha: f.a, halo, haloColour: o.haloColour });
+  const xs = o.x || GRID.group;
+  hanken(g, PLATE_CAPTION_SET, o.cx ?? Math.round((Math.min(...xs) + Math.max(...xs)) / 2), (o.cy ?? Math.max(...y) + 48) + f.rise, SIZE.name, { align: 'centre', colour: C.ink, alpha: f.a, halo, haloColour: o.haloColour });
 }
 // 30: eleven of the thirty-seven still lit are blue, about thirty in a hundred (ruling 33b). The figure the readout
 // will open with on the river, in its place and size: mono 72, blue, beside the right-hand edge of the blue group.
@@ -434,7 +471,7 @@ export const THIRTY = Math.round(STAGE[1][0] * 100);
 if (String(THIRTY) !== tx('T41').string) throw new Error('type.js: T41 is not the blue share after the price');
 export function thirty(ctx, g, T, o = {}) {
   const c = { ...CUE.thirty, ...o }, f = fade(T, c.in, c.out), inside = o.side === 'in';
-  mono(g, String(THIRTY), Math.round(o.edgeX) + (inside ? -16 : 16), (o.y ?? 428) + f.rise, SIZE.line, { align: inside ? 'right' : 'left', colour: exposed(ctx, C.hue[0], o.light ?? 1, { min: o.min }), alpha: f.a, track: -0.02, weight: 500, halo: o.halo ?? 0.9, haloColour: o.haloColour });
+  mono(g, String(THIRTY), Math.round(o.edgeX) + (inside ? -16 : 16), (o.y ?? 428) + f.rise, SIZE.line, { align: inside ? 'right' : 'left', colour: exposed(ctx, C.hue[0], o.light ?? 1, { min: o.min }), alpha: f.a, track: -0.02, weight: 500, halo: o.halo ?? 1, haloSpread: 8, haloColour: o.haloColour });      // a blue figure beside blue lamps: its halo is 8 px wide, a plate of its own shape (dailies, round 3)
 }
 
 /* ================================================================== S07 : the folder */
@@ -484,31 +521,34 @@ export function strandCaptions(ctx, g, T, o = {}) {
 // the white water itself, ink cannot be read (1.1 to 1): o.onWhite = true sets it in the dark of the picture.
 export function verdict(ctx, g, T, o = {}) {
   const c = { ...CUE.verdict, ...o }, f = fade(T, c.in, c.out, { inF: 6 }), dark = o.onWhite === true;
-  mono(g, String(WALK_AWAY_PCT[3]), o.x ?? GRID.stones + 16, o.y ?? GRID.foot, SIZE.line,
+  mono(g, String(WALK_AWAY_PCT[3]), Math.max(SAFE, o.x ?? GRID.stones + 16), Math.min(804 - SAFE, o.y ?? GRID.foot), SIZE.line,
     { align: o.align, colour: o.colour || (dark ? C.black : C.ink), alpha: f.a, track: -0.02, weight: dark ? 600 : 500, halo: dark ? 0 : o.halo ?? 0.9, haloColour: o.haloColour });
 }
 
 /* ================================================================== S11 : the Holmes sentence and the title */
-const HOLMES_LEAD = 94, HOLMES_Y = 164;      // the first baseline. The block stands 72 px above the frame's middle: the prologue opens the lamp's pool under it (the road's bright line is at y 585), and S11 sets it where the prologue did
+const HOLMES_LEAD = 94, HOLMES_Y = 184, HOLMES_ATTR = 60;      // the first baseline; from the last baseline to the attribution's. The attribution belongs to the sentence (it stood a full line and more under it and floated: dailies,
+// round 3), so the block is 132 px of capitals to 526: its middle 73 px above the frame's. It is not centred, because the prologue opens the lamp's pool under it (the road's bright line is at y 585, 59 px under the
+// attribution) and S11 must set it exactly where the prologue did.
 // The title's own animation, as lengths counted from the frame events.json starts it (T21). In the first 12 frames
 // "ever," dims and goes and the gap it leaves closes, until the two words stand exactly as far apart as they will in
-// the title. On the next frame, at full strength and with nothing between the two states, w and r give way to W
-// and R: a cut, in the light (on this edit it is the bar line, 532.5). Then the two words travel to the centre and
-// grow, lit on every frame; the title is set after 60. The struck lines leave over the 12 frames BEFORE it starts,
+// the title. The small w and r leave with "ever" (frames 2 to 10) and the capitals W and R are drawn in where they
+// stood (frames 7 to 17), each against the same tail ("hat", "emains"), which never leaves its path and never dims:
+// letters go, capitals come; at no frame are a small letter and its capital both more than a third there (dailies,
+// round 3: the one-frame cut read as a substitution; a plain cross-dissolve sets Ww and Rr double). The two words
+// travel to the centre and grow all the while; the title is set after 60. The struck lines leave over the 12 frames BEFORE it starts,
 // so that nothing but the two words is on the frame. These are the only lengths of time the kit holds; every
 // instant is events.json's.
-const TITLE_ANIM = { closed: 12 * F, cut: 12 * F, set: 60 * F, clear: 12 * F };
-const titleTimes = c => ({ closed: c.title + TITLE_ANIM.closed, titleCut: c.title + TITLE_ANIM.cut, titleSet: c.title + TITLE_ANIM.set });
+const TITLE_ANIM = { closed: 12 * F, small: [2 * F, 8 * F], cap: [7 * F, 10 * F], set: 60 * F, clear: 12 * F };
+const titleTimes = c => ({ closed: c.title + TITLE_ANIM.closed, titleSet: c.title + TITLE_ANIM.set });
 const KERN_WH = 0.014, TITLE_WORD = 0.052;            // em at the title size: W and h a little apart; a word space of about 34 px
 // Flush left on the stems: the capital W's ink starts further right than the lowercase letters under it, so it is
 // hung into the margin by the difference. The axis is placed so that the long first line is centred on the frame.
-// The attribution stands one full line under the sentence.
 export function holmesLayout(g, o = {}) {
   const m = s => bodoni(g, s, 0, 0, SIZE.line, { measure: true }), hang = Math.round(m('W').l - m('w').l), m0 = m(HOLMES[0]);
   const x = o.x ?? Math.round(GRID.centre + hang - (m0.l + m0.r) / 2), y = o.y ?? HOLMES_Y;
   return { x, hang, ...holmesRows(o) };
 }
-const holmesRows = (o = {}) => { const y = o.y ?? HOLMES_Y; return { y: [0, 1, 2, 3].map(i => y + i * HOLMES_LEAD), yAttr: y + 4 * HOLMES_LEAD }; };
+export const holmesRows = (o = {}) => { const y = o.y ?? HOLMES_Y; return { y: [0, 1, 2, 3].map(i => y + i * HOLMES_LEAD), yAttr: y + 3 * HOLMES_LEAD + HOLMES_ATTR }; };
 // The gate's shadow. One straight bar of shade, as wide as the frame and a little out of level (a shadow is never
 // square to what it falls on), comes down the frame at one speed, three times, once for each wave. Everything it
 // covers goes dark while it is covered: lit lines come out the other side lit, struck lines come out as embers
@@ -532,9 +572,15 @@ export function holmesShade(ctx, T, o = {}) {
     bars.push({ y0: y1 - SHADE.umbra - 2 * SHADE.pen, y1, pen: SHADE.pen, depth: SHADE.depth, tilt: SHADE.tilt }); }
   return bars.filter(b => b.y1 > -80 && b.y0 < 884);
 }
-function shadeOnInk(ctx, g, T, o) {                   // the bars, on whatever ink is already on the layer and on nothing else
+// spare: [y0, y1], a band of the frame in which the shade takes only half as much (the line that is not struck: the
+// shadow passes over "whatever remains," too, but the phrase the film is named for must not blink out; dailies, round 3).
+function shadeOnInk(ctx, g, T, o, spare) {            // the bars, on whatever ink is already on the layer and on nothing else
+  if (spare) { for (const [y0, y1, k] of [[-100, spare[0], 1], [spare[0], spare[1], 0.5], [spare[1], 1000, 1]]) { g.save(); g.beginPath(); g.rect(0, y0, 1920, y1 - y0); g.clip(); shadeBars(ctx, g, T, o, k); g.restore(); } }
+  else shadeBars(ctx, g, T, o, 1);
+}
+function shadeBars(ctx, g, T, o, k) {
   g.save(); g.globalCompositeOperation = 'source-atop';
-  for (const b of holmesShade(ctx, T, o)) {
+  for (const b0 of holmesShade(ctx, T, o)) { const b = { ...b0, depth: b0.depth * k };
     // the gradient runs along the bar's normal; its ends are the two outer edges at the frame's centre
     const n = 1 / Math.hypot(1, b.tilt), nx = -b.tilt * n, ny = n, d = (b.y1 - b.y0) * ny;
     const gr = g.createLinearGradient(GRID.centre, b.y0, GRID.centre + nx * d, b.y0 + ny * d), p = b.pen / (b.y1 - b.y0);
@@ -560,11 +606,11 @@ export function holmes(ctx, g, T, o = {}) {
     const fa = fade(T, c.attribution, 1e9);
     mono(g, ATTRIBUTION, L.x, L.yAttr + fa.rise, SIZE.tag, { colour: mixHex(C.ink3, C.emberType, dead(4)), alpha: fa.a * leave });
   }
-  if (T < c.title) { bodoni(g, HOLMES[1], L.x, L.y[1], PX, { align: 'origin', alpha: fade(T, c.in[1], 1e9).a }); shadeOnInk(ctx, g, T, o); return; }
+  if (T < c.title) { bodoni(g, HOLMES[1], L.x, L.y[1], PX, { align: 'origin', alpha: fade(T, c.in[1], 1e9).a }); shadeOnInk(ctx, g, T, o, [L.y[1] - 64, L.y[1] + 28]); return; }
   // The title. "what" and "remains" travel to the centre and grow; "ever" and the comma dim and go, and the gap they
   // leave closes on one ease. The optical size follows the size, so the hairline stays 1.5 px all the way.
   const { u, px, y } = holmesFlight(ctx, T, c, L, o), out = 1;      // the title stands to the cut to Shot K: its last frame is the title at full strength
-  const wt = lerp(400, 500, u), wsp = lerp(-0.02, TITLE_WORD, u), cap = T >= c.titleCut - 1e-6;
+  const wt = lerp(400, 500, u), wsp = lerp(-0.02, TITLE_WORD, u), cap = smooth(span(T, c.title + TITLE_ANIM.cap[0] - 0.5 * F, TITLE_ANIM.cap[1])), low = 1 - smooth(span(T, c.title + TITLE_ANIM.small[0] - 0.5 * F, TITLE_ANIM.small[1]));      // how much of W, R and of w, r is there
   const w = (s, p = px, weight = wt, word = wsp) => bodoni(g, s, 0, 0, p, { weight, word, measure: true }).w;
   const lead = (a, tail, p = px, weight = wt, word = wsp) => w(a + tail, p, weight, word) - w(tail, p, weight, word) + (a === 'W' ? KERN_WH * p : 0);   // advance of the first letter in its word
   // at rest: What Remains, centred on its ink, x-height middle on the grid's mid line
@@ -579,7 +625,7 @@ export function holmes(ctx, g, T, o = {}) {
   const dB = (w('hat Remains', TP, 500, TITLE_WORD) - w('emains', TP, 500, TITLE_WORD)) / TP;                                    // and in the title
   const xe = xh + px * lerp(dA, dB, smooth(span(T, c.title + 4 * F, c.closed - c.title - 5 * F)));
   const opt = { weight: wt, word: wsp, snap: false, align: 'origin', alpha: out }, gone = 1 - span(T, c.title, 5 * F);
-  const first = (xt, lower, upper, tail) => { const a = cap ? upper : lower; bodoni(g, a, xt - lead(a, tail), y, px, opt); return bodoni(g, tail, xt, y, px, opt); };
+  const first = (xt, lower, upper, tail) => { for (const [a, k] of [[lower, low], [upper, cap]]) if (k > 0) bodoni(g, a, xt - lead(a, tail), y, px, { ...opt, alpha: out * k }); return bodoni(g, tail, xt, y, px, opt); };
   const mh = first(xh, 'w', 'W', 'hat'), me = first(xe, 'r', 'R', 'emains');
   if (gone > 0) { const ember = { ...opt, alpha: gone * out, colour: mixHex(C.ink, C.emberType, span(T, c.title, 2 * F)) };
     bodoni(g, 'ever', xh + mh.w + px * trackFor(px), y, px, ember); bodoni(g, ',', xe + me.w + px * trackFor(px), y, px, ember); }
@@ -603,29 +649,49 @@ export function prologue(ctx, g, T, o = {}) {
 }
 
 /* ================================================================== S12 : the page */
-// The caption that introduces the page (ruling 45; the owner's first note): its name, in the title's face, on the
-// narrator's "called What Remains". Bodoni 72 on its halo, ranged left; the address stands small under it (address()).
-// o.x, o.y: the left edge of the ink and the baseline (the app unit knows where the page's head leaves room).
-export const CAPTION_AT = { x: GRID.left, y: 168, address: 40 };              // the address's baseline is 40 px under the caption's
+// The caption that introduces the page (ruling 45; the owner's first note): its name, in the title's face, at the
+// head of the right-hand column, a second BEFORE the page draws in (CUE.caption), so that the page arrives already
+// named; the narrator says the name as the page's headline lands. Bodoni 72 on its halo, ranged left; the address
+// comes in small under it on the narrator's word (address()). o.x, o.y: the left edge of the ink and the baseline.
+// THE LAYOUT OF S12, one rule: the page (the app unit's photograph) keeps to the left of PAGE_COLUMN.page; the
+// right-hand column, PAGE_COLUMN.x0 to the margin, belongs to the kit: the caption and the address at its head, the
+// insets and their labels in its middle, the small address at its foot. Nothing of the kit's is set over the page and
+// nothing of the page comes into the column. pageBoxes() gives every box; src/type/check.mjs fails on a trespass.
+export const PAGE_COLUMN = { page: 1240, x0: GRID.right - 560, x1: GRID.right };
+// The caption and the small address stand on BOTH sides of the one dissolve inside S12 (the river's shot into the
+// page's: the same scene twice). Two layers at the dissolve's weights w and 1 - w do not add up to one (at the middle
+// they make 75%: the caption dipped for a second, seen at round 3's revision), so these two are set at full strength
+// on the layer that has half the weight or more, and at the layer's weight on the other. Nothing else in the kit
+// overwrites the engine's alpha.
+const across = (g, fn) => { g.save(); if (g.globalAlpha >= 0.5 && g.globalAlpha < 1) g.globalAlpha = 1; fn(); g.restore(); };
+export const CAPTION_AT = { x: PAGE_COLUMN.x0, y: 170, address: 40 };         // the address's baseline is 40 px under the caption's
 export function pageCaption(ctx, g, T, o = {}) {
   const c = { ...CUE.caption, ...o }, f = fade(T, c.in, c.out);
-  return bodoni(g, CAPTION, o.x ?? CAPTION_AT.x, o.y ?? CAPTION_AT.y, SIZE.line, { weight: 500, word: 0.02, alpha: f.a, halo: o.halo ?? 1, haloColour: o.haloColour ?? C.ground });
+  let m; across(g, () => { m = bodoni(g, CAPTION, o.x ?? CAPTION_AT.x, o.y ?? CAPTION_AT.y, SIZE.line, { weight: 500, word: 0.02, alpha: f.a, halo: o.halo ?? 1, haloColour: o.haloColour ?? C.ground }); });
+  return m;
 }
-// THE ADDRESS (T39). One string, on the frame from the caption to the last frame of the film, in four states:
+// THE ADDRESS (T39). One string, on the frame from the caption to the end of the film's type, in five states:
 //   1. small (mono 18, lower case, untracked) under the caption, on the caption's left edge, while the caption stands;
 //   2. small at the foot of the frame, ranged right on the margin (x 1824, y 756: the corner the counter had all
 //      film), through the whole of the page. 1 gives way to 2 over the frames the caption leaves in;
 //   3. on "Go on, ask it something" it grows, in the second events.json gives it, from that corner straight up its
 //      own right edge to reading size (mono 46), with a thin rule in the four hues above it, exactly as wide as the
 //      address, its four lengths the unrounded final shares;
-//   4. it stands there, ADDRESS_AT, to the end: fifteen seconds, long enough to copy. The scene fades the last frames.
-// ADDRESS_AT is the last card's column. The final picture is Shot K's framing at night: the lamp, its beam and its
-// pool fill the left third (x 170 to 650). So the card is ranged right on the margin and everything on it (address,
-// rule, the two credits, the fine print) is ranged left on the address's left edge, x 830: type to the right, the
-// lamp to the left, 180 px of dark between them.
+//   4. it stands there, ADDRESS_AT, in the dark above the delta (its descenders 50 px clear of the rivers' heads; the
+//      rule on black), and on alone when the delta has fallen back: nine seconds at reading size, to be copied
+//      (ruling 45), the roll coming up under it;
+//   5. as the lamp comes up for the last picture it gives the frame to the lamp (ruling 39: the address small under
+//      the licences; the final image is a picture). At reading size it goes, with its rule, over eighteen frames; and
+//      it comes up through the bottom edge as the last line of the roll, mono 24 in ink, to rest on the foot line
+//      under the fine print with everything else.
+// ADDRESS_AT is the head of the last card's column. The final picture is Shot K's framing at night: the lamp, its
+// beam and its pool fill the left third (x 170 to 650). So the column is ranged right on the margin and everything in
+// it (address, rule, the two credits, the fine print) is ranged left on the address's left edge, x 830.
 const ADDRESS_PX = SIZE.lead, ADDRESS_W = ADDRESS.length * 0.6 * ADDRESS_PX;      // mono is tabular: 36 characters of 27.6 px
-export const ADDRESS_AT = { x: Math.round(GRID.right - ADDRESS_W), right: GRID.right, y: 231, w: Math.round(ADDRESS_W), ruleGap: 40, ruleH: 4 };
+export const ADDRESS_AT = { x: Math.round(GRID.right - ADDRESS_W), right: GRID.right, y: 200, w: Math.round(ADDRESS_W), ruleGap: 40, ruleH: 4 };
 export const addressRuleBox = (o = {}) => ({ x: ADDRESS_AT.x, y: Math.round((o.y ?? ADDRESS_AT.y) - ADDRESS_PX * 0.727 - ADDRESS_AT.ruleGap), w: ADDRESS_AT.w, h: ADDRESS_AT.ruleH });
+// the box the address and its rule stand in at reading size, [x0, y0, x1, y1]: the picture under it must be dark (the app unit keeps the delta and the page's headings out of it)
+export const addressBox = (o = {}) => { const r = addressRuleBox(o); return [r.x, r.y, ADDRESS_AT.right, Math.round((o.y ?? ADDRESS_AT.y) + 0.24 * ADDRESS_PX)]; };
 export function addressRule(ctx, g, alpha = 1, o = {}) {
   const b = addressRuleBox(o);
   withAlpha(g, alpha, () => { let x = b.x; STAGE[3].forEach((p, i) => { g.fillStyle = C.hue[i]; g.fillRect(x, b.y, p * b.w, b.h); x += p * b.w; }); });
@@ -633,14 +699,15 @@ export function addressRule(ctx, g, alpha = 1, o = {}) {
 export function address(ctx, g, T, o = {}) {
   const c = { ...CUE.address, ...o }; if (T < c.in || T >= c.end) return;
   const halo = o.halo ?? 1, haloColour = o.haloColour ?? C.ground, small = { colour: C.ink, track: 0, weight: 400, halo, haloColour };
-  if (T < c.foot) { const f = fade(T, c.in, c.foot); mono(g, ADDRESS, o.x ?? CAPTION_AT.x, (o.y ?? CAPTION_AT.y) + CAPTION_AT.address + f.rise, SIZE.small, { ...small, alpha: f.a }); }
+  if (T < c.foot) { const f = fade(T, c.in, c.foot); across(g, () => mono(g, ADDRESS, o.x ?? CAPTION_AT.x, (o.y ?? CAPTION_AT.y) + CAPTION_AT.address + f.rise, SIZE.small, { ...small, alpha: f.a })); }
   if (T >= c.foot - 8 * F && T < c.grow) { const f = fade(T, c.foot - 8 * F, c.grow, { inF: 8, cutOut: true }); mono(g, ADDRESS, GRID.right, GRID.foot, SIZE.small, { ...small, align: 'right', alpha: f.a }); }
-  if (T >= c.grow) {
+  if (T >= c.grow && T < c.settle + 18 * F) {
     const u = ctx.ease.glide(span(T, c.grow, c.grown - c.grow)), px = lerp(SIZE.small, ADDRESS_PX, u), y = lerp(GRID.foot, o.yEnd ?? ADDRESS_AT.y, u), w = ADDRESS.length * 0.6 * px;
-    const at = u >= 1 ? [ADDRESS_AT.x, Math.round(y)] : [GRID.right - w, y];
-    ink(g, { font: `400 ${px}px ${MONO}`, kern: false, text: ADDRESS, x: at[0], y: at[1], colour: C.ink, halo, haloColour });
-    addressRule(ctx, g, smooth(span(T, c.grown - 6 * F, 12 * F)), { y: o.yEnd });
+    const at = u >= 1 ? [ADDRESS_AT.x, Math.round(y)] : [GRID.right - w, y], a = 1 - smooth(span(T, c.settle - 0.5 * F, 18 * F));
+    ink(g, { font: `400 ${px}px ${MONO}`, kern: false, text: ADDRESS, x: at[0], y: at[1], colour: C.ink, alpha: a, halo, haloColour });
+    addressRule(ctx, g, smooth(span(T, c.grown - 6 * F, 12 * F)) * a, { y: o.yEnd });
   }
+  if (T >= c.settle) mono(g, ADDRESS, ADDRESS_AT.x, GRID.foot + rollAt(T).second, SIZE.tag, { ...small, alpha: typeOutAt(T) });      // the roll's last line
 }
 // THE INSETS: a frame of the story beside the part of the page that is the same thing (ruling 45; the owner's second
 // note). The app unit draws the picture; the kit says where and when, and sets the frame and its label so that all
@@ -664,46 +731,59 @@ export function inset(ctx, g, T, o = {}) {
   mono(g, s.label, x, y + h + INSET.label, SIZE.small, { colour: C.ink2, alpha: s.k, halo: o.halo ?? 1, haloColour: o.haloColour ?? C.ground });
   return s;
 }
+// Every box the kit's type and frames take in S12, [x0, y0, x1, y1] in design px, for the app unit to keep its picture
+// out of: the caption, the small address under it, the inset and its label, the small address at the foot (all in the
+// right-hand column), and the address at reading size with its rule (addressBox: over the delta's sky).
+export function pageBoxes(g, o = {}) {
+  const cx = o.x ?? CAPTION_AT.x, cy = o.y ?? CAPTION_AT.y, cap = bodoni(g, CAPTION, cx, cy, SIZE.line, { weight: 500, word: 0.02, measure: true });
+  const aw = ADDRESS.length * 0.6 * SIZE.small, iy = o.insetY ?? Math.round(GRID.mid - INSET.h / 2), ix = GRID.right - INSET.w;
+  return { caption: [cx, cy - 0.76 * SIZE.line, cx + cap.r, cy + 0.24 * SIZE.line], addressUnder: [cx, cy + CAPTION_AT.address - 0.74 * SIZE.small, cx + aw, cy + CAPTION_AT.address + 0.24 * SIZE.small],
+    inset: [ix, iy, ix + INSET.w, iy + INSET.h], insetLabel: [ix, iy + INSET.h + INSET.label - 0.74 * SIZE.small, ix + 0.72 * SIZE.small * Math.max(...Object.values(PAGE.insets).map(l => l.length)), iy + INSET.h + INSET.label + 4],
+    addressFoot: [GRID.right - aw, GRID.foot - 0.74 * SIZE.small, GRID.right, GRID.foot + 0.24 * SIZE.small], address: addressBox(o) };
+}
 // THE THIRTEEN OTHER CASES, in plain words (src/type/page.json). caseLabel sets one name small under its river in the
 // delta: Hanken 18 in two lines broken by sense, centred on o.x, first baseline o.y (so a column of 130 px holds it);
 // it arrives over six frames when events.json brings its river in and stands to the frame the delta is gone.
+// o.size = 'name' sets it at Hanken 28 on a 34 px leading: for a delta in two rows of rivers (seven and six), whose
+// columns are 240 px wide (the jury called 18 px "very small captions"; thirteen columns cannot hold more).
 // o.n: the case, 1 to 13 (**required**). o.alpha: the app unit's own dimming (the others while one is forward).
 export const CASE_LEAD = 22;
 export const caseForwardAt = T => CUE.cases.forward.find(f => T >= f.t0 - 1e-6 && T < f.t1 - 1e-6)?.n ?? 0;      // the case brought forward at T, or 0
 export function caseLabel(ctx, g, T, o = {}) {
   const n = o.n, at = CUE.cases.at[n - 1]; if (!at) throw new Error('type.caseLabel: pass { n }, 1 to 13');
   const f = fade(T, at[0], at[1], { inF: 6, cutOut: true }), a = f.a * (o.alpha ?? 1);
-  PAGE_CASES[n - 1].lines.forEach((s, j) => { const m = hanken(g, s, o.x, o.y + j * CASE_LEAD + f.rise, SIZE.small, { align: o.align ?? 'centre', weight: 500, alpha: a, colour: o.colour ?? C.ink, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground });
+  const px = o.size === 'name' ? SIZE.name : SIZE.small, leadPx = o.size === 'name' ? 34 : CASE_LEAD;
+  PAGE_CASES[n - 1].lines.forEach((s, j) => { const m = hanken(g, s, o.x, o.y + j * leadPx + f.rise, px, { align: o.align ?? 'centre', weight: 500, alpha: a, colour: o.colour ?? C.ink, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground });
     if (o.maxWidth && m.w > o.maxWidth) throw new Error(`type.caseLabel: "${s}" is ${Math.round(m.w)} px wide and the delta leaves ${o.maxWidth}`); });
 }
 // The case that is forward (three of them, each for the two and a half seconds of its words): its name on one line,
-// Hanken 46, and under it the page's own question for it, Bodoni italic 28 in the second ink: the name is read, the
-// question is glanced at. o.x, o.y: left edge and the name's baseline (default: the margin and the foot line less
-// one line); o.maxWidth throws if either line is wider. Arrives over six frames, leaves over six.
+// Hanken 46 in ink, alone. The page's own question for the case stood under it in round 3's first pass (Bodoni 28,
+// second ink): eleven to fifteen words on the frame for two seconds, where they ask five; it could not be read, so
+// it is not set (o.question = true sets it, in ink, 48 px under the name, for an edit that gives a case four seconds).
+// o.x, o.y: left edge and the name's baseline (default: the margin and the foot line); o.maxWidth throws if a line
+// is wider. Arrives over six frames, leaves over six.
 export function caseForward(ctx, g, T, o = {}) {
   const fw = CUE.cases.forward.find(f => T >= f.t0 - 1e-6 && T < f.t1 - 1e-6); if (!fw) return 0;
-  const cse = PAGE_CASES[fw.n - 1], f = fade(T, fw.t0, fw.t1, { inF: 6, outF: 6 }), x = o.x ?? GRID.left, y = o.y ?? GRID.foot - 44, halo = o.halo ?? 1, haloColour = o.haloColour ?? C.ground;
+  const cse = PAGE_CASES[fw.n - 1], f = fade(T, fw.t0, fw.t1, { inF: 6, outF: 6 }), x = o.x ?? GRID.left, y = o.y ?? (o.question ? GRID.foot - 48 : GRID.foot - 16), halo = o.halo ?? 1, haloColour = o.haloColour ?? C.ground;
   const m = hanken(g, cse.name, x, y, SIZE.lead, { weight: 500, alpha: f.a, halo, haloColour });
-  const q = bodoni(g, cse.question, x, y + 44, SIZE.name, { colour: C.ink2, alpha: f.a, halo, haloColour });
+  const q = o.question ? bodoni(g, cse.question, x, y + 48, SIZE.name, { colour: C.ink, alpha: f.a, halo, haloColour }) : { r: 0 };
   if (o.maxWidth && Math.max(m.w, q.r) > o.maxWidth) throw new Error(`type.caseForward: case ${fw.n} is ${Math.round(Math.max(m.w, q.r))} px wide and the picture leaves ${o.maxWidth}`);
   return fw.n;
 }
 
 /* ================================================================== S13 : the credits, the last card */
-// The last card is one column, ranged left on the address's left edge (ADDRESS_AT.x) and ranged right on the margin:
-// the rule and the address at its head (address(), on since S12), the two credits of the roll coming to rest under
-// them at y 372 and y 514 (creditLine()), and at the foot the fine print: the six lines the sample licences ask for,
-// mono 18 on a 24 px leading, the last baseline on the foot line. They are the third item of the roll: they follow
-// the two credits up through the bottom edge at the roll's rate (the first line is in the frame 3.5 s after the roll
-// resumes) and come to rest with them, whole, 4.5 s before the end; the Salamander clause, the one a licence
-// compels, is in view for nine seconds (in draft 2 the whole card had four). A line that passes the margin throws.
-const LAST = { lead: 24, indent: 2 };
+// The last card is one column, ranged left on the address's left edge (ADDRESS_AT.x) and ranged right on the margin,
+// low on the right, the lantern high on the left: the two credits as one unit (y 430 and 503), under them the fine
+// print (the six lines the sample licences ask for, mono 18 on a 24 px leading, y 588 to 708) and, last, the address
+// (mono 24, ink, on the foot line). The fine print and the address are the roll's third and fourth items: they follow
+// the second credit up through the bottom edge at the roll's rate and come to rest with it, 2.5 s before the type
+// leaves; the Salamander clause, the one a licence compels, is in view for seven and a half seconds. A line that
+// passes the margin throws.
+const LAST = { lead: 24, indent: 2, under: 48 };      // under: from the last line of the fine print to the address
 export function attributions(ctx, g, T, o = {}) {
   const c = { ...CUE.attributions, ...o }; if (T < c.in || T >= c.end) return;
-  // the fine print is the roll's third item: it rises with the two credits, at their rate, and comes to rest with them (so no line of the roll ever passes through it)
-  const r = CUE.credit, ride = T < r.rest ? r.speed * (r.rest - Math.max(T, r.again)) : 0, snap = ride === 0;
-  const y = (o.y ?? GRID.foot) - (ATTRIBUTIONS.length - 1) * LAST.lead + ride, x0 = o.x ?? ADDRESS_AT.x;
-  const opt = { colour: C.ink3, weight: 400, halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground, snap };
+  const y = (o.y ?? GRID.foot - LAST.under) - (ATTRIBUTIONS.length - 1) * LAST.lead + rollAt(T).second, x0 = o.x ?? ADDRESS_AT.x;
+  const opt = { colour: C.ink3, weight: 400, alpha: typeOutAt(T), halo: o.halo ?? 0.9, haloColour: o.haloColour ?? C.ground };
   ATTRIBUTIONS.forEach((parts, i) => { let x = x0;
     for (const s of parts) { const lower = s === s.toLowerCase() && /[a-z]/.test(s), tr = lower ? 0 : 0.12; if (lower) x += LAST.indent * 0.6 * SIZE.small;
       const m = mono(g, s, x, y + i * LAST.lead, SIZE.small, { ...opt, track: tr }); x = m.x + m.w + tr * SIZE.small;

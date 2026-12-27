@@ -1,8 +1,8 @@
-// bA_cluster.js : the instrument cluster, drawn (script S02 item 2, second cut; cut list S02.2b, 28.5 to 30.958:
+// bA_cluster.js : the instrument cluster, drawn (script S02 item 2, second cut; cut list S02.2b, 55.708 to 57.125:
 // "a dial at rest, no figure legible"). The picture of "the miles are low". We sit in the driver's seat, close:
 // one big dial fills most of the height of the frame, its needle lying at rest on the stop, and under the needle
-// the window of little drums that count the miles: four pale and empty, two with a dab of paint (a figure, never
-// a numeral). The last drum is caught between two dabs and rolls home once, on "the miles" (local 1.5 to 1.95):
+// the window of little drums that count the miles: four pale and empty, two with one short level stroke (a figure, never
+// a numeral). The last drum is caught between two dabs and rolls home once, on "low" (local 0.8 to 1.16):
 // the one living thing in the frame. A small gauge beside it; the rim of the wheel is one dark arc across the
 // near corner; through the top of the windscreen the evening, the far hill and the edge of the bonnet.
 // The sun comes low through the side glass on the left: one slab of peach lies across the top of the dash and
@@ -39,8 +39,8 @@ function dial(cx, cy, r, { a0, a1, majors, at, seed, brow, roll = null }) {
     B.fill(rrect(x - 5, y - 5, w + 10, h + 10, 10), mix('taupe', 'umber', 0.7), { seed: seed + 3, edge: 0.5, brush: 0 });
     B.fill(P, mix('paper', 'dove', 0.4), { seed: seed + 4, edge: 0.4, brush: 0.6, grain: Math.PI / 2 });
     B.inside(P, { seed: seed + 4, edge: 0.4 }, () => {
-      const dab = (i, yy, sd) => { const dx = x + cw * (i + 0.5), ww = cw * (i === 4 ? 0.3 : 0.2), hh = h * (i === 4 ? 0.34 : 0.56), k = i === 4 ? -2 : 5;   // a squat dab and a leaning one: paint, not digits
-        B.fill([[dx - ww + k, yy - hh / 2], [dx + ww + k, yy - hh / 2 - 2], [dx + ww + 1.5, yy + hh / 2], [dx - ww + 1.5, yy + hh / 2 + 2]], 'umber', { alpha: 0.82, seed: seed + 50 + sd, edge: 1.4, brush: 0 }); };
+      const dab = (i, yy, sd) => { const dx = x + cw * (i + 0.5), ww = cw * 0.27, hh = h * 0.15, k = 0;   // one short level stroke to a drum: a low figure, never a numeral
+        B.fill([[dx - ww + k, yy - hh / 2], [dx + ww + k, yy - hh / 2], [dx + ww, yy + hh / 2], [dx - ww, yy + hh / 2]], 'umber', { alpha: 0.8, seed: seed + 50 + sd, edge: 1.4, brush: 0 }); };
       for (let i = 0; i < 4; i++) B.fill(rrect(x + cw * i + 3, y + 3, cw - 6, h - 6, 3), mix('paper', 'cream', 0.6), { seed: seed + 30 + i, edge: 0.5, brush: 0, alpha: 0.9 });   // empty
       dab(4, y + h / 2, 1);
       const off = h * 0.36 * (1 - roll);                                        // the last drum: caught half a step short, then home
@@ -84,9 +84,9 @@ export function draw(ctx, t, opts = {}) {
   const panel = smooth([[318, 900], [318, 900], [336, 486], [430, 306], [630, 202], [900, 176], [1220, 190], [1490, 262], [1640, 420], [1668, 900], [1668, 900]], 3);
   B.fill(cowl, 'stone', { seed: 9, grain: 0.02 });
   B.inside(cowl, { seed: 9 }, () => { B.fill([[-400, 80], [960, 80], [1330, 300], [300, 520], [-400, 520]], mix('peach', 'dove', 0.34), { seed: 19, edge: 1.6, grain: 0.02, gap: false }); });
-  B.fill(panel, mix('stone', 'taupe', 0.58), { seed: 10, grain: 0.02, brush: 0.55 });
+  B.fill(panel, mix('stone', 'taupe', 0.3), { seed: 10, grain: 0.02, brush: 0.55 });
   dial(800, 462, 232, { a0: TAU * 158 / 360, a1: TAU * 382 / 360, majors: 9, at: -0.012, seed: 20, brow: [-0.62, -0.3], roll });
-  dial(1392, 548, 122, { a0: TAU * 0.5, a1: TAU, majors: 5, at: 0.76, seed: 60, brow: [-0.5, -0.12] });
+  dial(1392, 548, 122, { a0: TAU * 0.5, a1: TAU, majors: 5, at: 0.05, seed: 60, brow: [-0.5, -0.12] });
   // the wheel's rim: one arc across the near corner, with the sun along it
   B.depth(1.3);
   B.fill(ring(1300, 1420, 1512, 1606, TAU * 0.56, TAU * 0.72, 80), mix('taupe', 'umber', 0.72), { seed: 13, edge: 1.2, grain: 0 });

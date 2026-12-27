@@ -1,7 +1,7 @@
 // endcard.js : S02 shot 8 and S03 as far as the rewind. *The End*: the last page of the picture book (DIRECTOR.md
 // ruling 27; src/book/STYLE.md). The first telling is the story you tell yourself, so it ends as such stories end:
 // the sun going down, very large, behind the house where the car now stands, the title printed inside the sun.
-// Three seconds after it the credits begin to roll, at one rate, for four seconds. Then the film stops: the birds
+// Three seconds after it the credits begin to roll, at one rate (2 px a frame, on whole pixels), for four seconds. Then the film stops: the birds
 // hang where they were, the sun does not finish setting, the roll halts with its second line cut off by the bottom
 // edge. Nothing else is printed until the narrator has said "there's only one car in it"; then the counter answers,
 // CURBS LIT 1 OF 1 (ruling 33f). Local time 0 is film START (T02 in events.json); the shot ends where the rewind begins.

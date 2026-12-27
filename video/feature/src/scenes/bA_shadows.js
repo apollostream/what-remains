@@ -4,12 +4,14 @@
 // so). The sun is behind us and to the right, so both shadows lie up the paving and lean left. The seller is only
 // ever this shadow: broader, in a hat. Both are thrown by one cast, so where they cross they are one tone.
 // Local time 0 is the cut (film 57.125, in the voice's one pause before "and the seller couldn't be nicer"):
-//   0.00  the second shadow is coming in at the right edge, the hat and the shoulders in the frame, at a walk (two
-//         steps a second, the head bobbing and the shoulders swaying against the legs): he arrives as he is named
-//   1.12 to 1.77  as he comes to a stop his free hand goes up across the chest to the brim, the hat lifts and tips
-//         forward with a small nod, the hand leaves and the hat sits back a frame later: on "nicer" (58.1 to 58.69)
-//   1.40  he stops beside you: the body runs a little past its feet and rocks back once
-//   1.45  his other arm is already on the way out (the offer comes first)   1.60  your arm answers
+//   0.00  the second shadow is well into the frame from the right, at a walk (two steps a second, the head
+//         bobbing and the shoulders swaying against the legs): he arrives as he is named
+//   0.60 to 0.92  you look round: the shoulders turn to him and the weight comes off the pocket side
+//   0.90 to 1.46  his free hand goes to the brim (the forearm folds up against the coat, then the upper arm lifts),
+//         the hat lifts and tips forward with a small nod, and the arm goes home the way it came: on "nicer"
+//   1.15  he stops beside you: the body runs a little past its feet and rocks back once
+//   1.45  his other arm goes out, the hat arm home (the offer comes first)
+//   1.50  your arm answers, the elbow first: the upper arm two frames ahead of the forearm, eleven frames
 //   T_MEET = 1.958 (film 59.083, the editor's cue shadows-meet, in the silence after "nicer")  the hands meet, as
 //         one shape
 //   1.98 to 2.40  one pump of the hands (ten frames): the elbows give, the seller's shoulders follow two frames late
@@ -25,7 +27,7 @@ export const T_MEET = 1.958;
 let B;
 export function init(ctx) { B = createBook(ctx); }
 
-const YOU_X = 760, YOU_S = 560, THEM_X = 1166, THEM_S = 585, FOOT = 900, ARRIVE = 1.4, SLOW = 0.35, SPEED = 732;
+const YOU_X = 760, YOU_S = 560, THEM_X = 1166, THEM_S = 585, FOOT = 900, ARRIVE = 1.15, SLOW = 0.35, SPEED = 732;
 const UP = 0.165, FORE = 0.15, HAND = 0.045;                                  // the kit figure's arm (things.js, figure)
 // The figure's arm as two angles [upper, lower] (the kit's: from hanging, positive toward +x) that put the hand's
 // middle (or `reach` along it) on the point p; s: the shoulder; both in the figure's own units. The elbow hangs,
@@ -48,11 +50,14 @@ export function draw(ctx, t, opts = {}) {
   const amp = 0.8 * Math.min(1, Math.max(0, (ARRIVE - s) / SLOW)), ph = 0.1 + s, st = amp > 0 ? T.walk(ph, amp) : null;
   const w1 = e.span(s, ARRIVE - 0.14, 0.33), over = 7 * Math.sin(Math.PI * w1), rock = -0.016 * Math.sin(Math.PI * e.span(s, ARRIVE - 0.1, 0.33));   // the stop: past the feet, and back
   const sx = THEM_X + left - over, bob = -13 * amp * Math.abs(Math.sin(TAU * ph));
-  const offer = e.glide(e.span(s, 1.45, T_MEET - 1.45), 0.9), answer = e.glide(e.span(s, 1.6, T_MEET - 1.6), 0.9);
+  const offer = e.glide(e.span(s, 1.45, T_MEET - 1.45), 0.9);
+  // you: you look round as he comes (0.6 to 0.9: the shoulders turn to him and the weight comes off the pocket side); your arm answers his,
+  // the elbow first: the upper arm is two frames ahead of the forearm, eleven frames in all
+  const ack = e.glide(e.span(s, 0.6, 0.32), 1), ansU = e.glide(e.span(s, 1.5, T_MEET - 1.5 - 0.04), 0.9), ansL = e.glide(e.span(s, 1.583, T_MEET - 1.583), 0.9), answer = ansL;
   const pw = e.span(s, T_MEET + 0.02, 0.42), pump = Math.sin(TAU * pw), pw2 = e.span(s, T_MEET + 0.103, 0.42);   // one pump; the shoulders two frames behind
-  const H = 1.12;                                                             // the hat: the hand starts for the brim here
-  const tip = e.glide(e.span(s, H, 0.30), 1) * (1 - e.glide(e.span(s, H + 0.37, 0.28), 1)), fore = e.glide(e.span(s, H, 0.19), 1) * (1 - e.glide(e.span(s, H + 0.46, 0.19), 1));
-  const lift = e.glide(e.span(s, H + 0.26, 0.1), 1) * (1 - e.glide(e.span(s, H + 0.51, 0.085), 1)), nod = Math.sin(Math.PI * e.span(s, H + 0.2, 0.42));
+  const H = 0.9;                                                              // the hat: the hand starts for the brim here
+  const tip = e.glide(e.span(s, H + 0.09, 0.2), 1) * (1 - e.glide(e.span(s, H + 0.36, 0.14), 1)), fore = e.glide(e.span(s, H, 0.15), 1) * (1 - e.glide(e.span(s, H + 0.44, 0.12), 1));   // up: the forearm folds, then the upper arm lifts; down: the upper arm first, then the forearm unfolds against the coat
+  const lift = e.glide(e.span(s, H + 0.22, 0.09), 1) * (1 - e.glide(e.span(s, H + 0.4, 0.085), 1)), nod = Math.sin(Math.PI * e.span(s, H + 0.17, 0.38));
   const push = e.glide(e.span(s, -0.4, 4.6), 1);
   B.begin({ seed: 2, cam: { x: 960 - 70 * push, y: 402 + 12 * push, zoom: 1.02 + 0.05 * push }, ground: mix('paper', 'dove', 0.42) });
   B.depth(1);
@@ -72,8 +77,9 @@ export function draw(ctx, t, opts = {}) {
   // where the hands meet, on the page before the cast: it dips and comes back once, and both elbows give to it
   const M = [962, 556 + 15 * pump];
   // you: standing, one hand in your jacket pocket as at the kerb; you turn a little to meet them, and your arm answers theirs
-  const yl = 0.012 * answer, ys = [0.094, -0.782];
-  const you = { ...T.YOU, lean: yl, armR: lerp([0.09, 0.05], arm(ys, into(M, YOU_X, YOU_S, yl)), answer), armL: [-0.62, 0.74] };
+  const yl = 0.055 * ack + 0.012 * answer, ys = [0.094, -0.782], yt = arm(ys, into(M, YOU_X, YOU_S, yl));
+  const you = { ...T.YOU, lean: yl, armR: [0.09 + (yt[0] - 0.09) * ansU, 0.05 + (yt[1] - 0.05) * ansL], armL: [-0.62, 0.74],
+    legR: lerp([0.13, -0.03], [0.06, 0.03], ack), legL: lerp([-0.05, -0.03], [-0.12, 0.03], ack) };
   // the seller: walks in, stops, offers a hand, one pump, a touch of the hat
   const sway = st ? 0.04 * amp * Math.sin(TAU * ph) : 0, tl = -0.035 * offer + rock + sway - 0.006 * Math.sin(TAU * pw2) - 0.02 * nod, b = T.SELLER.build;
   const ts = [-(0.112 * b + 0.026 * b - 0.04 * b), -0.782], fs = [-ts[0], -0.782];                                                      // their shoulders: the offering arm, the free arm
@@ -82,7 +88,7 @@ export function draw(ctx, t, opts = {}) {
   // so the hand comes up inside the body's own shadow and shows first at the shoulder: no wing
   const free0 = st ? lerp([0.05, -0.03], st.armR, Math.min(1, amp / 0.5)) : [0.05, -0.03], freeT = arm(fs, brim, FORE + HAND * 0.8, true);
   const them = { ...T.SELLER, ...(st || {}), hat: 0, lean: tl, armL: lerp(hang, arm(ts, into(M, sx, THEM_S, tl)), offer),
-    armR: [free0[0] + (freeT[0] - free0[0]) * tip, free0[1] + (freeT[1] - 2 * Math.PI * (freeT[1] > 0) - free0[1]) * fore] };
+    armR: [free0[0] + (freeT[0] - free0[0]) * tip, free0[1] + (-Math.PI - free0[1]) * fore + (freeT[1] - 2 * Math.PI * (freeT[1] > 0) + Math.PI) * tip] };
   const hat = () => B.place(brim[0], brim[1], { rot: -0.2 * lift }, () => B.place(-0.094, 0.967, {}, () => {                           // the kit's hat as its own piece: it lifts and tips about the hand
     B.fill(smooth([[-0.092, -0.972], [-0.05, -0.982], [0.05, -0.982], [0.092, -0.972], [0.088, -0.962], [-0.088, -0.962]], 1), 'umber', { seed: 10, edge: 0.7, brush: 0 });
     B.fill(smooth([[-0.05, -0.975], [-0.046, -1.02], [0.046, -1.02], [0.05, -0.975]], 1), 'umber', { seed: 11, edge: 0.7, brush: 0 });

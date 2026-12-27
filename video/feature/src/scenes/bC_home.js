@@ -13,11 +13,16 @@
 //             tree's size across the years, bike: the part of the years at which a child's bicycle is wheeled out
 //             to stand by the door (or null), door: { at, to } the part at which the door is given a new coat of
 //             paint and the paint (or null), man: whether a snowman is built }. Without it: the first telling's
-//             years (the ball by the step, the tree a little taller each year).
+//             years (the ball by the step, the tree a little taller each year). bike may also be { at, t0 } and
+//             door { at, t0, to }: t0 is the clock second at which the act begins, and the act then runs by the
+//             clock (the bicycle 1.6 s: the door opens, the front wheel comes out first, it is rolled to its
+//             place with its wheels turning, leans, rocks once; the door closes. The paint 1.3 s: four strokes
+//             from the top down, each wet for a second).
 //     stop    'fault' | 'accident' | 'other': the ending stopped where it stood. The lit window is the kit's ember
 //             (things.js ember); nothing of the lamp is left on the pavement or the car. The caller ends with
 //             B.end({ stop: 1 }) and holds the clock.
 //     spared  'bonnet': what walking spared you (the opened tile): the same car with its bonnet up, in the rain.
+//     rain    0..1 how hard it rains on what was spared (the rain comes once the tile has opened)
 // The frame is style frame 6 mirrored, so that the shadows run left (the walker of S10 comes from the right with
 // the sun behind, and the shadow goes before). The whole sheet (the home camera) has a band of road at its foot
 // for that shadow to cross; the door and the years are framed closer (doorCam), on the house, the car and the tree,
@@ -26,7 +31,7 @@
 // As a scene it is the model sheet: node tools/still.cjs --scene bC_home --t 0 --opts '{"phase":0.375}'
 import { createBook, mix, smooth, ellipse, rect, rrect, limb } from '../book/book.js';
 import * as T from '../book/things.js';
-import { CAR, PROFILE } from '../world/dims.js';
+import { CAR, PROFILE, WHEEL } from '../world/dims.js';
 export const id = 'bC_home';
 export const duration = 9;
 
@@ -151,11 +156,21 @@ function house(B, S, onWall, coal = null) {
   };
   win(208, S.lit); win(-208, 0);
   B.fill(rect(-62, -196, 124, 196), S.trim, { seed: seed + 4, edge: 0.6 });                                              // the door, in rose
-  const D = rect(-48, -182, 96, 182), dq = S.doorQ || 0; B.fill(D, S.door, { seed: seed + 5, edge: 0.5 });
-  if (dq > 0.01) { const h = 182 * dq;                                                                                 // a new coat of paint, laid from the top down: it does not come off again
-    B.fill(dq < 1 ? [[-48, -182], [48, -182], [48, -182 + h - 5], [20, -182 + h + 3], [-14, -182 + h - 2], [-48, -182 + h + 4]] : D, S.doorTo, { seed: seed + 15, edge: 0.5 }); }
-  B.shade(D, 'umber', [0, -182, 0, 0], { a0: 0.4 - 0.25 * S.day, a1: 0.16 - 0.1 * S.day, seed: seed + 5, steps: 1 });
-  B.fill(rect(-32, -166, 64, 42), mix(dq > 0.32 ? S.doorTo : 'rose', 'umber', 0.45), { edge: 0.4 }); B.fill(ellipse(-32, -92, 4.5, 4.5, 0, 10), 'cream', { edge: 0 });
+  const dq = S.doorQ || 0, op = S.doorOpen || 0, age = S.doorAge ?? 9, leafW = 1 - 0.72 * op;
+  if (op > 0.004) B.fill(rect(-48, -182, 96, 182), mix('umber', 'taupe', 0.3), { seed: seed + 16, edge: 0.4, brush: 0 });   // the door stands open: the dark of the hall
+  B.place(48, 0, { sx: leafW, sy: 1 }, () => {                                                                         // the leaf, hung on its right: it opens inward and is seen narrower
+    const D = rect(-96, -182, 96, 182); B.fill(D, S.door, { seed: seed + 5, edge: 0.5 });
+    if (dq >= 1 && age > 2.4) B.fill(D, S.doorTo, { seed: seed + 15, edge: 0.5 });                                     // a new coat of paint: it does not come off again
+    else if (dq > 0.004) B.inside(D, { seed: seed + 5 }, () => { for (let i = 0; i < 4; i++) {                         // laid in four strokes from the top down, each over the edge of the last, wet for a second
+      const p = sm(dq * 4.6 - 1.2 * i); if (p <= 0) continue;
+      const x0 = -98 + 24 * i - (i ? 3 : 0), x1 = -96 + 24 * (i + 1) + 3, y = -184 + 186 * p, lip = p < 1 ? 1 : 0;
+      B.fill([[x0, -184], [x1, -184], [x1, y - 5 * lip], [x1 - 7, y + 2 * lip], [x0 + 9, y - 3 * lip], [x0, y + 3 * lip]], S.doorTo, { seed: seed + 15 + i, edge: 0.8, brush: 0.7, gap: false });
+      const wet = c01(1 - (age - (1.2 * i + 1) / 4.6 * 1.3) / 1.0) * (p > 0.1 ? 1 : 0);
+      if (wet > 0.02) B.fill([[x0 + 7, -180], [x0 + 15, -180], [x0 + 12, y - 12], [x0 + 6, y - 12]], 'cream', { alpha: 0.5 * wet, edge: 0.5, seed: seed + 25 + i, cast: false });   // the wet of it: one slash, drying
+    } });
+    B.shade(D, 'umber', [0, -182, 0, 0], { a0: 0.4 - 0.25 * S.day, a1: 0.16 - 0.1 * S.day, seed: seed + 5, steps: 1 });
+    B.fill(rect(-80, -166, 64, 42), mix(dq * 4.6 > 1.6 ? S.doorTo : S.door, 'umber', dq * 4.6 > 1.6 ? 0.3 : 0.45), { edge: 0.4 }); B.fill(ellipse(-80, -92, 4.5, 4.5, 0, 10), 'cream', { edge: 0 });
+  });
   B.fill(rect(-84, -8, 168, 12), mix(S.trim, snowC, sm(q * 2)), { seed: seed + 6, edge: 0.5 });                        // the step
 }
 
@@ -190,9 +205,12 @@ function backdrop(B, { seed = 3, x0 = -300, x1 = 2300, base = 500, skip = [0, 0]
 
 // a child's bicycle, standing on y = 0 about x = 0, its front wheel to the left: two wheels, a frame in the door's
 // rose, a saddle, a bar. s: its size (1 is a small child's; it is 80 long)
-function bike(B, s = 1) {
+function bike(B, s = 1, turn = 0) {                                           // turn: how far its wheels have rolled, in radians
   const r = 15 * s, ax = 23 * s, P = (x, y) => [x * s, y * s], ring = (cx) => { const e = ellipse(cx, -r, r - 1.5, r - 1.5, 0, 22); return [...e, e[0]]; };
-  [ax, -ax].forEach((cx, i) => { B.line(ring(cx), 'umber', 3 * s, { alpha: 0.95, edge: 0.2, seed: 70 + i }); B.fill(ellipse(cx, -r, 2.4 * s, 2.4 * s, 0, 8), 'umber', { edge: 0, brush: 0 }); });
+  [ax, -ax].forEach((cx, i) => { B.line(ring(cx), 'umber', 3 * s, { alpha: 0.95, edge: 0.2, seed: 70 + i });
+    for (let k = 0; k < 3; k++) { const a = turn + i * 0.5 + k * Math.PI / 3, c = Math.cos(a) * (r - 3), d = Math.sin(a) * (r - 3); B.line([[cx - c, -r - d], [cx + c, -r + d]], 'umber', 0.9 * s, { alpha: 0.6, edge: 0 }); }   // spokes
+    B.fill(ellipse(cx + Math.cos(turn + i * 0.5) * (r - 4.5), -r + Math.sin(turn + i * 0.5) * (r - 4.5), 1.7 * s, 1.7 * s, 0, 8), 'cream', { edge: 0, brush: 0, cast: false });   // the valve: it goes round
+    B.fill(ellipse(cx, -r, 2.4 * s, 2.4 * s, 0, 8), 'umber', { edge: 0, brush: 0 }); });
   const A = P(23, -15), Bk = P(3, -13), St = P(10, -37), Hd = P(-15, -38), F = P(-23, -15);
   [[A, Bk], [Bk, St], [St, Hd], [Bk, Hd], [A, St]].forEach((L, i) => B.line(L, 'rose', 3.4 * s, { alpha: 1, edge: 0.2, seed: 80 + i }));
   B.line([P(-14, -41), F], 'umber', 2.6 * s, { alpha: 0.95, edge: 0.2 });                  // the fork
@@ -200,12 +218,15 @@ function bike(B, s = 1) {
   B.line([P(4, -41), P(16, -41)], 'umber', 5 * s, { alpha: 1, edge: 0.2 });               // the saddle
 }
 
-export function drawHome(B, { phase = 0, clock = 0, cam = {}, seed = 6, walker = null, phaseOf = null, life = null, stop = null, spared = null } = {}) {
+export function drawHome(B, { phase = 0, clock = 0, cam = {}, seed = 6, walker = null, phaseOf = null, life = null, stop = null, spared = null, rain = 1 } = {}) {
   const S = seasonAt(phase), M = B.ctx.math, sway = stop ? 0 : Math.sin(clock * 0.9) * 0.4, sh = 0.85 + 0.25 * (S.shA - 0.5) / 0.28, snowC = mix('cream', 'paper', 0.25);
   if (life) { const a = c01(phase / 0.95);
     S.grow = life.grow[0] + (life.grow[1] - life.grow[0]) * a;
     if (!life.man) S.man = 0;
-    if (life.door && phase > life.door.at) { S.doorQ = c01((phase - life.door.at) / 0.05); S.doorTo = life.door.to; } }
+    if (life.door && phase > life.door.at) { const d = life.door, by = d.t0 != null; S.doorQ = by ? c01((clock - d.t0) / 1.3) : c01((phase - d.at) / 0.05); S.doorAge = by ? clock - d.t0 : 9; S.doorTo = d.to; }
+    S.bikeT = -1;
+    if (life.bike != null) { const b = life.bike, at = b.at ?? b, ut = b.t0 != null ? clock - b.t0 : (phase - at) / 0.07 * 1.6; if (phase >= at) S.bikeT = Math.max(ut, 0);
+      if (S.bikeT >= 0) S.doorOpen = sm(S.bikeT / 0.3) * (1 - sm((S.bikeT - 1.25) / 0.35)); } }
   B.begin({ seed, cam, ground: S.skyG });
   B.depth(0);
   const all = rect(-100, -100, 2200, 1100);
@@ -246,10 +267,12 @@ export function drawHome(B, { phase = 0, clock = 0, cam = {}, seed = 6, walker =
       B.line([[mx - 20, my - 30 * sq], [mx - 40 * hd, my - 46 * sq]], 'taupe', 2, { alpha: 0.9 * hd, edge: 0 }); B.line([[mx + 20, my - 30 * sq], [mx + 38 * hd, my - 50 * sq]], 'taupe', 2, { alpha: 0.9 * hd, edge: 0 });
       B.line([[mx - 12 * hd, my - 34 * sq * g - 2], [mx + 13 * hd, my - 34 * sq * g - 2]], 'rose', 4, { alpha: 0.95, edge: 0.2 }); }             // its scarf
   }
-  if (life && life.bike !== null && phase >= life.bike) {                                                                // a child's bicycle is wheeled out from the door, and stands by the wall from then on
-    const u = B.ease.settle(c01((phase - life.bike) / 0.07)), bx = HX - 34 - 96 * u, by = GY + 15, sz = life.bikeSize || 1;
-    B.shadow([[bx + 40 * sz, by + 1], [bx - 44 * sz, by + 1], [bx - 44 * sz - 60, by - 12], [bx + 40 * sz - 60, by - 12]], { alpha: 0.5 * sh, seed: 28 });
-    B.place(bx, by, { rot: -0.07 * sm(u * 1.4 - 0.4) }, () => bike(B, sz));
+  if (life && S.bikeT >= 0) {                                                                                           // a child's bicycle is wheeled out of the door, front wheel first, and stands by the wall from then on
+    const ut = S.bikeT, sz = life.bikeSize || 1, p = B.ease.glide(c01((ut - 0.2) / 1.05), 0.9), x0 = HX + 21 * HS + 44 * sz, x1 = HX - 34 - 122, bx = x0 + (x1 - x0) * p;
+    const by = GY + 5 + 10 * sm((p - 0.3) / 0.25), s = ut - 1.25, rock = s > 0 ? 1 - Math.exp(-s / 0.13) * Math.cos(TAU * s / 0.34) : 0;      // down off the step; then it leans to the wall, rocks once, and is still
+    B.inside(rect(-300, GY - 260, HX + 21 * HS + 300, 330), { edge: 0 }, () => {                                       // what has not yet come through the door is not seen
+      B.shadow([[bx + 40 * sz, by + 1], [bx - 44 * sz, by + 1], [bx - 44 * sz - 60, by - 12], [bx + 40 * sz - 60, by - 12]], { alpha: 0.5 * sh * sm(p * 3), seed: 28 });
+      B.place(bx, by, { rot: -0.07 * rock }, () => bike(B, sz, (bx - x0) / (15 * sz))); });
   }
   if (!life && phase >= 0.555) { const u = B.ease.settle(c01((phase - 0.555) / 0.06)), bx = HX + 78 + 62 * u, by = GY + 27, r = 17;                                  // the ball: it rolls out from the step, and stays
     B.shadow(ellipse(bx - 9, by + 1, 17, 4, 0, 14), { alpha: 0.6 * sh, seed: 27 });
@@ -273,9 +296,17 @@ export function drawHome(B, { phase = 0, clock = 0, cam = {}, seed = 6, walker =
   carAt(() => { T.carSide(B, { tones: { ...tones(S.day), ...(S.lit > 0.5 && S.snow < 0.3 && !stop ? { top: mix(tones(S.day).top, 'peach', 0.55) } : {}) }, glints: 1 });   // the window's light lies on the bonnet
     if (S.y > 0.13 && S.y < 0.5 && S.snow < 0.6) { const p = c01((S.y - 0.13) / 0.05), q = p * p * (3 - 2 * p);                                                   // one leaf comes down on the bonnet, and lies there until the snow
       B.fill(ellipse(0.98 + 0.9 * (1 - q) - 0.1 * Math.sin(p * 9) * (1 - p), -0.955 - 1.5 * (1 - Math.pow(p, 1.4)), 0.085, 0.036, 0.3 + 4 * (1 - q), 12), S.c2, { edge: 0.3, brush: 0, seed: 64, cast: false }); }
-    if (spared === 'bonnet') T.bonnetUp(B, { t: clock });
+    if (spared === 'bonnet') { T.bonnetUp(B, { t: clock, steam: 0 });                                                                                              // the bonnet up: the kit's, and over it the panel as one dark slab against the sky
+      const hx = CAR.L / 2 - 1.04, hy = -0.955, a = 1.06, c = Math.cos(a), sn = Math.sin(a); B.fill(smooth([[hx - 0.05, hy + 0.04], [hx + 1.0 * c - 0.07, hy - 1.0 * sn - 0.03], [hx + 1.04 * c + 0.06, hy - 1.04 * sn + 0.02], [hx + 0.2, hy + 0.1]], 1), 'umber', { seed: 133, edge: 0.6, brush: 0 }); }
     carSnow(B, S.snow); });
-  if (spared) { B.depth(1.1); T.rain(B, clock, { colour: 'paper', alpha: 0.7, n: 240 }); B.depth(1); }                  // it rains on what was spared
+  if (spared) {                                                                                                         // what was spared: the engine has let go, and it rains
+    const bx = CAR_X - 1.03 * CAR_S, byy = CY - 0.97 * CAR_S;
+    for (let k = 0; k < 7; k++) { const a = (((clock / 2.6 + k / 7) % 1) + 1) % 1, r = (16 + 58 * Math.sqrt(a)) * sm(a / 0.08) * (1 - sm((a - 0.7) / 0.3));                                 // a plume off the engine, rising and leaning with the rain
+      if (r > 1) B.fill(ellipse(bx + 16 - 120 * Math.pow(a, 1.3) + 10 * Math.sin(a * 8 + k * 2.1), byy - 16 - 300 * a, r, r * 0.84, 0, 20), 'cream', { alpha: 0.85, seed: 210 + k, edge: 1, brush: 0, cast: false }); }
+    if (rain > 0.01) { B.depth(1.1); T.rain(B, clock, { colour: 'cream', alpha: 0.95 * rain, n: 420, len: 92, speed: 1700 }); T.rain(B, clock + 0.37, { colour: 'cream', alpha: 0.95 * rain, n: 260, len: 120, speed: 1900, seed: 77 }); B.depth(1);
+      for (let i = 0; i < 46; i++) { const ph = (((clock * 2.6 + M.hash1(i * 7 + 900)) % 1) + 1) % 1, n = Math.floor(clock * 2.6 + M.hash1(i * 7 + 900)), x = -40 + 2000 * M.hash1(i * 7 + 901 + n * 13), y = KERB + 6 + 230 * M.hash1(i * 7 + 902 + n * 17), w = (7 + 22 * ph) * (0.6 + 0.4 * (y - KERB) / 230);   // where it lands on the road: a ring that opens and is gone
+        B.line(ellipse(x, y, w, w * 0.3, 0, 12, Math.PI, TAU), 'cream', 2.6, { alpha: rain * (1 - ph * ph), edge: 0 }); } }
+  }
   if (S.flakes > 0.01) for (let i = 0; i < 70; i++) {                         // snow falling: slow, a little down wind
     const s = c01(S.flakes * 70 - i * 0.6) , v = 46 + 50 * M.hash1(i * 3 + 1), x = ((M.hash1(i * 3 + 2) * 2100 - 18 * clock - 0.25 * v * clock) % 2100 + 2100) % 2100 - 90, y = ((M.hash1(i * 3 + 3) * 900 + v * clock) % 900 + 900) % 900 - 50;
     if (s > 0.05) B.fill(ellipse(x + 7 * Math.sin(clock * 1.3 + i), y, (2 + 2.6 * M.hash1(i + 400)) * s, (2 + 2.6 * M.hash1(i + 400)) * s, 0, 8), 'cream', { edge: 0, brush: 0, cast: false, alpha: 0.95 });
@@ -290,6 +321,9 @@ export function drawHome(B, { phase = 0, clock = 0, cam = {}, seed = 6, walker =
 
 // The clock of the years, for the shot of the years and for the eleven tiles: a year is nine seconds (the script's
 // four seasons in nine), and it dwells in each season and moves on between them, so that each is seen and held.
+// the car where it stands, in design pixels at the home camera, for something that has to fall across it (S10's shadow)
+export const carOutline = () => ({ body: PROFILE.filter((_, i) => i % 2 === 0).map(([u, y]) => [CAR_X - CAR_S * (CAR.L / 2 - u), CY - CAR_S * y]),
+  wheels: [CAR.xFront, CAR.xRear].map(x => [CAR_X - CAR_S * x, CY - CAR_S * WHEEL / 2, CAR_S * WHEEL / 2]), ground: CY });
 export const YEAR = 9;
 export function yearsPhase(s) { const x = 4 * s / YEAR - 0.5; return (x - 0.5 * Math.sin(TAU * x) / TAU + 0.5) / 4; }
 // The cameras. HOME is the whole sheet (the tile of S10 at its end). The door and the years are framed closer:
@@ -300,6 +334,6 @@ export const doorCam = (B, t) => { const u = B.ease.glide(B.ease.span(t, -0.4, 4
 let B;
 export function init(ctx) { B = createBook(ctx); }
 export function draw(ctx, t, opts = {}) {
-  drawHome(B, { phase: opts.phase ?? yearsPhase(t), clock: opts.clock ?? t, cam: opts.wide ? HOME : doorCam(B, 9), life: opts.life || null, stop: opts.stop || null, spared: opts.spared || null });
+  drawHome(B, { phase: opts.phase ?? yearsPhase(t), clock: opts.clock ?? t, cam: opts.wide ? HOME : doorCam(B, 9), life: opts.life || null, stop: opts.stop || null, spared: opts.spared || null, rain: opts.rain ?? 1 });
   B.end({ drain: opts.drain || 0, stop: opts.stop ? 1 : 0, lift: opts.lift || 0 });
 }

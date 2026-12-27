@@ -19,15 +19,20 @@
 // ground is 0.6 m either side of it). src/lot/check.mjs checks it by projection and in rendered pixels.
 //
 // THE CRANE POSITION. 35 mm (Shot K's lens), no roll, no yaw: the lens looks straight up the streets and TILT
-// degrees below the horizontal, from about 150 m up and 200 m back. Because there is no yaw, every row of lamps
-// is level in the frame and evenly spaced; rows shrink with distance (the far row is about 0.8 of the near one).
+// degrees below the horizontal, from about 130 m up and 200 m back. Because there is no yaw, every row of lamps
+// is level in the frame and evenly spaced; rows shrink with distance (the far row is about 0.77 of the near one).
+// The streets run on for a hundred metres beyond the far row before the top of the frame, into the haze.
 import { CELL, LAMP, CAR } from '../world/dims.js';
 import { LAMPS, YOU_LAMP, QUARTER_LAMP, LOT, lotXY, u as seeded } from '../../truth/lights.mjs';
 import { HYP, BAR_PCT } from '../../truth/facts.mjs';
 
 export const W = 1920, H = 804, FPS = 24;
-export const SENSOR_W = 24.89, FOCAL = 35, TAN = [SENSOR_W / (2 * FOCAL), SENSOR_W / (2 * FOCAL) * H / W], FOCAL_PX = FOCAL / SENSOR_W * W;
-export const TILT = 33;                                   // degrees below the horizontal at the crane position
+export const SENSOR_W = 24.89, FOCAL = 35;
+// a lens: tan of the half angles, focal length in mm and in design pixels
+export const lens = mm => ({ tan: [SENSOR_W / (2 * mm), SENSOR_W / (2 * mm) * H / W], focal: mm, focalPx: mm / SENSOR_W * W });
+export const TAN = lens(FOCAL).tan, FOCAL_PX = lens(FOCAL).focalPx;
+export const TILT = 28;                                   // degrees below the horizontal on the frame the lift lands on
+export const CREEP = 2.0;                                 // the crane goes on rising: degrees more by the time the lens leaves (S04.3 to S05.5)
 export const MARK_Y = H - H / 6;                          // 670: the marked row in the frame
 const YL = LAMPS[YOU_LAMP];
 export const COLS = LOT.cols, ROWS = LOT.rows;
@@ -49,61 +54,92 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = u => { 
 const R = Math.PI / 180;
 
 // A camera as the kerb world takes it: eye, fwd, right, up, tan, focus (metres along the axis), aperture (pupil radius, metres).
-function makeCam(eye, fwd, { focus, aperture = 0, upHint = [0, 1, 0] } = {}) {
-  fwd = norm(fwd); const right = norm(cross(fwd, upHint)), up = cross(right, fwd);
-  const cam = { eye, fwd, right, up, tan: TAN, focal: FOCAL, focalPx: FOCAL_PX, focus: focus ?? 200, aperture };
-  cam.project = p => { const q = sub(p, eye), z = dot(q, fwd); return [W / 2 * (1 + dot(q, right) / z / TAN[0]), H / 2 * (1 - dot(q, up) / z / TAN[1]), z]; };
+function makeCam(eye, fwd, { focus, aperture = 0, upHint = [0, 1, 0], focal = FOCAL } = {}) {
+  fwd = norm(fwd); const right = norm(cross(fwd, upHint)), up = cross(right, fwd), L = lens(focal);
+  const cam = { eye, fwd, right, up, tan: L.tan, focal, focalPx: L.focalPx, focus: focus ?? 200, aperture };
+  cam.project = p => { const q = sub(p, eye), z = dot(q, fwd); return [W / 2 * (1 + dot(q, right) / z / L.tan[0]), H / 2 * (1 - dot(q, up) / z / L.tan[1]), z]; };
   return cam;
 }
 export const lookAt = (eye, target, o) => makeCam(eye, sub(target, eye), o);
+// EVERY CAMERA OF THIS UNIT LOOKS UP THE STREETS: no yaw and no roll, ever. It may only tilt: `pitch` degrees below
+// the horizontal (negative: above it). So every row of lamps is level in every frame, and no move turns its head.
+const tilted = deg => [-Math.cos(deg * R), -Math.sin(deg * R), 0];
+export const pitched = (eye, deg, o) => makeCam(eye, tilted(deg), o);
 
 // ---- the crane position
-const tilted = deg => [-Math.cos(deg * R), -Math.sin(deg * R), 0];
 // A camera of the crane's family: looking up the streets, `tilt` degrees down, standing so that the lot's near edge is
-// level across the frame at y = markY and `width` design pixels wide (1920: the widths are exact on it).
+// level across the frame at y = markY and `width` design pixels wide (1920: the widths are exact on it), whatever the tilt.
 function over(tilt, markY, width, o) {
   const f = tilted(tilt), up = [-Math.sin(tilt * R), Math.cos(tilt * R), 0];
   const D = COLS * CELL.w * (W / width) / (2 * TAN[0]), k = (markY - H / 2) / (H / 2) * TAN[1] * D;      // depth of the marked row along the axis; how far below the axis it stands
   const M = [NEAR_X, 0, Z_LEFT - COLS * CELL.w / 2];
   return makeCam(add(add(M, mul(f, -D)), mul(up, k)), f, o);
 }
-// Focus on the second row from the camera; the pupil is far larger than a 35 mm lens has (DECLARED: at 200 m a
-// real lens holds everything sharp; the far rows are let go soft by about three pixels, as ruling 32 asks).
-export const CRANE_APERTURE = 1.4;
-export const craneCam = () => { const c = over(TILT, MARK_Y, W); return { ...c, focus: dot(sub([NEAR_X - 1.2 * CELL.h, 0, c.eye[2]], c.eye), c.fwd), aperture: CRANE_APERTURE }; };
+// THE HOLD CREEPS (ruling 32: a living hold). From the first frame of S04.3 to the frame the lens leaves, the crane
+// rises on an arc about the marked row: its tilt goes from TILT to TILT + CREEP at one rate (after a three-second
+// ease), and it stands at every instant where the marked row is level at y = 670 and 1920 px wide. So the far rows
+// climb the frame by about twenty-five pixels in seventy seconds, and the widths are exact on every frame, not only
+// on the first. The cut to the tag and back (S05.1) does not stop it: the crane went on rising.
+export const tiltAt = (T, times) => { if (!times || T === undefined) return TILT; const t0 = times.hold0, L = times.push[0] - t0, E = 3, x = clamp(T - t0, 0, L);
+  return TILT + CREEP * (x < E ? x * x / (2 * E) : x - E / 2) / (L - E / 2); };
+// Focus on the near row; the pupil is far larger than a 35 mm lens has (DECLARED: at 200 m a real lens holds
+// everything sharp; here the far row is let go soft, by about four pixels, and its lanterns are small discs).
+export const CRANE_APERTURE = 3.0;
+const craneOf = tilt => { const c = over(tilt, MARK_Y, W); return { ...c, tilt, focus: dot(sub([NEAR_X - 0.6 * CELL.h, 0, c.eye[2]], c.eye), c.fwd), aperture: CRANE_APERTURE }; };
+export const craneCam = (T, times) => craneOf(tiltAt(T, times));          // craneCam(): the frame the lift lands on
+export const bakeCam = () => craneOf(TILT + CREEP / 2);                    // the hold is drawn once from the middle of the creep (lot.js)
 // The head of the valley (S06.2 ends here, S06.3 leaves from here): the crane's own line of sight, higher and
-// further back, a little steeper, the whole lot in the upper part of the frame.
+// further back, a little steeper, the whole lot in the upper part of the frame. (The river unit's travel() is built on
+// these three numbers: do not change them without the river lead.)
 export const headCam = () => { const c = over(40, 470, 1400); return { ...c, focus: dot(sub([NEAR_X - 2 * CELL.h, 0, c.eye[2]], c.eye), c.fwd), aperture: 0.4 }; };
 
-// ---- the quarter lamp, close (S05.6 arrives here; S06.1 holds it)
-// Three-quarter, from the road side and ahead of its car, as Shot K looks at its own lamp, a little above the
-// lantern: the lantern near the centre, sharp; its own car low in the frame in front of it with the lantern's line
-// along its roof; the road and the lamps beyond soft. The pupil is that of a fast lens (DECLARED: T1.0).
+// ---- the quarter lamp
 const QH = lampHead(QUARTER_LAMP), QO = cellOff(LAMPS[QUARTER_LAMP].col, LAMPS[QUARTER_LAMP].row);
-export const CLOSE = { eye: add(QO, [9.3, 9.0, 12.2]), target: add(QH, [0.4, -1.75, 0.2]), aperture: 0.07 };
-export const closeCam = () => { const c = lookAt(CLOSE.eye, CLOSE.target); return { ...c, focus: dot(sub(QH, c.eye), c.fwd), aperture: CLOSE.aperture }; };
+// S05.6 ends here: the approach's last frame, at speed. 35 mm, over the street in front of the lamp's own car,
+// looking up the street and ARRIVE.pitch degrees down, the lantern at (ARRIVE.sx, ARRIVE.sy) in the frame.
+export const ARRIVE = { d: 46, pitch: 15, sx: 1150, sy: 330 };
+export const arriveCam = () => { const f = tilted(ARRIVE.pitch), up = [-Math.sin(ARRIVE.pitch * R), Math.cos(ARRIVE.pitch * R), 0], rt = [0, 0, -1];
+  const eye = add(add(add(QH, mul(f, -ARRIVE.d)), mul(rt, -(ARRIVE.sx - W / 2) / FOCAL_PX * ARRIVE.d)), mul(up, (ARRIVE.sy - H / 2) / FOCAL_PX * ARRIVE.d));
+  return pitched(eye, ARRIVE.pitch, { focus: ARRIVE.d, aperture: 0.25 }); };
+// S06.1: close on the quarter lamp, BY A CUT on the sequence line (the approach arrives at speed and the cut is the
+// stop: the editor's "one rate, no ease, no hold"). A longer lens (DECLARED: CLOSE.focal mm, the one lens change of
+// the unit), low over the road in front of the lamp's own car, on the approach's line of sight: the lantern's glass
+// sharp in the upper third; the hatchback's roof across the foot of the frame against the lantern's pool, soft; the
+// wet road beside it; one lit lantern of the same hue far beyond, out of focus, to say what a whole lamp is.
+// The hold is not still: the lens goes on closing, CLOSE.zoom of the frame's width in the ten seconds.
+export const CLOSE = { eye: add(QO, [21.0, 1.32, 1.35]), focal: 58, sy: 232, aperture: 0.085, zoom: 0.035, over: 1.05 };
+const closePitch = (() => { const L = lens(CLOSE.focal), d = sub(QH, CLOSE.eye), el = Math.atan2(d[1], -d[0]); return -(el / R - Math.atan((H / 2 - CLOSE.sy) / L.focalPx) / R); })();
+// u: 0 on the first frame of the hold, 1 on its last (the lens has closed by CLOSE.zoom); null: the frame the hold is drawn from (wider by CLOSE.over)
+export const closeCam = (u = 0) => { const mm = u === null ? CLOSE.focal / CLOSE.over : CLOSE.focal * (1 + CLOSE.zoom * u);
+  const c = pitched(CLOSE.eye, closePitch, { focal: mm, aperture: CLOSE.aperture }); return { ...c, focus: dot(sub(QH, c.eye), c.fwd) }; };
+export const closeU = (T, times) => clamp((T - times.push[1]) / (times.back[0] - times.push[1]));
 
 // ---- the camera of every instant (film seconds), S04.3 to S06.2
-// times: { push: [t0, t1], back: [t0, t1] } from src/events.json (move-in-quarter, pull-back).
+// times: from makeLamps(events).times (src/events.json: move-in-quarter, pull-back, the first group's light).
+const pitchOf = c => Math.asin(-c.fwd[1]) / R;
 export function cameraAt(T, times) {
-  const A = craneCam(), B = closeCam(), [p0, p1] = times.push, [b0, b1] = times.back;
-  if (T <= p0) return A;
+  const [p0, p1] = times.push, [b0, b1] = times.back;
+  if (T <= p0) return craneCam(T, times);
   if (T < p1) {
-    // The approach: one rate in the world from first sight to contact, no ease and no hold (the editor's
-    // approach-quarter-lamp). The lens travels a straight line over the ground; it comes down early, so that it
-    // arrives level and does not swing up at the end; the head turns to the lamp over the first part of the way.
-    const u = (T - p0) / (p1 - p0), e = mix(A.eye, B.eye, u);
-    e[1] = B.eye[1] + (A.eye[1] - B.eye[1]) * Math.pow(1 - u, 1.7);
-    const aim0 = add(A.eye, mul(A.fwd, A.focus)), tgt = mix(aim0, CLOSE.target, smooth(u / 0.55));
-    const c = lookAt(e, tgt);
-    return { ...c, focus: dot(sub(mix(aim0, QH, smooth(u / 0.55)), e), c.fwd), aperture: lerp(A.aperture, B.aperture, Math.pow(u, 0.5)) };
+    // The approach: a straight line through the air at one rate from the crane position to arriveCam(), no ease and
+    // no hold; the head does not turn, it only lifts (from the crane's tilt to ARRIVE.pitch over the first 70 percent).
+    const A = craneCam(p0, times), B = arriveCam(), u = (T - p0) / (p1 - p0), e = mix(A.eye, B.eye, u), w = smooth(u / 0.7);
+    return pitched(e, lerp(pitchOf(A), ARRIVE.pitch, w), { focus: lerp(A.focus, B.focus, smooth(u / 0.8)), aperture: A.aperture * Math.pow(B.aperture / A.aperture, smooth(u / 0.8)) });
   }
-  if (T <= b0) return B;
-  // The step back: up and away, at one rate after a 12-frame ease (the editor's S06.2), to the head of the valley.
-  const Hd = headCam(), tau = Math.min(T, b1) - b0, E = 0.5, s = (tau < E ? tau * tau / (2 * E) : tau - E / 2) / (b1 - b0 - E / 2);
-  const e = mix(B.eye, Hd.eye, s), tgt = mix(CLOSE.target, add(Hd.eye, mul(Hd.fwd, Hd.focus)), smooth(s / 0.7));
-  const c = lookAt(e, tgt);
-  return { ...c, focus: dot(sub(mix(QH, add(Hd.eye, mul(Hd.fwd, Hd.focus)), smooth(s / 0.7)), e), c.fwd), aperture: lerp(B.aperture, Hd.aperture, smooth(s)) };
+  if (T <= b0) return closeCam(closeU(T, times));
+  // The step back (S06.2): up and away. The lens keeps looking up the streets and only tilts; it leaves the lantern
+  // at a rate that is even in the frame (the distance to the lantern grows by the same factor every second: the
+  // editor's one rate, read in the picture, after a 12-frame ease) and comes to rest on the head of the valley
+  // (eased over the last second: the river's first shot dissolves from a frame that stands). The lens opens back
+  // to 35 mm in the first two seconds.
+  const A = closeCam(1), Hd = headCam(), L = b1 - b0, tau = clamp(T - b0, 0, L), Ei = 0.5, Eo = 1.25, v = 1 / (L - (Ei + Eo) / 2);
+  const s = tau < Ei ? v * tau * tau / (2 * Ei) : tau > L - Eo ? 1 - v * (L - tau) * (L - tau) / (2 * Eo) : v * (tau - Ei / 2);
+  const a = sub(A.eye, QH), b = sub(Hd.eye, QH), da = Math.hypot(...a), db = Math.hypot(...b), d = da * Math.pow(db / da, s), w = (d - da) / (db - da);
+  const dir = norm(mix(mul(a, 1 / da), mul(b, 1 / db), smooth(s / 0.8))), e = add(QH, mul(dir, d));
+  const mm = A.focal * Math.pow(FOCAL / A.focal, smooth(tau / 2.0));
+  const c = pitched(e, lerp(pitchOf(A), pitchOf(Hd), smooth(s / 0.85)), { focal: mm });
+  const far = add(Hd.eye, mul(Hd.fwd, Hd.focus)), fp = mix(QH, far, smooth(s / 0.7));
+  return { ...c, focus: Math.max(dot(sub(fp, e), c.fwd), 5), aperture: A.aperture * Math.pow(Hd.aperture / A.aperture, smooth(s / 0.6)) };
 }
 
 // ---- the lamps at every instant
@@ -115,24 +151,35 @@ export function makeLamps(events) {
   const groups = ['blue', 'orange', 'green', 'amber'].map(n => pic('group-lights-' + n)), strike = pic('gate-1-strike'), pulse = pic('blue-pulse');
   const stones = events.stone_clicks.map(s => s.f / FPS), you = pic('your-kerb'), rule = events.text.find(t => t.id === 'T08a');
   const push = pic('move-in-quarter'), back = pic('pull-back'), F = 1 / FPS;
-  const times = { push: [push.f0 * F, push.f1 * F], back: [back.f0 * F, back.f1 * F], strike: [strike.f0 * F, strike.f1 * F], pulse: pulse.f * F, stones,
+  const times = { hold0: groups[0].f0 * F, push: [push.f0 * F, push.f1 * F], back: [back.f0 * F, back.f1 * F], strike: [strike.f0 * F, strike.f1 * F], pulse: pulse.f * F, stones,
     you: [you.f0 * F, you.f1 * F], rule: [rule.f0 * F, rule.f1 * F], groups: groups.map(g => [g.f0 * F, g.f1 * F]) };
   const ph = l => [((l * 2654435761) >>> 0) / 4294967296, ((l * 40503 + 977) * 2246822519 >>> 0) / 4294967296];
   const goes = l => times.strike[0] + LAMPS[l].strike * 12 * F;                      // when lamp l starts to go out
   const hueMix = (l, T) => { const [a, b] = times.groups[LAMPS[l].kind]; const u = clamp((T - a) / (b - a)); return 1 - Math.pow(1 - u, 3); };
+  const h3 = n => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+  function gutter(T) {
+    let g = 0;
+    for (let k = Math.floor(T / 0.8) - 1; k <= Math.floor(T / 0.8); k++) { if (h3(k * 3 + 1) > 0.62) continue;
+      const t0 = (k + 0.8 * h3(k * 3 + 2)) * 0.8, d = T - t0, deep = 0.32 + 0.2 * h3(k * 3 + 3), len = 0.10 + 0.22 * h3(k * 3 + 4);
+      if (d < 0 || d > len + 0.5) continue;
+      g += d < 0.04 ? -deep * d / 0.04 : d < len ? -deep * (0.85 + 0.15 * Math.cos(40 * d)) : (-deep * Math.exp(-(d - len) / 0.05) + 0.22 * Math.exp(-(d - len) / 0.16) * (1 - Math.exp(-(d - len) / 0.03))); }
+    return Math.max(g, -0.6);
+  }
   function level(l, T) {
     const L = LAMPS[l], [p, q] = ph(l);
     let v = 1;
     if (L.lit < 1) { const u = clamp((T - goes(l)) / (8 * F)); v = 1 - (1 - Math.max(L.lit, EMBER)) * u * u * u; }
     if (pulse.lamps.includes(l)) { const d = T - times.pulse; if (d > 0 && d < 1.6) v *= 1 + 0.85 * (d < 0.125 ? smooth(d / 0.125) : Math.exp(-(d - 0.125) / 0.32)); }
-    // breath: every lamp drifts a few percent, each at its own slow pace; the quarter lamp is less steady than the rest
-    let b = 0.022 * Math.sin(2 * Math.PI * (0.083 * T + p)) + 0.012 * Math.sin(2 * Math.PI * (0.29 * T + q));
-    if (L.quarter && T > times.strike[1]) b += 0.05 * Math.sin(2 * Math.PI * (1.7 * T + p)) * Math.sin(2 * Math.PI * (0.23 * T + q)) + 0.03 * Math.sin(2 * Math.PI * (3.1 * T));
+    // breath: every lamp drifts by six to nine percent, each at its own slow pace (a living hold: ruling 32)
+    let b = 0.055 * Math.sin(2 * Math.PI * (0.11 * T + p)) + 0.032 * Math.sin(2 * Math.PI * (0.37 * T + q));
+    // the lamp at a quarter is not steady: it gutters. Every 0.8 s it may sink by a third to a half for a few
+    // frames and catch again a little too bright, at moments of its own (seeded), with a fast small tremor between.
+    if (L.quarter && T > times.strike[1]) b = gutter(T) + 0.035 * Math.sin(2 * Math.PI * (5.3 * T + p)) * Math.sin(2 * Math.PI * (0.61 * T + q));
     return v * (1 + b);
   }
   // the number of curbs lit on the frame at T (for the counter during the strike): a lamp counts until it is half gone
   const litCount = T => LAMPS.reduce((n, L, l) => n + (L.lit === 1 || T < goes(l) + 4 * F ? 1 : 0), 0);
-  return { times, level, hueMix, litCount, goes };
+  return { times, level, hueMix, litCount, goes, gutter };
 }
 
 // ---- the stones (script S04; events.json stones-laid, stone_clicks): twenty, on the boundary at the 85 mark

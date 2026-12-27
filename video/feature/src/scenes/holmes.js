@@ -12,7 +12,7 @@ import * as Type from '../type/type.js';
 export const id = 'holmes';
 export const START = Type.sequenceStart('S11');              // the cut to black
 export const duration = Type.CUE.holmes.out - START;
-const POOL = { at: [960, 332], r: [760, 330], level: 0.5 };      // design px; share of the ground's light at the middle
+const POOL = { at: [960, Math.round((Type.holmesRows().y[0] - 52 + Type.holmesRows().yAttr) / 2)], r: [760, 330], level: 0.5 };      // under the middle of the block, wherever the kit sets it      // design px; share of the ground's light at the middle
 let prog, ground;
 export function init(ctx) {
   ground = ctx.sceneFor(Type.C.ground);
