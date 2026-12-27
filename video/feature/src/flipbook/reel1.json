@@ -66,27 +66,27 @@
   },
   {
    "start": 32.5,
-   "image": "out/flipbook/stills/curb_f2.png",
+   "image": "out/flipbook/stills/curb_t2.png",
    "note": "one more shadow walks in from the bus-stop side"
   },
   {
    "start": 34.5,
-   "image": "out/flipbook/stills/curb_f3.png",
+   "image": "out/flipbook/stills/curb_t3.png",
    "note": "it stops short"
   },
   {
    "start": 36.5,
-   "image": "out/flipbook/stills/curb_f4.png",
+   "image": "out/flipbook/stills/curb_t4.png",
    "note": "the buyer goes round the car: seen at its nose, rim-lit"
   },
   {
    "start": 39.0,
-   "image": "out/flipbook/stills/curb_f5.png",
+   "image": "out/flipbook/stills/curb_t5.png",
    "note": "and stands still, a hand toward the car; the voice comes in"
   },
   {
    "start": 44.0,
-   "image": "out/flipbook/stills/curb_f5.png",
+   "image": "out/flipbook/stills/curb_t5.png",
    "note": "closer on the two figures, the hand on the roof",
    "crop": [
     0.15,

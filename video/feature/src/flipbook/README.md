@@ -65,3 +65,6 @@ The tool warns about panels held under 2 or over 6 seconds; these are warnings, 
 - `curb.js` with `"fig":1` also draws the people themselves as back-lit silhouettes where their shadows start (ruling: in a
   wide shot the casters are seen). Stills: `out/flipbook/stills/curb_f{0,2,3,4,5}.png` (opts: `{}`, `bx -1.9 walk 0.8`,
   `bx -0.6`, `bx 6.3 walk 0.3`, `bx 2.75 hand 1`, each with `"fig":1`). About 50 s a still. Without `fig` nothing changed.
+- `curb.js` with `"buyer":"trousers"` draws the buyer in a hip-length coat and trousers, no hat (to match reel 3's buyer).
+  Reel 1 uses `out/flipbook/stills/curb_t{2,3,4,5}.png` (opts as for `curb_f*`, plus `"buyer":"trousers"`; `curb_t4` is `bx 8.6`,
+  past the car's nose with the mist behind). `curb_f0` (seller alone) is unchanged.

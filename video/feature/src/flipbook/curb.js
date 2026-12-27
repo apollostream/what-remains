@@ -12,6 +12,10 @@
 import { SHOT_K } from '../world/world.js';
 import { createLay, TALL, HAT, stride, person, recorder } from '../proof/shadows/kit.js';
 import { LAMP } from '../world/dims.js';
+// opts.buyer: 'trousers' = the buyer as BUYER below (a hip-length coat, two legs in trousers, short hair, no hat), to match
+//          reel 3's buyer (silhouettes.py). Default: the proof kit's TALL (a knee coat), exactly as before.
+const BUYER = { ...HAT, name: 'buyer', h: 1.7, hat: 0, sh: 0.118, so: 0.145, waist: [0.1, -0.61], hip: [0.105, -0.52], coat: 0.108, hem: 0.5,
+  legX: 0.055, legW: [0.052, 0.04, 0.026], armW: [0.042, 0.031, 0.022, 0.023] };
 export const id = '../flipbook/curb';
 export const duration = 8;
 let K, cam, lay, FL, figComp;
@@ -39,7 +43,8 @@ export function draw(ctx, t, opts = {}) {
   if (opts.hx !== null) P.push({ S: HAT, X: opts.hx ?? 1.5, scale: 0.96, pose: { lean: -0.01, armL: [-0.1, -0.02], armR: [0.1, 0.03], legR: [0.09, 0.05], legL: [-0.09, -0.05], face: -1 } });
   if (opts.bx != null) {
     const w = opts.walk != null ? stride(opts.walk, 0.62, opts.dir ?? 1) : { legR: [0.05, 0.03], legL: [-0.05, -0.03], armL: [-0.08, -0.03], armR: opts.hand ? [1.1, 1.3] : [0.08, 0.03], bob: 0, face: opts.dir ?? 1 };
-    P.push({ S: TALL, X: opts.bx, lift: w.bob * TALL.h, pose: { ...w, lean: opts.walk != null ? 0.03 * (opts.dir ?? 1) : 0 } });
+    const BS = opts.buyer === 'trousers' ? BUYER : TALL;
+    P.push({ S: BS, X: opts.bx, lift: w.bob * BS.h, pose: { ...w, lean: opts.walk != null ? 0.03 * (opts.dir ?? 1) : 0 } });
   }
   lay.clear();
   lay.cast(P, [-2.7, 1.9], { tip: opts.tip ?? 0.31, ease: 0.22, flare: 0.4, soft: [0.6, 6], alpha: [1, 0.86] });
