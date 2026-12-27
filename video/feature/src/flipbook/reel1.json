@@ -42,6 +42,12 @@
    "push": 0.04
   },
   {
+   "start": 19.5,
+   "image": "out/flipbook/stills/title_a_story.png",
+   "note": "the title, and under it \"a story\": the first person is fiction, not the director",
+   "dissolve": 0.8
+  },
+  {
    "start": 22.5,
    "image": "out/proof/lamps/b/on_t0000.083_s0.5.png",
    "note": "the curb, lamp not yet on",
@@ -172,7 +178,7 @@
    "note": "he would rather not"
   },
   {
-   "start": 82.0,
+   "start": 81.8,
    "frame": [
     "out/what-remains-draft3.mp4",
     84.5
@@ -188,7 +194,7 @@
    "note": "the keys"
   },
   {
-   "start": 86.6,
+   "start": 86.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     92.5
@@ -196,7 +202,7 @@
    "note": "drove it home"
   },
   {
-   "start": 88.8,
+   "start": 88.2,
    "frame": [
     "out/what-remains-draft3.mp4",
     100
@@ -204,7 +210,7 @@
    "note": "it stood outside my door: autumn"
   },
   {
-   "start": 91.2,
+   "start": 89.8,
    "frame": [
     "out/what-remains-draft3.mp4",
     102
@@ -212,7 +218,7 @@
    "note": "winter"
   },
   {
-   "start": 93.5,
+   "start": 91.4,
    "frame": [
     "out/what-remains-draft3.mp4",
     104
@@ -220,7 +226,7 @@
    "note": "spring"
   },
   {
-   "start": 96.0,
+   "start": 94.0,
    "image": "out/flipbook/stills/table_full.png",
    "note": "the ending: the lit house at dusk, the car in the drive",
    "dissolve": 1.0,

@@ -75,22 +75,23 @@
   },
   {
    "start": 494.0,
-   "card": "Credits (roll, no voice)",
-   "note": "credits: none of draft 3's credit frames are used, since its roll is not this film's"
+   "image": "out/flipbook/stills/r5_card_title.png",
+   "note": "credits, type on black: the title",
+   "dissolve": 1.0
   },
   {
    "start": 499.5,
-   "card": "Credits (roll, no voice)",
-   "note": "the roll goes on"
+   "image": "out/flipbook/stills/r5_card_invented.png",
+   "note": "the story is invented (no personal name on any card)"
   },
   {
    "start": 505.0,
-   "card": "Credits (roll, no voice)",
-   "note": "the roll goes on"
+   "image": "out/flipbook/stills/r5_card_address.png",
+   "note": "the page's address, as in reel 4"
   },
   {
    "start": 510.5,
-   "card": "A story.",
+   "image": "out/flipbook/stills/r5_card_story.png",
    "note": "the last card",
    "dur": 6.0
   }

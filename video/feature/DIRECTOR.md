@@ -258,3 +258,5 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
     a lemon. Walking: -S. Buy if p > (C + L - S) / (L + G). If that exceeds 1 (C - S > G) no evidence could justify buying:
     it should not happen for a decently priced car that is genuinely needed. This replaces the formula in ruling 52. Note for
     the script: the low price acts twice: it lowers C (and so the bar) and it is also the first clue against the car.
+
+54. **The story is fiction and must read as fiction (owner, 2026-12-27).** The buyer speaks as "I", but the viewer must never take the film as the director's autobiography: the afternoon never happened to the owner and did not motivate the page. So: the film is labelled "a story" at the start as well as the end; the buyer finds the page, never makes it ("Years later, I found a page…"); no line may imply the narrator built the page or directed the film; credits say the buyer and the afternoon are invented.

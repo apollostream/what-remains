@@ -100,17 +100,17 @@
    "note": "the page beside the film's picture: my afternoon on it"
   },
   {
-   "start": 400.5,
+   "start": 401.3,
    "image": "out/flipbook/stills/r4i_clue1.png",
    "note": "each clue held: the price, the table back at 30"
   },
   {
-   "start": 404.2,
+   "start": 404.8,
    "image": "out/flipbook/stills/r4i_clue2.png",
    "note": "the folder, 46"
   },
   {
-   "start": 407.9,
+   "start": 408.2,
    "image": "out/flipbook/stills/r4i_clue3.png",
    "note": "the no, 11"
   },
@@ -200,7 +200,7 @@
    "start": 452.0,
    "image": "out/flipbook/stills/r4i_question.png",
    "note": "a new question typed; cut before any answer",
-   "caption": "[a new question typed; cut before any answer]"
+   "caption": "[placeholder question]"
   },
   {
    "start": 456.0,

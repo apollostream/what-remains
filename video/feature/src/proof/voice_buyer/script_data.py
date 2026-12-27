@@ -33,7 +33,7 @@ BEATS = [
            text="There was a folder, with every receipt, so somebody had loved that car. I asked the seller if he'd let me have "
                 "my mechanic take a look. He said he'd rather not, and said it so pleasantly that I let it go."),
       dict(id="Y0203", speed=0.92, pause_after=6.0, rec="first",
-           text="So I bought it anyway, took the keys, and drove it home, and it stood outside my door for years.")]),
+           text="So I bought it anyway, took the keys, and drove it home. And for years it stood outside my door and never once let me down.")]),
     ("stop", "1:45 to 2:30", "The stop, and the four endings",
      "The tune halts. The card divides in four, and an ending prints into each quarter as it is named: the car in the drive; the tow "
      "in the rain; then the bus stop, twice, the same drawing in both lower quarters, with the car still at the curb behind it in one "
@@ -92,7 +92,7 @@ BEATS = [
      "at 90 the white strands stop short of it and the page says keep looking. Then the mechanic's row, its 8 ringed. "
      "A new question typed; cut before any answer. The address, held eight seconds.",
      [dict(id="Y1201", speed=0.92, pause_after=10.0,
-           text="Years later I did the counting properly. It's a page, called What Remains, and this is my afternoon on it."),
+           text="Years later, I found a page that does the counting properly. It's called What Remains, and this is my afternoon on it."),
       dict(id="Y1202", speed=0.92, pause_after=3.0,
            text="Now, the bar is mine, not the car's: a bad car, weighed against what walking costs. "
                 "Slide it to ninety, and I shouldn't have walked yet; the answer is keep looking, and that's another weekend."),
