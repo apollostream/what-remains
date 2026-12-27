@@ -114,7 +114,7 @@ def panel_image(p):
 def pushed(base, box, u, amount):
     """A slow push-in: the picture area grows by `amount` over the panel, about its middle (or p.push_to)."""
     if not amount: return base
-    x, y, w, h = box; z = 1 + amount * u; cw, ch = w / z, h / z
+    u = min(1.0, max(0.0, u)); x, y, w, h = box; z = 1 + amount * u; cw, ch = w / z, h / z
     cx, cy = x + w / 2, y + h / 2
     im = base.crop((x, y, x + w, y + h)).resize((w, h), Image.BILINEAR, box=(cx - x - cw / 2, cy - y - ch / 2, cx - x + cw / 2, cy - y + ch / 2))
     out = base.copy(); out.paste(im, (x, y)); return out
