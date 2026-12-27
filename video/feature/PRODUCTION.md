@@ -72,3 +72,11 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - Round 3 (`wf_2d41f54d-fde`) is finishing as the control draft; stop it after the mix is married (skip the jury). No further polish rounds on the lot, gorges, tile wall or page tour.
 - Owner decisions pending (PLAN.md section 5): who speaks; shorter, quieter film with the page inside it; watch a flipbook before the build.
 - Working method from here: proof first (a still or two-second clip), build only what passes.
+
+## Flipbook (started 2026-12-27, after the reboot)
+
+- Draft 3 is finished as the comparison version: `out/what-remains-draft3.mp4` (half size, 660 s, mix3). The owner finds it "pretty good… close to being good enough" with issues not yet listed. The round 3 workflow must NOT be resumed: its resume re-ran the critics instead of the assembly. Render, mix and assembly were done by hand.
+- The owner approved the flipbook of the short version, reviewed reel by reel: reel 1 0:00–2:30, reel 2 2:30–4:25, reel 3 4:25–6:50, reel 4 6:50–8:45, reel 5 8:45–9:40.
+- Narrator: the buyer as "I" (`out/proof/voice_buyer/script_buyer.md`), per-line files in `out/flipbook/voice/` with `lines.json`. Owner's line notes applied (prologue, mechanic line, three questions with redrawn upturns).
+- Tool: `src/flipbook/` (reel json to `out/flipbook/reel<N>.mp4`). After reel 1 lands, cut reels 2 to 5 with it as the voice lines arrive.
+- Then: owner watches flipbook against draft 3 and chooses: finish draft 3 with a targeted pass, or build the short version.
