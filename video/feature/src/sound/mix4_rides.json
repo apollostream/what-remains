@@ -1,0 +1,180 @@
+{
+ "about": "Written by src/sound/mix4_rides.py; read by src/sound/mix4.py. from: mix3 = kept as mix3 had it, mix4 = solved against the new take. db: the music's fader over the sentence t0..t1 (film seconds), added to the one gain and the lift. was_lu: the music under the voice at the one gain; solved_lu: with the rides, as the solver measures (mix3.json has the figure from the finished mix).",
+ "target": [
+  10.0,
+  14.0
+ ],
+ "in_hand": 0.35,
+ "rides": [
+  {
+   "id": "N0001_1",
+   "t0": 5.5,
+   "t1": 8.615,
+   "db": 0.47,
+   "was_lu": 14.3,
+   "solved_lu": 13.9,
+   "from": "mix3"
+  },
+  {
+   "id": "N0002_1",
+   "t0": 14.1,
+   "t1": 21.565,
+   "db": 0.23,
+   "was_lu": 14.0,
+   "solved_lu": 13.8,
+   "from": "mix3"
+  },
+  {
+   "id": "N0002_2",
+   "t0": 22.215,
+   "t1": 23.53,
+   "db": 0.18,
+   "was_lu": 13.9,
+   "solved_lu": 13.7,
+   "from": "mix3"
+  },
+  {
+   "id": "approach to N0101_1",
+   "t0": 32.35,
+   "t1": 35.2,
+   "db": 2.29,
+   "was_lu": null,
+   "from": "mix3"
+  },
+  {
+   "id": "N0101_1",
+   "t0": 35.5,
+   "t1": 36.5,
+   "db": 4.59,
+   "was_lu": 17.6,
+   "solved_lu": 13.7,
+   "from": "mix3"
+  },
+  {
+   "id": "N0101_2",
+   "t0": 36.565,
+   "t1": 37.99,
+   "db": 0.45,
+   "was_lu": 14.3,
+   "solved_lu": 13.8,
+   "from": "mix3"
+  },
+  {
+   "id": "N0102_1",
+   "t0": 41.5,
+   "t1": 43.5,
+   "db": 0.37,
+   "was_lu": 14.2,
+   "from": "mix4",
+   "solved_lu": 13.8
+  },
+  {
+   "id": "N0201_1",
+   "t0": 48.5,
+   "t1": 50.735,
+   "db": 0.29,
+   "was_lu": 14.1,
+   "from": "mix4",
+   "solved_lu": 13.8
+  },
+  {
+   "id": "N0205_2",
+   "t0": 80.165,
+   "t1": 81.74,
+   "db": 0.53,
+   "was_lu": 14.4,
+   "solved_lu": 13.9,
+   "from": "mix3"
+  },
+  {
+   "id": "N0207_1",
+   "t0": 90.45,
+   "t1": 91.44,
+   "db": 0.74,
+   "was_lu": 14.4,
+   "solved_lu": 13.7,
+   "from": "mix3"
+  },
+  {
+   "id": "N0303_1",
+   "t0": 135.9,
+   "t1": 139.795,
+   "db": 0.85,
+   "was_lu": 14.6,
+   "solved_lu": 13.7,
+   "from": "mix3"
+  },
+  {
+   "id": "N0903_2",
+   "t0": 421.485,
+   "t1": 422.125,
+   "db": -0.39,
+   "was_lu": 9.8,
+   "solved_lu": 10.2,
+   "from": "mix3"
+  },
+  {
+   "id": "N0904_4",
+   "t0": 439.085,
+   "t1": 439.995,
+   "db": 1.88,
+   "was_lu": 15.6,
+   "solved_lu": 13.9,
+   "from": "mix3"
+  },
+  {
+   "id": "N1102_1",
+   "t0": 542.1,
+   "t1": 544.855,
+   "db": -0.27,
+   "was_lu": 10.0,
+   "solved_lu": 10.2,
+   "from": "mix3"
+  },
+  {
+   "id": "N1102_3",
+   "t0": 549.92,
+   "t1": 552.015,
+   "db": -0.4,
+   "was_lu": 9.8,
+   "solved_lu": 10.2,
+   "from": "mix3"
+  },
+  {
+   "id": "N1103_2",
+   "t0": 568.765,
+   "t1": 571.47,
+   "db": 1.41,
+   "was_lu": 15.2,
+   "solved_lu": 13.8,
+   "from": "mix3"
+  },
+  {
+   "id": "N1202_2",
+   "t0": 584.415,
+   "t1": 587.555,
+   "db": -0.87,
+   "was_lu": 9.4,
+   "solved_lu": 10.3,
+   "from": "mix3"
+  },
+  {
+   "id": "N1204_1",
+   "t0": 594.0,
+   "t1": 597.065,
+   "db": -0.4,
+   "was_lu": 9.8,
+   "solved_lu": 10.2,
+   "from": "mix3"
+  },
+  {
+   "id": "N1204_2",
+   "t0": 597.74,
+   "t1": 600.315,
+   "db": -0.22,
+   "was_lu": 10.0,
+   "solved_lu": 10.2,
+   "from": "mix3"
+  }
+ ]
+}
