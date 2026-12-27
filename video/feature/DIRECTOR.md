@@ -276,3 +276,6 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
 - D3-3. ~1:54, the silence after "The End" of the opening story is too long (about 6 s).
 - D3-4. "And you're at one of these curbs…": the white rectangle sits on one blue curb. It should bounce to curbs of the other colours too, to show the uncertainty of which curb is yours.
 - D3-5. The 85 bar is shown only as one line of stones for walking away, which foreshadows the outcome. Show the bar for both decisions, buying and walking away, as the flipbook did.
+- D3-6. "You know more than you did, and you're less sure." should end "…and you're less sure about the true outcome."
+- D3-7. ~8:30 "You were right to walk, and you may have walked away from a good car": stress the "AND" joining the two true things.
+- D3-8. ~10:45 "Go on, ask it something.": stress and pause as "GO on, (pause) ASK it something!"
