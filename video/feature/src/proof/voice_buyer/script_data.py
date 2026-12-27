@@ -31,7 +31,7 @@ BEATS = [
                 "anything else I'd seen, and I thought, finally, a bit of luck."),
       dict(id="Y0202", speed=0.94, pause_after=1.0, rec="first", changed=True,
            text="There was a folder, with every receipt, so somebody had loved that car. I asked the seller if he'd let me have "
-                "my mechanic take a look. He said he'd rather not, and said it so pleasantly I almost let it go."),
+                "my mechanic take a look. He said he'd rather not, and said it so pleasantly that I let it go."),
       dict(id="Y0203", speed=0.92, pause_after=6.0, rec="first",
            text="So I took the keys, and I drove it home, and it stood outside my door for years.")]),
     ("stop", "1:45 to 2:30", "The stop, and the four endings",

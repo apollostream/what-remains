@@ -1,0 +1,376 @@
+{
+ "reel": 1,
+ "label": "FLIPBOOK reel 1 (rough)",
+ "start": 0.0,
+ "end": 155.0,
+ "about": "0:00 to 2:30 of the script (out/proof/voice_buyer/script_buyer.md): prologue, the curb, the first telling, the stop and the four endings. Runs 5.5 s over because the voice at the stop needs it.",
+ "panels": [
+  {
+   "start": 0.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    4
+   ],
+   "note": "Prologue: the Holmes sentence in type, six seconds before a word",
+   "push": 0.04
+  },
+  {
+   "start": 6.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    10
+   ],
+   "note": "the type holds; voice begins",
+   "push": 0.04
+  },
+  {
+   "start": 11.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    16
+   ],
+   "note": "the type holds",
+   "push": 0.04
+  },
+  {
+   "start": 17.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    22
+   ],
+   "note": "the type holds",
+   "push": 0.04
+  },
+  {
+   "start": 22.5,
+   "image": "out/proof/lamps/b/on_t0000.083_s0.5.png",
+   "note": "the curb, lamp not yet on",
+   "caption": "[sound only: a bus pulls away]",
+   "dissolve": 1.5
+  },
+  {
+   "start": 28.0,
+   "image": "out/proof/lamps/b/on_t0000.417_s0.5.png",
+   "note": "the lamp strikes"
+  },
+  {
+   "start": 30.0,
+   "image": "out/flipbook/stills/curb_0.png",
+   "note": "lamp on; the seller's shadow, in its hat, is already by the car"
+  },
+  {
+   "start": 32.5,
+   "image": "out/flipbook/stills/curb_2.png",
+   "note": "one more shadow walks in from the bus-stop side"
+  },
+  {
+   "start": 34.5,
+   "image": "out/flipbook/stills/curb_3.png",
+   "note": "it stops short"
+  },
+  {
+   "start": 36.5,
+   "image": "out/flipbook/stills/curb_4.png",
+   "note": "it goes once round the car (out of the light)",
+   "caption": "[the buyer's shadow goes once round the car]"
+  },
+  {
+   "start": 39.0,
+   "image": "out/flipbook/stills/curb_5.png",
+   "note": "and stands still, a hand toward the car; the voice comes in"
+  },
+  {
+   "start": 44.0,
+   "image": "out/flipbook/stills/curb_5.png",
+   "note": "closer on the two shadows",
+   "crop": [
+    0.04,
+    0.5,
+    0.6,
+    0.5
+   ]
+  },
+  {
+   "start": 49.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    44
+   ],
+   "note": "the curb, wide: ten thousand times",
+   "push": 0.06
+  },
+  {
+   "start": 55.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    48
+   ],
+   "note": "the picture book: the car at the curb by day; the tune begins",
+   "dissolve": 1.0
+  },
+  {
+   "start": 58.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    52
+   ],
+   "note": "the buyer's shadow comes up to it"
+  },
+  {
+   "start": 60.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    56
+   ],
+   "note": "the car was clean"
+  },
+  {
+   "start": 62.8,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    60
+   ],
+   "note": "the two shadows shake hands: the seller could not have been nicer"
+  },
+  {
+   "start": 65.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    63
+   ],
+   "note": "the price tag"
+  },
+  {
+   "start": 69.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    68
+   ],
+   "note": "the folder"
+  },
+  {
+   "start": 71.7,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    71
+   ],
+   "note": "every receipt"
+  },
+  {
+   "start": 74.7,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    78.5
+   ],
+   "note": "the mechanic asked for"
+  },
+  {
+   "start": 78.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    81
+   ],
+   "note": "he would rather not"
+  },
+  {
+   "start": 81.6,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    84.5
+   ],
+   "note": "let go"
+  },
+  {
+   "start": 84.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    89
+   ],
+   "note": "the keys"
+  },
+  {
+   "start": 86.2,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    92.5
+   ],
+   "note": "drove it home"
+  },
+  {
+   "start": 88.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    100
+   ],
+   "note": "it stood outside my door: autumn"
+  },
+  {
+   "start": 91.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    102
+   ],
+   "note": "winter"
+  },
+  {
+   "start": 93.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    104
+   ],
+   "note": "spring"
+  },
+  {
+   "start": 96.0,
+   "image": "out/flipbook/stills/table_full.png",
+   "note": "the ending: the lit house at dusk, the car in the drive",
+   "dissolve": 1.0,
+   "push": 0.04
+  },
+  {
+   "start": 99.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    109
+   ],
+   "note": "The End"
+  },
+  {
+   "start": 105.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    109
+   ],
+   "note": "the tune halts on The End",
+   "crop": [
+    0.2,
+    0.2,
+    0.6,
+    0.6
+   ],
+   "caption": "[the tune halts]"
+  },
+  {
+   "start": 109.5,
+   "image": "out/flipbook/stills/table_sound.png",
+   "note": "the ending becomes the top row of a card, nothing under it yet",
+   "dissolve": 0.6
+  },
+  {
+   "start": 113.0,
+   "image": "out/flipbook/stills/table_four.png",
+   "note": "the card divides in four; only \"I buy, it is good\" is printed"
+  },
+  {
+   "start": 118.5,
+   "image": "out/flipbook/stills/table_buy.png",
+   "note": "the tow in the rain prints beside it: the buy row at 55"
+  },
+  {
+   "start": 123.0,
+   "image": "out/flipbook/stills/table_all55.png",
+   "note": "the bus row arrives under it: two identical windows"
+  },
+  {
+   "start": 127.5,
+   "image": "out/flipbook/stills/table_walk.png",
+   "note": "the walk row close: the same curb in both windows"
+  },
+  {
+   "start": 131.5,
+   "image": "out/flipbook/stills/table_all55.png",
+   "note": "the table at 55, whole",
+   "push": 0.03
+  },
+  {
+   "start": 135.5,
+   "image": "out/flipbook/stills/table_all55.png",
+   "note": "the tow, close: a bad car would hurt far more",
+   "crop": [
+    0.5,
+    0.0,
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "start": 139.7,
+   "image": "out/flipbook/stills/table_bar85.png",
+   "note": "the bar on the buy row",
+   "caption": "the bar: good in 85 of 100"
+  },
+  {
+   "start": 145.2,
+   "image": "out/flipbook/stills/table_bar85.png",
+   "note": "the buy row close: the divider at 55, the bar at 85",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    0.5
+   ],
+   "caption": "my story: 55 of 100   \u00b7   the bar: 85"
+  },
+  {
+   "start": 149.0,
+   "image": "out/flipbook/stills/table_bars.png",
+   "note": "the same bar on the walk row",
+   "caption": "just as sure before leaving"
+  }
+ ],
+ "voice": [
+  {
+   "id": "Y0001",
+   "start": 6.0
+  },
+  {
+   "id": "Y0101",
+   "start": 39.5
+  },
+  {
+   "id": "Y0201",
+   "start": 58.0
+  },
+  {
+   "id": "Y0202",
+   "start": 69.5
+  },
+  {
+   "id": "Y0203",
+   "start": 84.0
+  },
+  {
+   "id": "Y0301",
+   "start": 106.0
+  },
+  {
+   "id": "Y0302",
+   "start": 113.0
+  },
+  {
+   "id": "Y0303",
+   "start": 135.8
+  }
+ ],
+ "music": [
+  {
+   "src": "out/music/stems/mix.wav",
+   "in": 0.0,
+   "start": 0.0,
+   "dur": 55.5,
+   "under": 12,
+   "fade_in": 1.0,
+   "fade_out": 1.5,
+   "note": "draft 3's opening score, as it lay"
+  },
+  {
+   "src": "out/music/stems/mix.wav",
+   "in": 65.5,
+   "start": 55.5,
+   "dur": 49.5,
+   "under": 12,
+   "fade_in": 0.5,
+   "note": "draft 3's first-telling tune, its last 49.5 s, so its dead stop (115.0 in the stem) lands on 1:45"
+  }
+ ]
+}

@@ -95,9 +95,9 @@ R4.HAND.update({
               ("And it went beautifully: the car was clean, the seller couldn't have been nicer, the price was well under anything else I'd seen… and I thought, finally! A bit of luck.",
                "one breath, and finally lifted")],
     "Y0202": [("There was a folder — with every receipt — so somebody had loved that car. I asked the seller if he'd let me have my mechanic take a look. "
-               "He said he'd rather not… and said it so pleasantly, I almost let it go.", "the refusal waited for"),
+               "He said he'd rather not… and said it so pleasantly, that I let it go.", "the refusal waited for"),
               ("There was a folder, with every receipt; so somebody had loved that car. I asked the seller if he'd let me have my mechanic take a look; "
-               "he said he'd rather not — and said it so pleasantly I almost let it go.", "question and refusal in one breath")],
+               "he said he'd rather not — and said it so pleasantly that I let it go.", "question and refusal in one breath")],
     "Y0203": [("So I took the keys — and I drove it home — and it stood outside my door, for years.", "and, and, and")],
     "Y0301": [("That's how I'd already told it to myself — before I got off the bus.", "the admission, then when")],
     "Y0302": [("But that afternoon could end four ways. I buy it, and it's good — that's my story. I buy it, and it's bad — two years of saving, gone. "
@@ -127,6 +127,12 @@ R4.HAND.update({
                "by how much set off; the two figures as one sentence"),
               ("My gut knew that, the moment he said no; what it couldn't tell me is by how much. Eighty-nine in a hundred… against a bar of eighty-five.",
                "the concession and its limit in one breath; the bar waited for")],
+    "Y0402": [("Of my ten thousand afternoons, that leaves three thousand, seven hundred and twenty-five — and the good car is down to about thirty in a hundred. So much, for luck.",
+               "the count, then what it does to the good car; the joke dry")],
+    "Y0501": [("Then the folder — and here, I was right. People with something to hide don't usually keep receipts. One thousand, six hundred and seventy left… and the good car climbs back, to forty-six.",
+               "pleased; the climb waited for")],
+    "Y1203": [("And that no did most of the work: a seller with a good car minds a mechanic eight times in a hundred. Who says eight? … I guessed.", "the admission waited for")],
+    "Y1205": [("It was never only about cars. Go on — ask it something.", "the invitation set off")],
     "Y1301": [("Holmes got the truth. I got something smaller — and it was enough to act on.", "the turn on a dash")],
     "Y1302": [("The count told me what to do… It never did stop me wanting that car.", "one thought, the second half waited for"),
               ("The count told me what to do; it never did stop me wanting that car.", "one sentence"),
