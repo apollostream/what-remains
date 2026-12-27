@@ -442,8 +442,10 @@ float hedgeHit(vec3 ro, vec3 rd, out vec3 n, out float edge){
     // From a lens low on the road the hedge's shoulder is turned up to the sky and the lamp (the clipped top catching
     // light). From a crane (the lens over 3 m up: the lift, the lot) that same turned-up band, with dark ground behind
     // it, was a pale drawn line along every street; there it is let go, evenly between 3 and 6 m. Under 3 m nothing changes.
-    float hi = smoothstep(3.0, 6.0, uEye.y);
-    if (t > 0.0 && p.y < top) { tb = t; edge = smoothstep(0.0, 0.10 + 0.25 * hi, top - p.y); n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y) * (1.0 - hi), 1.0)); }
+    // (A branch of its own, so that the low lens runs the very statement it always ran: Shot K's bits do not change.)
+    if (t > 0.0 && p.y < top) { tb = t; edge = smoothstep(0.0, 0.10, top - p.y); n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y), 1.0)); }
+    if (uEye.y > 3.0 && t > 0.0 && p.y < top) { float hi = smoothstep(3.0, 6.0, uEye.y);
+      edge = smoothstep(0.0, 0.10 + 0.25 * hi, top - p.y); n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y) * (1.0 - hi), 1.0)); }
   }
   if (uStreet > 0.0 && rd.z > 1e-6) {                         // the hedge across the road, a little taller
     float t = (WZ - ro.z) / rd.z; vec3 p = ro + rd * t; float top = hedgeTop(p.x + 57.0) + 0.30;
