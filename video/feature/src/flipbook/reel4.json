@@ -1,47 +1,47 @@
 {
  "reel": 4,
  "label": "FLIPBOOK reel 4 (rough)",
- "start": 415.0,
- "end": 527.0,
- "about": "6:55 to 8:47 of the film (the script's 6:50 to 8:45, plus 5 s): Home, then The instrument (the page inside the film). Script: out/proof/voice_buyer/script_buyer.md. Stills: src/flipbook/home.js (the bus window and the drives), src/flipbook/page_stills.cjs (the real page), src/flipbook/compose_reel4.py (the page beside the table). Ends 3 s before the script's clock: the voice and its pauses need no more.",
+ "start": 352.0,
+ "end": 464.0,
+ "about": "(Shifted 63 s earlier to follow reel 3, which ends at 352.0.) 6:55 to 8:47 of the film (the script's 6:50 to 8:45, plus 5 s): Home, then The instrument (the page inside the film). Script: out/proof/voice_buyer/script_buyer.md. Stills: src/flipbook/home.js (the bus window and the drives), src/flipbook/page_stills.cjs (the real page), src/flipbook/compose_reel4.py (the page beside the table). Ends 3 s before the script's clock: the voice and its pauses need no more.",
  "panels": [
   {
-   "start": 415.0,
+   "start": 352.0,
    "image": "out/flipbook/stills/r4_win_a_t0003.000_s0.5.png",
    "note": "Home. The bus window: a drive passes, a car in it",
    "caption": "[the bus window, one reflection in it: drives pass, each with a car in it]",
    "push": 0.03
   },
   {
-   "start": 418.5,
+   "start": 355.5,
    "image": "out/flipbook/stills/r4_win_b_t0003.000_s0.5.png",
    "note": "another drive, another car"
   },
   {
-   "start": 422.0,
+   "start": 359.0,
    "image": "out/flipbook/stills/r4_win_c_t0003.000_s0.5.png",
    "note": "another; the voice has stopped; twelve seconds without it"
   },
   {
-   "start": 425.5,
+   "start": 362.5,
    "image": "out/flipbook/stills/r4_win_v_t0003.000_s0.5.png",
    "note": "the buyer's own drive comes into the window: no car, the window dark",
    "caption": "[my own drive, empty. On the seat, the listings, open again]"
   },
   {
-   "start": 429.5,
+   "start": 366.5,
    "image": "out/flipbook/stills/r4_t11_dark_t0003.000_s0.5.png",
    "note": "they settle into the sheet one last time: the buy row is out",
    "dissolve": 1.0,
    "caption": "[the sheet, after the walk: the two buying endings are out]"
   },
   {
-   "start": 433.5,
+   "start": 370.5,
    "image": "out/flipbook/stills/r4_walk11_t0003.000_s0.5.png",
    "note": "only its two lower endings, which are one drawing"
   },
   {
-   "start": 438.5,
+   "start": 375.5,
    "image": "out/flipbook/stills/r4_walk11_t0003.000_s0.5.png",
    "crop": [
     0.0,
@@ -53,20 +53,20 @@
    "caption": "the car I left: good in 11 of 100, bad in 89"
   },
   {
-   "start": 443.5,
+   "start": 380.5,
    "image": "out/flipbook/stills/r4_drive_t0003.000_s0.5.png",
    "note": "the buyer's own empty drive",
    "dissolve": 1.0
   },
   {
-   "start": 448.5,
+   "start": 385.5,
    "image": "out/flipbook/stills/r4_drive_close_t0003.000_s0.5.png",
    "note": "one shadow walks up the drive and slows where the car would stand (no shadow drawn yet)",
    "caption": "[one shadow walks up the drive, and slows where the car would stand]",
    "push": 0.04
   },
   {
-   "start": 452.0,
+   "start": 389.0,
    "image": "out/flipbook/stills/r4_drive_t0003.000_s0.5.png",
    "crop": [
     0.2,
@@ -77,7 +77,7 @@
    "note": "the place where the car would stand"
   },
   {
-   "start": 455.0,
+   "start": 392.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     584.6
@@ -86,7 +86,7 @@
    "dissolve": 1.0
   },
   {
-   "start": 458.0,
+   "start": 395.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     588.3
@@ -95,33 +95,33 @@
    "caption": "[the real page: What Remains]"
   },
   {
-   "start": 460.5,
+   "start": 397.5,
    "image": "out/flipbook/stills/r4i_top.png",
    "note": "the page beside the film's picture: my afternoon on it"
   },
   {
-   "start": 463.5,
+   "start": 400.5,
    "image": "out/flipbook/stills/r4i_clue1.png",
    "note": "each clue held: the price, the table back at 30"
   },
   {
-   "start": 467.2,
+   "start": 404.2,
    "image": "out/flipbook/stills/r4i_clue2.png",
    "note": "the folder, 46"
   },
   {
-   "start": 470.9,
+   "start": 407.9,
    "image": "out/flipbook/stills/r4i_clue3.png",
    "note": "the no, 11"
   },
   {
-   "start": 474.6,
+   "start": 411.6,
    "image": "out/flipbook/stills/r4i_bar85.png",
    "note": "the page's bar, at 85: enough to act, walk away at 89",
    "caption": "the bar at 85: walk away, 89"
   },
   {
-   "start": 478.0,
+   "start": 415.0,
    "image": "out/flipbook/stills/r4i_bar85.png",
    "crop": [
     0.0,
@@ -132,13 +132,13 @@
    "note": "the bar, close: this is the control that is dragged"
   },
   {
-   "start": 481.2,
+   "start": 418.2,
    "image": "out/flipbook/stills/r4i_bar90.png",
    "note": "the bar dragged to 90: keep looking",
    "caption": "[the bar dragged to 90: 89 falls short; the page says keep looking]"
   },
   {
-   "start": 485.5,
+   "start": 422.5,
    "image": "out/flipbook/stills/r4i_bar90.png",
    "crop": [
     0.0,
@@ -149,24 +149,24 @@
    "note": "keep looking, close"
   },
   {
-   "start": 489.0,
+   "start": 426.0,
    "image": "out/flipbook/stills/r4i_bar85.png",
    "note": "and back to 85",
    "caption": "[and back to 85]"
   },
   {
-   "start": 491.5,
+   "start": 428.5,
    "image": "out/flipbook/stills/r4i_clue3.png",
    "note": "the mechanic's row"
   },
   {
-   "start": 495.5,
+   "start": 432.5,
    "image": "out/flipbook/stills/r4i_dials3.png",
    "note": "its dials opened; the 8 ringed",
    "caption": "[the mechanic's row: its 8 ringed, not dragged]"
   },
   {
-   "start": 500.5,
+   "start": 437.5,
    "image": "out/flipbook/stills/r4i_dials3.png",
    "crop": [
     0.03,
@@ -177,12 +177,12 @@
    "note": "what the count hangs on: the dials, close"
   },
   {
-   "start": 505.5,
+   "start": 442.5,
    "image": "out/flipbook/stills/r4i_top11.png",
    "note": "the whole page again"
   },
   {
-   "start": 510.5,
+   "start": 447.5,
    "frame": [
     "out/what-remains-draft3.mp4",
     640.0
@@ -197,13 +197,13 @@
    "dissolve": 0.6
   },
   {
-   "start": 515.0,
+   "start": 452.0,
    "image": "out/flipbook/stills/r4i_question.png",
    "note": "a new question typed; cut before any answer",
    "caption": "[a new question typed; cut before any answer]"
   },
   {
-   "start": 519.0,
+   "start": 456.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     588.3
@@ -212,7 +212,7 @@
    "caption": "github.com/apollostream/what-remains   [held eight seconds]"
   },
   {
-   "start": 523.0,
+   "start": 460.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     588.3
@@ -229,38 +229,38 @@
  "voice": [
   {
    "id": "Y1001",
-   "start": 418.0
+   "start": 355.0
   },
   {
    "id": "Y1002",
-   "start": 436.0
+   "start": 373.0
   },
   {
    "id": "Y1201",
-   "start": 456.0
+   "start": 393.0
   },
   {
    "id": "Y1202",
-   "start": 475.0
+   "start": 412.0
   },
   {
    "id": "Y1203",
-   "start": 491.0
+   "start": 428.0
   },
   {
    "id": "Y1204",
-   "start": 502.5
+   "start": 439.5
   },
   {
    "id": "Y1205",
-   "start": 513.0
+   "start": 450.0
   }
  ],
  "music": [
   {
    "src": "out/music/stems/mix.wav",
    "in": 495.0,
-   "start": 417.0,
+   "start": 354.0,
    "dur": 35.0,
    "under": 12,
    "fade_in": 1.5,
@@ -270,7 +270,7 @@
   {
    "src": "out/music/stems/mix.wav",
    "in": 580.0,
-   "start": 457.0,
+   "start": 394.0,
    "dur": 67.5,
    "under": 12,
    "fade_in": 1.0,
