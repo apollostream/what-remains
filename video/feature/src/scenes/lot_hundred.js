@@ -65,6 +65,11 @@ const stonesOf = () => ({ t0: lamps.times.stones[0], dt: (lamps.times.stones.at(
 // the lot falls back under the rule (script S04 item 5), by the rule's own fade
 const dimAt = T => { const [a, b] = lamps.times.rule; return T < a - 1 || T >= b ? 1 : 1 - 0.45 * M.smoothstep(a - 1, a + 0.5, T); };
 const rigOf = opts => opts.rig ? { ...lot.RIG, ...opts.rig } : lot.RIG;
+// CLOSE ON THE LAMP THE AIR IS SEEN (declared): from 25 m on a long lens the damp air round a lantern shows as a halo
+// at its glass and a beam under it, as it does in Shot K; from the crane the same air is the thin cones of the lot.
+// The step back lets it go in its first second and a half.
+const CLOSE_AIR = { haze: 2.2, glow: 3.0 };
+const closeRig = (rig, k) => k <= 0 ? rig : { ...rig, haze: rig.haze * Math.pow(CLOSE_AIR.haze, k), glow: rig.glow * Math.pow(CLOSE_AIR.glow, k) };
 const eng = cam => M.camera({ eye: cam.eye, target: M.v3.add(cam.eye, cam.fwd), focal: cam.focal ?? G.FOCAL });
 const farOf = cam => { const from = G.hazeFrom(cam); return p => Math.exp(-lot.FAR * Math.max(Math.hypot(p[0] - cam.eye[0], p[1] - cam.eye[1], p[2] - cam.eye[2]) - from, 0)); };
 // the lights of the streets beyond, through the haze
@@ -91,9 +96,10 @@ export function draw(ctx, t, opts) {
     // (the air is the same air; from 25 m and a long lens its halo round the glass and the beam under it are seen, as in Shot K)
     const wide = G.closeCam(null), steady = l => { const L = LAMPS[l]; return L.lit === 1 ? 1 : Math.max(L.lit, G.EMBER); };
     lot.setState(stateAt(T, l => l === QUARTER_LAMP ? 0 : 1, steady));
-    const A = bakeFull(ctx, 'closeA' + rk, wide, N.close, rig);
+    const cr = closeRig(rig, 1);
+    const A = bakeFull(ctx, 'closeA' + rk, wide, N.close, cr);
     lot.setState(stateAt(T, l => l === QUARTER_LAMP ? 1 : 0, () => 1));
-    const B = bakeFull(ctx, 'closeQ' + rk, wide, N.close, { ...rig, skyZen: [0, 0, 0], skyHor: [0, 0, 0], skyGlow: [0, 0, 0] });
+    const B = bakeFull(ctx, 'closeQ' + rk, wide, N.close, { ...cr, skyZen: [0, 0, 0], skyHor: [0, 0, 0], skyGlow: [0, 0, 0] });
     const k = wide.tan[0] / cam.tan[0], src = [0.5 - 0.5 / k, 0.5 - 0.5 / k, 1 / k, 1 / k];      // the lens of this instant: the middle of the wider picture
     const tmp = ctx.temp();
     ctx.clear([0, 0, 0, 0], tmp);
@@ -108,7 +114,7 @@ export function draw(ctx, t, opts) {
   // the lamp's one pool gives way to a hundred small ones: its beam goes down as its whole kerb takes the glow (the same light, spread); the glass stays a beat longer
   lot.setState(stateAt(T, res > 0 ? () => 1 - 0.94 * res : null, null, res > 0 ? 1 - 0.9 * M.smoothstep(0.55, 1, res) : null));
   const tmp = ctx.temp(); ctx.clear([0, 0, 0, 0], tmp);
-  ctx.into(tmp, () => lot.live(ctx, { cam, rig, motion, t: 5, samples: N.live, seed: Math.round(T * 24), stones: stonesOf(), T, spread: res > 0 ? 0.075 * res / (1 - 0.94 * res) : 0 }));
+  ctx.into(tmp, () => lot.live(ctx, { cam, rig: T > b0 ? closeRig(rig, 1 - M.smoothstep(b0, b0 + 1.5, T)) : rig, motion, t: 5, samples: N.live, seed: Math.round(T * 24), stones: stonesOf(), T, spread: res > 0 ? 0.075 * res / (1 - 0.94 * res) : 0 }));
   lot.comp(ctx, tmp, { cam, T, life: 0 });
   drawTown(cam, 1);
   if (res > 0) {

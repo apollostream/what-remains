@@ -70,48 +70,49 @@ function readPNG(file) {
 const hueOf = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 1e-6) return -1;
   const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return h * 60; };
 const TOKEN_HUE = HYP.map(h => { const c = h.colour.match(/\w\w/g).map(x => parseInt(x, 16)); return hueOf(...c); });
-// the pool of lamp l in a half-size frame: the mean of a 7 by 5 patch on the road under the lantern
-function pool(img, l) { const p = cam.project(G.poolAt(l)), s = img.w / G.W, X = Math.round(p[0] * s), Y = Math.round(p[1] * s); let r = 0, g = 0, b = 0, k = 0;
+// the pool of lamp l in a half-size frame drawn at T: the mean of a 7 by 5 patch on the road under the lantern, as the creeping crane sees it then
+function pool(img, l, T) { const p = camAt(T).project(G.poolAt(l)), s = img.w / G.W, X = Math.round(p[0] * s), Y = Math.round(p[1] * s); let r = 0, g = 0, b = 0, k = 0;
   for (let y = Y - 2; y <= Y + 2; y++) for (let x = X - 3; x <= X + 3; x++) { const i = (y * img.w + x) * img.bpp; r += img.px[i]; g += img.px[i + 1]; b += img.px[i + 2]; k++; }
   return [r / k, g / k, b / k]; }
 const classify = ([r, g, b]) => { const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b, sat = (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b, 1), h = hueOf(r, g, b);
   let kind = -1; if (sat > 0.35) { let bd = 1e9; TOKEN_HUE.forEach((t, k) => { const d = Math.min(Math.abs(h - t), 360 - Math.abs(h - t)); if (d < bd) { bd = d; kind = k; } }); if (bd > 14) kind = -2; }
   return { lum, sat, kind }; };
 if (!process.argv.includes('--no-render')) {
-  const g = lamps.times.groups, dir = path.join(ROOT, 'out/tmp/lot/check'), name = 'chk';
-  const at = { neutral: g[0][0] - 0.5, hues: lamps.times.you[0], struck: after + 4, pulse: lamps.times.pulse + 0.125 };
+  const g = tm.groups, dir = path.join(ROOT, 'out/tmp/lot/check'), name = 'chk', q = LAMPS.findIndex(L => L.quarter);
+  // after the strike, at an instant when the lamp at a quarter is steady (it gutters); the pulse against the frame before it
+  let tS = after + 4; while (Math.abs(lamps.gutter(tS)) > 0.02 || Math.abs(lamps.gutter(tS - 0.2)) > 0.02) tS += 1 / 24;
+  const at = { neutral: tm.hold0 - 0.5, hues: tm.you[0], struck: tS, before: tm.pulse - 1 / 24, pulse: tm.pulse + 0.125 };
   fs.mkdirSync(dir, { recursive: true });
   execFileSync('node', ['tools/still.cjs', '--scene', 'lot_hundred', '--t', Object.values(at).join(','), '--half', '--out', dir, '--name', name,
     '--opts', JSON.stringify({ type: false, samples: { bake: 8, air: 6 }, look: { exposure: -1.3, bloom: 0.14 } })], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
   const frame = T => readPNG(path.join(dir, `${name}_t${T.toFixed(3).padStart(8, '0')}_s0.5.png`));
-  const count = (img, test) => HYP.map((_, k) => LAMPS.filter((L, l) => L.kind === k && test(classify(pool(img, l)), L, l)).length);
-  let img = frame(at.neutral);
-  const neutral = LAMPS.map((_, l) => classify(pool(img, l)));
-  const floor = Math.min(...neutral.map(c => c.lum)) * 0.45;                       // a lit pool is at least this bright
-  ok(neutral.every(c => c.lum > 60 && c.sat < 0.22), `neutral: a hundred pools lit and without colour (darkest ${Math.min(...neutral.map(c => c.lum)).toFixed(0)}, most colour ${Math.max(...neutral.map(c => c.sat)).toFixed(2)})`);
-  img = frame(at.hues);
-  let c = count(img, (p, L) => p.lum > floor * 0.5 && p.kind === L.kind);
+  const read = T => { const img = frame(T); return LAMPS.map((_, l) => classify(pool(img, l, T))); };
+  // a pool is judged against the brightest pool of its own row: the far rows stand in more air (the lamps' levels are the same)
+  const rowRef = P => [0, 1, 2, 3, 4].map(r => Math.max(...LAMPS.map((L, l) => L.row === r ? P[l].lum : 0)));
+  const neutral = read(at.neutral);
+  ok(neutral.every(c => c.lum > 45 && c.sat < 0.22), `neutral: a hundred pools lit and without colour (darkest ${Math.min(...neutral.map(c => c.lum)).toFixed(0)}, most colour ${Math.max(...neutral.map(c => c.sat)).toFixed(2)})`);
+  const hues = read(at.hues), rr = rowRef(hues);
+  let c = HYP.map((_, k) => LAMPS.filter((L, l) => L.kind === k && hues[l].lum > 0.5 * rr[L.row] && hues[l].kind === k).length);
   ok(c.join() === PRIOR_PCT.join(), `in colour: pools lit in their own hue, by hue: ${c.join(', ')} (wanted ${PRIOR_PCT.join(', ')})`);
-  ok(LAMPS.every((L, l) => { const k = classify(pool(img, l)).kind; return k === L.kind; }), 'in colour: no pool reads as another hue or as none');
-  img = frame(at.struck);
-  const struck = LAMPS.map((_, l) => classify(pool(img, l))), ref = HYP.map((_, k) => Math.max(...LAMPS.map((L, l) => L.kind === k ? struck[l].lum : 0)));
-  c = HYP.map((_, k) => LAMPS.filter((L, l) => L.kind === k && struck[l].lum > 0.7 * ref[k] && struck[l].kind === k).length);
+  ok(LAMPS.every((L, l) => hues[l].kind === L.kind), 'in colour: no pool reads as another hue or as none');
+  const struck = read(at.struck), rs = rowRef(struck), rel = l => struck[l].lum / rs[LAMPS[l].row];
+  c = HYP.map((_, k) => LAMPS.filter((L, l) => L.kind === k && rel(l) > 0.62 && struck[l].kind === k).length);
   ok(c.join() === LAMP_PICTURE.map(p => p.lit).join(), `after the strike: pools lit, by hue: ${c.join(', ')} (wanted ${LAMP_PICTURE.map(p => p.lit).join(', ')})`);
-  const dark = HYP.map((_, k) => LAMPS.filter((L, l) => L.kind === k && struck[l].lum < 0.35 * ref[k]).length);      // (display codes: a pool that is out stands at about 0.2 of a lit one, the road's own dusk)
-  ok(dark.join() === LAMP_PICTURE.map((p, k) => p.lamps - p.lit - (k === LAMPS.find(L => L.quarter).kind ? 1 : 0)).join(), `after the strike: pools out, by hue: ${dark.join(', ')}`);
-  const q = LAMPS.findIndex(L => L.quarter), qr = struck[q].lum / ref[LAMPS[q].kind];
-  ok(struck[q].kind === LAMPS[q].kind && qr > 0.35 && qr < 0.65, `the quarter lamp's pool reads between out and lit, in its hue (${qr.toFixed(2)} of a lit pool on the display)`);
+  const dark = HYP.map((_, k) => LAMPS.filter((L, l) => L.kind === k && rel(l) < 0.30).length);
+  ok(dark.join() === LAMP_PICTURE.map((p, k) => p.lamps - p.lit - (k === LAMPS[q].kind ? 1 : 0)).join(), `after the strike: pools out, by hue: ${dark.join(', ')}`);
+  const out = LAMPS.map((L, l) => L.lit < 1 && !L.quarter ? rel(l) : -1).filter(x => x >= 0), lit = LAMPS.map((L, l) => L.lit === 1 ? rel(l) : -1).filter(x => x >= 0);
+  console.log(`   on the display, of the brightest pool of its row: pools out ${Math.min(...out).toFixed(2)} to ${Math.max(...out).toFixed(2)}, the quarter lamp ${rel(q).toFixed(2)}, lit ${Math.min(...lit).toFixed(2)} to ${Math.max(...lit).toFixed(2)}; a dead pool stands at code ${Math.min(...LAMPS.map((L, l) => L.lit < 1 && !L.quarter ? struck[l].lum : 999)).toFixed(0)} to ${Math.max(...LAMPS.map((L, l) => L.lit < 1 && !L.quarter ? struck[l].lum : 0)).toFixed(0)}`);
+  ok(struck[q].kind === LAMPS[q].kind && rel(q) > 0.33 && rel(q) < 0.60, `the quarter lamp's pool reads between out and lit, in its hue (${rel(q).toFixed(2)} of a lit pool on the display)`);
   // 3. a row of pixels through the near row's pools: the hue changes at the boundaries and nowhere else
-  const yRow = Math.round(cam.project(G.poolAt(80))[1] * img.w / G.W), s = img.w / G.W; let wrong = 0, read = 0;
+  const img = frame(at.struck), cS = camAt(at.struck), yRow = Math.round(cS.project(G.poolAt(80))[1] * img.w / G.W), s = img.w / G.W; let wrong = 0, nread = 0;
   for (let x = 4; x < img.w - 4; x++) { let r = 0, gg = 0, b = 0; for (let y = yRow - 2; y <= yRow + 2; y++) { const i = (y * img.w + x) * img.bpp; r += img.px[i]; gg += img.px[i + 1]; b += img.px[i + 2]; }
-    const p = classify([r / 5, gg / 5, b / 5]); if (p.kind < 0 || p.lum < 0.5 * Math.min(...ref)) continue;
+    const p = classify([r / 5, gg / 5, b / 5]); if (p.kind < 0 || p.lum < 0.5 * rs[4]) continue;
     const X = x / s;                                                             // on this row a column is not 96 px: map back through the row's own scale
-    const k = 960 / (cam.project([G.poolAt(80)[0], 0, G.zOfLotX(1920)])[0] - 960), col = Math.floor(((X - 960) * k + 960) / 96);
-    read++; if (LOT.kindOfCol[Math.max(0, Math.min(19, col))] !== p.kind) wrong++; }
-  ok(read > 60 && wrong <= 2, `across the near row of pools ${read} coloured pixels were read and ${wrong} stand in another group's columns`);
-  img = frame(at.pulse);
-  const pl = ev.picture.find(p => p.id === 'blue-pulse').lamps, up = LAMPS.map((_, l) => classify(pool(img, l)).lum - struck[l].lum);
-  ok(pl.every(l => up[l] > 6) && LAMPS.every((L, l) => pl.includes(l) || up[l] < 6), `the pulse: the eleven blue pools are brighter (least +${Math.min(...pl.map(l => up[l])).toFixed(0)} codes), no other pool is (most +${Math.max(...LAMPS.map((L, l) => pl.includes(l) ? -99 : up[l])).toFixed(0)})`);
+    const k = 960 / (cS.project([G.poolAt(80)[0], 0, G.zOfLotX(1920)])[0] - 960), col = Math.floor(((X - 960) * k + 960) / 96);
+    nread++; if (LOT.kindOfCol[Math.max(0, Math.min(19, col))] !== p.kind) wrong++; }
+  ok(nread > 60 && wrong <= 2, `across the near row of pools ${nread} coloured pixels were read and ${wrong} stand in another group's columns`);
+  const b4 = read(at.before), pu = read(at.pulse), pl = ev.picture.find(p => p.id === 'blue-pulse').lamps, up = LAMPS.map((_, l) => pu[l].lum - b4[l].lum);
+  ok(pl.every(l => up[l] > 8) && LAMPS.every((L, l) => pl.includes(l) || up[l] < 5), `the pulse: the eleven blue pools are brighter than on the frame before (least +${Math.min(...pl.map(l => up[l])).toFixed(0)} codes), no other pool is (most +${Math.max(...LAMPS.map((L, l) => pl.includes(l) ? -99 : up[l])).toFixed(0)})`);
 }
 console.log(`src/lot/check.mjs: ${n - bad} of ${n} checks pass`);
 process.exit(bad ? 1 : 0);

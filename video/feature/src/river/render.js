@@ -37,7 +37,7 @@
 // frame before it is scaled to its count (to see how far the scaling has to reach: tools/meter.cjs gives its mean).
 import { HYP } from '../../truth/facts.mjs';
 import { LIGHTS, LAMPS, LOT, STONES, GATES as TRUTH_GATES, u as seeded } from '../../truth/lights.mjs';
-import { makeRiver, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW, MARK_Y } from './state.js';
+import { makeRiver, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW, MARK_Y, WALL_H, LINTEL } from './state.js';
 import { createBokeh } from './bokeh.js';
 import { createWorld } from '../world/world.js';
 import * as Type from '../type/type.js';
@@ -83,7 +83,7 @@ const HUE_TRIM = [-1.5, 5.8, 1.2, 4.2];                // degrees of OKLCH hue, 
 const OV = { rx: 45, ry: 43 };                      // the hundred lights of one lamp stand in an oval about its pool, thick in the middle: no rectangle for the eye
 // Round four: the walls stand up (ruling 32). Heights in valley px: the paper weir, the workshop door. WALL_AMB: how
 // much of the pack's own glow a wall takes from afar (so it is seen on the cut, small, and brightens as it is approached).
-const WALL_H = [120, 300], WALL_AMB = [5.0e6, 8.0e7], BED_N = 512, LINTEL = 52;
+const WALL_AMB = [5.0e6, 8.0e7], BED_N = 512;   // (WALL_H, LINTEL: state.js, so the check can see what the camera sees)
 // Round five (dailies): the travelling camera has S09's lens. It is focused on the MARKED ROW; a light farther off opens into a disc
 // (TRAV_COC px at infinity), and a light's glow is its own: small pools on the water, a long reflection, and MIST over the water that
 // takes the light under it (the wide pools' share) and thins with height and distance. Nothing new gives light.
@@ -313,6 +313,7 @@ export async function init(ctx) {
     // top that is low where the valley is whole and a gorge's shoulder where it is pinched. o: how far outside the bed.
     float terr(float X, float Y, out float od, out float top){ vec4 b = bed(Y); od = max(b.r - X, X - b.g) - 16.0 * vnoise(vec2(Y / 43.0, step(960.0, X) * 9.0 + 2.0)) * vnoise(vec2(Y / 211.0, 4.0));   // (the water's edge is not ruled: coves up to 16 px into the land, never into the bed)
       top = 150.0 + 560.0 * smoothstep(0.02, 0.6, b.b); return od <= 0.0 ? 0.0 : min((0.42 + 1.5 * smoothstep(0.0, 0.5, b.b)) * od, top); }
+    float gTerr(vec3 rd, float tau){ vec3 q = uEye + rd * tau; float oo, tp, h = terr(-q.x, valleyY(q.z), oo, tp); return oo > 0.0 ? h - q.y : -1e4; }   // how far the land stands above a ray at a place along it (very negative over the bed)
     // the ripples that carry the glitter: three trains, crests across the valley, all running downstream
     float ripple(vec2 p){
       return vnoise((p + vec2(0.0, 0.11 * p.x)) / vec2(34.0, 9.0) + vec2(0.05 * uT, -1.45 * uT)) + 0.5 * vnoise((p - vec2(0.0, 0.085 * p.x)) / vec2(15.0, 4.6) + vec2(-0.1 * uT, -3.4 * uT) + 7.0)
@@ -403,13 +404,24 @@ export async function init(ctx) {
       // The land. The bed's banks are not straight any more (ruling 47): where a clue stands they close to a narrows and
       // open again. The last stretch of the ray, where it is lower than the highest shoulder, is walked in ten steps;
       // where it goes under the land, that is what is seen (so a shoulder hides the water behind it).
-      float outside = -1.0, bTop = 0.0, sgB = 1.0; vec3 hpB = p;
-      if (uLow > 0.001) { float tG = uEye.y / max(-rd.y, 1e-5), f0 = 1.0 - min(1.0, uTerrMax / uEye.y), fa = f0, oo, tt;
-        for (int i = 0; i < 22; i++) { float f = mix(f0, 1.0, (float(i) + 1.0) / 22.0); vec3 qq = uEye + rd * (tG * f);
-          if (terr(-qq.x, valleyY(qq.z), oo, tt) >= qq.y - 0.01 && oo > 0.0) {
-            float fb = f; for (int j = 0; j < 11; j++) { float fm = 0.5 * (fa + fb); vec3 qm = uEye + rd * (tG * fm); if (terr(-qm.x, valleyY(qm.z), oo, tt) >= qm.y - 0.01 && oo > 0.0) fb = fm; else fa = fm; }
-            hpB = uEye + rd * (tG * fb); float hh = terr(-hpB.x, valleyY(hpB.z), oo, tt); outside = max(oo, 0.01); bTop = step(tt - 0.5, hh); sgB = -hpB.x < 960.0 ? 1.0 : -1.0; break; }
-          fa = f; } }
+      float outside = -1.0, bTop = 0.0, sgB = 1.0, occ = 0.0; vec3 hpB = p;
+      if (uLow > 0.001) { float tG = uEye.y / max(-rd.y, 1e-5), f0 = 1.0 - min(1.0, uTerrMax / uEye.y), fa = f0, oo, tt, fH = -1.0;
+        float dF = (1.0 - f0) / 30.0, marg = 1.2 * tG * dF * length(rd.xz);        // a step's reach: land that near under a sample may stand above the ray between samples
+        for (int i = 0; i < 30; i++) { float f = f0 + dF * (float(i) + 1.0), gv = gTerr(rd, tG * f);
+          if (gv < -0.01 && gv > -marg) {                                           // a near miss: look for the highest the land stands against the ray on either side of this sample (the rim of a face seen edge on was a saw)
+            float a = fa, b = min(f + dF, 1.0); for (int j = 0; j < 6; j++) { float m1 = mix(a, b, 0.382), m2 = mix(a, b, 0.618); if (gTerr(rd, tG * m1) > gTerr(rd, tG * m2)) b = m2; else a = m1; }
+            float fm = 0.5 * (a + b); if (gTerr(rd, tG * fm) >= -0.01) { f = fm; gv = 0.0; fa = min(fa, fm); } }
+          if (gv >= -0.01) {
+            float fb = f; for (int j = 0; j < 11; j++) { float fm = 0.5 * (fa + fb); if (gTerr(rd, tG * fm) >= -0.01) fb = fm; else fa = fm; }
+            fH = fb; break; }
+          fa = f; }
+        // Round five: a ray that comes down through a shoulder's level top near its rim and out through its face into the gorge can
+        // fall between two steps (the rim was a saw). Where the ray crosses the height of the land's top is found directly: if it
+        // is over the top there, that is what it meets.
+        float fT = f0; for (int j = 0; j < 3; j++) { vec3 qt = uEye + rd * (tG * fT); terr(-qt.x, valleyY(qt.z), oo, tt); fT = clamp(1.0 - tt / uEye.y, 0.0, 1.0); }
+        { vec3 qt = uEye + rd * (tG * min(fT + 0.0015, 1.0)); if (fT > 0.0 && (fH < 0.0 || fT < fH) && terr(-qt.x, valleyY(qt.z), oo, tt) >= qt.y - 0.5 && oo > 0.0) fH = min(fT + 0.0015, 1.0); }
+        if (fH >= 0.0) { hpB = uEye + rd * (tG * fH); float hh = terr(-hpB.x, valleyY(hpB.z), oo, tt); outside = max(oo, 0.01); bTop = step(tt - 0.5, hh); sgB = -hpB.x < 960.0 ? 1.0 : -1.0;
+          occ = uTrav * smoothstep(18.0, 55.0, hpB.y); dir *= 1.0 - occ; } }   // (and a ray that meets the land that high never came down to the lights: any light drawn there is behind the land)
       if (uLow > 0.001 && outside > 0.0) {
         // The banks. Ground that rises from the water's edge to a low top and runs back level: lit along its lip by
         // the strand beside it, and beyond that only by the glow of the sky. The water's edge itself is ruled straight.
@@ -491,7 +503,7 @@ export async function init(ctx) {
       // the stones: lit by the light around them (so they take the colour of the water they stand in), wet on top,
       // each with its shadow on the water; seen low and against the light they are dark bodies with a lit rim, and
       // each lays a dark reflection toward the camera, which is how the bar is found where the white water crosses it
-      vec4 s = texture(uStones, vUv);
+      vec4 s = texture(uStones, vUv) * (1.0 - occ);
       if (s.a > 0.003) {
         float sh = s.g, body = clamp(s.a - s.g, 0.0, 1.0);
         float cut = mix(1.0, 0.25 + 1.5 * smoothstep(0.35, 0.65, wave(vec2(X, Yw / uWs) + 3.0, max(fwidth(X), fwidth(Yw) / uWs))), uLow * smoothstep(6.0, 1.4, max(fwidth(X), fwidth(Yw) / uWs)));
@@ -649,7 +661,7 @@ export function draw(ctx, t, opts) {
   const U = { uPaper: paperC, uSteel: steelC, uKp: PAPER_K, uKs: STEEL_K, uGate2: [gates[0].y, gates[0].deep], uGate3: [gates[1].y, gates[1].deep], uPx: 0.7 * v.width / 1920,
     uG2x: gates[0].x0, uG2w: gates[0].px, uG3x: gates[1].x0, uG3w: gates[1].px, uLab: lab, uWin: [wx0, wy0, 1 / (wx1 - wx0), 1 / (wy1 - wy0)], uGm: Gm, uGw: Gw,
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uNearY: v.nearY, uZs: zs, uT: t, uFlat: opts.water === false ? 1 : 0, uCen: [v.cx, v.cy],
-    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav, uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uLintel: LINTEL, uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
+    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav * sstep(river.ev.run.t0, river.ev.run.t0 + 2.5, t), uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uLintel: LINTEL, uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
     uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)) * (1 + 0.45 * trav), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
     uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low) * (1 + 1.6 * trav)), uStoneBR: [mix(mix(0.5, 0.10, whiteNow), 0.40, trav), mix(mix(1.1, 1.3, whiteNow), 1.6, trav)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,

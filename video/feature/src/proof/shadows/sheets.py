@@ -24,20 +24,20 @@ tsec = lambda f: float(os.path.basename(f).split('_t')[1].split('_')[0])
 A = sorted(glob.glob(f'{R}/a_t*.png')); B = sorted(glob.glob(f'{R}/b_t*.png')); C = sorted(glob.glob(f'{R}/c_t*.png'))
 if A:
     box = (0, 282, 460, 402)
-    whole = label(Image.open(A[-1]).convert('RGB'), f'(a) pose 8 of 8, {tsec(A[-1]):.0f} s: the whole frame, half size. Shot K stored frame, untouched, under drawn shadows')
+    whole = label(Image.open(A[-1]).convert('RGB'), f'(a) pose 8 of 8, {tsec(A[-1]):.0f} s: the whole frame, half size')
     hon = Image.open(f'{OUT}/r1/honest_t0000.000_s0.5.png').convert('RGB').crop((40, 282, 500, 402)).resize((920, 240), Image.LANCZOS)
-    hon = label(hon, 'reference: the TRUE shadows of two figures 3.5 m from the lamp, through this lens (kerb world, not drawn)')
+    hon = label(hon, 'reference: TRUE shadows of two figures, this lens')
     top = Image.new('RGB', (1844, 402), (40, 16, 16)); top.paste(whole, (0, 0)); top.paste(hon, (964, 81))
     tiles = [label(crop2(f, box), f'a{i + 1}  {tsec(f):.0f} s') for i, f in enumerate(A)]
     stack([top, grid(tiles, 2)]).save(f'{OUT}/a.png'); print(f'{OUT}/a.png')
 if B:
     box = (0, 285, 460, 402)
-    whole = label(Image.open(B[8]).convert('RGB'), f'(b) pose 9 of 12, {tsec(B[8]):.0f} s: the whole frame, half size. Night rig of kA_night at 1.8 s, Shot K lens')
+    whole = label(Image.open(B[8]).convert('RGB'), f'(b) pose 9 of 12, {tsec(B[8]):.0f} s: the whole frame, half size')
     whole2 = label(Image.open(B[1]).convert('RGB'), f'(b) pose 2 of 12, {tsec(B[1]):.0f} s')
     top = Image.new('RGB', (1924, 402), (40, 16, 16)); top.paste(whole2, (0, 0)); top.paste(whole, (964, 0))
     tiles = [label(crop2(f, box), f'b{i + 1}  {tsec(f):.0f} s') for i, f in enumerate(B)]
     stack([top.crop((0, 0, 1844, 402)), grid(tiles, 2)]).save(f'{OUT}/b.png'); print(f'{OUT}/b.png')
 if C:
     tiles = [label(Image.open(f).convert('RGB').resize((634, 265), Image.LANCZOS), f'c{i + 1}  {tsec(f):.2f} s') for i, f in enumerate(C)]
-    hat = [label(crop2(f, (500, 30, 800, 215), 1.2), f'c{i + 1}  {tsec(f):.2f} s') for i, f in enumerate(C) if i >= 7]
+    hat = [label(crop2(f, (385, 105, 565, 235), 2), f'c{i + 1}  {tsec(f):.2f} s') for i, f in enumerate(C) if i >= 7]
     stack([grid(tiles, 3), grid(hat, 5)]).save(f'{OUT}/c.png'); print(f'{OUT}/c.png')

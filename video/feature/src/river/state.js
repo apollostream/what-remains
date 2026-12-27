@@ -34,7 +34,8 @@ export const BLOOM_PEAK = 0.5;
 // valley until it is within FUNNEL px of the face at most (0.8 px of run for each px it has to cross, so it never
 // goes much faster across than down and is not a dash in the shutter), then bears toward its opening, or to where it stops.
 export const FUNNEL = 150;
-export const WANDER_X = 11;                          // round five: how far a light may stand off its true place across the valley, away from the marked row
+export const WANDER_X = 11;
+export const WALL_H = [120, 300], LINTEL = 52;      // the walls stand up (ruling 32): the paper weir's height, the workshop door's, and the depth of the door's lintel over its openings (valley px)                          // round five: how far a light may stand off its true place across the valley, away from the marked row
 // The far end of the lift from Shot K (ruling 30). The kerb lead's camera rises from the kerb for the first four
 // seconds of the lift and arrives straight above your kerb; this scene's frame must still be close on that kerb
 // then (5.4 cells wide at lift.t0 + 4, and already widening), and only after that does it pull back to the hundred.
@@ -484,5 +485,5 @@ export function makeRiver(events) {
   const scratch = new Float32Array(N * 8);
   function lightAt(i, t) { lights(t, scratch); const o = i * 8; return { index: i, kind: kind[i], x: scratch[o], y: scratch[o + 1], level: scratch[o + 2], tint: scratch[o + 3], white: scratch[o + 4], stopped: scratch[o + 7] === 1 }; }
 
-  return { state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, GATE_DEEP, N, LP, lot: { x: lx, y: ly }, edge, bedAt, pinch, barX, markY, flare, NARROWS, FLARE, MOUTH1, T_FLIP, timeAt };
+  return { BLUE_SLIT, state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, GATE_DEEP, N, LP, lot: { x: lx, y: ly }, edge, bedAt, pinch, barX, markY, flare, NARROWS, FLARE, MOUTH1, T_FLIP, timeAt };
 }

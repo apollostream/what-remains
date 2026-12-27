@@ -23,7 +23,7 @@ export const duration = 12;
 let N, world, cam, lay, plate = null;
 export async function init(ctx) { N = await ctx.use('kA_night'); world = await createWorld(ctx); cam = world.cameras.shotK(); lay = createLay(ctx, cam); }
 
-const XH = 0.8, XT = 0.0, XS0 = -0.58, XS1 = -1.62;
+const XH = 1.0, XT = 0.0, XS0 = -0.7, XS1 = -2.15;
 export function people(t) {
   const s = sstep;
   // the seller
@@ -60,6 +60,6 @@ export function draw(ctx, t, opts = {}) {
     ctx.into(plate, () => { ctx.clear(); world.draw(ctx, { cam, rig: N.rigAt(ctx, opts.night ?? 1.8, {}), t: 5, quality: opts.quality || 'close', seed: 0 }); });
   }
   lay.clear();
-  lay.cast(people(t), STAGE, { tip: opts.tip ?? 0.31, ease: opts.ease ?? 0.22, flare: opts.flare ?? 0.5, soft: opts.soft || [0.6, 6], alpha: opts.alpha || [1, 0.86] });
+  lay.cast(people(t), STAGE, { tip: opts.tip ?? 0.31, ease: opts.ease ?? 0.22, flare: opts.flare ?? 0.4, soft: opts.soft || [0.6, 6], alpha: opts.alpha || [1, 0.86] });
   lay.comp(plate, { a: opts.a ?? 1, pow: opts.pow ?? 2.2, ripple: opts.ripple ?? 2.2, seed: 5 });
 }

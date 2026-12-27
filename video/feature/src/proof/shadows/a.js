@@ -35,6 +35,6 @@ export const stage = t => { const u = (t < 5 ? t : 5 + 0.3 * sstep(t, 5, 5.6)) /
 export function draw(ctx, t, opts = {}) {
   const k = ((Math.round(t * 24) % 120) + 120) % 120, under = ctx.renderScene(K, k / 24, {});
   lay.clear();
-  lay.cast(people(t), stage(t), { tip: opts.tip ?? 0.33, ease: opts.ease ?? 0.22, flare: opts.flare ?? 0.5, soft: opts.soft || [0.6, 6], alpha: opts.alpha || [1, 0.86] });
+  lay.cast(people(t), stage(t), { tip: opts.tip ?? 0.31, ease: opts.ease ?? 0.22, flare: opts.flare ?? 0.4, soft: opts.soft || [0.6, 6], alpha: opts.alpha || [1, 0.86] });
   lay.comp(under, { a: opts.a ?? 1, pow: opts.pow ?? 2.2, ripple: opts.ripple ?? 2.2, tint: opts.tint || [1, 1, 1], seed: 3 });
 }

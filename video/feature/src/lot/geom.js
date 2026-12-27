@@ -107,7 +107,7 @@ export const arriveCam = () => { const f = tilted(ARRIVE.pitch), up = [-Math.sin
 // sharp in the upper third; the hatchback's roof across the foot of the frame against the lantern's pool, soft; the
 // wet road beside it; one lit lantern of the same hue far beyond, out of focus, to say what a whole lamp is.
 // The hold is not still: the lens goes on closing, CLOSE.zoom of the frame's width in the ten seconds.
-export const CLOSE = { eye: add(QO, [21.0, 0.55, 1.15]), focal: 58, sy: 196, aperture: 0.085, zoom: 0.035, over: 1.05 };
+export const CLOSE = { eye: add(QO, [21.0, 0.9, 2.7]), focal: 58, sy: 190, aperture: 0.085, zoom: 0.035, over: 1.05 };
 const closePitch = (() => { const L = lens(CLOSE.focal), d = sub(QH, CLOSE.eye), el = Math.atan2(d[1], -d[0]); return -(el / R - Math.atan((H / 2 - CLOSE.sy) / L.focalPx) / R); })();
 // u: 0 on the first frame of the hold, 1 on its last (the lens has closed by CLOSE.zoom); null: the frame the hold is drawn from (wider by CLOSE.over)
 export const closeCam = (u = 0) => { const mm = u === null ? CLOSE.focal / CLOSE.over : CLOSE.focal * (1 + CLOSE.zoom * u);

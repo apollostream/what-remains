@@ -1,9 +1,45 @@
 {
-  "_": "The lot unit (ruling 32): the hundred curbs as a place, S04.3 to S06.2 of the cut list (src/events.json, final lock of round 3). One scene, one take: local time is film time, so every shot has offset = start. S04-lot begins on the frame after the kerb lead's lift (kerbA.json S04.2, 145.0 to 153.167), whose last frame must be this scene's picture at that instant: ctx.renderScene('lot_hundred', T, { type: false }) for any T before 153.167 is the crane position with every lamp neutral, and src/lot/geom.js craneCam() is its camera. S05-lot follows the tag (bookB, 190.0 to 193.5). S06-lot ends where the river begins (248.5): its last frame is src/lot/geom.js headCam() with every lamp resolved into its hundred lights at lightWorld(i). The look is one for all three: exposure -1.3 and bloom 0.14 are this unit's grade of the kerb world's dusk for a frame that holds a hundred lamps (the script's exposure lock is the scene's light, which never changes); the lift's landing and the river's first shot must carry the same look or dissolve to it. No subframes: a moving lens is blurred inside the scene.",
+  "_": "The lot unit (ruling 32): the hundred curbs as a place, S04.3 to S06.2 of the cut list (src/events.json, final lock of round 3). One scene; local time is film time, so every shot has offset = start. S04-hundred begins on the frame after the kerb lead's lift (kerbA.json S04-land, to 153.167), whose last frames are this scene's picture at that instant: ctx.renderScene('lot_hundred', T, { type: false }) for any T before 153.167 is the crane position with every lamp neutral, and src/lot/geom.js craneCam() is its camera (28 degrees down; from 153.167 the crane creeps to 30 degrees by 226.583 about the marked row, which stays exact). S05-hundred follows the tag (bookB, 190.0 to 193.5) and ends on the approach's last frame, at speed. S06-hundred begins BY A CUT on the sequence line (232.5): close on the quarter lamp on a 58 mm lens, then the step back, which comes to rest on src/lot/geom.js headCam() (unchanged: the river unit's travel() is built on it) with every lamp resolved into its hundred lights at lightWorld(i); the scene holds that frame for any T after 248.5, for the river's dissolve. The look is one for all three: exposure -1.3 and bloom 0.14 are this unit's grade of the kerb world's dusk for a frame that holds a hundred lamps (the script's exposure lock is the scene's light, which never changes); kerbA.json S04-land carries the same look. No subframes: a moving lens is blurred inside the scene.",
   "fps": 24,
   "shots": [
-    { "id": "S04-hundred", "scene": "lot_hundred", "start": 153.16666666666666, "end": 190, "offset": 153.16666666666666, "opts": { "look": { "exposure": -1.3, "bloom": 0.14 } } },
-    { "id": "S05-hundred", "scene": "lot_hundred", "start": 193.5, "end": 232.5, "offset": 193.5, "opts": { "look": { "exposure": -1.3, "bloom": 0.14 } } },
-    { "id": "S06-hundred", "scene": "lot_hundred", "start": 232.5, "end": 248.5, "offset": 232.5, "opts": { "look": { "exposure": -1.3, "bloom": 0.14 } } }
+    {
+      "id": "S04-hundred",
+      "scene": "lot_hundred",
+      "start": 153.16666666666666,
+      "end": 190,
+      "offset": 153.16666666666666,
+      "opts": {
+        "look": {
+          "exposure": -1.3,
+          "bloom": 0.14
+        }
+      }
+    },
+    {
+      "id": "S05-hundred",
+      "scene": "lot_hundred",
+      "start": 193.5,
+      "end": 232.5,
+      "offset": 193.5,
+      "opts": {
+        "look": {
+          "exposure": -1.3,
+          "bloom": 0.14
+        }
+      }
+    },
+    {
+      "id": "S06-hundred",
+      "scene": "lot_hundred",
+      "start": 232.5,
+      "end": 248.5,
+      "offset": 232.5,
+      "opts": {
+        "look": {
+          "exposure": -1.3,
+          "bloom": 0.14
+        }
+      }
+    }
   ]
 }

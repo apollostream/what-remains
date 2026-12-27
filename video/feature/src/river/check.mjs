@@ -5,7 +5,7 @@
 //      tools/still.cjs --scene river --t ... --opts '{"type":false}') and compares it with state(t).blueEdge.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { makeRiver, depthMap, LP, DECISION_GAIN, FUNNEL, MARK_Y } from './state.js';
+import { makeRiver, depthMap, LP, DECISION_GAIN, FUNNEL, MARK_Y, WALL_H, LINTEL, WANDER_X } from './state.js';
 import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, GATES, levelX } from '../../truth/lights.mjs';
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
 const R = makeRiver(events), out = new Float32Array(R.N * 8), fails = []; let n = 0;
@@ -82,6 +82,34 @@ for (const [t, g] of [[cm(253), 2], [cm(255.5), 2], [cm(257), 2], [cm(258.5), 2]
   ok(Math.abs(R.packTop(R.ev.stop) - R.packTop(R.ev.open.t0)) < 1e-6 && R.state(R.ev.stop).view.fit > 0.999, 'the camera has not stopped, fitted to the pack, by camera-stops');
   // the hand-over: at the frame the lights let go, the lot's foot is level across the frame at y 470 and 1400 px wide (src/lot/geom.js headCam)
   { const v = R.state(R.ev.run.t0).view, a = proj(v, 0, 804), b = proj(v, 1920, 804); ok(Math.abs(a[1] - 470) < 3 && Math.abs(b[0] - a[0] - 1400) < 6, `the hand-over frame: the lot's foot at y ${a[1].toFixed(1)}, ${(b[0] - a[0]).toFixed(0)} px wide (should be 470 and 1400)`); }
+}
+// ROUND FIVE (dailies on round four): the walls have height and the camera dives on them, so what the lens sees is checked in three dimensions.
+{ const TX = 24.89 / 70, TV = TX * 804 / 1920;
+  const proj3 = (v, X, Y, hgt) => { const dm = depthMap(v), p = [-X - v.eye[0], hgt - v.eye[1], dm.wz(Y) - v.eye[2]], z = p[1] * v.fwd[1] + p[2] * v.fwd[2], up = p[1] * v.up[1] + p[2] * v.up[2]; return [960 * (1 - p[0] / z / TX), 402 * (1 - up / z / TV), z]; };
+  // height of the line of sight from the lens to a place on the water, where it crosses a wall's plane (Infinity: the wall is behind the lens or beyond the place)
+  const sightAt = (v, Y, g) => { const dm = depthMap(v), zw = dm.wz(R.GATE_Y[g]), zp = dm.wz(Y); return zw <= v.eye[2] || zw >= zp ? Infinity : v.eye[1] * (1 - (zw - v.eye[2]) / (zp - v.eye[2])); };
+  const V3 = R.ev.view[3], C3 = R.ev.contact[3], C2 = R.ev.contact[2], L2 = PIC['level-2'], L3 = PIC['level-3'];
+  // the door is a thing with a top: its head is inside the frame on the cut, lower at the contact, and its foot is above the pack; through the silence it only grows
+  { const a = R.state(V3.t0).view, b = R.state(C3.t0).view, ta = proj3(a, 960, R.GATE_Y[3], WALL_H[1])[1], fa = proj3(a, 960, R.GATE_Y[3], 0)[1], tb = proj3(b, 960, R.GATE_Y[3], WALL_H[1])[1], fb = proj3(b, 960, R.GATE_Y[3], 0)[1];
+    let grows = true, last = 0; for (let t = V3.t0; t <= C3.t0 + 1e-9; t += 0.25) { const v = R.state(t).view, hpx = proj3(v, 960, R.GATE_Y[3], 0)[1] - proj3(v, 960, R.GATE_Y[3], WALL_H[1])[1]; if (hpx < last - 1e-6) grows = false; last = hpx; }
+    ok(ta > 4 && ta < 120 && fa - ta > 60 && tb > 40 && tb < 220 && fb - tb > 250 && grows, `the door: head at y ${ta.toFixed(0)}, ${(fa - ta).toFixed(0)} px tall on the cut; head at ${tb.toFixed(0)}, ${(fb - tb).toFixed(0)} px tall at the contact; grows throughout: ${grows}`); }
+  // blue's loss is the frame's subject: at the contact the blue opening stands within 320 px of the frame's middle, and the lens is back on the bed's middle when the readout starts
+  { const v = R.state(C3.t0).view, x = proj3(v, R.BLUE_SLIT, R.GATE_Y[3], 0)[0], v2 = R.state(L3.t0), mid = (v2.edges[0] + v2.edges[4]) / 2;
+    ok(Math.abs(x - 960) < 320 && Math.abs(v2.view.cx - mid) < 40, `at the door's contact the blue opening is at x ${x.toFixed(0)}; at the readout the lens is ${(v2.view.cx - mid).toFixed(1)} px off the bed's middle`); }
+  // no wall stands between the lens and the marked row while a figure is read on it, nor at any hold (over the head of the door, or through an opening's whole height)
+  { let bad = []; for (const [t0, t1] of [[L2.t0 - 3, PIC['readout-out'].t], [L3.t0, R.ev.stop]]) for (let t = t0; t <= t1; t += 0.25) { const s = R.state(t), v = s.view;
+      for (const g of [2, 3]) { const hgt = sightAt(v, s.markY, g); if (hgt < WALL_H[g - 2] + 2) bad.push(t); } }
+    ok(bad.length === 0, `a wall stands between the lens and the marked row on ${bad.length} samples (first at ${bad[0]})`); }
+  // the lens goes over each wall, never through paper or steel, and never under the water's mist floor: its height where it crosses each wall's plane
+  for (const g of [2, 3]) { let hx = null; for (let t = R.ev.contact[g].t0; t < R.ev.contact[g].t1 + 30; t += 1 / 24) { const v = R.state(t).view, dm = depthMap(v); if (dm.wz(R.GATE_Y[g]) <= v.eye[2]) { hx = [t, v.eye[1]]; break; } }
+    ok(hx && hx[1] > WALL_H[g - 2] + 40, `the lens crosses wall ${g} at ${hx && hx[0].toFixed(2)} s, ${hx && hx[1].toFixed(0)} px up (the wall is ${WALL_H[g - 2]})`); }
+  // the dive on the paper: by the end of the contact the lens is under half its cruising height and back at the marked row's scale three seconds before the bed opens
+  { const a = R.state(C2.t1).view, b = R.state(L2.t0 - 3).view; ok(a.markScale > 1.6 && a.theta * 180 / Math.PI < 12 && Math.abs(b.markScale - 1) < 1e-9, `the dive on the paper: scale on the marked row ${a.markScale.toFixed(2)} at ${C2.t1}, ${b.markScale.toFixed(3)} at ${L2.t0 - 3}`); }
+  // the dim stretch is one descent: from the end of the third levelling to the stop the lens only comes down
+  { let up = 0, last = 1e9; for (let t = L3.t1; t <= R.ev.stop; t += 0.5) { const th = R.state(t).view.theta; if (th > last + 1e-9) up++; last = th; } ok(up === 0, `the lens rises on ${up} samples of the dim stretch`); }
+  // a light may stand off its true place across the valley only away from the marked row: within 40 px of the pack's near end none does (WANDER_X ${WANDER_X} px elsewhere)
+  { const t = L2.t1 + 4, st = R.lights(t, out); let worst = 0; for (let i = 0; i < R.N; i++) { if (out[i * 8 + 2] < 0.5) continue; const dY = out[i * 8 + 1] - st.packTop; if (dY < 40) worst = Math.max(worst, Math.abs(out[i * 8] - levelX(i, 2))); }
+    ok(worst <= 24 && WANDER_X <= 12, `beside the marked row a light stands ${worst.toFixed(1)} px from its place at ${t}`); }
 }
 // the counter reaches 546 on the frame the door's contact ends (events.json T16), and no lit light is one that will stop (the lights that tick against the steel are four of the thread)
 ok(R.state(R.ev.contact[3].t1).counter === COUNTERS[5] && R.state(R.ev.contact[2].t1).counter === COUNTERS[4], `the counter at the end of each contact: ${R.state(R.ev.contact[2].t1).counter}; ${R.state(R.ev.contact[3].t1).counter}`);

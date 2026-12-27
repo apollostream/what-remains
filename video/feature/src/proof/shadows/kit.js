@@ -130,17 +130,17 @@ export function createLay(ctx, cam) {
     L, P, right, toCam, L0, H,
     clear() { L.clear(); L.g.fillStyle = '#000'; L.g.fillRect(0, 0, ctx.PW, ctx.PH); },
     // people: [{ S, pose, X (metres across the stage, + toward screen right), Z (metres toward the lens), lift }]; G: [x, z] the stage's middle on the road.
-    cast(people, G, { tip = 0.4, ease = 0.45, flare = 0.5, soft = [0.5, 7], alpha = [1, 0.78], bands = 12, persp = 1, slim = 0.86 } = {}) {
+    cast(people, G, { tip = 0.4, ease = 0.45, flare = 0.4, soft = [0.5, 7], alpha = [1, 0.78], bands = 12, persp = 1, slim = 0.74 } = {}) {
       const g = L.g, f0 = P(G[0], G[1]), f1 = P(G[0] + right[0], G[1] + right[1]), pxm = Math.hypot(f1[0] - f0[0], f1[1] - f0[1]), D = cam.focalPx / pxm;
       const screen = tip > 0
         ? Q => { const q = [Q[0] - G[0], Q[1] - G[1]], a = q[0] * right[0] + q[1] * right[1], c = q[0] * toCam[0] + q[1] * toCam[1], k = pxm * (1 + persp * c / D); return [f0[0] + a * k, f0[1] + c * tip * k]; }
         : Q => P(Q[0], Q[1]);
       for (const p of people) {
         const R = recorder(); person(R, p.S, p.pose);
-        const F = [G[0] + right[0] * p.X + toCam[0] * (p.Z || 0), G[1] + right[1] * p.X + toCam[1] * (p.Z || 0)], h = p.S.h * (p.scale || 1);
+        const sl = tip > 0 ? slim : 1, F = [G[0] + right[0] * p.X * sl + toCam[0] * (p.Z || 0), G[1] + right[1] * p.X * sl + toCam[1] * (p.Z || 0)], h = p.S.h * (p.scale || 1);   // slim: the whole stage is drawn narrower than the road's true scale, figures and the gaps between them alike, so that joined hands stay joined
         // the lamp's direction, eased: under the tipped view a true fan is spread by 1 / tip, so the lamp's foot is brought toward the figure's own line by `ease` (1: true)
         const dL = [F[0] - L0[0], F[1] - L0[1]], la = dL[0] * right[0] + dL[1] * right[1], e = tip > 0 ? ease : 1, Lf = [L0[0] + right[0] * la * (1 - e), L0[1] + right[1] * la * (1 - e)];
-        const thrown = ([u, v]) => { const y = Math.min(Math.max(-v * h + (p.lift || 0), 0), H * 0.93), k = H / (H - y), kw = tip > 0 ? 1 + (k - 1) * flare : k, w = u * h * kw * (tip > 0 ? slim : 1);   // flare: how much of the lamp's widening of the far end is kept (1: all of it)
+        const thrown = ([u, v]) => { const y = Math.min(Math.max(-v * h + (p.lift || 0), 0), H * 0.93), k = H / (H - y), kw = tip > 0 ? 1 + (k - 1) * flare : k, w = ((p.X + u * h) * kw - p.X) * sl;   // flare: how much of the lamp's widening of the far end is kept (1: all of it)
           return screen([F[0] + (F[0] - Lf[0]) * (k - 1) + right[0] * w, F[1] + (F[1] - Lf[1]) * (k - 1) + right[1] * w]); };
         const polys = R.polys.map(q => { const s = q.map(thrown); return area(s) < 0 ? s.reverse() : s; });
         const a = thrown([0, 0]), b = thrown([0, -1]), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ax = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], nx = [-ax[1], ax[0]];

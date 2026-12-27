@@ -239,3 +239,10 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
     wanted that car." The picture book is how they had already told it to themselves before they'd bought it; the cost is
     plain and adult: the car they needed and had saved for, the bus home, never finding out. One shadow, not two; the seller
     is the other. No child. To be decided by the owner's ear and the flipbook.
+51. **The stakes are a payoff table (owner).** Decision {buy, walk} by outcome {lemon, great car}: X = cost of buying a lemon,
+    Y = cost of walking from a lemon, U = cost (a gain) of buying a great car, V = cost of walking from a great car. The bar
+    is derived from it, never asserted: buy only if the chance of a great car exceeds (X - Y) / ((X - Y) + (V - U)); a bar of
+    85 means a lemon costs this buyer about 5.7 times what missing a great car does. The film has four endings, one per cell;
+    the first telling is the U cell; after walking, the buyer is in Y or V and never learns which. The buyer is characterised
+    by the sizes of X and V. On the page, dragging the bar is changing what a mistake costs. The two-way bar ("to buy or to
+    leave", keep looking between) stays, justified in one line: another clue has a cost too (pending the owner's answer).

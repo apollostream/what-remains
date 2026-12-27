@@ -44,7 +44,7 @@ export function draw(ctx, t, opts = {}) {
     .forEach(([x, y, r, k], i) => B.shadow(ellipse(x + sway(k), y + 0.25 * sway(k + 1), 34, 14, r + 0.004 * sway(k), 14), { alpha: 0.4, seed: 62 + i }));
   // three leaves that stay, as in the shot of record, and three that the air moves
   [[330, 590, 0.4], [200, 400, 0.2]].forEach(([x, y, r], i) => { B.shadow(ellipse(x - 24, y - 20, 26, 5, 0.7, 14), { alpha: 0.5, seed: 40 + i }); B.fill(ellipse(x, y, 15, 7, r, 14), i % 2 ? 'rose' : 'clay', { seed: 30 + i, brush: 0 }); });
-  [[2080, 596, 232, 0.0, 'clay', 26], [1700, 760, 96, 1.3, 'rose', 12], [2300, 372, 170, 2.2, 'clay', 9]].forEach(([x0, y0, v, ph, paint, hop], i) => {
+  [[2080, 596, 232, 0.0, 'clay', 26], [1700, 760, 96, 1.3, 'rose', 12], [2300, 318, 170, 2.2, 'clay', 9]].forEach(([x0, y0, v, ph, paint, hop], i) => {
     const g = tw + 0.35 * Math.sin(TAU * (tw / 2.6 + ph)), x = x0 - v * g, lift = hop * Math.abs(Math.sin(TAU * (g * 0.9 + ph))), y = y0 - 0.04 * v * g, r = 2.3 * g + ph;
     B.shadow(ellipse(x - 20 - 0.7 * lift, y - 17 - lift, 24, 5, 0.7, 14), { alpha: 0.5, seed: 44 + i });
     B.fill(ellipse(x, y - lift, 15, 4 + 5 * Math.abs(Math.cos(r)), 0.5 * Math.sin(r), 14), paint, { seed: 34 + i, brush: 0 });
