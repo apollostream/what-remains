@@ -251,7 +251,7 @@ def main():
 
     def block(name, label, listen, m):
         c = info[name]
-        text = "".join(f"<p class='t'><span>{i}</span>{e(new[i]['text'])}</p>" for i in c["ids"])
+        text = "".join(f"<p class='t{' ch' if new[i]['line'].get('changed') else ''}'><span>{i}{' · changed' if new[i]['line'].get('changed') else ''}</span>{e(new[i]['text'])}</p>" for i in c["ids"])
         return (f"<section><div class='l'><b>{e(label)}</b><p class='c'><i>Listen for:</i> {e(listen)}</p>"
                 f"<audio controls preload='metadata' src='{c['file']}'></audio>"
                 f"<p class='m'>{c['seconds']:.0f} s, {c['words']} words. {small(m)}.</p></div><div class='r'>{text}</div></section>")
@@ -265,6 +265,7 @@ def main():
          "div.l b{font:600 14px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#333}"
          "p.c{margin:.5em 0 .7em}audio{width:100%;height:40px;margin:.2em 0}p.m{font:13px/1.45 system-ui,sans-serif;color:#666;margin:.5em 0 0}"
          "div.r{border-left:2px solid #d9d2c3;padding-left:1.2em}p.t{margin:.1em 0 .7em;font-style:italic}"
+         "p.t.ch{background:#fff3c9;border-left:4px solid #c98a00;padding:.35em .6em;margin-left:-.75em}p.t.ch span{color:#8a5a00;font-weight:600}"
          "p.t span{font:11px system-ui,sans-serif;font-style:normal;color:#999;margin-right:.6em}"
          "table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;margin:.8em 0}td,th{border-bottom:1px solid #e3ddcf;padding:.35em .9em .35em 0;text-align:left;vertical-align:top}"
          "td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}p.small{font:13.5px/1.5 system-ui,sans-serif;color:#555;max-width:52em}</style>",
@@ -275,12 +276,17 @@ def main():
          f"({LOUD:.0f} LUFS; measured {min(c['lufs'] for c in info.values()):.1f} and {max(c['lufs'] for c in info.values()):.1f}) and went through the film's voice chain. "
          "No music, no picture. Pauses between lines are shortened to about a second so each clip plays in one go: in the film the picture has the long ones "
          "(some seventeen seconds of dark sit after “a good car”, and the wordless keys and the bus sit before “So I took the bus home”). Nobody on the crew can hear; every take was chosen by measurement.</p>",
+         "<p class='small'><b>Changed since your first hearing</b> (marked in yellow beside the players): Y0001, the prologue, rewritten and said slower; "
+         "Y0202, the mechanic line, with your sentence; Y0902, the three questions. On Y0902: the voice model would not raise these questions however they were written "
+         "(about 150 takes, all falling), so the line was said in four calls and the pitch of the end of each question, and nothing else, was redrawn upward with Praat. "
+         "Measured afterwards, the three questions rise by 3.9, 3.6 and 3.2 semitones over their last syllable. The pause between a question and its answer is 0.22 s, "
+         "and between pairs 0.45 s. Listen for whether the upturns sound spoken or processed.</p>",
          "<h2>The first minute</h2>",
          block("buyer_first_minute", "The buyer: prologue, the curb, the first telling",
-               "whether “and I wanted that car” sounds like someone owning up to a friend, and whether “finally, a bit of luck” sounds pleased and not read.", M["Y_first"]),
+               "whether the prologue is now warm and curious and not curt; whether “he” in the mechanic line is plainly the seller; and whether “and I wanted that car” sounds like someone owning up to a friend.", M["Y_first"]),
          "<h2>The last minute</h2>",
          block("buyer_last_minute", "The buyer: what remains, the concession, home, the last line",
-               "whether “My gut knew that” is said about themselves with a shrug, and whether the last line lands as a confession and not a slogan.", M["Y_last"]),
+               "Y0902 first: does each question turn up at its end, does each answer sit with its question, and are the three “Walk away”s different? Then whether the last line lands as a confession and not a slogan.", M["Y_last"]),
          "<h2>Also: the four endings and the bar (1:45 to 2:30)</h2>",
          block("buyer_table_and_bar", "The buyer: the stop, the table of stakes, the bar",
                "whether the four endings sound like someone counting on their fingers for a friend, or like a list being read; and whether eighty-five sounds chosen.", M["Y_stop"]),

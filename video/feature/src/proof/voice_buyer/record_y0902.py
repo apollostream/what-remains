@@ -20,7 +20,7 @@ the line is the model's own pitch. The answers are not touched; three takes are 
 The pause between a question and its answer is set to QA_GAP and between pairs to PAIR_GAP; every part is brought to
 the lead-in's level. After the edit each question is measured again (two trackers: the crew's and Praat's) and the
 joined line is checked, whole, by both recognisers.
-Writes out/tmp/voice_buyer/takes/Y0902.npy, replaces Y0902 in takes/remains.json, and writes takes/Y0902_build.json.
+Writes out/tmp/voice_buyer/takes/Y0902.npy, replaces Y0902 in takes/remains.json, and writes out/tmp/voice_buyer/Y0902_build.json.
 """
 import itertools
 import json
@@ -65,7 +65,7 @@ def st(a, b):
 
 def rise_of(x):
     """(rise over the last syllable, end against the question's median), semitones; None if too little voicing."""
-    v = f0_of(x)
+    v = f0_of(x)[:-1]          # the tracker's very last frame is the voice dying away, not its pitch
     if len(v) < 24:
         return None
     end, before = np.median(v[-6:]), np.median(v[-28:-16] if len(v) >= 28 else v[:len(v) // 2])
@@ -78,7 +78,7 @@ def praat_rise(x):
     v = p[p > 0]
     if len(v) < 24:
         return None
-    return round(st(np.median(v[-6:]), np.median(v[-28:-16])), 2), round(st(np.median(v[-6:]), np.median(v)), 2)
+    return round(st(np.median(v[-6:]), np.median(v[-28:-16] if len(v) >= 28 else v[:len(v) // 2])), 2), round(st(np.median(v[-6:]), np.median(v)), 2)
 
 
 def impose_rise(x, rise_s, end_st):
@@ -89,7 +89,13 @@ def impose_rise(x, rise_s, end_st):
     n = call(tier, "Get number of points")
     ts = [call(tier, "Get time from index", i) for i in range(1, n + 1)]
     fs = [call(tier, "Get value at index", i) for i in range(1, n + 1)]
-    t_end, med = ts[-1], float(np.median(fs))
+    runs, a = [], 0                                    # runs of pitch points with no gap: the last one of 60 ms or
+    for i in range(1, n + 1):                          # more is the last syllable; a stray point after it is not
+        if i == n or ts[i] - ts[i - 1] > 0.03:
+            runs.append((a, i - 1))
+            a = i
+    good = [r for r in runs if ts[r[1]] - ts[r[0]] >= 0.06]
+    t_end, med = ts[(good or runs)[-1][1]], float(np.median(fs))
     t0 = t_end - rise_s
     f0 = call(tier, "Get value at time", t0)
     f1 = max(med * 2 ** (end_st / 12), f0 * 2 ** (4.0 / 12))
@@ -161,8 +167,8 @@ def main():
         text = q + " Walk away."
         got = []
         for a_say in ANS_SAYS:
-            for q_say in (q, q[:-1] + "…?"):
-                for sp in SPEEDS[:2] if (a_say != ANS_SAYS[0] or q_say != q) else SPEEDS:
+            for q_say in (q,):       # "…?" leaves a hum after the word, which the redrawn ending would land on
+                for sp in SPEEDS[:3] if a_say != ANS_SAYS[0] else SPEEDS:
                     for sep in (" ", " … "):
                         say = q_say + sep + a_say
                         y, ok, words = take(booth, two, say, text, sp)
@@ -198,15 +204,22 @@ def main():
         r = max(float(np.corrcoef(a, b)[0, 1]) for a, b in itertools.combinations(cs, 2))
         d = min(abs(a["answer_landing_st"] - b["answer_landing_st"]) for a, b in itertools.combinations(combo, 2))
         return -r + 0.25 * min(d, 4.0) + 0.05 * sum(g["rise_last_syllable_st"] for g in combo)
-    combo = max(itertools.product(*cands), key=unlike)
-    for g in combo:                                    # the rise, imposed and measured again
-        q = g["question"]
-        g["_q"] = impose_rise(g["_q"], RISE_S[q], END_ST[q])
-        g["as_the_model_said_it"] = {"rise_last_syllable_st": g["rise_last_syllable_st"], "end_over_median_st": g["end_over_median_st"]}
-        g["rise_last_syllable_st"], g["end_over_median_st"] = rise_of(g["_q"])
-        g["by_praat"] = praat_rise(g["_q"])
-        g["question_still_heard"] = [R.norm_words(R.hear(a, g["_q"])) == R.norm_words(q) for a in two]
-        assert g["rise_last_syllable_st"] >= RISE_MIN and g["end_over_median_st"] > 0, (q, g["rise_last_syllable_st"], g["end_over_median_st"])
+    risen = []
+    for cs_ in cands:                                  # the rise, imposed on every candidate and measured again
+        keep = []
+        for g in cs_:
+            q = g["question"]
+            x = impose_rise(g["_q"], RISE_S[q], END_ST[q])
+            r, pr = rise_of(x), praat_rise(x)
+            heard = [R.norm_words(R.hear(a, x)) == R.norm_words(q) for a in two]
+            if r and pr and min(r[0], pr[0]) >= RISE_MIN and min(r[1], pr[1]) > 0 and all(heard):
+                keep.append(dict(g, _q=x, as_the_model_said_it={"rise_last_syllable_st": g["rise_last_syllable_st"], "end_over_median_st": g["end_over_median_st"]},
+                                 rise_last_syllable_st=r[0], end_over_median_st=r[1], by_praat=pr, question_still_heard=heard))
+        print(f"{cs_[0]['question']}: {len(keep)} of {len(cs_)} candidates rise by both trackers after the ending is redrawn, and are still heard as written", flush=True)
+        assert keep, cs_[0]["question"]
+        risen.append(keep)
+        RB.save_caches()
+    combo = max(itertools.product(*risen), key=unlike)
     cs = [g["_c"] for g in combo]
     log["answers_alike_r"] = [round(float(np.corrcoef(a, b)[0, 1]), 2) for a, b in itertools.combinations(cs, 2)]
     gain = lambda x: (x * 10 ** ((ref - level(x)) / 20)).astype(np.float32)
@@ -247,7 +260,7 @@ def main():
                               for p in log["pairs"] for g in p["takes"]]}
     json.dump(doc, open(T, "w"), indent=1, ensure_ascii=False, default=float)
     np.save(os.path.join(RB.TAKES, "Y0902.npy"), y)
-    json.dump(log, open(os.path.join(RB.TAKES, "Y0902_build.json"), "w"), indent=1, ensure_ascii=False, default=float)
+    json.dump(log, open(os.path.join(RB.OUT, "Y0902_build.json"), "w"), indent=1, ensure_ascii=False, default=float)
     RB.save_caches()
     for g in combo:
         print(f"KEPT {g['question']} model {g['as_the_model_said_it']} -> rise {g['rise_last_syllable_st']:+.1f} st, end over median {g['end_over_median_st']:+.1f} (Praat {g['by_praat']}) heard {g['question_still_heard']}; answer lands {g['answer_landing_st']:+.1f} | {g['say']} @ {g['speed']}")
