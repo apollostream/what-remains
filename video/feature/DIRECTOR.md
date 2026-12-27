@@ -282,3 +282,8 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
 - D3-3 (method, owner's suggestion, accepted): do not shorten the span. Music halts at 115.0 and the next line starts at 120.5 over a static held frame; put a short sound of about 2 s at about 4 s into the silence, and let the cadence ring out for its first 2 s as the silences list always intended. Sound-only change: no picture or lock moves.
 - D3-3 (owner's addition): the narrator says a short interjection over the string pluck at about 4 s ("But wait…"). Director's caution: the next line is "It's a nice story, but there's only one car in it", so two "but"s meet; either the interjection is "Hold on…" or the next line loses its "but". Owner to choose by ear on the listening page.
 - D3-3 (decided by the owner): the interjection is "Hold on…", over the string pluck, at about 4 s into the silence; the next line is unchanged.
+
+### Owner's hearing of out/vo5/listen.html (2026-12-27)
+- Approved: "Honestly, you've already decided."; "Hold on."; "See the two lines of stones? Eighty-five, either way."; "…less sure about the true outcome." take A (the one that fits); the AND line take A; "GO on, … ASK it something" take A.
+- Not approved: "GO on. LOOK at it." Owner wants "GWAHN. Look at it." or "GO on" with the weight on GO only, flowing through the rest as the last line of the film does. Two candidates being made; the flowing one stands in until the owner chooses.
+- Director's rulings on the picture fixes, pending the owner's view of draft 4: verdict keeps "WALK AWAY" beside 89 and drops "BUY IT 85"; lot labels stay as built.
