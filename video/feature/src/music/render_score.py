@@ -12,7 +12,7 @@ A cue: src/music/cues/<id>.py with ID, RANGE = (t0, t1) and build(orch) (see the
 Every cue is always built, into one list, so a legato line can cross a seam; only the named cue is performed.
 Per cue: out/music/cues/<id>/{strings,brass,woodwinds,harp_keys_percussion}.wav (float, from meta.json's t0,
 with the tails) and meta.json. Assembled: out/music/stems/{strings,brass,woodwinds,harp_keys_percussion}.wav,
-each 605 s stereo 48 kHz float, the cues summed, the hard stops cut to digital zero; out/music/stems/mix.wav;
+each 660 s (the lock's length) stereo 48 kHz float, the cues summed, the hard stops cut to digital zero; out/music/stems/mix.wav;
 out/music/cue_sheet.json (every note: cue, tag, instrument, pitch, start, duration, frame).
 
 A derived cue (made from rendered audio, not notes) exposes derive(ctx) instead of build:

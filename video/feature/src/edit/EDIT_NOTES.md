@@ -350,3 +350,175 @@ Copies from before round 3 are in `out/tmp/editor4/before/`.
 - `out/stills/editor4/radio_cut.png`: the whole film, voice against cuts, silences by kind, music-bound events.
 - `out/stills/editor4/d2_*.png`: strips of draft 2 at the places the trims were made (card to keys, keys to door, the
   dark, the tiles, the hand-over). They show the old picture, read to decide the new times.
+
+# Round 3, final lock: the storyteller's voice, the prologue, the page (rulings 42 to 47)
+
+The film is **660 s, 15,840 frames, 264 bars of 2.5 s, in fourteen sequences**. It stands on the recording `out/vo4`
+(60 lines, 81 pieces, 133 sentences, 1,182 words, 375.6 s of speech). `src/events.json` is rebuilt, and with it
+`src/events.changes.md`, `src/edit/cutlist.md` and the new `src/edit/silences.json`. No scene has been re-timed yet:
+`src/timeline.json` is still round 3's 605 s, and `src/edit/merge.mjs` refuses to write a new one until the units
+re-register their shots (28 refusals, all of them "not where the lock now is").
+
+## Two clocks, and the clock map
+
+The script's VISUAL, MUSIC and SOUND paragraphs for S01 to S11 are still written on the draft 2 script clock (605 s,
+the kerb at 0). The generator therefore keeps its script build on that clock, and the film on the new one. Between
+them is the clock map: an event that is not cued to a word was carried from its round 3 time by whole bars, so
+every bar line of round 3 is still a bar line.
+
+| From (round 3 clock) | Add | What happened there |
+|---|---|---|
+| 0 | +27.5 s | the prologue (30 s) goes in front; S01's black (2.5 s) comes out |
+| 13.5 | +25 s | one bar out of the car alone, between Here it is and Go on, look at it |
+| 142.5 | +27.5 s | one bar in: the setup of the lot (the storyteller takes longer to light the four groups) |
+| 160 | +30 s | one bar in: the stones and the rule |
+| 213.5 | +35 s | two bars in before the lights let go: N0504, N0601 and N0602 are 24 s of words where round 3 had 15 |
+| 254.5 | +32.5 s | one bar out of the first levelling's tail |
+| 300 | +30 s | one bar out before Shot K's third use |
+| 502.2 | +27.5 s | one bar out of the wall after the last line of S10 |
+| 532 | +25 s | one bar out of the sentence |
+| after 543.5 | | the dusk goes to night in five seconds, not seven; the story ends at 580.0 |
+
+In addition, inside S08 to S10 (all on bar lines): the exposure opens at 400.0, two bars later than the map carries
+it, because the storyteller says thirty seconds of words in the dark; and S09 and S10 give those two bars back.
+
+## The sequences
+
+| | Start | Seconds | The script proposed | Why it differs |
+|---|---|---|---|---|
+| S00 Prologue | 0 | 30 | 27.5 | the two lines are 23 s as recorded, not 20 |
+| S01 The kerb | 30 | 17.5 | 22.5 | no black before the car; three and a half seconds alone with it, not six |
+| S02 The first telling | 47.5 | 67.5 | 67.5 | |
+| S03 The stop | 115 | 25 | 25 | |
+| S04 The lot | 140 | 50 | 50 | |
+| S05 The price | 190 | 42.5 | 42.5 | |
+| S06 The lights let go | 232.5 | 32.5 | 27.5 | the lines are 24 s; the levelling keeps its seven seconds without a voice |
+| S07 The folder | 265 | 70 | 67.5 | the second levelling keeps eleven seconds alone |
+| S08 The mechanic | 335 | 50 | 47.5 | the two bars of digital zero and the door are whole |
+| S09 The exposure | 385 | 77.5 | 80 | |
+| S10 The hundred | 462.5 | 67.5 | 70 | |
+| S11 The sentence | 530 | 50 | 55 | the dusk in five seconds; the pool is carried into S12 instead of a black |
+| S12 The page | 580 | 67.5 | 62.5 | three stops of five seconds and two held frames of ten: nothing faster than it can be read |
+| S13 Credits | 647.5 | 12.5 | 15 | the roll finishes over the delta; the last picture holds 4.5 s |
+
+**I was asked to trim the middle first where the fuller narration allows. It does not allow it.** The storyteller's
+middle (S04 to S09) is 31 s of speech longer than round 3's; the middle is 322.5 s where round 3's was 297.5. What
+paid for the prologue and the page was the car alone (one bar), the tails after three levellings and after S10 (three
+bars), the sentence (one bar), the dusk (2 s) and the old credits sequence, which is gone as a sequence.
+
+## The prologue (S00, 0 to 30.0)
+
+| Time | Picture | Sound | Words |
+|---|---|---|---|
+| 0 to 1.5 | black | room tone | |
+| 1.5 to 5.5 | the Holmes sentence, whole, with SHERLOCK HOLMES · THE SIGN OF THE FOUR · 1890 under it; still | one viola note, held | none: four seconds for the eye |
+| 5.5 to 13.52 | the same, still | the note | N0001 That's Sherlock Holmes, and doesn't he make it sound easy? ... |
+| 14.08 to 27.5 | the sentence stays; behind it the black opens, low in the frame, to one lamp's pool of light on wet ground | a second desk on the fifth; the street fades up | N0002 What you've got instead is a handful of explanations, a few clues, and a decision to make ... |
+| 27.5 to 28.0 | the type goes, over twelve frames, on the word with | | ... with a used car. (ends 29.01) |
+| 28.0 to 30.0 | the pool alone | | |
+| 30.0 | CUT to Shot K: the same lamp, the same framing, at dusk, with the car under it | the note carries to 38.5, where the viola begins Theme Q | N0101 Here it is, at 35.5, when the shot goes live |
+
+The pool is the film's last image of the story (573.5 to 581.0) and its last picture (655.5 to 660): the film opens,
+ends its story and closes on one frame.
+
+## The page: shot list (S12, 580.0 to 647.5) and the credits (S13)
+
+For the app unit. Every hold is a stop, every move is eased and has nothing to be read in it, and one inset is up
+at a time. An inset is a frame of the story, 560 px wide (of 1920), in the right third of the frame, at 60% strength, with a
+twelve-frame fade in and out. Insets and their source scenes are in `events.json` as `inset-*` picture events.
+
+| Shot | From | To | Holds | The page shows | Inset (from, to) | The narrator |
+|---|---|---|---|---|---|---|
+| S12.1 | 580.0 | 581.0 | | the lamp's pool, carried from S11 without a cut | | (silence since 577.87) |
+| S12.2 | 581.0 | 585.33 | | out of the pool comes the last river of S09, white water and the blue thread, from the low camera. From 582.58 (you can do yourself) the camera rises and the river flattens, in one move of 2.75 s, onto the page's own river, registered on its banks: the film's only top view (ruling 47) | | N1202 Now, everything you just watched, you can do yourself. |
+| S12.3 | 585.33 | 595.0 | 9.67 s, no scroll | the rest of the page draws in around its river (to 587.33); the caption What Remains and the address, small, from 586.04 (on called); the page's headline question; the head of the river with its four bands, 55, 20, 15, 10; the list What could be true? | the lot of a hundred with its four groups lit, S04.3 (590.17 to 595.0, on the same four possibilities) | That river is a real page, called What Remains. / N1203 Here's our afternoon on it: the same four possibilities, in the same four colors. |
+| S12.4 | 595.0 | 597.0 | move, 2.0 s | down the river to the first clue | | N1204 Add the clues one at a time and you'll know every move: |
+| S12.5 | 597.0 | 602.0 | 5.0 s | the first clue card; the river pinches at the first gate and opens again with the blue at 30. The pinch is replayed once, from 598.67 (on pinching) to 601.17 | the price tag under the lamp, S05.1 (597.75 to 602.0) | the price, pinching the blue down to thirty, |
+| S12.6 | 602.0 | 603.5 | move, 1.5 s | to the second clue | | |
+| S12.7 | 603.5 | 608.5 | 5.0 s | the second card; the blue band opens from 30 to 46, 605.04 to 607.54 (on letting it back out) | the folder on the bonnet, S07.1 (603.96 to 608.5) | then the folder, letting it back out to forty-six, |
+| S12.8 | 608.5 | 610.0 | move, 1.5 s | to the third clue | | |
+| S12.9 | 610.0 | 615.0 | 5.0 s | the third card; the blue narrows to a thread, 11 | the card being slid back, S08.1 (610.38 to 615.0; the slide itself 610.88 to 612.88) | and then that polite little no. (1.7 s: the stop is mostly looked at) |
+| S12.10 | 615.0 | 617.0 | move, 2.0 s | to the foot of the page | | |
+| S12.11 | 617.0 | 627.0 | 10.0 s | What remains, and the page's decision: I will act once one action passes 85%; Buy it, 11%; Walk away, 89%; ENOUGH TO ACT | the line of stones as it was laid, S04.4 (617.17 to 620.21); then the one white current with 89 at the stones, S09.5 (620.71 to 627.0) | N1205 At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine. (ends 624.32; 2.7 s on the verdict after it) |
+| S12.12 | 627.0 | 629.5 | | the used-car page slides away to the left; the thirteen other cases arrive as river shapes, each with its name, building left to right into one delta | | N1206 But it was never really about cars. |
+| S12.13 | 629.5 | 637.0 | 2.5 s each | three cases come forward in turn, each with its question in the page's headline face: the bank text (case 01) 629.5, the screening test (case 03) 632.0, the quiet friend (case 09) 634.5 | | It could be a message from your bank, / or a test result, / or a friend who's gone quiet. |
+| S12.14 | 637.0 | 647.5 | | the delta stands behind. In front, the page's own three headings, each on its words and staying: What could be true? 639.0, New evidence 640.54, What remains 642.29. On Go on (644.04) the address grows from 16 px to 34 px, centre, over a second, and holds to the last frame of the film | | N1207 Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something. (ends 645.88) |
+| S13.1 | 647.5 | 655.5 | | the delta falls back to the ground in two seconds. The halted roll of the first telling re-enters where it stopped and finishes its rise at the rate it stopped at; both lines at rest at 655.5. The address stays; the attributions small at the foot | | none |
+| S13.2 | 655.5 | 660.0 | 4.5 s | the last picture: the lamp's pool comes up low in the frame under the credits at rest and the address; fade over the last twelve frames | | none |
+
+The page has 67.5 s where draft 2 gave it one scroll of about eight. The caption and the narrator introduce it
+before it is seen whole (the owner's first note); every stop has a frame of the story beside it (the second);
+and the river becomes the page in front of the viewer, so the pinch is recognised (ruling 47).
+
+## Lines that breathe across a cut
+
+- N0002: with a used car is said as the prologue's type goes and the pool is left alone; the car arrives a second later.
+- N0203: the question And the price? is asked over the shadows; the tag arrives in the breath before the answer.
+- N0504: As for the luck you felt begins the move in on the quarter lamp; The other twenty-six lands on it, across the line between S05 and S06.
+- N0701: On to the folder is said over the levelled river, in the last bar of S06; the folder arrives on the cut.
+- N0707: and you stand there is said into Shot K, which arrived in the comma before it.
+- N0803: Now, be fair begins over the card, before the cut to the river.
+- N1101: Which brings us back to where we began is said over the black, before the sentence sets.
+- N1103: You came out here to make sure begins on Shot K and ends in the dusk.
+
+## Ruling 44: the silences of the music
+
+`src/edit/silences.json` (written by the generator; also `events.json` `music_silences`). Seven named silences, 39.7 s
+in all; everywhere else music sounds, and the generator now fails if a stretch of more than 1.5 s has neither a music
+event nor a named silence.
+
+| Silence | Kind | From | To | Seconds | What is heard |
+|---|---|---|---|---|---|
+| head-black | dramatic | 0 | 1.5 | 1.5 | room tone |
+| the-film-stops | dramatic | 115.0 | 130.46 | 15.46 | the cadence cut off mid-bow; then the narrator, dry |
+| digital-zero-1 | digital zero | 130.46 | 132.0 | 1.54 | nothing |
+| digital-zero-2 | digital zero | 357.5 | 362.5 | 5.0 | nothing |
+| the-eighty-nine-stop | dramatic | 490.0 | 493.0 | 3.0 | the hall's reverberation |
+| after-the-last-footstep | dramatic | 530.0 | 536.17 | 6.17 | room tone and the narrator; the horn enters on whatever remains |
+| the-last-line | dramatic | 573.0 | 580.0 | 7.0 | the night street and the narrator's last line of the story |
+
+To make that true on paper I added four music events the script does not have (each marked ruling 44): the last D held
+on from 145.0 to 153.17 (draft 2 had eight seconds of nothing there); the belief chord held at piano under the voice,
+418.5 to 444.0; the two players under the shadow's walk and the pull-back, 507.5 to 530.0; the one string line under
+the last Shot K, 563.5 to 573.0. The file also lists five thin passages that are not silences and must not decay to
+nothing: the prologue's note, the last D, after the strike, after the door, under the keys (462.5 to 470.46; draft 2
+dropped out there).
+
+## Measured (final lock)
+
+- `truth/events.build.mjs`: 63 checks pass on the locked build. 84 shots, 28 text events (62 strings), 143 picture cues, 61 music cues, 51 sound cues, 60 lines. 100 cue rules; 189 events stand off the clock map; 124 exist only in the edit; 6 of the script's are gone.
+- The voice: 375.58 s of speech, 56.9% of the film, 188.8 words a minute while speaking. Stem -18.16 LUFS, lines within 1.5 LU, true peak -1.5 dBTP. The recognisers hear all 60 placed lines exactly (59 by base.en alone; small.en hears the other).
+- Voice silences of three seconds or more: 27, 206.7 s; 21 wordless (184.6 s), 5 held (18.8 s), 1 beat (3.3 s). Every one is named in the generator's FILL table (section 4 of `events.changes.md`). No hard cut falls inside a word.
+- `truth/check_events.py`: 34 of 34. `truth/lights.mjs`: 54 checks. `truth/audit.mjs`: 14 checks; narration 60 lines, 55 number words, 0 not facts; on screen 62 strings, 33 numbers, 0 not facts. `src/river/check.mjs`: 108 checks. `src/edit/cutlist.mjs --check`: current.
+- Shot K: 30.0, 140.0, 330.0, 563.5. The strike 205.5; the gates 287.0 and 362.5; digital zero 130.46 to 132.0 and 357.5 to 362.5.
+
+## Still wrong (final lock)
+
+1. Nothing has been seen. No scene exists for S00, S12 or S13, and no existing scene follows the new cuts; there is no radio cut of the new voice against picture. The lock is a plan checked against the words, not an assembly.
+2. `node src/type/check.mjs` fails: the type kit still asks for T24 (the silent figure's note), which is gone, and holds round 3's times.
+3. The silent figure of the old credits (the two paths of the blue edge) has no place in the film now. It was the one picture that showed the order of the clues does not matter.
+4. S06 is five seconds longer than the script proposed and the middle is longer than round 3's. The owner asked for a storyteller; the storyteller takes more room, and the wordless levellings were kept whole rather than talked over.
+5. The stop is 15.5 s without music (the script's own silence, now with a longer line in it). If the owner's "gaps of silence" included this one, it is the first to shorten.
+6. The case names on the delta are still the page's working names (Rookie quarterback, Walnut headline, ...): `check_events.py` notes each as not in the script's text yet.
+7. The script's body for S01 to S11 is still on the old clock; `truth/audit.mjs` lists 56 numbers in it that are prose of the revision notes, not times or facts. A reader has to pass them.
+8. Step back (242.75 to 248.5) is 5.75 s where round 3 had 7: it begins on the word step.
+
+## What other departments must change (final lock)
+
+Every place the film's length is defined. Changed by me: `truth/lights.mjs` FRAME (660 s, 15,840 frames, 264 bars);
+`truth/audit.mjs` (legal numbers 660, 264, 15840); `truth/check_events.py`; `src/edit/merge.mjs` (reads the length
+and the rewind from `events.json`); `src/edit/draft_sheets.py` (15840); `src/river/check.mjs` (sample times carried by
+the clock map). To be changed by their owners, each still holding 605, 242 or 14520 or round 3 times:
+
+- **Music:** `src/music/supervise.py`, `themes.py`, `render_score.py`, `c1_tools.py`, `c4_tools.py`, `cues/c3.py`, `cues/c4.py`. New cues: the prologue's note (1.5 to 38.5), the page (580 to 647.5), the final chord (647.5 to 660). The supervisor's gap check reads `src/edit/silences.json`.
+- **Sound:** `src/sound/lib.py`, `build.py`, `mix.py`, `qc.py`. The stems are `out/vo4/narration.wav` and `narration_dry.wav`, 660 s. Digital zeros at samples 6,261,984 to 6,336,000 and 17,160,000 to 17,400,000.
+- **Type:** `src/type/type.js`, `check.mjs`, `_rewind.js`, `timeline.type.json`, `src/scenes/_type.js`. New T44, T45, T46; T39 to the last frame, growing at 644.04; T22, T23, T40 in S13; T24, T25 and the case indices gone.
+- **The book:** `src/book/frames.js`, `src/scenes/endcard.js`, `bA_cluster.js`, `bB_keys.js`, `bB_tag.js`, `src/world/props/folder.js`, and `src/timeline.d/bookA.json`, `bookB.json`, `bookC.json`.
+- **Kerb, lot, river, credits:** `src/timeline.d/kerb.json`, `kerbA.json`, `river.json`, `credits.json`. A new `src/timeline.d/prologue.json` and `app.json`.
+- **Render and tools:** `tools/still.cjs` (a comment only). `src/voice/mix.py`, `mix2.py`, `record.py`, `record2.py` are retired round 1 and 2 tools and still say 605.
+
+## Files I changed in the final lock that are not mine
+
+`truth/events.build.mjs`, `truth/check_events.py`, `truth/lights.mjs`, `truth/audit.mjs`, `src/river/check.mjs`;
+and, by running their own tools, `src/voice/timing3.json`, `out/vo4/narration.wav`, `out/vo4/narration_dry.wav`,
+`out/vo4/levels.json`, `out/truth/lights.json`. The round 3 versions of all of them are in `out/tmp/editor5/before/`.

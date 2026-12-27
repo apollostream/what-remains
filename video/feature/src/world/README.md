@@ -10,7 +10,7 @@ src/world/rigs.js     the lighting setups: DUSK, NIGHT, LOW_SUN, NEUTRAL, and th
 src/world/bonnet.js   the bonnet set: where the paint is, where the camera stands, a worked prop
 src/world/dims.js     every length, in metres
 src/world/glsl.js     the shader: car, street, light
-src/scenes/kerb.js    the worked example of everything below; shotK.js is Shot K; kerbCell.js is the lot
+src/scenes/kerb.js    the worked example of everything below; shotK.js is Shot K; kerbCell.js is the old plan of the lot (unused)
 ```
 
 Look at anything with `kerb.js` before writing a shot:
@@ -226,9 +226,36 @@ join is exact (nothing differs by more than grain):
 
 | Scene | What it is |
 |---|---|
-| `kA_open.js` | Shot K carried on (S01, 7.5 to 15.0), and the kerb as Shot K has it for anyone: `ctx.renderScene(kA, 0, { clock, push })`, where `clock` is the world's own time (Shot K is 0 to 5; before 0 is the same kerb a moment earlier) and `push` is metres along the lens's axis. With no push, a clock on the frame grid inside 0 to 5 is Shot K's own baked frame. The rewind's landing is `clock: film - 115`. |
-| `kA_lift.js` | The lift (S04, 120.0 to `T_LAND`, now 124.0; ruling 30): one move from Shot K's frame to straight down on the kerb, landing on the river's own picture. Its camera is `cameraAt(t)` (an arm: the tilt is three overlapping glides, 35 degrees a second at its peak over four seconds, 23 over six). The lot it rises over is this world drawn once for each nearby kerb through a lens moved one cell over (`block`), under one rig (`rigAt`), each pixel given to the kerb whose car, hedge, post or ground the ray meets first; the scissor keeps each to its own part of the frame. The plan's light is measured from the river's picture in `init`; the far end is read from `src/river/state.js` at every instant. Declared: the iris is ridden one stop (`iris`), measured on stills so the frame's level rises once (42 at 120.0, 56 at 121.0, 63 at 121.5, 67 at 122.0, 76 at 122.5, 73 at the landing). `opts.land` lands later. |
-| `kA_night.js` | The night close (S11). The pool is the lot's (the lift's beam, 34 degrees), the brightest ground in frame; the streak moves with the road's ripple (`uStreak < 1` in `glsl.js`). |
+| `kA_open.js` | Shot K carried on (S01.3: film 35.0 to 40.0, the scene's local 7.5 to 12.5, where the book's `bA_kerb` takes the same world over), and the kerb as Shot K has it for anyone: `ctx.renderScene(kA, 0, { clock, push })`, where `clock` is the world's own time (Shot K is 0 to 5; before 0 is the same kerb a moment earlier) and `push` is metres along the lens's axis. With no push, a clock on the frame grid inside 0 to 5 is Shot K's own baked frame. The rewind's landing is `clock: film - 140` (it runs up to 0 on the cut to Shot K's second use). |
+| `kA_lift.js` | The lift (S04.2, film 145.0 to 153.167; rulings 30 and 32): one crane move from Shot K's lens to the lot unit's crane position (`src/lot/geom.js craneCam()`), which is its last camera exactly. `cameraAt(t)` is an arm about a point (distance out evenly in stops, the boom up first, the head round to look up the streets; eased in over 1 s and out over 1.5 s; tilt and pan together stay near 20 degrees a second at the most). The place is the lot unit's (`src/lot/lot.js`: this world's shader with another `main`); for the first second and a half it is Shot K's world alone, and the lot is found under it once the lens is over the next street's hedge. The other ninety-nine lamps come on as street lamps do at dusk. The iris is ridden (`RIDE`, measured so that the frame's mean stays within a few codes of Shot K's from the first frame to the last). From `events.json lift.t1` the picture is `lot_hundred` itself. It reads its look dissolve from `kerbA.json` and the lot's look from `lot.json`, and will not start if they disagree. |
+| `kA_night.js` | The night close (S11.6 and S12.1, film 568.5 to 581.0). The dusk goes in five seconds (`T_NIGHT`; it was seven, and keeps its proportions); then the lamp, its beam and its pool for as long as it is asked for. The pool is the lot's (a 34 degree beam), the brightest ground in frame; the streak moves with the road's ripple (`uStreak < 1` in `glsl.js`). The prologue (`cr_prologue`) and the last card (`credits`) run this scene on from local 9.5: nothing before `T_NIGHT` is theirs. |
+
+**What the lot unit takes from this world** (they edit nothing here; if you change one of these, tell them): the text of
+`WORLD_GLSL` with its `main` cut off at the last `void main()`; the declarations `uniform vec3 uLampCol;` and
+`uLampSpill, uLampHead, uLampGlare` on one line (they turn `uLampCol` and `uLampHead` into variables set per ray); the
+functions `radiance`, `shadow`, `lampHaze`, `lampGlow`, `rnd2`, `vnoise` and the constants `LAMP_K`, `POST`, `KZ`, `PI`;
+`PROFILE_GLSL` and `PROF_BOX`; `makeRigs` (their light is `DUSK` with a few fields changed); `CELL`, `LAMP`, `CAR`
+from `dims.js`. That is the cheap path for a hundred: one world, each ray moved into the kerb it meets first.
+
+**Where things stand in Shot K's frame** (for the hand-over of ruling 36 and any check of registration; design pixels,
+1920 by 804, through `world.cameras.shotK()`; `cam.project(p)` gives the same for a pushed lens):
+
+| Thing | World (x, y, z) in metres | Frame (x, y) | Metres along the axis |
+|---|---|---|---|
+| Lamp post, foot (on the paving) | -6.5, 0.125, -1.6 | 518.5, 568.7 | 21.2 |
+| Lamp post, top | -6.5, 4.4, -1.6 | 521.4, 27.2 | 21.3 |
+| Lantern (the glass) | -6.5, 4.2, -0.75 | 431.9, 39.4 | 20.7 |
+| Kerb edge (top, road side) at x -12 | -12, 0.125, -1.15 | 110.0, 557.6 | 24.7 |
+| Kerb edge at x 0 | 0, 0.125, -1.15 | 1113.9, 592.0 | 16.4 |
+| Kerb edge at x +6 (off the frame, for the line) | 6, 0.125, -1.15 | 2122.5, 626.6 | 12.3 |
+| Front wheel on the road (road side) | 1.24, 0, 0.735 | 1062.1, 632.0 | 14.2 |
+| Rear wheel on the road (road side) | -1.302, 0, 0.735 | 738.5, 616.3 | 15.9 |
+| Nose, leading edge | 2.046, 0.6, 0 | 1269.8, 517.7 | 14.2 |
+| Tail, upper | -2.046, 0.9, 0 | 747.2, 465.3 | 17.0 |
+| Roof, highest (centre line) | -0.509, 1.426, 0 | 921.8, 374.7 | 16.0 |
+
+The kerb line is the straight line through the three kerb points (it falls 34.5 px in 1004 px toward the left).
+`node src/world/registration.mjs` prints the table from `dims.js` and `SHOT_K`.
 
 The sunlit kerb is retired from the film (ruling 27: the first telling is drawn, `src/book/`). `LOW_SUN`, `GOLDEN`,
 the table rigs, the bonnet set, the figures and `kA_shadows.js` still work and are used by nothing but the look

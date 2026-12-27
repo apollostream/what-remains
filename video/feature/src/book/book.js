@@ -11,6 +11,12 @@
 // inverting the look, so a paint lands on its palette value (measured: STYLE.md). Points are design pixels at the
 // home camera (x 960, y 402, zoom 1). All of it is a pure function of what the scene passes in.
 import { PAL, SHADOW } from './palette.js';
+import TOK from '../tokens.json' with { type: 'json' };
+// The one exception to the nine paints (ruling 38): the ember of a stopped ending is its possibility's own hue, the
+// token value, and nothing else in a drawn frame ever is. Keys are HYP keys (truth/facts.mjs); there is no ember
+// for `sound`: a sound car's ending does not stop. LAMP_COLD: Shot K's lantern, the key of the night drain (ruling 37).
+export const EMBER = { fault: TOK.hues.fault.value, accident: TOK.hues.accident.value, other: TOK.hues.other.value };
+export const LAMP_COLD = TOK.objects.lamp.value;
 import { GRADE } from '../engine/look.js';
 export { PAL, SHADOW };
 
@@ -79,7 +85,7 @@ export const anim = {
 };
 
 // ---------------------------------------------------------------- the paper and the way out to scene-linear light
-const PAPER = ctx => `uniform sampler2D uArt, uUnder; uniform float uHand, uStreak; uniform float uDrain, uSeedB, uZoomB, uRotB, uCeilB, uTooth; uniform vec2 uCamB; uniform vec3 uFloorB, uPaperB;
+const PAPER = ctx => `uniform sampler2D uArt, uUnder; uniform float uHand, uStreak, uNight, uStop, uLift; uniform vec4 uLampB; uniform vec3 uColdB, uUmberB; uniform vec3 uLampC; uniform float uDrain, uSeedB, uZoomB, uRotB, uCeilB, uTooth; uniform vec2 uCamB; uniform vec3 uFloorB, uPaperB;
 ${ctx.NOISE}${ctx.SRGB}${GRADE}
 // The inverse of the base look (look.js G1 to G7, exposure 0, sat 1) for colours that do not clip: the scene value
 // that lands on a display colour. A shot's own exposure or sat in opts.look then acts on the drawing as on any shot.
@@ -116,6 +122,16 @@ void main(){
   D *= 1.0 + uTooth * (tk * (tooth - 0.5) - 0.05 * thin * smoothstep(0.70, 0.95, tooth) + 0.06 * (mott - 0.5) + 0.035 * fib * (1.0 - 0.6 * thin));
   vec2 v = (PX - vec2(960.0, 402.0)) / 960.0; D *= 1.0 - 0.035 * dot(v, v);     // the page darkens a little to its edge
   D = mix(D, vec3(dot(D, LUMA)), uDrain);                                       // drain: the same shapes, no colour
+  if (uStop > 0.0) {                                                            // stop (ruling 38): every paint goes to deep umber by its own lightness, straight
+    vec3 lb = oklab(D); float c = length(lb.yz), keep = max(smoothstep(0.092, 0.118, c), smoothstep(0.02, 0.05, -lb.y));   // there (no grey, no blue on the way); only the ember, the one thing in a drawn
+    float l = pow(clamp(dot(D, LUMA) / plum, 0.0, 1.0), 0.85);                  // frame over chroma 0.09, keeps its hue: a light in a dark picture, not a tint over it
+    D = mix(D, mix(uUmberB * mix(0.34 + 0.5 * uLift, 2.0 + 3.4 * uLift, l), D, keep), uStop);
+  }
+  if (uNight > 0.0) {                                                           // night (ruling 37): the page under Shot K's street lamp. One cold key from above:
+    vec2 dl = (PX - uLampB.xy) / (uLampB.z * vec2(1.0, uLampC.x));              // a lantern a height uLampB.z over the page lights it as 1 / (1 + (d/h)^2)^fall; the
+    float I = uLampC.y + uLampB.w / pow(1.0 + dot(dl, dl), uLampC.z);                // rest is the little the night gives back. The paper keeps its tooth and its values
+    D = mix(D, uColdB * dot(D, LUMA) * I, uNight);                              // keep their order (paper is still the lightest thing); the colour is the lamp's.
+  }
   vec3 art = unlook(D);
   if (uHand > 0.0) {                                                            // the hand-over from a photographed frame (STYLE.md)
     vec3 k = texture(uUnder, vUv).rgb; vec2 px = 1.0 / uRes; float lg = 0.0;
@@ -138,6 +154,7 @@ void main(){
   o = vec4(art, 1.0);
 }`;
 
+export const NIGHT_LAMP = { x: 960, y: 340, h: 300, squash: 0.7, level: 0.9, amb: 0.012, fall: 2 };
 export function createBook(ctx) {
   const L = ctx.layer(), L2 = ctx.layer(), prog = ctx.shader(PAPER(ctx)), { noise2, hash1 } = ctx.math;
   let g = L.g, cam, seed, m, stack, zoomD, shadow, haze, reg, clipped = 0;
@@ -386,14 +403,22 @@ export function createBook(ctx) {
   };
 
   // end: lay the drawing on the paper and hand scene-linear light to the engine. drain 0..1 takes every paint to
-  // the grey of its own lightness without moving a shape ("regraded neutral": S05, S07, S08, the rewind).
+  // the grey of its own lightness without moving a shape ("regraded neutral": the rewind).
+  // night 0..1 (ruling 37): the drained page under Shot K's street lamp, for the book's objects in the counted
+  // telling (S05, S07, S08, S10): one cold key from above, the mean near Shot K's, paper still paper. lamp: { x, y:
+  // the point of the frame under the lamp (design pixels; it is fixed to the frame, not to the page), h: its height
+  // over the page in pixels (the pool's size), squash: the pool's height over its width, level: the light at its
+  // centre (1: paper lands near code 185), amb: what the night gives everywhere else }. Defaults: NIGHT_LAMP.
+  // stop 0..1 (ruling 38): a stopped ending. Every paint goes to deep umber by its own lightness and the ember
+  // (things.js ember: the one colour over chroma 0.09) is left as it is. lift 0..1 opens a stopped picture (the
+  // one tile that shows what was spared): the same umber, its lights raised so that the drawing can be read.
   // tooth: strength of the paper (1; 0 for a flat proof). under, hand: the hand-over. under is a scene-linear
   // picture of the same framing (a target from ctx.renderScene); hand 1 shows it untouched, hand 0 the drawing;
   // between, the photograph flattens and warms and the drawing arrives through it as cut paper, lightest paint
   // first. streak 1: the photograph is Shot K, whose lamp streak below the kerb line is taken out by hand 0.5.
-  B.end = ({ drain = 0, tooth = 1, under = null, hand = 0, streak = 1 } = {}) => {
-    L.upload(); const lk = ctx.look, e = ctx.colour.eotf;
-    ctx.pass(prog, { uArt: L.tex, uUnder: under || L.tex, uHand: under ? hand : 0, uStreak: streak, uDrain: drain, uTooth: tooth, uSeedB: seed % 64, uZoomB: cam.zoom, uRotB: cam.rot + reg.r, uCamB: [cam.x - reg.x, cam.y - reg.y],
+  B.end = ({ drain = 0, tooth = 1, under = null, hand = 0, streak = 1, night = 0, lamp = {}, stop = 0, lift = 0 } = {}) => {
+    L.upload(); const lk = ctx.look, e = ctx.colour.eotf, lp = { ...NIGHT_LAMP, ...lamp }, cold = ctx.colour.hexLin(LAMP_COLD), cl = 0.2126 * cold[0] + 0.7152 * cold[1] + 0.0722 * cold[2];
+    ctx.pass(prog, { uNight: +night, uStop: stop, uLift: lift, uLampB: [lp.x, lp.y, lp.h, lp.level], uLampC: [lp.squash, lp.amb, lp.fall], uColdB: cold.map(v => v / cl), uUmberB: ctx.colour.hexLin(PAL.umber), uArt: L.tex, uUnder: under || L.tex, uHand: under ? hand : 0, uStreak: streak, uDrain: drain, uTooth: tooth, uSeedB: seed % 64, uZoomB: cam.zoom, uRotB: cam.rot + reg.r, uCamB: [cam.x - reg.x, cam.y - reg.y],
       uCeilB: e(lk.ceilingCode / 255), uFloorB: lk.floor, uPaperB: ctx.colour.hexLin(PAL.paper) });
   };
   return B;

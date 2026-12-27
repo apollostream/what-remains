@@ -3,6 +3,7 @@
 // credits, script S12 shots 4 and 5, one frame at a time.
 //
 //   node video/feature/src/page/capture.cjs [--out DIR] [--only usedcar,01,02,...,13] [--stills]
+//   node video/feature/src/page/capture.cjs --app      the app unit's plates for S12 (ruling 45), into OUT/app/: see src/app/capture_app.cjs
 //
 // What is controlled, so that the footage is the same on every run:
 //   - the page's clock (performance.now, requestAnimationFrame) is replaced by one this script advances by a
@@ -138,6 +139,9 @@ const travel = (u, r) => {
   };
   const r1 = x => Math.round(x * 10) / 10;
   const toFrame = (b, k, ox, oy) => ({ x: r1((b.x - ox) * k), y: r1((b.y - oy) * k), w: r1(b.w * k), h: r1(b.h * k) });
+
+  // ---- the app unit's plates for S12 (ruling 45): node src/page/capture.cjs --app  ->  out/page/app/ (src/app/capture_app.cjs)
+  if (args.includes("--app")) { await require("../app/capture_app.cjs")({ fs, path, openPage, openCase, OUT, STEP, CASES, USEDCAR, PREROLL }); await browser.close(); if (refused.size) console.log("refused (no network):", [...refused].join(" ")); return; }
 
   // ---- S12 shot 4: the used car, one scroll from the question to the decision
   if (only.includes("usedcar")) {

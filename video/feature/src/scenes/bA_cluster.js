@@ -13,8 +13,8 @@
 import { createBook, mix, smooth, ellipse, rrect } from '../book/book.js';
 import * as T from '../book/things.js';
 export const id = 'bA_cluster';
-export const duration = 2.458;
-export const T_ROLL = 1.5;
+export const duration = 1.417;
+export const T_ROLL = 0.8;
 let B;
 export function init(ctx) { B = createBook(ctx); }
 
@@ -58,8 +58,8 @@ function dial(cx, cy, r, { a0, a1, majors, at, seed, brow, roll = null }) {
 }
 
 export function draw(ctx, t, opts = {}) {
-  const e = B.ease, u = e.glide(e.span(t, -0.6, 4.2), 1), roll = e.settle(e.span(t, T_ROLL, 0.45));
-  B.begin({ seed: 8, cam: { x: 978 - 34 * u, y: 400 + 8 * u, zoom: 1.0 + 0.035 * u } });
+  const e = B.ease, u = e.glide(e.span(t, -0.5, 2.6), 1), roll = e.settle(e.span(t, T_ROLL, 0.36));
+  B.begin({ seed: 8, cam: { x: 846 - 22 * u, y: 436 + 6 * u, zoom: 1.2 + 0.035 * u } });   // close: the one dial is three quarters of the frame's height and stands at its middle
   // through the windscreen: the evening, the far side of the street (its trees kept clear of the cowl's crown), the bonnet
   B.depth(0); T.sky(B, { warm: 0.95, horizon: 196, bars: false });
   B.fill(smooth([[1240, 52], [1560, 44], [1960, 50], [1960, 62], [1560, 60], [1300, 66]], 3), 'rose', { alpha: 0.36, seed: 2, cast: false });
@@ -84,7 +84,7 @@ export function draw(ctx, t, opts = {}) {
   const panel = smooth([[318, 900], [318, 900], [336, 486], [430, 306], [630, 202], [900, 176], [1220, 190], [1490, 262], [1640, 420], [1668, 900], [1668, 900]], 3);
   B.fill(cowl, 'stone', { seed: 9, grain: 0.02 });
   B.inside(cowl, { seed: 9 }, () => { B.fill([[-400, 80], [960, 80], [1330, 300], [300, 520], [-400, 520]], mix('peach', 'dove', 0.34), { seed: 19, edge: 1.6, grain: 0.02, gap: false }); });
-  B.fill(panel, mix('stone', 'taupe', 0.72), { seed: 10, grain: 0.02 });
+  B.fill(panel, mix('stone', 'taupe', 0.58), { seed: 10, grain: 0.02, brush: 0.55 });
   dial(800, 462, 232, { a0: TAU * 158 / 360, a1: TAU * 382 / 360, majors: 9, at: -0.012, seed: 20, brow: [-0.62, -0.3], roll });
   dial(1392, 548, 122, { a0: TAU * 0.5, a1: TAU, majors: 5, at: 0.76, seed: 60, brow: [-0.5, -0.12] });
   // the wheel's rim: one arc across the near corner, with the sun along it

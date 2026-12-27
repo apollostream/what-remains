@@ -1,202 +1,221 @@
 {
- "about": "Where each narration line starts in the film, seconds. THE EDITOR'S (director's rulings 28 and, for round 3, 32 to 40): the reasons for every start are in src/edit/EDIT_NOTES.md. start: the line's clip (out/vo3/lines/<id>.wav) begins here. pieces (cued lines only): film time at which each later piece begins; leave a piece out and it follows the one before it as the voice said it; leave pieces out altogether and the line plays unbroken. Piece ids, their natural gaps and which are separable: out/vo3/lines.json. Build with: out/venv/bin/python src/voice/place.py && out/venv/bin/python src/edit/voice_words.py && node truth/events.build.mjs && node src/edit/cutlist.mjs",
+ "about": "Where each narration line starts in the film, seconds. THE EDITOR'S (final lock of round 3, after the owner's notes: rulings 42 to 47). The film is 660 s: the prologue S00 comes first and the page S12 and the credits S13 last. The reasons for every start are in src/edit/EDIT_NOTES.md (Round 3, final lock). start: the line's clip (out/vo4/lines/<id>.wav) begins here. pieces (cued lines only): film time at which each later piece begins; leave a piece out and it follows the one before it as the voice said it; leave pieces out altogether and the line plays unbroken. Piece ids, their natural gaps and which are separable: out/vo4/lines.json. Build with: out/venv/bin/python src/voice/place.py && out/venv/bin/python src/edit/voice_words.py && node truth/events.build.mjs && node src/edit/cutlist.mjs",
  "notes": [
-  "ROUND 3 (after the draft 2 jury). Four bars are out of the dark between the door and the opening of the exposure, and S10 has them: S09 starts at 352.5 and S10 at 432.5 (they were 357.5 and 442.5). Every line from N0804 to N1005 was placed again; N0903 to N0906 are exactly ten seconds earlier. In S02 everything from the keys to the end card is one bar earlier (jury, editor).",
-  "place.py reports a line that starts before the script's earliest_start, or closer to the line before than the script's pause_after, as a MISFIT. Under ruling 28 those are the edit, not faults. Only 'overlaps', 'crowds', 'piece starts before', 'outside its sequence' and 'runs past' are faults here.",
-  "N0102 is a second later (17.0): the hand-over to the drawing now starts at 21.75 and the car turns on You've (ruling 36).",
-  "N0207: 'You drive home.' is said over the keys and the cut to the door (66.5) falls in the breath before 'You park it outside your door.'; the rain (cut 70.5) and the years (cut 74.0) are each named half a second to a second after their cut.",
-  "N0301 has lost its first sentence. The end card stands halted and silent for 6.5 s before it; the counter answers 'there's only one car' (ruling 33f); N0302 follows the counter by 1.25 s, two seconds are held after the question, and the digital zero keeps 1.6 s.",
-  "S04 holds its four lines of record back to back (N0401 starts a quarter second into the lift; half a second between lines), so that the stones and Theme R keep 142.5 and the second line of the rule is on screen 4.4 s. The alternate short N0401 is not used.",
-  "N0504 waits 2.2 s after 'about thirty out of a hundred' so that the figure 30 can be read with the eleven.",
-  "N0804 starts with the third levelling (338.0), one bar after the door. N0805 is placed so that 'eleven' is said as the readout arrives at 11.",
-  "N0901 follows N0806 by 1.1 s and leaves 1.7 s before Let your eyes adjust: with four bars out of the dark, the longer of the two breaths is kept for the line the opening answers.",
-  "N0904: the three pairs are a bar apart, so each Walk away begins on a bar line (402.5, 405.0, 407.5); each name stays with its Walk away.",
-  "N1004: said over the one house as the shadow passes it; 'Both are true.' 1.3 s later, as the pull-back begins. N1005 is said over all hundred, two seconds after the pull-back ends.",
-  "N1101: the attribution, then 'when you have eliminated the impossible,' after 1.15 s, then 'whatever remains, however improbable, must be the truth.' after 0.6 s, unbroken.",
-  "N1201: the page is gone (ruling 39). 'It doesn't care what the question is.' is said over the two lines of the figure after they have met; each example is spoken two frames after its case cuts in (578.5, 581.0, 588.5)."
+  "FINAL LOCK OF ROUND 3. Sequence starts, s: S00 0, S01 27.5, S02 47.5, S03 115, S04 140, S05 190, S06 232.5, S07 265, S08 335, S09 385, S10 462.5, S11 530, S12 580, S13 647.5, end 660.",
+  "Lines that are placed across a cut on purpose (a storyteller's sentence begins over one picture and lands on the next): N0002 (with a used car is said over the black, and the car appears a second later), N0203 (And the price? over the two shadows; the tag arrives for Fifteen percent), N0504 (the other twenty-six is said as the camera reaches the quarter lamp), N0701 (On to the folder. over the levelled river; the folder arrives on the cut), N0803 (Now, be fair. over the card; the river arrives for the rest), N1101 (Which brings us back to where we began: over the black), N1103 (begins over Shot K, ends as the dusk goes).",
+  "place.py may report earliest_start and pause_after misfits: those fields are the script's proposal, which this lock changes (S01, S06 to S13 are not where the script proposed)."
  ],
  "lines": {
+  "N0001": {
+   "start": 5.5
+  },
+  "N0002": {
+   "start": 14.1
+  },
   "N0101": {
-   "start": 8.0
+   "start": 35.5
   },
   "N0102": {
-   "start": 17.0
+   "start": 41.5
   },
   "N0201": {
-   "start": 23.5
+   "start": 48.5
   },
   "N0202": {
-   "start": 29.0
+   "start": 53.5
   },
   "N0203": {
-   "start": 36.0
+   "start": 59.75
   },
   "N0204": {
-   "start": 43.5
+   "start": 68.25
   },
   "N0205": {
-   "start": 53.0
+   "start": 77.0
   },
   "N0206": {
-   "start": 62.5
+   "start": 87.45
   },
   "N0207": {
-   "start": 65.45,
+   "start": 90.45,
    "pieces": {
-    "N0207_c3": 71.0,
-    "N0207_c4": 75.0
+    "N0207_c2": 91.8,
+    "N0207_c3": 95.9
    }
   },
   "N0208": {
-   "start": 80.0
+   "start": 104.0
   },
   "N0301": {
-   "start": 96.5
+   "start": 120.5
   },
   "N0302": {
-   "start": 101.0,
+   "start": 125.0,
    "pieces": {
-    "N0302_c2": 104.16
+    "N0302_c2": 129.3
    }
   },
   "N0303": {
-   "start": 112.5
+   "start": 135.9
   },
   "N0401": {
-   "start": 120.25
+   "start": 145.25
   },
   "N0402": {
-   "start": 128.5
+   "start": 153.7
   },
   "N0403": {
-   "start": 142.5
+   "start": 168.7
   },
   "N0404": {
-   "start": 152.25
+   "start": 180.7
   },
   "N0501": {
-   "start": 160.5
+   "start": 190.5
   },
   "N0502": {
-   "start": 165.25
+   "start": 193.75
   },
   "N0503": {
-   "start": 181.5
+   "start": 211.5
   },
   "N0504": {
-   "start": 193.0
+   "start": 226.6
   },
   "N0601": {
-   "start": 203.0
+   "start": 235.25
   },
   "N0602": {
-   "start": 207.75
+   "start": 242.4
   },
   "N0603": {
-   "start": 226.0
+   "start": 258.8
   },
   "N0701": {
-   "start": 230.5
+   "start": 263.0
   },
   "N0702": {
-   "start": 233.0
+   "start": 265.4
   },
   "N0703": {
-   "start": 243.0
+   "start": 275.4
   },
   "N0704": {
-   "start": 260.5
+   "start": 292.5
   },
   "N0705": {
-   "start": 268.0
+   "start": 298.6
   },
   "N0706": {
-   "start": 287.0
+   "start": 318.7
   },
   "N0707": {
-   "start": 293.63
+   "start": 323.33
   },
   "N0801": {
-   "start": 305.5
+   "start": 335.5
   },
   "N0802": {
-   "start": 308.5
+   "start": 339.39
   },
   "N0803": {
-   "start": 317.5
+   "start": 345.6
   },
   "N0804": {
-   "start": 338.0
+   "start": 368.0
   },
   "N0805": {
-   "start": 343.5
+   "start": 372.45
   },
   "N0806": {
-   "start": 347.0
+   "start": 376.4
   },
   "N0901": {
-   "start": 353.0
+   "start": 385.0
   },
   "N0902": {
-   "start": 360.5
+   "start": 394.0
   },
   "N0903": {
-   "start": 386.0
+   "start": 418.5
   },
   "N0904": {
-   "start": 399.355,
+   "start": 432.5,
    "pieces": {
-    "N0904_c4": 404.105,
-    "N0904_c6": 406.66
+    "N0904_c2": 436.45,
+    "N0904_c3": 437.47,
+    "N0904_c4": 439.045,
+    "N0904_c6": 441.25,
+    "N0904_c7": 442.465
    }
   },
   "N0905": {
-   "start": 411.0
+   "start": 446.0
   },
   "N0906": {
-   "start": 421.0
+   "start": 453.6
   },
   "N1001": {
-   "start": 435.0
+   "start": 464.5
   },
   "N1002": {
-   "start": 443.0
+   "start": 473.25
   },
   "N1003": {
-   "start": 449.25
+   "start": 478.9
   },
   "N1004": {
-   "start": 481.5,
+   "start": 509.5,
    "pieces": {
-    "N1004_c2": 486.4
+    "N1004_c2": 516.76
    }
   },
   "N1005": {
-   "start": 494.5
+   "start": 523.5
   },
   "N1101": {
-   "start": 505.5,
+   "start": 530.75,
    "pieces": {
-    "N1101_c2": 508.71,
-    "N1101_c3": 511.46
+    "N1101_c2": 533.4,
+    "N1101_c3": 536.15
    }
   },
   "N1102": {
-   "start": 519.75
+   "start": 542.1
   },
   "N1103": {
-   "start": 539.75
+   "start": 566.5
   },
   "N1104": {
-   "start": 551.0
+   "start": 574.0
   },
-  "N1201": {
-   "start": 576.25,
+  "N1202": {
+   "start": 581.0
+  },
+  "N1203": {
+   "start": 588.4
+  },
+  "N1204": {
+   "start": 594.0,
    "pieces": {
-    "N1201_c2": 578.54,
-    "N1201_c3": 581.04,
-    "N1201_c4": 588.54
+    "N1204_c2": 597.7,
+    "N1204_c3": 603.9,
+    "N1204_c4": 610.3
    }
+  },
+  "N1205": {
+   "start": 617.2
+  },
+  "N1206": {
+   "start": 627.0,
+   "pieces": {
+    "N1206_c2": 629.5,
+    "N1206_c3": 632.0,
+    "N1206_c4": 634.5
+   }
+  },
+  "N1207": {
+   "start": 637.2
   }
  }
 }

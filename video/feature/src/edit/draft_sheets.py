@@ -52,7 +52,7 @@ if mode == 'seq':
         fr = [int(s['f0'] + (s['f1'] - s['f0']) * (k + 0.5) / 24) for k in range(24)]
         sheet(fr, 6, 320, os.path.join(OUT, s['id'] + '.png'))
 elif mode == 'film':
-    fr = [int(14520 * (k + 0.5) / 60) for k in range(60)]; sheet(fr, 10, 192, os.path.join(OUT, 'film60.png'))
+    fr = [int(15840 * (k + 0.5) / 60) for k in range(60)]; sheet(fr, 10, 192, os.path.join(OUT, 'film60.png'))
 elif mode == 'cuts':
     sh = TL['shots']; pairs = []
     for a, b in zip(sh, sh[1:]):

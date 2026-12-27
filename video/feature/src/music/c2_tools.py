@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
-"""c2_tools.py: render and listen to cue c2 (S04 to S06, 120 to 230 s) by measurement. Second pass.
+"""c2_tools.py: render and listen to cue c2 (S04 to S06, 143 to 265 s) by measurement. Third pass (final lock).
 
     out/venv/bin/python src/music/c2_tools.py --render      # build the score, lint c2, render c2 only
     out/venv/bin/python src/music/c2_tools.py               # every measurement below; draws the curve
     out/venv/bin/python src/music/c2_tools.py --pitch       # also the pitch of every note (re-rendered alone, dry)
     out/venv/bin/python src/music/c2_tools.py --asr         # also: does every line still transcribe over the music
     out/venv/bin/python src/music/c2_tools.py --excerpts    # also write the two ten-second excerpts for the owner
-    out/venv/bin/python src/music/c2_tools.py --zoom 171 182   # a spectrogram of a few seconds
+    out/venv/bin/python src/music/c2_tools.py --zoom 201 212   # a spectrogram of a few seconds
     out/venv/bin/python src/music/c2_tools.py --score       # the note list as a score
 
 --render builds every cue into one note list, as render_score.py does, but a neighbour's cue that does not
 build (its writer may be half way through an edit) is left out with a warning instead of stopping this one.
 
-Reads out/music/cues/c2/ and the placed voice out/vo3/narration.wav. Prints
+Reads out/music/cues/c2/ and the placed voice out/vo4/narration.wav. Prints
+  gaps       ruling 44: any stretch of the cue's stems under -60 dBFS for more than 1.5 s outside the silences
+             named in src/edit/silences.json (there are none in this cue's range), and the quietest second
   balance    the four stems in the held bars of the two belief chords against the shares of truth/facts.mjs
   under      for every sentence: the music's loudness against the voice's (K-weighted, LU) at the mix gain,
              and the room in 1 to 4 kHz (whole sentence, and the weakest 400 ms window)
   open       the loudness of every gap of the voice and of the passages where the orchestra is alone
   hits       where the sound begins against its frame, for the three frame-bound entries
   strike     level before and after, the decay
-  seams      the three notes that cross 230.0; the joins between the 40 s render pieces
+  seams      the three notes that cross 265.0; the joins between the 40 s render pieces
   space      clicks, correlation, mono loss
 and draws out/music/checks/c2_curve.png: loudness of the four stems over time with the sentences marked.
 """
@@ -43,14 +45,15 @@ CID = "c2"
 CUE = os.path.join(T.FEATURE, "out", "music", "cues", CID)
 CHECKS = os.path.join(T.FEATURE, "out", "music", "checks")
 EXC = os.path.join(T.FEATURE, "out", "music", "excerpts")
-VOICE = os.path.join(T.FEATURE, "out", "vo3", "narration.wav")
+VOICE = os.path.join(T.FEATURE, "out", "vo4", "narration.wav")
+SILENCES = os.path.join(T.FEATURE, "src", "edit", "silences.json")
+R0, R1 = 143.0, 265.0                                        # the cue's range
 TIMING = os.path.join(T.FEATURE, "src", "voice", "timing3.json")
 G = T.MIX_GAIN_DB                                             # the gain the mixer puts on the music under speech
-ALONE = [(139.75, 142.5, "Q's fall"), (150.0, 152.0, "Q's leap"), (157.4, 160.5, "Q, four notes"),
-         (161.9, 165.25, "the flute's echo"),
-         (172.0, 175.5, "R's fourth bar"), (175.5, 176.5, "the strike"), (177.0, 181.5, "the decay"),
-         (188.6, 192.0, "A F E"), (198.5, 203.0, "A F, B G"), (205.0, 207.75, "C A; the ground"),
-         (215.85, 220.0, "W and its mirror"), (220.0, 226.0, "W, the flute")]
+ALONE = [(143.5, 145.0, "the last D, violas"), (145.0, 153.0, "the last D, lift"), (187.3, 190.4, "Q, four notes"),
+         (192.1, 193.7, "the flute's echo"),
+         (203.3, 205.5, "R's fourth bar"), (205.5, 206.5, "the strike"), (207.0, 211.5, "the decay"),
+         (251.5, 255.0, "W and its mirror"), (255.0, 258.8, "W, the flute")]
 
 
 def db(x):
@@ -117,11 +120,12 @@ def lint_more(notes):
     """The cue's own promises, read from the note list."""
     out = []
     for n in notes:                                           # nothing starts in the five seconds after the strike
-        if 176.3 <= n["start"] < 181.5 and not n["x"].get("cont"):
-            out.append(f"{n['inst']} {T.name(n['pitch'])} starts at {n['start']:.3f}, inside the decay (176.3 to 181.5)")
+        d0, d1 = T.ev("after-strike")
+        if d0 <= n["start"] < d1 and not n["x"].get("cont"):
+            out.append(f"{n['inst']} {T.name(n['pitch'])} starts at {n['start']:.3f}, inside the decay ({d0} to {d1})")
         if abs(n["pitch"] % 12 - 6) < 0.01:
-            out.append(f"F sharp at {n['start']:.3f} ({n['inst']}): forbidden between 107.0 and the first 'Walk away'")
-        if 120.0 <= n["start"] < 130.45 and n["inst"] not in ("cellos", "basses"):
+            out.append(f"F sharp at {n['start']:.3f} ({n['inst']}): forbidden between the rewind and the first 'Walk away'")
+        if n["start"] < T.snap(T.ev("m-belief-chord-0")[0]) - 1e-6 and n["inst"] not in ("cellos", "violas"):
             out.append(f"{n['inst']} starts at {n['start']:.3f}, before the lamps take colour")
     first = {}
     for n in sorted(notes, key=lambda n: n["start"]):
@@ -207,6 +211,33 @@ def onset(x, i, pre=0.25, post=0.4, band=None):
     return 1000 * (k0 + k - int(pre * SR)) / SR, db(before), db(peak)
 
 
+def gaps(t0, mix, lo=R0, hi=R1, floor=-60.0, longest=1.5, win=0.05):
+    """Ruling 44. 50 ms windows of the summed stems; a gap is a run under `floor` dBFS longer than `longest`
+    seconds, outside the named silences. Returns (gaps, quietest 1 s level, where)."""
+    named = [(x["t0"], x["t1"]) for x in json.load(open(SILENCES))["silences"]]
+    w = int(win * SR)
+    a, b = int((lo - t0) * SR), min(len(mix), int((hi - t0) * SR))
+    x = mix[a:a + (b - a) // w * w].astype(np.float64)
+    lv = 10 * np.log10(np.mean(x.reshape(-1, w, 2) ** 2, axis=(1, 2)) + 1e-30)
+    t = lo + np.arange(len(lv)) * win
+    quiet = (lv < floor) & ~np.any([(t >= n0) & (t < n1) for n0, n1 in named], axis=0)
+    out, k = [], 0
+    while k < len(quiet):
+        if quiet[k]:
+            j = k
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if (j - k) * win > longest:
+                out.append((round(float(t[k]), 2), round(float(t[k] + (j - k) * win), 2)))
+            k = j
+        else:
+            k += 1
+    sec = int(1.0 / win)
+    run = np.convolve(10 ** (lv / 10), np.ones(sec) / sec, "valid")
+    i = int(np.argmin(run))
+    return out, 10 * np.log10(run[i]), float(t[i]), (t, lv)
+
+
 def main(argv):
     if "--render" in argv:
         render()
@@ -220,12 +251,19 @@ def main(argv):
     n = len(mix)
     sh0, sh1 = T.shares(0), T.shares(1)
     rep = {}
+    gp, q_lv, q_at, (gt, glv) = gaps(t0, mix, lo=R0 + 0.5)
+    rep["gaps"] = dict(floor_dbfs=-60.0, longest_s=1.5, gaps=gp, quietest_second_dbfs=round(q_lv, 1), at=round(q_at, 2),
+                       under_50_dbfs_seconds=round(float(np.sum(glv < -50.0)) * 0.05, 2))
+    print(f"gaps (ruling 44), {R0 + 0.5} to {R1}: stretches under -60 dBFS longer than 1.5 s: {gp or 'none'}; the quietest second is "
+          f"{q_lv:.1f} dBFS at {q_at:.2f}; 50 ms windows under -50 dBFS: {int(np.sum(glv < -50.0))}; under -60: {int(np.sum(glv < -60.0))}")
+    print("  quietest 50 ms window in each ten seconds: " + "  ".join(
+        f"{a:.0f}:{glv[(gt >= a) & (gt < a + 10)].min():.1f}" for a in np.arange(145.0, R1, 10.0)))
     print("stems are (strings, brass, woodwinds, harp_keys_percussion); dB relative to the choir with the largest share")
     rep["balance"] = [balance(t0, st, a, b, sh, lab) for a, b, sh, lab in (
-        (137.7, 142.4, sh0, "S04 complete, floor on D     "), (142.5, 150.0, sh0, "S04 first cycle of R        "),
-        (152.0, 157.4, sh0, "S04 under the rule          "), (137.7, 165.0, sh0, "S04 the whole chord         "),
-        (178.5, 181.5, sh1, "S05 the decay               "), (181.5, 188.6, sh1, "S05 under N0503             "),
-        (192.0, 198.5, sh1, "S05 under N0504             "), (179.0, 202.5, sh1, "S05 the whole chord         "))]
+        (164.8, 168.0, sh0, "S04 complete, floor on D     "), (171.5, 176.5, sh0, "S04 first cycle of R        "),
+        (181.5, 187.0, sh0, "S04 under the rule          "), (164.8, 195.0, sh0, "S04 the whole chord         "),
+        (208.5, 211.5, sh1, "S05 the decay               "), (211.5, 220.0, sh1, "S05 under N0503             "),
+        (220.0, 226.0, sh1, "S05 under N0503_3, _4       "), (209.0, 238.0, sh1, "S05 the whole chord         "))]
 
     # ---- the voice
     v, _ = sf.read(VOICE, dtype="float32", start=int(t0 * SR), stop=int(t0 * SR) + n)
@@ -237,7 +275,7 @@ def main(argv):
           f"sentence;\n1 to 4 kHz = the same in that band; least = the weakest 400 ms window in which the voice is within 15 dB of its sentence level")
     rows = []
     for s0, s1, sid in T.spoken():
-        if s1 <= 120 or s0 >= 230:
+        if s1 <= R0 or s0 >= R1:
             continue
         a, b = int((s0 - t0) * SR), int((s1 - t0) * SR)
         lu = lk(kv, a, b) - (lk(km, a, b) + G)
@@ -270,7 +308,7 @@ def main(argv):
         print(f"  {a:7.2f}-{b:7.2f}  {lab:<18} {L:6.1f} LUFS   loudest 400 ms {mo[sel].max():6.1f}")
     print("\nloudness: momentary maximum per half bar (LUFS, stem); v = the voice sounds in it")
     row = []
-    for k in range(int(120 / 1.25), int(232.5 / 1.25)):
+    for k in range(int(142.5 / 1.25), int(267.5 / 1.25)):
         a, b = k * 1.25, (k + 1) * 1.25
         sel = (tm >= a) & (tm < b)
         if sel.any():
@@ -289,14 +327,29 @@ def main(argv):
         ms, before, peak = onset(st[stem], int(round((t - t0) * SR)), band=(2500.0, 9000.0) if eid == "m-strike" else None)
         rep["hits"].append(dict(event=eid, stem=stem, frame=T.frame(t), t=t, onset_ms=round(ms, 1)))
         print(f"  {lab:<34} frame {T.frame(t)} ({t:.3f} s): begins {ms:+6.1f} ms; {before:6.1f} dBFS before, peak {peak:6.1f}")
-    for eid, stem, lab in (("m-belief-chord-0", "strings", "upper strings (blue)"), ("m-section-orange", "brass", "brass (orange)"),
+    for eid, stem, lab in (("m-belief-chord-0", "strings", "strings open (blue)"), ("m-section-orange", "brass", "brass (orange)"),
                            ("m-section-green", "woodwinds", "woodwinds (green)")):
         t = T.snap(T.ev(eid)[0])
         i = int(round((t - t0) * SR))
         x = sosfilt(butter(4, [250.0, 1400.0], "band", fs=SR, output="sos"), st[stem].astype(np.float64), axis=0)
         lv = [db(P.rms(x[i + int(d * SR):i + int((d + 0.25) * SR)])) for d in (-0.3, 0.0, 0.25, 0.5, 1.0, 1.5)]
+        full = [db(P.rms(st[stem][i + int(d * SR):i + int((d + 0.25) * SR)])) for d in (-0.3, 0.0, 0.25, 0.5, 1.0, 1.5)]
         print(f"  {lab:<34} frame {T.frame(t)} ({t:.3f} s): 250 to 1400 Hz in 250 ms windows from -0.3, 0, .25, .5, 1, 1.5 s: " +
-              " ".join(f"{q:6.1f}" for q in lv))
+              " ".join(f"{q:6.1f}" for q in lv) + "   whole band: " + " ".join(f"{q:6.1f}" for q in full))
+
+    try:                                                      # Theme R's first plucked notes lie under a held chord: performed alone, dry
+        from orchestra import Orchestra
+        o_, _, _ = build_score(verbose=False)
+        tr = T.ev("m-theme-r")[0]
+        hitn = [nn for nn in RS.cue_notes(o_, CID) if abs(nn["start"] - tr) < 1e-4 and nn["art"] == "pizz"]
+        oo = Orchestra(sr=SR, seed=T.SEED)
+        oo.notes = [dict(nn, idx=k) for k, nn in enumerate(hitn)]
+        x = oo.render(2.0, start_s=tr - 0.5, hall=False)["mix"]
+        ms, before, peak = onset(x, int(0.5 * SR))
+        rep["hits"].append(dict(event="m-theme-r", stem="alone, dry", frame=T.frame(tr), t=tr, onset_ms=round(ms, 1)))
+        print(f"  {'Theme R, first plucked D (alone)':<34} frame {T.frame(tr)} ({tr:.3f} s): begins {ms:+6.1f} ms; {len(hitn)} notes, peak {peak:6.1f}")
+    except Exception as e:                                    # noqa: BLE001
+        print("  Theme R: not measured:", e)
 
     # ---- the strike
     ts = T.ev("m-strike")[0]
@@ -314,18 +367,17 @@ def main(argv):
         d = np.abs(np.diff(mix[j - 2400:j + 2400].mean(axis=1)))
         print(f"  render join at {a:.1f}: largest sample step within 50 ms {db(d.max()):.1f} dBFS, at the join {db(d[2398:2402].max()):.1f} dBFS, "
               f"level before/after {db(P.rms(mix[j - 4800:j])):.1f}/{db(P.rms(mix[j:j + 4800])):.1f}")
-    j = int((230.0 - t0) * SR)
-    print("  at 230.0, 1 s before and after: " + "  ".join(f"{s[:7]} {db(P.rms(st[s][j - SR:j])):.1f}/{db(P.rms(st[s][j:j + SR])):.1f}" for s in SECTIONS))
+    j = int((R1 - t0) * SR)
+    print(f"  at {R1}, 1 s before and after: " + "  ".join(f"{s[:7]} {db(P.rms(st[s][j - SR:j])):.1f}/{db(P.rms(st[s][j:j + SR])):.1f}" for s in SECTIONS))
 
     # ---- space, clicks
-    seg = mix[int((120 - t0) * SR):int((232.5 - t0) * SR)]
+    seg = mix[int((R0 - t0) * SR):int((R1 + 2.5 - t0) * SR)]
     mono = seg.mean(axis=1)
     print(f"\nspace: correlation {P.correlation(seg):.2f}; mono loss {db(P.rms(seg)) - db(P.rms(np.stack([mono, mono], 1))):.1f} dB")
     try:
         o, m, _ = build_score(verbose=False)
         notes = RS.cue_notes(o, CID)
-        allow = [nn["start"] - t0 - 120 + t0 for nn in notes]
-        ck = P.clicks(seg, allow=[nn["start"] - 120.0 for nn in notes])
+        ck = P.clicks(seg, allow=[nn["start"] - R0 for nn in notes])
         print("clicks:", ck if not isinstance(ck, list) else f"{len(ck)} {ck[:6]}")
     except Exception as e:                                    # noqa: BLE001
         notes = None
@@ -353,7 +405,7 @@ def main(argv):
             s = re.sub(r"\b(\d+)000\b", lambda m: CM.num_words(int(m.group(1))) + " thousand", s)
             return [{"kerb": "curb", "kerbs": "curbs"}.get(w, w) for w in CM.norm(s)]
 
-        lines = [x for x in json.load(open(TIMING))["lines"] if 120 <= x["start"] < 230]
+        lines = [x for x in json.load(open(TIMING))["lines"] if R0 <= x["start"] < R1]
         both = v + mix * 10 ** (G / 20)
         ears = [WhisperModel(nm, device="cpu", compute_type="int8", cpu_threads=3) for nm in ("base.en", "small.en")]
 
@@ -381,7 +433,7 @@ def main(argv):
             rep["asr"].append(dict(id=x["id"], ok=ok, by=nm, heard=heard, note=note))
             print(f"  {x['id']} {'ok' if ok else 'MISS'} ({nm}): {heard}{note}")
 
-    json.dump(rep, open(os.path.join(CHECKS, "c2_round2.json"), "w"), indent=1, default=float)
+    json.dump(rep, open(os.path.join(CHECKS, "c2_round3.json"), "w"), indent=1, default=float)
 
     # ---- the curve, drawn
     try:
@@ -400,11 +452,11 @@ def main(argv):
         ax[1].plot(tv + t0, np.where(mv > -40, mv - 12, np.nan), color="#c33", lw=0.6, label="voice less 12 LU")
         for a_ in ax:
             for s0, s1, sid in T.spoken():
-                if 120 <= s0 < 232:
+                if R0 - 3 <= s0 < R1 + 2:
                     a_.axvspan(s0, s1, color="#ddd", alpha=0.6, lw=0)
-            for k in range(48, 94):
+            for k in range(57, 108):
                 a_.axvline(k * 2.5, color="#bbb", lw=0.3)
-            a_.set_xlim(119, 232)
+            a_.set_xlim(R0 - 2, R1 + 2.5)
             a_.grid(axis="y", lw=0.3)
             a_.legend(loc="upper right", fontsize=8)
         ax[0].set_ylim(-70, -15)
@@ -427,8 +479,9 @@ def main(argv):
     if "--excerpts" in argv:
         os.makedirs(EXC, exist_ok=True)
         g = 10 ** (G / 20)
-        for name, a, b in (("c2_r2_the_ground_walks_under_the_voice_140_to_150", 140.0, 150.0),
-                           ("c2_r2_theme_W_and_its_mirror_216_to_226", 216.0, 226.0)):
+        for name, a, b in (("c2_r3_the_last_D_and_the_hundred_143_to_166", 143.0, 166.0),
+                           ("c2_r3_the_ground_walks_to_the_strike_186_to_212", 186.0, 212.0),
+                           ("c2_r3_the_lamp_the_run_W_and_its_mirror_232_to_265", 232.0, 265.0)):
             i0, i1 = int((a - t0) * SR), int((b - t0) * SR)
             fade = int(0.05 * SR)
             for kind, seg in (("music", mix[i0:i1].astype(np.float64) * g), ("with_voice", mix[i0:i1].astype(np.float64) * g + v[i0:i1])):

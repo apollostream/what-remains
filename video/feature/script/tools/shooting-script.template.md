@@ -30,8 +30,8 @@ A hundred copies of the car at the door. Eighty-nine have stopped. In eleven the
 |---|---|
 | A prologue, S00, 27.5 s: the Holmes sentence set plainly, and the narrator saying what the film is about and that it starts with a used car. | Ruling 42. The owner: "there's nothing that answers a viewer's 'what the hell am I watching?'". The ending now pays it off: the sentence returns in S11 and is struck down to *whatever remains*. |
 | Every line of narration re-told by one person talking a friend through an afternoon and an idea: sentences that lead into each other, questions asked and answered, asides, a little dry humour, long sentences among short. 811 words became «WORDS». | Ruling 43. The owner heard "declarative statements more suitable for captions". Old against new, line by line, with the reason: `narration.changes.md`. |
-| The page has its own sequence, S12, 62.5 s, between the night kerb and the credits: the narrator introduces it, walks the used-car case on it with each part tied to its scene in the film, turns to the other cases and ends the film on an invitation. Six lines, N1201 to N1206. | Ruling 45. The owner: the app "gets short shrift". |
-| The credits are S13, 15 s. The line that used to be spoken over the thirteen cases (the old N1201) is now N1205, in S12. | The page sequence carries the cases and the address; the credits carry the two credit lines, the attributions and the last picture. |
+| The page has its own sequence, S12, 62.5 s, between the night kerb and the credits: the narrator introduces it, walks the used-car case on it with each part tied to its scene in the film, turns to the other cases and ends the film on an invitation. Six lines, N1202 to N1207. | Ruling 45. The owner: the app "gets short shrift". |
+| The credits are S13, 15 s. The line that used to be spoken over the thirteen cases (the old N1201) is now N1206, in S12. | The page sequence carries the cases and the address; the credits carry the two credit lines, the attributions and the last picture. |
 | S04 is two bars longer (50 s) and S07 three bars shorter (67.5 s). The film is «TOTAL» s. | Ruling 46. S04 holds the setup said at a talking pace; the trim in S07 comes out of the levelling the jury found idle (4:20 to 4:57 of draft 2). |
 | The wordless passages are the same ones: the strike, the door's silence, the opening of the exposure, the hundred with eleven warm, the title (A6). | The brief, item 4. |
 
@@ -47,7 +47,7 @@ A hundred copies of the car at the door. Eighty-nine have stopped. In eleven the
 | The ending does not freeze. After the last exact use of Shot K the dusk goes to night and one lamp's pool is left on black. | A held still reads as a stall; a single light is one possible world, and the film cuts before we learn whether it stays lit. |
 | Corrections of fact: the closing line about the four possibilities; the final split in whole numbers; pixel widths that add to 1,920; the 62 lamps and a quarter; the wording of the model's one assumption. | See the appendix, A1 to A5. |
 
-Line ids were renumbered with the sequences. Draft 1 to draft 2: N0301 and N0302 became N0301; N0303 cut; N0304, N0305 became N0302, N0303; N0602 and N0603 became N0602; N0604 became N0603; N0707 cut; N0708 became N0707; N1001 to N1003 cut; N1101 became N1001 and N1002; N1102 to N1104 became N1003 to N1005; N1201 cut; N1202 became N1201; N1301 to N1303 became N1101 to N1103; N1304 cut; N1305 became N1104. All other ids are unchanged, though most texts are not.
+Line ids were renumbered with the sequences. Draft 1 to draft 2: N0301 and N0302 became N0301; N0303 cut; N0304, N0305 became N0302, N0303; N0602 and N0603 became N0602; N0604 became N0603; N0707 cut; N0708 became N0707; N1001 to N1003 cut; N1101 became N1001 and N1002; N1102 to N1104 became N1003 to N1005; N1202 cut; N1203 became N1202; N1301 to N1303 became N1101 to N1103; N1304 cut; N1305 became N1104. All other ids are unchanged, though most texts are not.
 
 ## The rules of the picture
 
@@ -424,13 +424,13 @@ On screen: *What Remains*; the address; the page's own words and figures; thirte
 
 | Part of the page | Beside it, from the film | Words |
 |---|---|---|
-| The page's river | The white river of S09, which becomes it | you can do yourself (N1201) |
-| The four bands at the head, 55 / 20 / 15 / 10 | The lot of a hundred with its four groups lit (S04) | the same four possibilities, in the same four colors (N1202) |
-| Clue 1 and the pinch to 30 | The price tag under the lamp (S05) | the price, pinching the blue down to thirty (N1203) |
-| Clue 2 and the widening to 46 | The folder (S07) | then the folder, letting it back out to forty-six (N1203) |
-| Clue 3 and the thread at 11 | The card slid back (S08) | and then that polite little no (N1203) |
-| I will act once one action passes 85% | The line of stones being laid (S04) | your line of eighty-five (N1204) |
-| Walk away 89%, ENOUGH TO ACT | The one white current, 89 at the stones (S09) | walk away, at eighty-nine (N1204) |
+| The page's river | The white river of S09, which becomes it | you can do yourself (N1202) |
+| The four bands at the head, 55 / 20 / 15 / 10 | The lot of a hundred with its four groups lit (S04) | the same four possibilities, in the same four colors (N1203) |
+| Clue 1 and the pinch to 30 | The price tag under the lamp (S05) | the price, pinching the blue down to thirty (N1204) |
+| Clue 2 and the widening to 46 | The folder (S07) | then the folder, letting it back out to forty-six (N1204) |
+| Clue 3 and the thread at 11 | The card slid back (S08) | and then that polite little no (N1204) |
+| I will act once one action passes 85% | The line of stones being laid (S04) | your line of eighty-five (N1205) |
+| Walk away 89%, ENOUGH TO ACT | The one white current, 89 at the stones (S09) | walk away, at eighty-nine (N1205) |
 
 Insets of the page do not appear during the story (ruling 45). So that the page is recognised when it comes, the three counting figures in the river (30, 46, 11) and the 89 may be set in the page's own figure style.
 
@@ -438,9 +438,9 @@ Insets of the page do not appear during the story (ruling 45). So that the page 
 
 «NARR S12»
 
-N1203 is one sentence in four pieces, one to a stop of the page; each piece but the last is left in the air. N1205 is the old line over the thirteen cases, now inside one sentence: its three examples each land on their own case. The film's last words, Go on, ask it something, are the nudge of N0102 (Go on, look at it) given back.
+N1204 is one sentence in four pieces, one to a stop of the page; each piece but the last is left in the air. N1206 is the old line over the thirteen cases, now inside one sentence: its three examples each land on their own case. The film's last words, Go on, ask it something, are the nudge of N0102 (Go on, look at it) given back.
 
-**MUSIC.** Never to nothing (ruling 44). The one string line that stopped before the last line of S11 returns under the pool. As the river becomes the page: chamber scoring, so the page can be heard to be handled (piano, pizzicato strings, clarinet), Theme R in the major, one closing at each of the three stops. Under the cases the chaconne of draft 2 in little: thirteen small entries, one crescendo to mezzo forte. Under N1206 Theme Q complete, quietly, with its cadence; the last chord is held into the credits.
+**MUSIC.** Never to nothing (ruling 44). The one string line that stopped before the last line of S11 returns under the pool. As the river becomes the page: chamber scoring, so the page can be heard to be handled (piano, pizzicato strings, clarinet), Theme R in the major, one closing at each of the three stops. Under the cases the chaconne of draft 2 in little: thirteen small entries, one crescendo to mezzo forte. Under N1207 Theme Q complete, quietly, with its cadence; the last chord is held into the credits.
 
 **SOUND.** The street bed under the pool, to 1.5. Then none but the page: no clicks, no interface sounds.
 

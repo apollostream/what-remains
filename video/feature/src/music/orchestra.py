@@ -562,7 +562,9 @@ class Orchestra:
         players (how many of the section play), attack (extra fade-in seconds), release (seconds), hit (True:
         the attack lands 5 to 30 ms after start and never before), damp (seconds: stop a ringing instrument
         after dur over this long), gain_db (trim), pan (override -1..1), cents (detune), tight (no timing
-        humanisation). Unpitched instruments ignore pitch."""
+        humanisation), trim ([(seconds from the note's start, dB), ...]: a level curve added to the note, which
+        changes neither its tone nor its sample; the supervisor's stand_back writes it). Unpitched instruments
+        ignore pitch."""
         if instrument not in INSTRUMENTS:
             raise KeyError(f"no instrument {instrument!r}; have {sorted(INSTRUMENTS)}")
         I = INSTRUMENTS[instrument]
@@ -708,6 +710,9 @@ class Orchestra:
         if sustained:
             for _ in range(2):
                 level = level + 0.5 * np.sin(2 * np.pi * rng.uniform(0.1, 0.33) * t + rng.uniform(0, 6.28))
+        if ex.get("trim"):                                  # level only, in dB against note time: the tone and the sample stay
+            tr = ex["trim"]
+            level = level + np.interp(tc, [p[0] for p in tr], [p[1] for p in tr])
         slope = 18.0 if len({c["lay"] for c in self._pool(I["arts"][n["art"]][0])}) > 1 else 20.0
         tilt = (d - s["nat"]) * slope
         if sustained:                                       # the tone moves a little too, as bow and breath do

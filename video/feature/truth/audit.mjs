@@ -128,7 +128,7 @@ if (EVENTS) (function walk(o) { if (Array.isArray(o)) o.forEach(walk); else if (
 
 /** Numbers that are about the film and not about the car, with the reason each is allowed in a script or a bible. */
 const PRODUCTION = new Map(Object.entries({
-  605: "length of the film, s", 24: "frames a second", 1920: "frame width", 1080: "delivery height", 804: "active picture height", 242: "bars", 2.5: "seconds to a bar", 14520: "frames", 2.39: "aspect ratio", 120: "frames of Shot K; px a second of the credit",
+  660: "length of the film, s", 24: "frames a second", 1920: "frame width", 1080: "delivery height", 804: "active picture height", 264: "bars", 2.5: "seconds to a bar", 15840: "frames", 2.39: "aspect ratio", 120: "frames of Shot K; px a second of the credit",
   1890: "year of The Sign of the Four; the seed", 53: "narration lines", 760: "words", 12: "sequences; frames of the last fade", 13: "cases of the page",
 }).map(([k, v]) => [key(parseFloat(k)), v]));
 if (EVENTS) {
@@ -136,6 +136,8 @@ if (EVENTS) {
   for (const l of EVENTS.narration) for (const sp of [l.speed, ...(l.cues ?? []).map(c => c.speed)].flat()) PRODUCTION.set(key(sp), "voice speed (planned; director's ruling 7 supersedes)");
   for (const [v, why] of [[900, "y of the halted credit, of 1080"], [500, "y where the credit stops, of 1080"], [560, "y of the second credit, of 1080"], [108, "tile height, of 1080"], [216, "lot cell height, of 1080"], [1536, "width of the near-full tile"], [864, "height of the near-full tile, of 1080"], [1.25, "half a bar, s"], [35, "camera angle in S09, degrees"]]) PRODUCTION.set(key(v), why);
 }
+// The script's paragraphs for S01 to S11 are still on the draft 2 script clock: events.json keeps every instant of that build.
+if (EVENTS?.script_clock) for (const t of [...EVENTS.script_clock.times, ...EVENTS.script_clock.sequences.flatMap(q => [q.t0, q.t1])]) TIMES.add(key(t));
 const LINE_ENDS = EVENTS ? EVENTS.narration.flatMap(l => [l.script?.t1 ?? l.t1, l.t1]) : [];      // planned to the hundredth (kept as script.t1 since the edit lock) and recorded; a script prints them to the tenth
 const isTime = v => TIMES.has(key(v)) || LINE_ENDS.some(t => Math.abs(t - v) <= .051);
 /** Lines of a script that carry only production numbers: the sequence map's rows and the sequence headers. */
@@ -250,18 +252,20 @@ export function selfTest() {
   ok(findNumbers("#338ced x 288 .35 1,670 forty-six").map(x => x.value).join() === "288,0.35,1670,46", "numbers are found in digits, leading-dot decimals and words; colours are not numbers");
   if (EVENTS) {
     // sample times come from events.json wherever the edit can move them (the dark, the verdict and S10 moved in round 3)
+    // FINAL LOCK OF ROUND 3: the film is 660 s. The sample times typed below are round 3's; cm() carries them onto the film clock by events.json's clock map.
+    const cm = t => t + EVENTS.meta.clock_map.steps.filter(x => t >= x.from).at(-1).add;
     const P_ = id => EVENTS.picture.find(p => p.id === id), X_ = id => EVENTS.text.find(x => x.id === id), mid = e => (e.t0 + e.t1) / 2;
     const tDark = (P_("gate-3-contact").t1 + P_("level-3").t0) / 2, tHalf = mid(X_("T17")), t89 = mid(X_("T18")), tTiles = P_("tiles-stop").t1 + 2, l3 = stateAt(mid(P_("level-3")));
-    const s = stateAt(262), d = stateAt(tDark), o = stateAt(tHalf), l = stateAt(280);
+    const s = stateAt(cm(262)), d = stateAt(tDark), o = stateAt(tHalf), l = stateAt(cm(280));
     ok(s.lit === 1670 && s.counter === COUNTERS[4] && s.widths.join() === "567,619,425,309" && Math.abs(s.light - .167) < 1e-12 && s.gates_passed === 2 && s.levellings_done === 1, "at 262.0: 1,670 lit, widths still 567, 619, 425, 309, light 0.167");
     ok(d.lit === 546 && d.light === SURVIVAL[3] && d.gain === 1 && d.blue_edge === 885 && o.light === 1 && Math.abs(o.gain - 18.31) < .005 && o.blue_edge === 217 && o.texts.includes("ONE HALF"), "after the door the frame is at 0.0546; under ONE HALF it is back at 1");
     ok(l3.in_levelling === 3 && l3.blue_edge_range.join() === "217,885" && l3.readout.join() === "11,46" && stateAt(P_("level-3").t1 + 1).readout === 11 && stateAt(mid(X_("T41"))).texts.includes("30"), "in the third levelling the readout is between 11 and 46, and rests at 11; 30 stands in the lot after about thirty");
     ok(l.in_levelling === 2 && l.blue_edge_range.join() === "567,885" && l.readout.join() === "30,46", "at 280.0 the water is levelling and the readout is counting");
-    ok(stateAt(117).shot_k === 2 && stateAt(117).texts.length === 0 && stateAt(330).digital_zero && stateAt(170).counter === COUNTERS[1] && stateAt(190).counter === COUNTERS[2] && stateAt(190).lit_by_kind.join() === "11,12,8,6", "Shot K carries nothing; 330.0 is digital zero; the lot's counters");
-    ok(bad(auditFrame({ t: 262, texts: [COUNTERS[4]], lit: 1670, of: 10000, lit_by_kind: [770, 420, 330, 150], widths: [567, 619, 425, 309], blue_edge: 567, stones_x: 288, light: .167, gain: 1, chord: [46, 25, 20, 9] })) === 0, "a true frame passes");
-    ok(bad(auditFrame({ t: 262, texts: [COUNTERS[3]], lit: 1671, widths: [885, 483, 379, 173], light: .37 })) === 5, "a false frame fails five times: old counter, wrong count, levelled too soon, too bright, and brighter than its count");
-    ok(bad(auditFrame({ t: tHalf, texts: ["46"], light: 1, lit: 546, gain: EXPOSURE.gain })) === 1 && bad(auditFrame({ t: t89, texts: ["89"], numbers: [89, 88] })) === 1 && bad(auditFrame({ t: 117, texts: [COUNTERS[1]] })) >= 1 && bad(auditFrame({ t: 170, texts: ["WORLDS LIT 100 OF 100"] })) >= 1, "a readout out of its time, an 88 and type over Shot K are caught");
-    ok(bad(auditFrame({ t: 280, blue_edge: 700, readout: 36, widths: [700, 560, 400, 260] })) === 0 && bad(auditFrame({ t: 280, blue_edge: 700, readout: 46 })) === 1 && bad(auditFrame({ t: tTiles, tiles_by_kind: [11, 46, 30, 12] })) === 1, "a levelling frame is checked between its ends; the readout follows the edge; 11, 46, 30, 12 is refused");
+    ok(stateAt(cm(117)).shot_k === 2 && stateAt(cm(117)).texts.length === 0 && stateAt(cm(330)).digital_zero && stateAt(cm(170)).counter === COUNTERS[1] && stateAt(cm(190)).counter === COUNTERS[2] && stateAt(cm(190)).lit_by_kind.join() === "11,12,8,6", "Shot K carries nothing; 330.0 is digital zero; the lot's counters");
+    ok(bad(auditFrame({ t: cm(262), texts: [COUNTERS[4]], lit: 1670, of: 10000, lit_by_kind: [770, 420, 330, 150], widths: [567, 619, 425, 309], blue_edge: 567, stones_x: 288, light: .167, gain: 1, chord: [46, 25, 20, 9] })) === 0, "a true frame passes");
+    ok(bad(auditFrame({ t: cm(262), texts: [COUNTERS[3]], lit: 1671, widths: [885, 483, 379, 173], light: .37 })) === 5, "a false frame fails five times: old counter, wrong count, levelled too soon, too bright, and brighter than its count");
+    ok(bad(auditFrame({ t: tHalf, texts: ["46"], light: 1, lit: 546, gain: EXPOSURE.gain })) === 1 && bad(auditFrame({ t: t89, texts: ["89"], numbers: [89, 88] })) === 1 && bad(auditFrame({ t: cm(117), texts: [COUNTERS[1]] })) >= 1 && bad(auditFrame({ t: cm(170), texts: ["WORLDS LIT 100 OF 100"] })) >= 1, "a readout out of its time, an 88 and type over Shot K are caught");
+    ok(bad(auditFrame({ t: cm(280), blue_edge: 700, readout: 36, widths: [700, 560, 400, 260] })) === 0 && bad(auditFrame({ t: cm(280), blue_edge: 700, readout: 46 })) === 1 && bad(auditFrame({ t: tTiles, tiles_by_kind: [11, 46, 30, 12] })) === 1, "a levelling frame is checked between its ends; the readout follows the edge; 11, 46, 30, 12 is refused");
   }
   return { ok: fails.length === 0, checks: n, fails };
 }

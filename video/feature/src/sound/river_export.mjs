@@ -1,7 +1,8 @@
 // river_export.mjs : what the sound needs from the picture, read from the picture's own state (read-only).
 //   node src/sound/river_export.mjs      -> out/sound/river_track.json
-// Per frame, 120.0 to 442.5: the frame's light, the strand edges, the exposure gain, the lamps' resolve, the three
-// white turns, the camera's zoom and centre. Per event: when each lamp goes out, when and where each light stops
+// Per frame, from the lift to the end of S09: the frame's light, the strand edges, the exposure gain, the lamps'
+// resolve, the three white turns, and the travelling camera of ruling 32: its height over the water, its pitch,
+// which way it looks, the valley Y on its marked row, and where the line of stones crosses that row on screen. Per event: when each lamp goes out, when and where each light stops
 // against the paper (gate 2) and the steel (gate 3), and every touch of the few lights that tick against the steel
 // before they find the slit.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -14,9 +15,14 @@ const pic = Object.fromEntries(events.picture.map(e => [e.id, e]));
 const r3 = x => Math.round(x * 1000) / 1000;
 
 const frames = [];
-for (let f = 120 * FPS; f <= 442.5 * FPS; f++) {
-  const t = f / FPS, s = river.state(t);
-  frames.push([f, r3(s.light), s.lit, ...s.edges.slice(1, 4).map(r3), r3(s.exposure), r3(s.resolve), ...s.white.slice(1).map(r3), r3(s.view.zoom), r3(s.view.cx), r3(s.view.cy), r3(s.runU), r3(s.flow), r3(s.bloom), r3(s.view.descent)]);
+const F0 = pic['lift'].f0, F1 = events.shots.find(s => s.id === 'S09.6').f1, run = pic['lights-let-go'];
+for (let f = F0; f <= F1; f++) {
+  const t = f / FPS, s = river.state(t), v = s.view, trav = t >= run.t0;
+  const ms = trav ? v.markScale : 1, my = trav ? s.markY : v.cy;
+  // on the marked row a valley X stands at 960 + (X - cx) * markScale design px; the strand edges and the stones as the lens has them there
+  const sx = X => r3(960 + (X - v.cx) * ms);
+  frames.push([f, r3(s.light), s.lit, ...s.edges.slice(1, 4).map(r3), r3(s.exposure), r3(s.resolve), ...s.white.slice(1).map(r3), r3(v.zoom), r3(v.cx), r3(v.cy), r3(s.runU), r3(s.flow), r3(s.bloom), r3(v.descent),
+    r3(trav ? v.height : 0), r3(v.theta * 180 / Math.PI), trav ? v.sig : 0, r3(my), r3(ms), sx(river.barX(my)), sx(river.edge(my, 0)), ...s.edges.slice(1, 4).map(sx), sx(river.edge(my, 4)), r3(s.packTop)]);
 }
 
 // stops: scan finely through each contact, note the first sample at which a light reads stopped, and where it lies
@@ -49,7 +55,8 @@ ticks.sort((a, b) => a.t - b.t);
 const lampsOut = LAMPS.filter(l => l.lit < 1).map(l => ({ lamp: l.lamp, col: l.col, row: l.row, kind: l.kind, cx: l.cx, cy: l.cy, lit: l.lit,
   t: r3(pic['gate-1-strike'].t0 + l.strike * 12 / FPS) })).sort((a, b) => a.t - b.t);
 const out = { about: 'Written by src/sound/river_export.mjs from src/river/state.js and src/events.json. Do not edit.',
-  columns: ['f', 'light', 'lit', 'edge1', 'edge2', 'edge3', 'exposure', 'resolve', 'white1', 'white2', 'white3', 'zoom', 'cx', 'cy', 'runU', 'flow', 'bloom', 'descent'],
+  columns: ['f', 'light', 'lit', 'edge1', 'edge2', 'edge3', 'exposure', 'resolve', 'white1', 'white2', 'white3', 'zoom', 'cx', 'cy', 'runU', 'flow', 'bloom', 'descent',
+    'height', 'pitch', 'sig', 'markY', 'markScale', 'sxBar', 'sx0', 'sx1', 'sx2', 'sx3', 'sx4', 'packTop'], gateY: river.GATE_Y, stonePitch: 40.2,
   frames, lampsOut, paper: g2.out, steel: g3.out.filter(s => s.t <= c3.t1 + 0.5), ticks };
 mkdirSync(new URL('out/sound/', root), { recursive: true });
 writeFileSync(new URL('out/sound/river_track.json', root), JSON.stringify(out));

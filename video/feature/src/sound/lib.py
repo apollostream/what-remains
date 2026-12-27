@@ -8,12 +8,12 @@ from scipy import signal
 
 SR = 48000
 FPS = 24
-FILM_S = 605
-N_FILM = FILM_S * SR
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+FILM_S = json.load(open(os.path.join(ROOT, 'src', 'events.json')))['meta']['seconds']     # the film's length is the lock's (660 s from round three)
+N_FILM = int(round(FILM_S * SR))
 SEED = 1890                      # the film's seed (truth/lights.mjs)
 PAN_LIMIT = 0.7                  # nothing sits hard to one side (sound bible, mix chain)
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'out', 'sound')
 TMP = os.path.join(ROOT, 'out', 'tmp', 'sound')
 
@@ -265,3 +265,7 @@ def load_lights():
 
 def load_track():
     return json.load(open(os.path.join(OUT, 'river_track.json')))
+
+
+def load_picture():
+    return json.load(open(os.path.join(OUT, 'picture_track.json')))

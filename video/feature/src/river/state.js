@@ -44,6 +44,15 @@ export const H0 = FOCAL / SENSOR * FRAME.W;         // camera height at which a 
 const TAN_X = SENSOR / (2 * FOCAL), ALPHA = Math.atan(TAN_X * FRAME.H / FRAME.W);   // half field of view, vertical
 export const THETA_LOW = Math.atan((FRAME.H / 2 - HORIZON_Y) / (FRAME.H / 2) * Math.tan(ALPHA));   // the camera's depression that puts the horizon there
 const FAR_ROW = (HORIZON_Y + 55 - FRAME.H / 2) / (FRAME.H / 2);   // in the low view the far end of the pack is drawn 55 px under the horizon
+// ROUND FOUR (rulings 32 and 47). From the frame the lights let go, the river is travelled by a camera of S09's
+// family: 35 mm, no roll, no yaw, pitched THETA below the horizontal, the horizon above the frame until the exposure
+// opens. THE MARKED NEAR ROW is the frame row y = MARK_Y (670: one sixth of the frame's height above its bottom
+// edge). At cruise the camera stands so that on that row one valley px is one design px and the valley's middle is
+// the frame's: a strand's width on that row, in pixels, is its share. Along the valley the world is drawn ZS times
+// longer than it is wide (depth need not be to scale, ruling 15; widths are).
+export const MARK_Y = 670, ZS = 1.5, CONV = 170;
+const TAN_V = TAN_X * FRAME.H / FRAME.W, A_MARK = Math.atan((MARK_Y - FRAME.H / 2) / (FRAME.H / 2) * TAN_V), DEG = Math.PI / 180;
+const hCruise = th => H0 * Math.sin(th + A_MARK) / Math.cos(A_MARK);     // the height at which the marked row is at scale one
 const F8 = 8 / FRAME.FPS, F20 = 20 / FRAME.FPS, TAU = 6.283185307179586;
 const clamp01 = x => Math.min(1, Math.max(0, x));
 // A pack with no ruled ends: where a light stands along the pack, from an even share u. The density rises from
@@ -58,9 +67,9 @@ const frac = x => x - Math.floor(x);
 /** The camera's map of the valley's length. v = state.view. wz(Y): distance along the ground from the near edge,
  *  in the camera's units; stretch(Y): d wz / d Y there. From overhead wz = nearY - Y and stretch = 1. */
 export function depthMap(v) {
-  const len = v.nearY - v.farY, k = v.kap, e1 = Math.expm1(k);
-  return k > 1e-6 ? { wz: Y => v.zspan * Math.expm1(k * (v.nearY - Y) / len) / e1, stretch: Y => v.zspan / len * k * Math.exp(k * (v.nearY - Y) / len) / e1 }
-                  : { wz: Y => (v.nearY - Y) * v.zs, stretch: () => v.zs };
+  const sg = v.sig || 1, len = (v.nearY - v.farY) * sg, k = v.kap, e1 = Math.expm1(k);      // sig +1: the lens looks upstream (toward smaller Y); -1: downstream
+  return k > 1e-6 ? { wz: Y => v.zspan * Math.expm1(k * sg * (v.nearY - Y) / len) / e1, stretch: Y => v.zspan / len * k * Math.exp(k * sg * (v.nearY - Y) / len) / e1 }
+                  : { wz: Y => sg * (v.nearY - Y) * v.zs, stretch: () => v.zs };
 }
 
 export function makeRiver(events) {
@@ -82,11 +91,14 @@ export function makeRiver(events) {
   // was away at the folder, and for the seventeen seconds of the figures it creeps: CREEP px a second.
   const CREEP = 1.1;
   const r = ev.run, RUN = 1300, CRUISE = 24, vr = (RUN - CRUISE * 1.1) / (r.t1 - r.t0 - 1.85);
-  const keys = [[r.t0, 0], [r.t0 + 1.5, vr], [r.t1 - 2.2, vr], [r.t1, CRUISE],
-    [ev.view[2].t0 - 1.5, CRUISE], [ev.view[2].t0 - 0.5, CREEP], [ev.contact[2].t0 - 2.5, CREEP], ...sweep(ev.contact[2], 2.2, 1.5, 1.2),   // slowly once a gate is in view, so it stands in frame from the cut; below a gate the camera all but waits, so the face and its drift of embers stay in frame until the water levels
-    [ev.level[2].t0, 1.5], [ev.level[2].t0 + 2, 14], [ev.view[3].t0 - 1.5, 14], [ev.view[3].t0 - 0.5, 8],
-    [ev.view[3].t0 + 6, 8], [ev.view[3].t0 + 8, 4], ...sweep(ev.contact[3], 4, 3, 0.6),
-    [ev.level[3].t0, 3], [ev.level[3].t0 + 2, 8], [ev.level[3].t1, 8], [ev.stop - 4, 8], [ev.stop, 0]];
+  // Round four: THE APPROACH IS THE CLOCK. From a gate's first sight to the end of its contact the water (and the
+  // camera with it) closes on it at ONE rate, the rate at which the pack's whole length crosses its line in the
+  // contact: V2 for the paper, V3 for the door. Below the paper it keeps V2 through the narrows and the opening bed
+  // (so the second levelling passes under the marked row at one rate); below the door it keeps V3 until the bed
+  // has opened, then slows to the film's one stop. After the first run it travels at VA through the first opening.
+  const c2 = ev.contact[2], c3 = ev.contact[3], V2 = SWEEP / (c2.t1 - c2.t0), V3 = SWEEP / (c3.t1 - c3.t0), VA = 160, VS = 60;
+  const keys = [[r.t0, 0], [r.t0 + 1.5, vr], [r.t1 - 2.2, vr], [r.t1, VA], [ev.level[1].t1 + 2, VA],
+    [ev.view[2].t0 - 2, V2], [ev.view[3].t0 - 14, V2], [ev.view[3].t0 - 2, V3], [ev.level[3].t1, V3], [ev.level[3].t1 + 5, VS], [ev.stop - 6, VS], [ev.stop, 0]];
   const cum = [0]; for (let i = 1; i < keys.length; i++) cum.push(cum[i - 1] + (keys[i][1] + keys[i - 1][1]) / 2 * (keys[i][0] - keys[i - 1][0]));
   /** Valley Y of the pack's upstream end at time t. */
   function packTop(t) {
@@ -100,6 +112,36 @@ export function makeRiver(events) {
   /** GATE_Y[g]: valley Y of the upstream face of gate g (2 = the paper weir, 3 = the steel door). */
   const GATE_Y = [null, null, packTop(ev.contact[2].t0) + LP + 4, packTop(ev.contact[3].t0) + LP + 4];
   const GATE_DEEP = [0, 0, 44, 40];                 // thickness of paper and of steel, valley px
+  const T_FLIP = ev.view[2].t0 - 0.5;               // while the film is away at the folder the lens turns to look downstream
+
+  /* ---- THE BED (ruling 47): the river takes the page's shape. At each clue the bed closes to a NARROWS whose width is
+   * the share of lights that survive the clue, each strand in it as wide as its surviving count (truth: GATES px);
+   * below, the bed opens back to the whole valley and the same lights spread over it. The blue edge keeps its place
+   * through a narrows (N[g][1] = STRAND_X[g - 1][1]), so on the marked row it walks from 567 to 885 and from 885 to
+   * 217 as the bed opens, as the edit's readouts say. Gate 1 (the price) is the lot's foot: the lights funnel off the
+   * lot into the first narrows. Gates 2 and 3 are walls with four openings, each in its own strand (so no light
+   * crosses another kind); the four streams close up into the narrows within CONV px below the wall. */
+  const NARROWS = [null, ...[1, 2, 3].map(g => { const px = GATES[g - 1].px, a = STRAND_X[g - 1][1] - px[0]; return [a, a + px[0], a + px[0] + px[1], a + px[0] + px[1] + px[2], a + px[0] + px[1] + px[2] + px[3]]; })];
+  // where the bed opens (valley Y): for gate 1 the pack's head enters at level-1's start and its tail is out at its end;
+  // for gates 2 and 3 the marked row (the pack's tail, 10 px behind it) crosses it from the levelling's first frame to its last
+  const FLARE = [null, [packTop(ev.level[1].t0) + LP + 10, packTop(ev.level[1].t1)], [packTop(ev.level[2].t0) - 10, packTop(ev.level[2].t1) - 10], [packTop(ev.level[3].t0) - 10, packTop(ev.level[3].t1) - 10]];
+  const MOUTH1 = [FRAME.H, FRAME.H + 376];           // gate 1: from the lot's foot to the head of the first narrows
+  const flare = (g, Y) => glide((Y - FLARE[g][0]) / (FLARE[g][1] - FLARE[g][0]));
+  const reachOf = Y => Y >= GATE_Y[3] ? 3 : Y >= GATE_Y[2] ? 2 : 1;
+  /** Edge j (0: the left bank, 1 to 3: the strand boundaries, 4: the right bank) of the bed at valley Y. */
+  function edge(Y, j) {
+    const g = reachOf(Y), S = STRAND_X[g][j], Nw = NARROWS[g][j], w = flare(g, Y);
+    if (g === 1) return mix(mix(STRAND_X[0][j], Nw, sstep(MOUTH1[0], MOUTH1[1], Y)), S, w);
+    const c = sstep(0, 1, (Y - GATE_Y[g]) / (GATE_DEEP[g] + CONV)), G = GATES[g - 1];
+    const at = j === 0 ? G.x0[0] : j === 4 ? G.x0[3] + G.px[3] : (G.x0[j - 1] + G.px[j - 1] + G.x0[j]) / 2;   // at the wall: the outer openings' outer edges; between two openings, the middle of the pier
+    return mix(mix(at, Nw, c), S, w);
+  }
+  const bedAt = Y => [0, 1, 2, 3, 4].map(j => edge(Y, j));
+  /** How pinched the bed is at Y: 0 the whole valley, 1 - share at a narrows. And the bar's place: 15 hundredths of the bed. */
+  const pinch = Y => 1 - (edge(Y, 4) - edge(Y, 0)) / FRAME.W;
+  const barX = Y => { const a = edge(Y, 0); return a + (edge(Y, 4) - a) * STONES.x / FRAME.W; };
+  /** The marked row's place along the valley: just beyond the pack's near end (its head while the lens looks upstream, its tail after). */
+  const markY = t => t < r.t0 ? 0 : t < T_FLIP ? packTop(t) + mix(FRAME.H, LP, runY(t)) + 10 : packTop(t) - 10;
 
   /* ---- per light, fixed at build ------------------------------------------------------------------------ */
   const lx = new Float32Array(N), ly = new Float32Array(N), jit = new Float32Array(N), lag = new Float32Array(N), ph = new Float32Array(N);
@@ -156,6 +198,14 @@ export function makeRiver(events) {
       run.slice().sort((a, b) => seeded(a, 2) - seeded(b, 2)).forEach((i, j) => { ys[s][i] = along(levelX(i, s), s, frac((j + off + 0.15 + 0.7 * seeded(i, 1)) / len)); });
     }
   }
+  // Round four: where the lens looks downstream the pack is laid end for end, so that its thick end is the near one in
+  // every shot (and S09's frame is the frame it was: the lights that stood nearest still do). Stage 1 is turned while the
+  // film is away at the folder (T_FLIP); stages 2 and 3 are only ever seen looking downstream.
+  const ys1b = ys[1].map(y => LP - y); ys[2] = ys[2].map(y => LP - y); ys[3] = ys[3].map(y => LP - y);
+  const ysAt = [null, ys1b, ys[2], ys[3]];          // the pack's order when it meets gate g + 1
+  // each light's place in a narrows: its strand's share of the narrows, in its own order
+  const nx = [null, new Float32Array(N), new Float32Array(N), new Float32Array(N)];
+  for (let i = 0; i < N; i++) for (let g = 1; g <= gates[i]; g++) { const k = kind[i], S = STRAND_X[g], Nw = NARROWS[g]; nx[g][i] = Nw[k] + (xs[g][i] - S[k]) / (S[k + 1] - S[k]) * (Nw[k + 1] - Nw[k]); }
   const reach = dx => Math.min(FUNNEL, Math.max(30, 0.8 * Math.abs(dx)));
   const strikeT = i => ev.strike.t0 + LAMPS[lamp[i]].strike * (F20 - F8);   // every lamp is out inside the 20 frames
   for (let i = 0; i < N; i++) if (gates[i] === 0) stopT[i] = strikeT(i);
@@ -169,11 +219,11 @@ export function makeRiver(events) {
       stay.forEach((i, j) => {                      // onto the solid face on its own side of the opening, in order, and not in a ruled row
         const left = j < nL, a = left ? S0 : o1, w = left ? wL : wR, n = left ? nL : stay.length - nL, jj = left ? j : j - nL;
         gx[g][i] = a + Math.min(w - 2, Math.max(2, (jj + 0.5 + 1.6 * (seeded(i, 0) - 0.5)) / n * w));
-        const late = clamp01(1 - ys[g - 1][i] / LP + 0.16 * (seeded(i, 2) - 0.5));        // 0: first to arrive, lies against the face
+        const late = clamp01(1 - ysAt[g - 1][i] / LP + 0.16 * (seeded(i, 2) - 0.5));        // 0: first to arrive, lies against the face
         stopY[i] = GATE_Y[g] - 3 - (g === 2 ? 1.5 : 3.3) * deep * Math.pow(late, g === 2 ? 1.5 : 1.25) - 2.5 * seeded(i, 3);   // a drift that thins upstream, deep enough that each ember lies apart from the next
-        stopT[i] = timeAt(stopY[i] - ys[g - 1][i]);
+        stopT[i] = timeAt(stopY[i] - ysAt[g - 1][i]);
       });
-      for (let i = 0; i < N; i++) if (kind[i] === k && gates[i] >= g) passT[g][i] = timeAt(GATE_Y[g] - ys[g - 1][i]);
+      for (let i = 0; i < N; i++) if (kind[i] === k && gates[i] >= g) passT[g][i] = timeAt(GATE_Y[g] - ysAt[g - 1][i]);
     }
   }
   // A few lights tick against the steel (S08, 335.5 to 341.5): blue lights that reach the door late, touch it, back
@@ -245,11 +295,61 @@ export function makeRiver(events) {
    *  geometrically (kap = ln(gt / gb): equal steps along the valley are equal ratios of distance), so the pack
    *  thickens toward the horizon as a real river does but is not all crushed against it. depthMap() has the map. */
   function camera(t) {
+    if (t >= r.t0) return travel(t);
     const v = view(t), b = v.theta + ALPHA, a = v.theta + Math.atan(mix(-1, FAR_ROW, v.descent) * Math.tan(ALPHA));
     const h = v.width * Math.sin(b) / (2 * TAN_X * Math.cos(ALPHA)), gb = h / Math.tan(b), gt = h / Math.tan(a);
     const zs = (gt - gb) / (v.nearY - v.farY), eye = [-v.cx, h, -gb], fwd = [0, -Math.sin(v.theta), Math.cos(v.theta)];
     const kap = gb > 0 ? sstep(0.3, 0.9, v.descent) * Math.log(gt / gb) : 0;
-    return { ...v, zs, kap, zspan: gt - gb, eye, target: [eye[0] + fwd[0], eye[1] + fwd[1], eye[2] + fwd[2]], up: [0, Math.cos(v.theta), Math.sin(v.theta)], fwd, focal: FOCAL, height: h };
+    return { ...v, low: 0, sig: 1, zs, kap, zspan: gt - gb, eye, target: [eye[0] + fwd[0], eye[1] + fwd[1], eye[2] + fwd[2]], up: [0, Math.cos(v.theta), Math.sin(v.theta)], fwd, focal: FOCAL, height: h };
+  }
+  /* THE TRAVELLING CAMERA (round four, ruling 32). Three takes, each a pure function of the time:
+   *   A  run.t0 to the folder: it takes the lot unit's head-of-the-valley frame (src/lot/geom.js headCam: 40 degrees
+   *      down, the lot's foot level across the frame at y 470 and 1400 px wide), looks UPSTREAM at the lot, and goes
+   *      backward down the valley ahead of the lights as they run toward it, coming down to 24 degrees: the lot and
+   *      its embers fall away into the haze, the lights come through the first narrows and the bed opens under them.
+   *   B  the paper: it looks DOWNSTREAM from behind the pack at 15 degrees, at the pack's own rate, from the weir's
+   *      first sight to its contact; rises over the narrows (22, then 30 degrees on the sentence about count and
+   *      share), reads the opening bed from 30 degrees, and settles back.
+   *   C  the door: first sight at 11 degrees; through the line and the silence it comes DOWN and closes on a straight
+   *      line at one rate (to 9.5 degrees and under half its height at the contact), so the door climbs the frame;
+   *      as the lights strike it goes up and over, to 30 degrees for the third levelling; then back to 22, where it stops.
+   * Each key: [time, degrees below the horizontal, height as a share of the cruise height at that pitch]. Between
+   * keys the move is eased, except the two approaches, which are straight. On the marked row the scale is one
+   * whenever the height share is 1. */
+  const KEYS_B = [[ev.view[2].t0, 15, 1], [c2.t0, 15, 1], [c2.t1 + 5, 22, 1], [ev.level[2].t0 - 5.25, 22, 1], [ev.level[2].t0, 30, 1], [ev.level[2].t1, 30, 1], [ev.level[2].t1 + 9, 22, 1]];
+  const KEYS_C = [[ev.view[3].t0, 11, 1], [c3.t0, 9.5, 0.62], [ev.level[3].t0, 30, 1], [ev.level[3].t1, 30, 1], [ev.level[3].t1 + 10, 22, 1]];
+  const keyed = (K, t, straight) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++;
+    const u = clamp01((t - K[i][0]) / (K[i + 1][0] - K[i][0])), e = i === straight ? u : u * u * (3 - 2 * u);
+    return [mix(K[i][1], K[i + 1][1], e) * DEG, mix(K[i][2], K[i + 1][2], e), i === straight ? u : -1]; };
+  const HEAD = { th: 40 * DEG, h: 2452, ym: 1184 };   // the lot unit's headCam in valley px: 804 + 2776 under the lens, the marked row's ground at 1184
+  function travel(t) {
+    const P = packTop(t), fwdLook = t >= T_FLIP, sig = fwdLook ? -1 : 1, w = glide(span(t, ev.open.t0, ev.open.t1 - ev.open.t0), 1);
+    let th, h, zs = ZS, ym = markY(t), hk = 1;
+    if (!fwdLook) { const u = glide(span(t, r.t0, 6)); th = mix(HEAD.th, 24 * DEG, u); h = mix(HEAD.h, hCruise(24 * DEG), u); zs = mix(1, ZS, u); ym = mix(HEAD.ym, ym, u); }
+    else {
+      const C = t >= (ev.view[3].t0 + ev.level[2].t1 + 9) / 2, k = keyed(C ? KEYS_C : KEYS_B, t, C ? 0 : -1); th = k[0]; hk = k[1];
+      if (k[2] >= 0) { const K = KEYS_C, a = hCruise(K[0][1] * DEG) * K[0][2], b = hCruise(K[1][1] * DEG) * K[1][2]; h = mix(a, b, k[2]); }   // the dive: the height falls on a straight line
+      else h = hCruise(th) * hk;
+    }
+    // S09: the stopped camera is fitted to the pack (its near end on the frame's bottom edge, its far end on the top) while
+    // it slows, and the one reserved move brings it down to the low view as before: the scale-one row goes from the marked
+    // row to the bottom edge, the far end of the pack to 55 px under the horizon, the valley's length to its geometric map.
+    const fit = sstep(ev.level[3].t1 + 1, ev.stop - 0.5, t);
+    th = mix(th, THETA_LOW, w);
+    const aS = Math.atan(mix(Math.tan(A_MARK), TAN_V, w)); if (w > 0) h = H0 * Math.sin(th + aS) / Math.cos(aS);
+    const b = th + ALPHA, gb = h / Math.tan(b), gM = h / Math.tan(th + A_MARK), aTop = th + Math.atan(mix(-1, FAR_ROW, w) * TAN_V);
+    const gt = h / Math.tan(Math.max(aTop, 0.004)), len = LP + 10, zsFit = (gt - gb) / len;
+    zs = mix(zs, zsFit, fit);
+    const nearY = mix(ym + sig * (gM - gb) / zs, sig > 0 ? P + LP + 6 : P - 6, fit), farY = nearY - sig * len;
+    const kap = sstep(0.3, 0.9, w) * Math.log(gt / gb), dB = h / Math.sin(b) * Math.cos(ALPHA), width = FRAME.W * dB / H0;
+    const farVis = nearY - sig * mix(Math.min((gt - gb) / zs, 2400), len + 30, w);          // how far down the valley anything is drawn
+    // Looking downstream the lens keeps the middle of the BED on the marked row in the middle of the frame, so a narrows
+    // is a gorge with a wall on either hand; it leads the water by up to 3.5 s, so the turn into a narrows is a slow one.
+    let cx = 960; if (fwdLook && fit < 1) { let a = 0; for (let j = -1; j <= 7; j++) { const Y = markY(Math.min(t + 0.5 * j, ev.stop)); a += (edge(Y, 0) + edge(Y, 4)) / 18; } cx = mix(a, 960, fit); }
+    const eye = [-cx, h, -gb], fwd = [0, -Math.sin(th), Math.cos(th)];
+    return { cx, cy: (nearY + farVis) / 2, zoom: 1, width, theta: th, descent: w, low: 1, sig, fit, yref: !fwdLook ? FRAME.H : t >= (ev.view[3].t0 + ev.level[2].t1 + 9) / 2 ? packTop(ev.stop) : GATE_Y[2], top: Math.min(nearY, farVis), bottom: Math.max(nearY, farVis), nearY, farY, farVis,
+      zs, kap, zspan: zs * len, eye, target: [eye[0] + fwd[0], eye[1] + fwd[1], eye[2] + fwd[2]], up: [0, Math.cos(th), Math.sin(th)], fwd, focal: FOCAL, height: h,
+      markScale: H0 * Math.sin(th + A_MARK) / (h * Math.cos(A_MARK)) };
   }
 
   /** THE LIFT (S04, ruling 30). The kerb lead's camera rises from Shot K until it looks straight down on your kerb;
@@ -279,14 +379,14 @@ export function makeRiver(events) {
 
   function state(t) {
     const e = [0, lev(1, t), lev(2, t), lev(3, t)], P = packTop(t);
-    const edges = STRAND_X[0].map((x, j) => { let v = x; for (let s = 1; s <= 3; s++) v += (STRAND_X[s][j] - STRAND_X[s - 1][j]) * e[s]; return v; });
+    const edges = bedAt(markY(t));                   // the bed on the marked row: its banks (0, 4) and the three strand boundaries
     const stage = e[3] > 0 ? 2 + e[3] : e[2] > 0 ? 1 + e[2] : e[1], s0 = Math.min(2, Math.floor(stage));
     const lit = N - countBefore(stops, t), light = (N - countBefore(stops, t - F8 / 2)) / N;
     const w = glide(span(t, ev.open.t0, ev.open.t1 - ev.open.t0), 1);
     const F6 = 6 / FRAME.FPS, yk = ev.you, wm = ev.warm;
     const up = release(span(t, ev.bloom - 0.5, 0.5)), down = settle(span(t, ev.bloom, 1.75));
     return {
-      t, packTop: P, packLen: mix(FRAME.H, LP, runY(t)), level: e, edges, blueEdge: edges[1],
+      t, packTop: P, packLen: mix(FRAME.H, LP, runY(t)), level: e, edges, blueEdge: edges[1], markY: markY(t), flip: t >= T_FLIP,
       lit, light, counter: counter(t), count: count(t),
       exposure: Math.pow(EXPOSURE.gain, ramp(span(t, ev.open.t0, ev.open.t1 - ev.open.t0))),   // the one exposure change (see OPEN_RATE)
       you: { a: t >= yk.t0 && t < yk.t1 ? Math.min(span(t, yk.t0 - F6 / 6, F6), 1 - span(t, yk.t1 - F6, F6)) : 0, lamp: YOU_LAMP, x: yl.x, y: yl.y, w: LOT.cellW, h: LOT.cellH },   // the thin frame round your kerb (S04.3): on over 6 frames, off by the event's end
@@ -307,7 +407,7 @@ export function makeRiver(events) {
    *  blue pulse and the bloom), tint (0 neutral lamp .. 1 its hue), white (0 hue .. 1 decision white),
    *  poolX, poolY (where its share of the lamp's pool is drawn; equal to X, Y once resolved), stopped (0 or 1). */
   function lights(t, out) {
-    const st = state(t), P = st.packTop, e = st.level, uy = runY(t), c = mix(0.62, 1, st.resolve), cy = mix(0.36, 1, st.resolve), amp = st.flow, E = st.edges;
+    const st = state(t), P = st.packTop, e = st.level, uy = runY(t), y1 = t < T_FLIP ? ys[1] : ys1b, c = mix(0.62, 1, st.resolve), cy = mix(0.36, 1, st.resolve), amp = st.flow, E = st.edges;
     const bell = sstep(r.t0, r.t0 + 2, t) * (1 - sstep(r.t0 + 2.5, r.t1 - 0.5, t));
     const tint = LAMPS.map(l => st.tintOf(l.lamp));
     const pb = t - ev.pulse, pulse = pb > 0 && pb < 0.5 ? sstep(0, 0.125, pb) * (1 - sstep(0.125, 0.5, pb)) : 0;   // one stop, up in 3 frames, gone in 12
@@ -317,11 +417,16 @@ export function makeRiver(events) {
       let X = lx[i], Y = ly[i], level = 1, stopped = 0;
       if (g === 0) { level = 1 - strike(span(t, stopT[i], F8)); stopped = t >= stopT[i] ? 1 : 0; }
       else {
-        let yo = ly[i] + (ys[1][i] - ly[i]) * uy;
-        X += (xs[1][i] - X) * e[1];
-        if (g >= 2) { X += (xs[2][i] - X) * e[2]; yo += (ys[2][i] - yo) * e[2]; }
-        if (g >= 3) { X += (xs[3][i] - X) * e[3]; yo += (ys[3][i] - yo) * e[3]; }
+        let yo = ly[i] + (y1[i] - ly[i]) * uy;
+        if (g >= 2) yo += (ys[2][i] - yo) * e[2];
+        if (g >= 3) yo += (ys[3][i] - yo) * e[3];
         Y = P + yo - lag[i] * bell;
+        // across the valley a light stands where the bed puts it at its place ALONG the valley (ruling 47): on the lot
+        // under its lamp; gathered into a narrows; spread again, in its strand's new share, where the bed has opened
+        const q0 = Math.min(g, reachOf(Y)), wl = flare(q0, Y);
+        if (q0 === 1) X += (nx[1][i] - X) * sstep(MOUTH1[0], MOUTH1[1], Y); else X = mix(gx[q0][i], nx[q0][i], sstep(0, CONV, Y - GATE_Y[q0] - GATE_DEEP[q0]));
+        X += (xs[q0][i] - X) * wl;
+        const El = mix(NARROWS[q0][k], STRAND_X[q0][k], wl), Er = mix(NARROWS[q0][k + 1], STRAND_X[q0][k + 1], wl);
         if (t >= stopT[i]) { X = gx[g + 1][i]; Y = stopY[i]; level = 1 - span(t, stopT[i], F8); stopped = 1; }
         else {
           if (amp > 0) {
@@ -330,8 +435,8 @@ export function makeRiver(events) {
             // boundary's mean place is exact, and the sway dies away to nothing at a boundary. The banks do not move.
             let calm = Math.min(1, yo / 40, (LP - yo) / 40);
             for (let q = 2; q <= 3; q++) if (g >= q - 1) calm *= sstep(8, 110, Math.abs(GATE_Y[q] - Y));
-            const a = amp * Math.max(0, calm), env = Math.min(1, X / 70, (1920 - X) / 70), inK = clamp01(Math.min(X - E[k], E[k + 1] - X) / 24);
-            let dX = env * clamp01(Math.min(X - E[k], E[k + 1] - X) / 40) * (7 * Math.sin(TAU * (yo / 320 - t / 6.4) + X / 420) + 4 * Math.sin(TAU * (yo / 160 - t / 3.7) + 1.3 - X / 610));   // (a light at a strand's edge does not move across the valley at all: the edge is the reading, and it is ruled)
+            const a = amp * Math.max(0, calm), env = wl * Math.min(1, X / 70, (1920 - X) / 70), inK = wl * clamp01(Math.min(X - El, Er - X) / 24);   // (in a narrows the water runs straight)
+            let dX = env * clamp01(Math.min(X - El, Er - X) / 40) * (7 * Math.sin(TAU * (yo / 320 - t / 6.4) + X / 420) + 4 * Math.sin(TAU * (yo / 160 - t / 3.7) + 1.3 - X / 610));   // (a light at a strand's edge does not move across the valley at all: the edge is the reading, and it is ruled)
             let dY = 8 * Math.sin(TAU * (yo / 213.333 - t / 4.3) + X / 260);
             // The four ways of moving (animation bible, rule 7), each a wave passing down its own strand. Blue is
             // laminar: it has the current and nothing else.
@@ -341,10 +446,9 @@ export function makeRiver(events) {
             else if (k === 3) { dX += 6 * inK * (Math.sin(0.71 * t + p) + 0.6 * Math.sin(1.93 * t + 3.1 * p)) / 1.6; dY += 6 * Math.sin(1.13 * t + 1.7 * p); }   // unsettled: wander with no period
             X += a * dX; Y += a * dY;
           }
-          for (let q = 2; q <= 3; q++) {            // the funnel: late and ragged upstream of the face; below it the strand opens out again in three seconds
-            if (g >= q) { const d = GATE_Y[q] - Y, to = q === 3 && tickT[i] < Infinity ? tickX[i] : gx[q][i];
-              X = d > 0 ? mix(X, to, 1 - sstep(3, reach(to - X), d)) : mix(gx[q][i], X, Math.max(sstep(0.1, 3.4, t - passT[q][i]), e[q])); }   // below the face the strand opens out again in three seconds
-            else if (g === q - 1) X = mix(X, gx[q][i], 1 - sstep(2, reach(gx[q][i] - X), stopY[i] - Y));   // one that will stop bears toward the face it will lie against by the same law as one that will pass
+          { const q = q0 + 1;                        // the funnel into the next wall: late and ragged upstream of its face
+            if (q <= 3 && g >= q) { const d = GATE_Y[q] - Y, to = q === 3 && tickT[i] < Infinity ? tickX[i] : gx[q][i]; if (d > 0) X = mix(X, to, 1 - sstep(3, reach(to - X), d)); }
+            else if (q <= 3 && g === q - 1) X = mix(X, gx[q][i], 1 - sstep(2, reach(gx[q][i] - X), stopY[i] - Y));   // one that will stop bears toward the face it will lie against by the same law as one that will pass
           }
           if (t >= tickT[i] && t < goT[i] + 2.2) {   // touches the steel beside the slit, backs off six pixels, touches again; then finds the slit and goes after the thread
             const dt = t - goT[i], Yt = GATE_Y[3] - 5.5 + 3 * Math.cos(TAU * (t - tickT[i]) / 1.1);
@@ -366,5 +470,5 @@ export function makeRiver(events) {
   const scratch = new Float32Array(N * 8);
   function lightAt(i, t) { lights(t, scratch); const o = i * 8; return { index: i, kind: kind[i], x: scratch[o], y: scratch[o + 1], level: scratch[o + 2], tint: scratch[o + 3], white: scratch[o + 4], stopped: scratch[o + 7] === 1 }; }
 
-  return { state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, N, LP, lot: { x: lx, y: ly } };
+  return { state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, GATE_DEEP, N, LP, lot: { x: lx, y: ly }, edge, bedAt, pinch, barX, markY, flare, NARROWS, FLARE, MOUTH1, T_FLIP, timeAt };
 }

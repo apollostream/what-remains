@@ -17,14 +17,19 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort())
 // Two shots of one take, so that the look can go from the drawn shots' grain to the photograph's as the picture does.
 const snap = t => Math.round(t * FPS) / FPS;
 shots.forEach(s => { s.start = snap(s.start); s.end = snap(s.end); });
-const SRC0 = 15, SRC1 = 90, R0 = 107, R1 = 115, RATE = (SRC1 - SRC0) / (R1 - R0);
+// FINAL LOCK OF ROUND 3: nothing about the clock is typed here any more. The film's length, the rewind and its source are read from
+// src/events.json (660 s; the drift toward the car 40.0, the halt 115.0, the rewind 132.0 to 140.0).
+const TOTAL = ev.meta.seconds, PIC = id => ev.picture.find(p => p.id === id);
+const cm = t => t + ev.meta.clock_map.steps.filter(x => t >= x.from).at(-1).add;      // a round 3 time on the film clock
+const SRC0 = PIC('drift-in').t0, SRC1 = ev.sequences.find(q => q.id === 'S03').t0, R0 = PIC('rewind').t0, R1 = PIC('rewind').t1, RATE = (SRC1 - SRC0) / (R1 - R0);
+const SPLIT = cm(23.5);                                 // bookA.json's own split of the take: the photograph's look before it
 const SRC = shots.filter(s => s.start >= SRC0 - 1e-6 && s.end <= SRC1 + 1e-6).sort((a, b) => a.start - b.start)
   .map(({ scene, start, end, offset, speed, opts }) => ({ scene, start, end, offset: offset || 0, ...(speed !== undefined ? { speed } : {}), opts: opts || {} }));
 // the end card's shot runs on into S03; its S02 part is 85.5 to 90
 const ec = shots.find(s => s.scene === 'endcard'); SRC.push({ scene: 'endcard', start: ec.start, end: SRC1, offset: 0, opts: ec.opts || {} });
 const RETIRED = SRC.filter(s => !/^(bA_|bB_|bC_|endcard$)/.test(s.scene)).map(s => s.scene);
 const rewOpts = { source: SRC };
-const LAND = snap(R1 - (23.5 - SRC0) / RATE);          // where the source is back at 23.5: before it the take had the photograph's look (bookA.json's own split), so here too
+const LAND = snap(R1 - (SPLIT - SRC0) / RATE);          // where the source is back at 23.5: before it the take had the photograph's look (bookA.json's own split), so here too
 shots.push({ id: 'S03-rewind', scene: 'ed_rewind', start: R0, end: LAND, offset: 0, opts: { ...rewOpts, look: { grain: 0.6 } }, _from: 'editor' });
 shots.push({ id: 'S03-rewind-land', scene: 'ed_rewind', start: LAND, end: R1, offset: LAND - R0, opts: rewOpts, _from: 'editor' });
 shots.sort((a, b) => a.start - b.start);
@@ -44,7 +49,7 @@ for (const s of shots) {
   s._eventCut = bounds.has(Math.round(f0));
   at = Math.round(f1);
 }
-if (at !== 605 * FPS) bad.push(`the cut ends at frame ${at}, not ${605 * FPS}`);
+if (at !== TOTAL * FPS) bad.push(`the cut ends at frame ${at}, not ${TOTAL * FPS}`);
 // every hard cut of the script (events.json shots with in = cut or cut?) must be a boundary here
 const mine = new Set(shots.map(s => Math.round(s.start * FPS)));
 const inside = [];                                  // 'cut?' in events.json: a change the script leaves to the scene (S12.2: black to ground inside the credits scene)
@@ -58,7 +63,7 @@ const clean = s => { const { _from, _eventCut, ...r } = s; return r; };
 const head = { _: 'The master timeline: film time to shots. WRITTEN BY src/edit/merge.mjs from src/timeline.d/*.json (ruling 20); do not edit by hand. start and end in seconds (whole frames at 24 a second). A shot\'s local time is offset + speed * (film time - start). transition: {type: cut | dissolve | fade, duration}.', fps: FPS, duration: 605 };
 const write = (f, list) => fs.writeFileSync(path.join(ROOT, f), JSON.stringify({ ...head, shots: list }, null, 1).replace(/\n {3,}/g, ' ').replace(/\n  (?=[\]}])/g, ' ') + '\n');
 write('src/timeline.json', shots.map(clean));
-console.log(`src/timeline.json: ${shots.length} shots, 0 to 605 s, no gaps, no slates. Boundaries that are look changes or team splits, not events: ${notEvent.join(', ') || 'none'}`);
+console.log(`src/timeline.json: ${shots.length} shots, 0 to ${TOTAL} s, no gaps, no slates. Boundaries that are look changes or team splits, not events: ${notEvent.join(', ') || 'none'}`);
 
 if (process.argv.includes('--draft')) {
   // The half-size assembly only: fewer passes where a scene costs more than about 3 s a frame at 960 by 402.

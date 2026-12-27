@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""c3_tools.py: build, render and listen to cue c3 (S07 to S09, 230.0 to 442.5 s) by measurement. Second pass.
+"""c3_tools.py: build, render and listen to cue c3 (S07 to S09, 265.0 to 462.5 s, and the tail under the keys to
+470.458) by measurement. Third pass: the final round 3 lock, 660 s, the storyteller's voice.
 
     out/venv/bin/python src/music/c3_tools.py lint            build c3 (with c2 for the seam, if it builds), lint, count
     out/venv/bin/python src/music/c3_tools.py score           print the cue as a score
@@ -12,8 +13,9 @@
     out/venv/bin/python src/music/c3_tools.py pitch [A B]     every note alone and dry, against its written pitch
     out/venv/bin/python src/music/c3_tools.py tune            trim the plucked notes whose samples are out of tune (c3_tune.json)
     out/venv/bin/python src/music/c3_tools.py excerpt A B name    music alone, and with the voice, at the mix's gains
+    out/venv/bin/python src/music/c3_tools.py holes           ruling 44: the rendered cue, every stretch under -60 dBFS
 
-The voice is out/vo3/narration.wav. Everything "under the voice" is measured at the gains of the first mix
+The voice is out/vo4/narration.wav. Everything "under the voice" is measured at the gains of the first mix
 (src/sound/mix.py): music +6 dB, voice -1.5 dB. Ruling 29 asks for the music 10 to 14 LU under the voice
 (K-weighted, over each sentence) with the band from 1 to 4 kHz left to the narrator.
 """
@@ -37,7 +39,9 @@ SR = T.SR
 CID = "c3"
 TMP = os.path.join(T.FEATURE, "out", "tmp", "c3")
 CHECKS = os.path.join(T.FEATURE, "out", "music", "checks")
-VOICE = os.path.join(T.FEATURE, "out", "vo3", "narration.wav")
+VOICE = os.path.join(T.FEATURE, "out", "vo4", "narration.wav")
+END = 472.0                                                   # the cue is measured to here: S09 ends 462.5, the tail 470.458
+HOLE_DB, HOLE_S = -60.0, 1.5                                  # ruling 44
 MUSIC_DB, VOICE_DB = T.MIX_GAIN_DB, -1.5                      # the first mix's gains under speech
 G_M, G_V = 10 ** (MUSIC_DB / 20), 10 ** (VOICE_DB / 20)
 
@@ -67,7 +71,7 @@ def momentary(mix):
 
 
 def build():
-    """c3, with c2 before it when c2 builds (its flute and cellos are slurred from across the seam at 230.0)."""
+    """c3, with c2 before it when c2 builds (its flute and cellos are slurred from across the seam at 265.0)."""
     mods = {}
     for cid in ("c2", CID):
         try:
@@ -132,6 +136,44 @@ def gaps(mix, a, b, quiet=False):
         if not quiet:
             print(f"  open {g0:7.2f}-{g1:7.2f}  music {rows[-1]['music_lufs']:6.1f} LUFS, momentary max {rows[-1]['momentary_max']:6.1f}")
     return rows
+
+
+def holes(mix, a, t0=265.0, t1=None, quiet=False):
+    """Ruling 44. Every stretch of the cue's own stem sum (no mix gain) that stays under -60 dBFS (RMS over 100 ms,
+    stepped 25 ms) for more than 1.5 s, outside the music's named silences (src/edit/silences.json). Also the
+    quietest 100 ms outside them, and every stretch under -60 of any length."""
+    sil = [(s["t0"], s["t1"]) for s in json.load(open(os.path.join(T.FEATURE, "src", "edit", "silences.json")))["silences"]]
+    t1 = t1 or T.ev("m-tail")[1]
+    w, hop = int(0.1 * SR), int(0.025 * SR)
+    p = np.concatenate([[0.0], np.cumsum(np.mean(mix.astype(np.float64) ** 2, axis=1))])
+    i0, i1 = int((t0 - a) * SR), min(len(mix) - w, int((t1 - a) * SR) - w)
+    ts = np.arange(i0, i1, hop)
+    lv = 10 * np.log10(np.maximum((p[ts + w] - p[ts]) / w, 1e-20))
+    tt = a + ts / SR
+    named = np.zeros(len(tt), bool)
+    for z0, z1 in sil:
+        named |= (tt + 0.1 > z0) & (tt < z1)
+    low = (lv < HOLE_DB) & ~named
+    runs, k = [], 0
+    while k < len(low):
+        if low[k]:
+            j = k
+            while j < len(low) and low[j]:
+                j += 1
+            runs.append((round(float(tt[k]), 2), round(float(tt[j - 1] + 0.1), 2), round(float(lv[k:j].min()), 1)))
+            k = j
+        else:
+            k += 1
+    bad = [r for r in runs if r[1] - r[0] > HOLE_S]
+    q = int(np.argmin(np.where(named, 0.0, lv)))
+    out = dict(span=[t0, t1], threshold_db=HOLE_DB, longest_allowed_s=HOLE_S, holes=bad, under_threshold=runs,
+               quietest_100ms_db=round(float(lv[q]), 1), quietest_at=round(float(tt[q]), 2))
+    if not quiet:
+        print(f"  ruling 44, {t0:g} to {t1:g}: {len(bad)} holes over {HOLE_S} s under {HOLE_DB} dBFS; {len(runs)} shorter dips "
+              f"{runs[:8]}; quietest 100 ms outside the named silences {out['quietest_100ms_db']} dBFS at {out['quietest_at']}")
+        for r in bad:
+            print("    HOLE", r)
+    return out
 
 
 def render(a, b, tags=None, nots=None):
@@ -271,22 +313,23 @@ def check(argv):
     a = meta["t0"]
     mix = sum(st.values())
     out = dict(cue=CID, t0=a, t1=meta["t1"], gains=dict(music_db=MUSIC_DB, voice_db=VOICE_DB))
-    row = bars(mix, a, 445.0)
+    row = bars(mix, a, END)
     print("bar start: momentary max/mean LUFS (stem level)")
     for i in range(0, len(row), 10):
         print("   " + "  ".join(f"{t:.1f}:{mx:.0f}/{mn:.0f}" for t, mx, mn in row[i:i + 10]))
     out["bars"] = [dict(t=t, max=round(mx, 1), mean=round(mn, 1)) for t, mx, mn in row]
     print(f"under the voice (music {MUSIC_DB:+g} dB, voice {VOICE_DB:+g} dB):")
-    out["under"] = under(mix, a, 445.0)
+    out["under"] = under(mix, a, END)
     u = [r["under_lu"] for r in out["under"]]
     rm = [r["room_1_4k_db"] for r in out["under"]]
     print(f"  {len(u)} sentences: under by {min(u):.1f} to {max(u):.1f} LU, median {np.median(u):.1f}; inside 10..14: "
           f"{sum(10 <= x <= 14 for x in u)}; 1-4 kHz room least {min(rm):.1f}, median {np.median(rm):.1f} dB")
-    out["open"] = gaps(mix, a, 445.0)
+    out["open"] = gaps(mix, a, END)
+    out["holes"] = holes(mix, a)
     # ---- hit points: the first sound and the half height of the percussion stem after each frame
     hp = st["harp_keys_percussion"]
     hits = []
-    for eid in ("m-gate-2", "m-harp-286", "m-door", "m-walk-away-amber", "m-d-major"):
+    for eid in ("m-gate-2", "m-harp-286", "m-door", "m-three-players", "m-walk-away-amber", "m-d-major"):
         t = T.snap(T.ev(eid)[0])
         i = int(round((t - a) * SR))
         seg = np.abs(hp[i - int(0.05 * SR):i + int(0.25 * SR)]).max(axis=1)
@@ -306,15 +349,17 @@ def check(argv):
         t = T.snap(T.ev(eid)[0])
         i = int(round((t - a) * SR))
         x = st[stem].mean(axis=1).astype(np.float64)
-        got = []
+        got, lvl = [], []
         for dt in (-0.25, 0.06, 0.12):
             seg = x[i + int(dt * SR):i + int((dt + 0.12) * SR)]
             sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), 1 << 16))
             fr = np.fft.rfftfreq(1 << 16, 1 / SR)
             e = lambda m: float(sp[(fr > T.hz(m) * 0.98) & (fr < T.hz(m) * 1.02)].max())
             got.append(round(db(e(f_new)) - db(e(f_old)), 1))
-        print(f"  turn {eid} at {t:.3f}: new pitch over old, dB: 250 ms before {got[0]}, 60 to 180 ms after {got[1]}, 120 to 240 ms after {got[2]}")
-        out.setdefault("turns", []).append(dict(event=eid, t=t, new_over_old_db=got))
+            lvl.append(db(e(f_new)))
+        print(f"  turn {eid} at {t:.3f}: new pitch over old, dB: 250 ms before {got[0]}, 60 to 180 ms after {got[1]}, 120 to 240 ms after {got[2]}; "
+              f"the new pitch itself rose {lvl[1] - lvl[0]:.1f} dB by 60 to 180 ms")
+        out.setdefault("turns", []).append(dict(event=eid, t=t, new_over_old_db=got, new_pitch_rise_db=round(lvl[1] - lvl[0], 1)))
     # ---- the door
     t = T.ev("m-door")[0]
     i = int(round((t - a) * SR))
@@ -332,9 +377,9 @@ def check(argv):
     print("  door:", out["door"])
     z0, z1 = T.hard_stops()[1]
     print("  zero", z0, "to", z1, ": largest sample", float(np.abs(mix[int((z0 - a) * SR):int((z1 - a) * SR)]).max()))
-    L = P.loudness(mix[int((230.0 - a) * SR):int((442.5 - a) * SR)])
+    L = P.loudness(mix[int((265.0 - a) * SR):int((462.5 - a) * SR)])
     out["loudness"] = L
-    print("  loudness 230 to 442.5:", L)
+    print("  loudness 265 to 462.5:", L)
     cor = P.correlation(mix)
     mono = db(P.rms(mix.mean(axis=1))) - db(P.rms(mix) )
     print("  correlation", cor, " mono sum", round(mono, 2), "dB")
@@ -363,7 +408,7 @@ def check(argv):
         full = (mix[:len(v)] * G_M + v * G_V).mean(axis=1)
         heard = []
         for n in T.events()["narration"]:
-            if not (229.0 < n["t0"] < 443.0):
+            if not (264.0 < n["t0"] < 470.0):
                 continue
             i0, i1 = int((n["t0"] - 0.3 - a) * SR), int((n["t1"] + 0.3 - a) * SR)
             x16 = soxr.resample(full[i0:i1].astype(np.float32), SR, 16000, quality="HQ").astype(np.float32)
@@ -384,9 +429,9 @@ def check(argv):
         folder = os.path.join(T.FEATURE, "out", "stills", "c3")
         os.makedirs(folder, exist_ok=True)
         sp_m = [(s0, "v") for s0, _, _ in T.spoken()]
-        for name, lo, hi_ in (("s07", 229.0, 307.5), ("s08", 305.0, 358.0), ("s09_a", 357.0, 400.0), ("s09_b", 395.0, 445.0)):
-            P.spectrogram(mix[int((lo - a) * SR):int((hi_ - a) * SR)], os.path.join(folder, f"c3_round2_{name}_spectrogram.png"),
-                          f"c3 round 2  {lo:g} to {hi_:g} s   (v = a sentence begins)", [(t - lo, m) for t, m in sp_m if lo <= t < hi_])
+        for name, lo, hi_ in (("s07_a", 264.0, 300.0), ("s07_b", 290.0, 336.0), ("s08", 333.0, 386.0), ("s09_a", 384.0, 420.0), ("s09_b", 416.0, 472.0)):
+            P.spectrogram(mix[int((lo - a) * SR):int((hi_ - a) * SR)], os.path.join(folder, f"c3_round3_{name}_spectrogram.png"),
+                          f"c3 round 3  {lo:g} to {hi_:g} s   (v = a sentence begins)", [(t - lo, m) for t, m in sp_m if lo <= t < hi_])
 
 
 def pitch(argv):
@@ -434,7 +479,7 @@ def excerpt(a, b, name):
     v = voice(a, b) * G_V
     folder = os.path.join(RS.OUT, "excerpts")
     os.makedirs(folder, exist_ok=True)
-    stem = f"{CID}_round2_{name}_{a:g}_to_{b:g}"
+    stem = f"{CID}_round3_{name}_{a:g}_to_{b:g}"
     sf.write(os.path.join(folder, stem + "_music.wav"), mix, SR, subtype="PCM_24")
     sf.write(os.path.join(folder, stem + "_with_voice.wav"), mix + v[:len(mix)], SR, subtype="PCM_24")
     print(stem, "music peak dBFS", round(db(np.abs(mix).max()), 1), "with voice", round(db(np.abs(mix + v[:len(mix)]).max()), 1),
@@ -457,6 +502,9 @@ if __name__ == "__main__":
         join()
     elif cmd == "check":
         check(sys.argv[2:])
+    elif cmd == "holes":
+        meta, st = stems()
+        holes(sum(st.values()), meta["t0"])
     elif cmd == "tune":
         tune()
     elif cmd == "pitch":

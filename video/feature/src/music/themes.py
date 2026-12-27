@@ -41,7 +41,7 @@ FEATURE = os.path.dirname(os.path.dirname(HERE))
 SR = 48000
 FPS = 24
 SEED = 20261225
-FILM_S = 605.0
+FILM_S = 660.0                                # the final round 3 lock; checked against events.json below
 BAR_S = 2.5                                   # one bar, the whole film: 60 frames
 
 # ------------------------------------------------------------------------------------------------ 1. grid
@@ -53,7 +53,7 @@ UNIT_S = {
     "3/4": 2.5 / 3,       # lyrical: quarter = 72, 20 frames. S07
     "5/4": 0.5,           # the title only (532.0 to 538.5): the script's times fall on a 12-frame unit
 }
-METRE = {"S01": "2/2", "S02": "4/4", "S03": None, "S04": "4/4", "S05": "4/4", "S06": "6/8", "S07": "3/4",
+METRE = {"S00": "2/2", "S13": "2/2", "S01": "2/2", "S02": "4/4", "S03": None, "S04": "4/4", "S05": "4/4", "S06": "6/8", "S07": "3/4",
          "S08": "4/4", "S09": "2/2", "S10": "4/4", "S11": "2/2", "S12": "4/4"}
 
 
@@ -582,7 +582,7 @@ def walk(orch, pitches, t0, unit, dyn="p", inst="basses", art="pizz", ring=1.2, 
 # The highest written dynamic allowed in each sequence (0..1, the orchestra's scale). One curve for the film:
 # the door is the only fff; the tutti of S09 is the largest sustained sound and stays at f; the title is p.
 # The runner lists every note above its ceiling. A note tagged hit=True at a gate is judged by GATE.
-CEILING = {"S01": 0.40, "S02": 0.62, "S03": 0.0, "S04": 0.50, "S05": 0.50, "S06": 0.50, "S07": 0.50,
+CEILING = {"S00": 0.40, "S13": 0.60, "S01": 0.40, "S02": 0.62, "S03": 0.0, "S04": 0.50, "S05": 0.50, "S06": 0.50, "S07": 0.50,
            "S08": 0.50, "S09": 0.75, "S10": 0.36, "S11": 0.50, "S12": 0.60}
 GATE = {"m-strike": 0.75, "m-gate-2": 0.40, "m-door": 1.00}        # forte; a harp chord, not a blow; the only fff
 # Exposed soloists are recorded close: a trim in dB (gain_db), not a louder dynamic, so the tone stays soft.
@@ -592,11 +592,49 @@ SOLO_TRIM_DB = 9.0
 MIX_GAIN_DB = 6.0
 
 
+def stand_back(orch, k0, spans, ramp=0.4):
+    """The supervisor's balance, written into a cue's own notes (score supervisor, third pass). spans:
+    [(t0, t1, dB, why), ...] in film seconds. Every note from index k0 on is moved by dB while it sounds inside
+    a span, coming and going over `ramp` seconds either side: a held note gets a level curve (x["trim"]: level
+    only, so its tone, its sample and its tuning are what the cue's writer chose), a plucked or struck note
+    that begins inside the span gets the same number on its gain. A cue calls this last in build(), with its
+    own list, so its tools and the runner perform the same notes."""
+    from orchestra import INSTRUMENTS
+
+    def w(t, a, b):
+        return max(0.0, min(1.0, (t - (a - ramp)) / ramp, ((b + ramp) - t) / ramp))
+    for n in orch.notes[k0:]:
+        t0, t1 = n["start"], n["start"] + n["dur"]
+        hits = [(a, b, d) for a, b, d, *_ in spans if a - ramp < t1 and b + ramp > t0]
+        if not hits:
+            continue
+        short = n["art"] in ("pizz", "spic", "stac") or INSTRUMENTS[n["inst"]]["family"] == "struck"
+        if short:
+            g = sum(d * w(t0, a, b) for a, b, d in hits)
+            if abs(g) > 1e-6:
+                n["x"]["gain_db"] = float(n["x"].get("gain_db", 0.0)) + round(g, 3)
+            continue
+        ts = {0.0, n["dur"]}
+        for a, b, _ in hits:
+            ts |= {min(n["dur"], max(0.0, x - t0)) for x in (a - ramp, a, b, b + ramp)}
+        pts = [(round(t, 4), round(sum(d * w(t0 + t, a, b) for a, b, d in hits), 3)) for t in sorted(ts)]
+        if any(abs(v) > 1e-6 for _, v in pts):
+            old = n["x"].get("trim")
+            if old:                                          # a second list on the same note adds to the first
+                ts2 = sorted({t for t, _ in pts} | {t for t, _ in old})
+                f = lambda c, t: _at([tuple(p) for p in c], t)    # noqa: E731
+                pts = [(t, round(f(old, t) + f(pts, t), 3)) for t in ts2]
+            n["x"]["trim"] = pts
+
+
 def sequence_of(t):
     for s in events()["sequences"]:
         if s["t0"] <= t < s["t1"]:
             return s["id"]
-    return "S12"
+    return events()["sequences"][-1]["id"]
+
+
+assert abs(FILM_S - float(events()["meta"]["seconds"])) < 1e-9, "themes.FILM_S is not the lock's length (events.json meta.seconds)"
 
 
 if __name__ == "__main__":

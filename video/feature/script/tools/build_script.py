@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds shooting-script.md and narration.json from one source (draft 2).
+"""Builds shooting-script.md and narration.json from one source (draft 3: the storyteller rewrite, rulings 42 to 46).
 
 The narration lines live here once. The shooting script quotes them through
 placeholders, so the two files cannot disagree. Every number in the appendix is
@@ -269,21 +269,21 @@ L = [
    "And about one time in nine, it's the car you hoped for.", {"speed": 0.9}),
 
  # S12, the page (ruling 45): brighter, the storyteller turning to the listener
- R("N1201", 1.5, 1.0, "a new breath, bright, handing something over; you can do yourself lifts; the page's name said plainly, as a name",
+ R("N1202", 1.5, 1.0, "a new breath, bright, handing something over; you can do yourself lifts; the page's name said plainly, as a name",
    "Now, everything you just watched, you can do yourself. That river is a real page, called What Remains."),
- R("N1202", 9.0, 2.0, "showing a friend around: easy, the two sames tapping lightly",
+ R("N1203", 9.0, 2.0, "showing a friend around: easy, the two sames tapping lightly",
    "Here's our afternoon on it: the same four possibilities, in the same four colors."),
- R("N1203", 16.5, 1.0, "one sentence across three stops of the page, each piece left in the air for the next; the numbers light; that polite little no said with the affection of a shared joke, and slower",
+ R("N1204", 16.5, 1.0, "one sentence across three stops of the page, each piece left in the air for the next; the numbers light; that polite little no said with the affection of a shared joke, and slower",
    "Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.",
    {"cues": [("Add the clues one at a time and you'll know every move:", 16.5, 0.92), ("the price, pinching the blue down to thirty,", 20.5, 0.92),
              ("then the folder, letting it back out to forty-six,", 25.5, 0.92), ("and then that polite little no.", 30.5, 0.9)]}),
- R("N1204", 35.0, 1.0, "pointing; the verdict said as an old friend met again, walk away a little slower",
+ R("N1205", 35.0, 1.0, "pointing; the verdict said as an old friend met again, walk away a little slower",
    "At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine."),
- R("N1205", 43.5, 0.5, "the turn outward, lighter and quicker; each example ends up in the air and lands on its own case; the last is the gentlest",
+ R("N1206", 43.5, 0.5, "the turn outward, lighter and quicker; each example ends up in the air and lands on its own case; the last is the gentlest",
    "But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.",
    {"cues": [("But it was never really about cars.", 43.5, 0.92), ("It could be a message from your bank,", 46.0, 0.92),
              ("or a test result,", 48.75, 0.92), ("or a friend who's gone quiet.", 50.5, 0.9)]}),
- R("N1206", 53.0, 2.0, "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102",
+ R("N1207", 53.0, 2.0, "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102",
    "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something."),
 ]
 
@@ -319,7 +319,7 @@ VOICE_NOTES = (
  "light; the word world is never spoken. One proper name is spoken, once, in the prologue (N0001: Sherlock Holmes, as ruling "
  "42 has the narrator say it); the source of the quotation is set in type. The wording of the quotation in N1101 is exact. "
  "N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 (its second and "
- "third sentences) is printed on screen as it is spoken. The page's name in N1201 is What Remains. "
+ "third sentences) is printed on screen as it is spoken. The page's name in N1202 is What Remains. "
  "LISTEN CHECKS. Wording kept from the earlier recordings because a recogniser returns it: ask if, not ask to; out of a "
  "hundred, not in a hundred; drive home, not drive it home; hidden damage, not covered damage; hoped for, not wanted, at the "
  "end of N1104. New wording has not been through a recogniser yet. The speed, sentence_gap, est_duration, calls, breaks and "
@@ -395,7 +395,7 @@ QUIET = [
  ("S10, the hundred with eleven warm, and the years", "N1003", "N1004"),
  ("S11, the title", "N1102", "N1103"),
  ("S11, dusk to night", "N1103", "N1104"),
- ("S11 into S12, the lamp's pool held", "N1104", "N1201"),
+ ("S11 into S12, the lamp's pool held", "N1104", "N1202"),
 ]
 QUIET_LEN = {}
 for nm, a, b in QUIET:
@@ -679,7 +679,8 @@ assert "55  16" not in doc and "11 / 46 / 30 / 12" not in doc and "nearly whole"
 open(os.path.join(OUT, "shooting-script.md"), "w").write(doc)
 
 def record(lid, st, pa, dl, tx, opt):
-    r = {"id": lid, "seq": seq_of(lid), "text": tx, "earliest_start": st, "pause_after": pa, "delivery": dl}
+    r = {"id": lid, "seq": seq_of(lid), "text": tx, "earliest_start": st, "pause_after": pa, "delivery": dl,
+         "from_sequence_start": round(st - START[seq_of(lid)], 3)}
     sp = opt.get("speed", BASE_SPEED)
     r["speed"] = sp
     r["sentence_gap"] = GAP
@@ -691,7 +692,81 @@ def record(lid, st, pa, dl, tx, opt):
         r["cues"] = [{"text": p, "at": at, "speed": s} for p, at, s in opt["cues"]]
     return r
 
-js = {"voice_notes": VOICE_NOTES, "lines": [record(*x) for x in L]}
+# Every word or sentence that the lock table of truth/events.build.mjs hangs a picture event on (its s0, s1, word, wordEnd
+# and pause calls), and where that word or sentence is in this draft. Sentences are numbered inside a line from 1, split at
+# full stops and question marks; a cued line's pieces are numbered the same way. "same" means the pointer needs no change.
+CUE_MAP = [
+ # (pointer in the draft 2 lock, what hangs on it, pointer now, the words)
+ ("N0201_1 start", "the hand-over: the car turns to the drawing", "same", "You've already decided"),
+ ("N0202_1 end of clean; word the; pause; end", "the cut to the dial, two frames before the miles are low", "N0202_2: end of clean; word the; end", "Well, why wouldn't you? / It's clean, the miles are low, and the seller couldn't be nicer."),
+ ("N0204_2 end", "the folder shot's last words", "N0204_1 end", "somebody cared for this car"),
+ ("N0205_1 start; word mechanic", "the card is laid", "same", "You ask if you can take it to your own mechanic."),
+ ("N0205_2 end; N0205_3 end", "the card slides back; the drift", "same", "The seller would rather you didn't. / But they say it kindly, and it's such a small thing."),
+ ("N0206_1 end", "the keys are taken", "same", "So of course you take the keys."),
+ ("N0207_1 to N0207_4", "the keys, the door, the rain, the years", "same pieces, now one sentence", "You drive home, / you park it right outside your door, / it gets you to work in the rain, / and the years go by."),
+ ("N0208_1 end", "the end card", "same", "It feels like a good car, and a good decision."),
+ ("N0301_1 start, end", "the halted card's silence; the counter answers only one car", "same", "It's a nice story, but there's only one car in it."),
+ ("N0302_1 start; N0302_2 end", "the question; the digital zero after Keep your answer", "same", "So, honestly: would you have bought it? / Keep your answer."),
+ ("N0402_1 start", "the blue group takes colour", "same", "Fifty-five of them really are sound cars at a fair price."),
+ ("N0402_1 words hidden, or", "the green and amber groups light as they are named", "N0402_2 words hidden, or", "The rest have something wrong: a fault the seller knows about, hidden damage, or something else."),
+ ("N0402_2 start, end", "your curb is framed", "N0402_3 start, end", "And you're at one of these curbs, with no way of knowing which."),
+ ("N0403_2 start, end", "the stones are laid on the number", "same", "Say eighty-five out of a hundred, to buy or to leave."),
+ ("N0403_3 start, end", "the line of stones is pointed at", "N0403_3 start to N0403_4 end", "See the line of stones? / That's your eighty-five."),
+ ("N0404_1, N0404_2, N0404_3", "the rule sets in type with its two sentences", "same", "From here on, there's just one rule. / Don't ask what it means. / Ask at how many curbs it would happen."),
+ ("N0501_1 start", "the tag insert", "same", "Start with the price."),
+ ("N0502_1 start; N0502_2 start", "the plate: the sound car's figure", "same", "How often does a perfectly sound car get priced like that? / One time in five."),
+ ("N0502_3 word more; end", "the plate's other three figures; the wait before the strike", "N0502_4 word more; end (N0502_3 is the question But a car with something wrong?)", "More than half the time."),
+ ("N0503_2 word eleven", "the eleven blue lamps pulse", "N0503_4 word eleven", "Only eleven of them are sound,"),
+ ("N0503_3 word thirty", "the figure 30 sets", "N0503_4 word thirty (thirty-seven is kept out of this sentence so that the word is found once)", "which comes to about thirty out of a hundred."),
+ ("N0504_1 end; N0504_2 end", "the hold on the eleven; the move in on the quarter lamp", "same", "As for the luck you felt, it's only eleven of these curbs. / The other twenty-six have the same price, and something wrong with them."),
+ ("N0602_1 word ten", "each lamp resolves into a hundred lights", "same", "ten thousand in all"),
+ ("N0602_2 word let; end of run", "the lights let go", "same", "Then let them run downhill, like water, and find their level."),
+ ("N0603_1 start", "the levelled river", "same", "Funny thing: you know more than you did, and you're less sure."),
+ ("N0702_2 pause", "the cut from the folder to the river, in the breath after ask anyway", "same", "So ask anyway: at how many curbs is there a folder like this one?"),
+ ("N0703_2 start; words of, about; end", "the figures at the weir's openings", "N0703_3 start; words of, about; end", "Seven sound cars in ten have a folder like this, and of the others, only about one in three."),
+ ("N0705_1 start; word count", "count against share: the camera rises, the light thins while the blue widens", "same", "But the others lost far more, and what you believe doesn't go by the count."),
+ ("N0706_1 end", "after the readout has stopped at 46", "same", "So the folder did help: thirty has become forty-six."),
+ ("N0707_1 start, end", "wide and blue on the left", "same", "But forty-six isn't enough to buy, and it isn't enough to leave."),
+ ("N0707_2 word and; end of stand", "the cut to Shot K on and you stand there", "same", "It's an uncomfortable place to stand, and you stand there."),
+ ("N0801_1 end", "the card insert", "N0801_2 end", "And then, the small thing. / Remember?"),
+ ("N0802_1 start; N0802_2 start", "the card laid and slid back: the same frames as S02", "same", "You ask if you can take it to your own mechanic. / The seller would rather you didn't."),
+ ("N0803 end; N0803_2 end", "the two bars of silence before the door", "N0803 end; N0803_4 end", "But when there's something wrong, it's about half."),
+ ("N0804_1 start", "the third levelling begins", "same", "The seller is still friendly, and the folder is still full."),
+ ("N0805_1 word eleven", "the readout arrives at 11", "same", "And yet forty-six has fallen all the way to eleven."),
+ ("N0902_1 end", "the exposure opens", "same", "Give your eyes a moment, because what's left, however faint, is all there is."),
+ ("N0903_1 start", "the voice returns over the lit river", "same", "You'd think by now you could say what's wrong with it."),
+ ("N0903_2 start", "the ONE HALF rule", "N0903_3 start (N0903_2 is You can't.)", "A known fault, the likeliest, sits at forty-six, right where the sound car stood."),
+ ("N0903_3 end", "the rule goes", "N0903_4 end", "That wasn't enough to buy, and it isn't enough to name the fault."),
+ ("N0904_1; N0904_3, N0904_5, N0904_7 start", "the question; each strand gives up its hue on its Walk away", "same pieces; the three names are now asked", "So ask a different question: for each one, what would you do? / A known fault? / Walk away. / Hidden damage? / Walk away. / Something else? / Walk away."),
+ ("N0905_2 word eighty-nine", "89 at the stones", "same", "That's eighty-nine out of a hundred, past your line of stones."),
+ ("N0906_2 end", "the hold on white water", "same", "But you do know what to do about it."),
+ ("N1001_1 end", "the keys are let go on the heel of keys", "same", "And so you thank them, and hold out the keys."),
+ ("N1002_1 start; N1002_2 end", "the warm door has its seconds before the voice; the tiles divide", "same", "Remember the answer you kept? / This is the other side of it: what leaving costs."),
+ ("N1003_2 end", "eighty-nine tiles stop", "same", "In eleven of them, the car is good, and it stays good."),
+ ("N1004_1 end of car", "the shadow is passing the one house", "N1004_2 end of car (N1004_1 is Here's the hard part.)", "You were right to walk, and you may have walked away from a good car."),
+ ("N1004_2 start; N1004 end", "the pull-back begins on Both are true", "N1004_3 start; N1004 end", "Both are true."),
+ ("N1101_2 to N1101_5", "the four lines of the sentence set", "same pieces; N1101_1 is now the lead-in, not an attribution", "when you have eliminated the impossible, / whatever remains, / however improbable, / must be the truth."),
+ ("N1102_1 start; word ruled", "the first wave: eliminated the impossible goes to embers", "same", "Only, we never ruled anything out, did we?"),
+ ("N1102_2 word none", "the second wave: however improbable", "same", "All four possibilities lost lights, and none lost them all."),
+ ("N1102_3 word isn't", "the third wave: must be the truth", "same", "So what remains isn't the truth."),
+ ("N1104_1 end", "the pool of light is held after it", "same", "And about one time in nine, it's the car you hoped for."),
+ ("N1201_2, N1201_3, N1201_4 (the three examples on their cases)", "cases 01, 03 and 09", "N1206_2, N1206_3, N1206_4", "It could be a message from your bank, / or a test result, / or a friend who's gone quiet."),
+]
+_by = {x[0]: x for x in L}
+def _find(ptr_text):
+    return any(all(part.strip().lower() in l[4].lower() for part in ptr_text.split(" / ")) for l in L)
+for old, what, now, said_ in CUE_MAP:
+    assert _find(said_), said_                      # every cue's words are spoken as written
+
+WORDLESS = [{"passage": nm, "from": round(line_end(a), 2) if a else 0.0, "to": line_start(b), "seconds": round(QUIET_LEN[nm], 2)} for nm, a, b in QUIET]
+
+js = {"voice_notes": VOICE_NOTES,
+      "sequences": [{"id": sid, "title": slug, "start": START[sid], "seconds": d, **({"draft2_script_start": OLD_CLOCK[sid]} if sid in OLD_CLOCK else {"new": True})}
+                    for sid, slug, d in SEQS],
+      "wordless": WORDLESS,
+      "cue_map": [{"draft2_pointer": a, "picture": b, "now": c, "words": d} for a, b, c, d in CUE_MAP],
+      "lines": [record(*x) for x in L]}
+
 open(os.path.join(OUT, "narration.json"), "w").write(json.dumps(js, indent=1) + "\n")
 print("words", total_words, "| voice", round(SPEECH), "s | with gaps", round(SPAN), "s | total", TOTAL, "s | lines", len(L), "| sequences", len(SEQS))
 for sid, slug, d in SEQS:

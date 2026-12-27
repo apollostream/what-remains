@@ -30,8 +30,8 @@ A hundred copies of the car at the door. Eighty-nine have stopped. In eleven the
 |---|---|
 | A prologue, S00, 27.5 s: the Holmes sentence set plainly, and the narrator saying what the film is about and that it starts with a used car. | Ruling 42. The owner: "there's nothing that answers a viewer's 'what the hell am I watching?'". The ending now pays it off: the sentence returns in S11 and is struck down to *whatever remains*. |
 | Every line of narration re-told by one person talking a friend through an afternoon and an idea: sentences that lead into each other, questions asked and answered, asides, a little dry humour, long sentences among short. 811 words became 1182. | Ruling 43. The owner heard "declarative statements more suitable for captions". Old against new, line by line, with the reason: `narration.changes.md`. |
-| The page has its own sequence, S12, 62.5 s, between the night kerb and the credits: the narrator introduces it, walks the used-car case on it with each part tied to its scene in the film, turns to the other cases and ends the film on an invitation. Six lines, N1201 to N1206. | Ruling 45. The owner: the app "gets short shrift". |
-| The credits are S13, 15 s. The line that used to be spoken over the thirteen cases (the old N1201) is now N1205, in S12. | The page sequence carries the cases and the address; the credits carry the two credit lines, the attributions and the last picture. |
+| The page has its own sequence, S12, 62.5 s, between the night kerb and the credits: the narrator introduces it, walks the used-car case on it with each part tied to its scene in the film, turns to the other cases and ends the film on an invitation. Six lines, N1202 to N1207. | Ruling 45. The owner: the app "gets short shrift". |
+| The credits are S13, 15 s. The line that used to be spoken over the thirteen cases (the old N1201) is now N1206, in S12. | The page sequence carries the cases and the address; the credits carry the two credit lines, the attributions and the last picture. |
 | S04 is two bars longer (50 s) and S07 three bars shorter (67.5 s). The film is 660 s. | Ruling 46. S04 holds the setup said at a talking pace; the trim in S07 comes out of the levelling the jury found idle (4:20 to 4:57 of draft 2). |
 | The wordless passages are the same ones: the strike, the door's silence, the opening of the exposure, the hundred with eleven warm, the title (A6). | The brief, item 4. |
 
@@ -40,14 +40,14 @@ A hundred copies of the car at the door. Eighty-nine have stopped. In eleven the
 | Change | Why |
 |---|---|
 | Fourteen sequences became twelve. "Another order" is cut from the body; its two-line drawing survives as a silent figure in the credits. "The page" and the thirteen cases are now the credit sequence. | Nothing diagrammatic stands between the verdict (S09), the keys and the hundred endings (S10), the sentence and the kerb (S11). |
-| 958 words became 1182. The voice sounds for 350 of 660 seconds (53%), down from an estimated 68%. | The orchestra and the picture now have eleven named passages to themselves, five of them ten seconds or longer (A6). |
+| 958 words became 811. The voice sounded for 42% of 605 seconds, down from an estimated 68%. | The orchestra and the picture now have eleven named passages to themselves, five of them ten seconds or longer (A6). |
 | Every line is planned at the measured rate of the voice, one call a sentence, with the silences built in the mix. | The first estimate was wrong in both directions: the voice is faster than planned and runs sentences together. |
 | The first strike moves from 3:18 to 2:55. S03 loses 12.5 s and S04 10 s. | The second telling has to start happening sooner. |
 | The dark is unbroken from the door (332.5 s) to the exposure opening (375.0 s). Shot K is used four times, not five. | A cut to a lit dusk shot reset the adaptation S09 depends on. |
 | The ending does not freeze. After the last exact use of Shot K the dusk goes to night and one lamp's pool is left on black. | A held still reads as a stall; a single light is one possible world, and the film cuts before we learn whether it stays lit. |
 | Corrections of fact: the closing line about the four possibilities; the final split in whole numbers; pixel widths that add to 1,920; the 62 lamps and a quarter; the wording of the model's one assumption. | See the appendix, A1 to A5. |
 
-Line ids were renumbered with the sequences. Draft 1 to draft 2: N0301 and N0302 became N0301; N0303 cut; N0304, N0305 became N0302, N0303; N0602 and N0603 became N0602; N0604 became N0603; N0707 cut; N0708 became N0707; N1001 to N1003 cut; N1101 became N1001 and N1002; N1102 to N1104 became N1003 to N1005; N1201 cut; N1202 became N1201; N1301 to N1303 became N1101 to N1103; N1304 cut; N1305 became N1104. All other ids are unchanged, though most texts are not.
+Line ids were renumbered with the sequences. Draft 1 to draft 2: N0301 and N0302 became N0301; N0303 cut; N0304, N0305 became N0302, N0303; N0602 and N0603 became N0602; N0604 became N0603; N0707 cut; N0708 became N0707; N1001 to N1003 cut; N1101 became N1001 and N1002; N1102 to N1104 became N1003 to N1005; N1202 cut; N1203 became N1202; N1301 to N1303 became N1101 to N1103; N1304 cut; N1305 became N1104. All other ids are unchanged, though most texts are not.
 
 ## The rules of the picture
 
@@ -530,28 +530,28 @@ On screen: *What Remains*; the address; the page's own words and figures; thirte
 
 | Part of the page | Beside it, from the film | Words |
 |---|---|---|
-| The page's river | The white river of S09, which becomes it | you can do yourself (N1201) |
-| The four bands at the head, 55 / 20 / 15 / 10 | The lot of a hundred with its four groups lit (S04) | the same four possibilities, in the same four colors (N1202) |
-| Clue 1 and the pinch to 30 | The price tag under the lamp (S05) | the price, pinching the blue down to thirty (N1203) |
-| Clue 2 and the widening to 46 | The folder (S07) | then the folder, letting it back out to forty-six (N1203) |
-| Clue 3 and the thread at 11 | The card slid back (S08) | and then that polite little no (N1203) |
-| I will act once one action passes 85% | The line of stones being laid (S04) | your line of eighty-five (N1204) |
-| Walk away 89%, ENOUGH TO ACT | The one white current, 89 at the stones (S09) | walk away, at eighty-nine (N1204) |
+| The page's river | The white river of S09, which becomes it | you can do yourself (N1202) |
+| The four bands at the head, 55 / 20 / 15 / 10 | The lot of a hundred with its four groups lit (S04) | the same four possibilities, in the same four colors (N1203) |
+| Clue 1 and the pinch to 30 | The price tag under the lamp (S05) | the price, pinching the blue down to thirty (N1204) |
+| Clue 2 and the widening to 46 | The folder (S07) | then the folder, letting it back out to forty-six (N1204) |
+| Clue 3 and the thread at 11 | The card slid back (S08) | and then that polite little no (N1204) |
+| I will act once one action passes 85% | The line of stones being laid (S04) | your line of eighty-five (N1205) |
+| Walk away 89%, ENOUGH TO ACT | The one white current, 89 at the stones (S09) | walk away, at eighty-nine (N1205) |
 
 Insets of the page do not appear during the story (ruling 45). So that the page is recognised when it comes, the three counting figures in the river (30, 46, 11) and the 89 may be set in the page's own figure style.
 
 **NARRATION.** Six lines. The voice is a shade brighter than in S11: the storyteller has finished the story and is handing something over.
 
-- **N1201** (584 to 589.7 s) Now, everything you just watched, you can do yourself. That river is a real page, called What Remains.
-- **N1202** (591.5 to 595.6 s) Here's our afternoon on it: the same four possibilities, in the same four colors.
-- **N1203** (599 to 615.0 s) Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.
-- **N1204** (617.5 to 623.0 s) At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine.
-- **N1205** (626 to 635.0 s) But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.
-- **N1206** (635.5 to 643.1 s) Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.
+- **N1202** (584 to 589.7 s) Now, everything you just watched, you can do yourself. That river is a real page, called What Remains.
+- **N1203** (591.5 to 595.6 s) Here's our afternoon on it: the same four possibilities, in the same four colors.
+- **N1204** (599 to 615.0 s) Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.
+- **N1205** (617.5 to 623.0 s) At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine.
+- **N1206** (626 to 635.0 s) But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.
+- **N1207** (635.5 to 643.1 s) Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.
 
-N1203 is one sentence in four pieces, one to a stop of the page; each piece but the last is left in the air. N1205 is the old line over the thirteen cases, now inside one sentence: its three examples each land on their own case. The film's last words, Go on, ask it something, are the nudge of N0102 (Go on, look at it) given back.
+N1204 is one sentence in four pieces, one to a stop of the page; each piece but the last is left in the air. N1206 is the old line over the thirteen cases, now inside one sentence: its three examples each land on their own case. The film's last words, Go on, ask it something, are the nudge of N0102 (Go on, look at it) given back.
 
-**MUSIC.** Never to nothing (ruling 44). The one string line that stopped before the last line of S11 returns under the pool. As the river becomes the page: chamber scoring, so the page can be heard to be handled (piano, pizzicato strings, clarinet), Theme R in the major, one closing at each of the three stops. Under the cases the chaconne of draft 2 in little: thirteen small entries, one crescendo to mezzo forte. Under N1206 Theme Q complete, quietly, with its cadence; the last chord is held into the credits.
+**MUSIC.** Never to nothing (ruling 44). The one string line that stopped before the last line of S11 returns under the pool. As the river becomes the page: chamber scoring, so the page can be heard to be handled (piano, pizzicato strings, clarinet), Theme R in the major, one closing at each of the three stops. Under the cases the chaconne of draft 2 in little: thirteen small entries, one crescendo to mezzo forte. Under N1207 Theme Q complete, quietly, with its cadence; the last chord is held into the credits.
 
 **SOUND.** The street bed under the pool, to 1.5. Then none but the page: no clicks, no interface sounds.
 
@@ -588,6 +588,8 @@ None.
 
 ## Recurring motifs
 
+Times in these tables are on the draft 2 script clock (see Two clocks, at the head).
+
 ### Visual
 
 | Motif | What it is | Where it returns | What changes |
@@ -603,17 +605,17 @@ None.
 | The gate's figures | Four likelihoods in four hues, mono | A plate at the price (S05); four small figures at the openings (S07); none at the door (S08) | Less each time. |
 | The counter | `WORLDS LIT` | S03 (1), S04 (100), S05 (37), S06 (3,725), S07 (1,670), S08 and S09 (546) | It first appears as the diagnosis of the first telling. |
 | The dark | Locked exposure | 0.37 from 175.5; 0.17 from 254.5; 0.055 from 332.5; unbroken to 375.0 | Opened once, by 18.3 times. |
-| The halted credit line | The director's credit | Rises S02 (88.5); halts S03 (90.0, y 900); finishes S12 (559.5) | The first telling's ending becomes the film's. |
+| The halted credit line | The director's credit | Rises S02 (88.5); halts S03 (90.0, y 900); finishes in the credits, S13 | The first telling's ending becomes the film's. |
 | Warm light | Amber-rose of the first telling | S02; a trace for four seconds at the folder (290.0); eleven tiles in S10 | Never used for the verdict. The verdict's warm white is a different colour, used once. |
 | *whatever remains* | Two words of the Holmes sentence | S11 | They are the only words left lit, and become the title. |
-| The two paths | The blue edge drawn as an ink line, in two orders | S12, the silent figure | They meet. |
+| The two paths | The blue edge drawn as an ink line, in two orders | The silent figure of draft 2's credits; its place in draft 3 is the director's to rule (S13) | They meet. |
 
 ### Musical
 
 | Motif | What it is | Where it returns |
 |---|---|---|
 | Theme Q, the question | D, A, F, E, D | Asked alone on viola from 11.0, S01. Harmonised in D major too early, S02, its cadence cut off at 90.0. Reversed, S03. In F major without a cadence, alone with the levelling, S07. With the leap shrunk to E flat, S08. Begun by one horn on "whatever remains" and completed once, with its cadence, at the title, S11. |
-| Theme R, what remains | Ground bass D, C, B flat, A | Enters as the stones are laid, S04. One closing at each gate: S05, S07, S08. In the major from S09. In retrograde under the figure, and as a chaconne of thirteen, S12. |
+| Theme R, what remains | Ground bass D, C, B flat, A | Enters as the stones are laid, S04. One closing at each gate: S05, S07, S08. In the major from S09. As a chaconne of thirteen under the other cases, S12. |
 | The belief chord | D strings, F brass, A woodwinds, E harp and celesta, mixed at the four shares | Strings alone in S02 (one world). The other three enter at S04. Balances 55 / 20 / 15 / 10, 30 / 32 / 22 / 16, 46 / 25 / 20 / 9, then the unrounded 11.28 / 46.15 / 30.21 / 12.36. At the verdict F rises to F sharp and the three problem choirs take one D. |
 | Density | Number of players follows the number of lit worlds | 100, 37, 17, 5.5 of a hundred players' worth; then tutti on the same notes during the exposure change, S09, with no new voice. |
 | The one string line | What the sound car is owed | From the verdict (S09) at 11% of the mix; two players alone in S10; under the last Shot K; stops at 550.0, before the last sentence. |
@@ -651,8 +653,8 @@ Smaller points:
 | Note | Decision | Reason |
 |---|---|---|
 | Ear: "Each was only made less likely" (N1102) | Not taken | It is false in share, as the facts doctor showed for "made rarer": three of the four possibilities ended more likely than they began. The line is now "Each lost lights, and none lost them all", which is true and has no tongue-twister. |
-| Cinema: cut to about 720 words | Taken to 1182 | The brief sets a floor of 750. Voice time is 53% of the film, under the 50% asked for. |
-| Cinema: total 597.5 s with S09 at 80 and credits at 50 | 660 s; S09 85, S04 45, S06 27.5, credits 47.5 | At the measured rate the verdict needs 85 seconds to keep fourteen seconds of exposure, the cued "Walk away" lines and a slow N0906; S04 needs 45 to say the rule once without hurry. |
+| Cinema: cut to about 720 words | Taken to 811 (draft 2) | The brief set a floor of 750. Voice time was 42% of the film, under the 50% asked for. In draft 3 the owner's notes take the words to 1182 and the voice to 53% of 660 s (350 s sounding). |
+| Cinema: total 597.5 s with S09 at 80 and credits at 50 | 605 s (draft 2); S09 85, S04 45, S06 27.5, credits 47.5 | At the measured rate the verdict needs 85 seconds to keep fourteen seconds of exposure, the cued "Walk away" lines and a slow N0906; S04 needs 45 to say the rule once without hurry. |
 | Cinema: hold eight seconds after N0906 | 4.7 s of white water, then the cut to the keys, where nothing is said for 2.5 s more | The cut from "You know what to do about it" to the keys is better taken on the bar than delayed. |
 | Cinema and ear: reduce N1304 to "The car has not changed." | Cut whole | Six closing statements were named as a fault. The fourth identical use of Shot K says this without a voice. |
 | Cinema: cut N0504's last sentence | Kept, in the facts doctor's wording: "The other twenty-six have this price too." | Without it the eleven have nothing to be weighed against, and the bracket that used to carry 26 is gone. |
@@ -802,5 +804,5 @@ Cued pieces (each its own call, placed at the time given):
 - **N0207**: 92.95 s "You drive home,"; 94.3 s "you park it right outside your door,"; 98.5 s "it gets you to work in the rain,"; 102.5 s "and the years go by." (speed 0.88).
 - **N0904**: 422.2 s "So ask a different question: for each one, what would you do?"; 426.2 s "A known fault?"; 427.5 s "Walk away."; 428.7 s "Hidden damage?"; 430 s "Walk away."; 431.2 s "Something else?"; 432.5 s "Walk away.".
 - **N1101**: 530.5 s "Which brings us back to where we began:"; 533.75 s "when you have eliminated the impossible," (speed 0.88); 536.5 s "whatever remains," (speed 0.88); 538 s "however improbable," (speed 0.88); 539.5 s "must be the truth." (speed 0.88).
-- **N1203**: 599 s "Add the clues one at a time and you'll know every move:"; 603 s "the price, pinching the blue down to thirty,"; 608 s "then the folder, letting it back out to forty-six,"; 613 s "and then that polite little no." (speed 0.9).
-- **N1205**: 626 s "But it was never really about cars."; 628.5 s "It could be a message from your bank,"; 631.25 s "or a test result,"; 633 s "or a friend who's gone quiet." (speed 0.9).
+- **N1204**: 599 s "Add the clues one at a time and you'll know every move:"; 603 s "the price, pinching the blue down to thirty,"; 608 s "then the folder, letting it back out to forty-six,"; 613 s "and then that polite little no." (speed 0.9).
+- **N1206**: 626 s "But it was never really about cars."; 628.5 s "It could be a message from your bank,"; 631.25 s "or a test result,"; 633 s "or a friend who's gone quiet." (speed 0.9).

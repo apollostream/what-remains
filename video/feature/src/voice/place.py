@@ -5,7 +5,8 @@ Run from video/feature/:
     out/venv/bin/python src/voice/place.py --check         read the placement, report misfits, write nothing
     out/venv/bin/python src/voice/place.py --asr           also ask the recognisers what they hear in each placed line
     options: --placement FILE   another placement file
-             --out DIR          where the stems and levels.json go (default out/vo3)
+             --out DIR          where the stems and levels.json go (default out/vo4)
+             --vo DIR           the recording to place (default out/vo4; out/vo3 is the recording before it, kept)
              --timing FILE      where the clock goes (default src/voice/timing3.json)
 
 Reads   src/edit/placement.json     the editor's: {"lines": {"N0101": {"start": 8.0},
@@ -14,16 +15,19 @@ Reads   src/edit/placement.json     the editor's: {"lines": {"N0101": {"start": 
                                     pieces  cued lines only (N0207, N0302, N0904, N1004, N1101, N1201): film time at which
                                             a later piece begins. A piece left out follows the one before it exactly as
                                             the voice said it. No "pieces" at all: the line plays unbroken.
-        out/vo3/lines.json, out/vo3/lines/<id>.wav          from record3.py
-Writes  out/vo3/narration_dry.wav   605 s mono 48 kHz: the clips at their film times, nothing else done to them
-        out/vo3/narration.wav       605 s mono 48 kHz: the processed stem
-        out/vo3/levels.json         loudness of every line dry and processed, the chain's settings, misfits
+        out/vo4/lines.json, out/vo4/lines/<id>.wav          from record4.py (the storyteller narration, ruling 43)
+Writes  out/vo4/narration_dry.wav   the film's length, mono 48 kHz: the clips at their film times, nothing else done to them
+        out/vo4/narration.wav       the film's length, mono 48 kHz: the processed stem
+        out/vo4/levels.json         loudness of every line dry and processed, the chain's settings, misfits
         src/voice/timing3.json      lines, takes (pieces), sentences and words in film time: the shape of timing2.json
 
 The chain is mix2.py's, per line, with one change: the first telling (S02) no longer gets its own equaliser and
 room. One natural, present, dry voice from the first line to the last.
   1. high-pass 70 Hz   2. -2.5 dB at 300 Hz, +2 dB at 3 kHz, +3 dB shelf from 8 kHz   3. de-esser, 5 to 9 kHz, at most 6 dB
-  4. the line set to -18 LUFS; 2:1 compressor, at most 2 dB; the line set to -18 LUFS again
+  4. the line set to its level; 2:1 compressor, at most 2 dB; the line set to its level again. A line's level is
+     -18 LUFS plus what its dry clip keeps of its own level against the recording's target (lines.json: lufs less
+     target_dry_lufs; record4.py holds that within 0.75 LU either way, so the lines differ by at most 1.5 LU and are
+     not flattened; for out/vo3, whose clips are all at the target, every line is at -18 as before)
   5. on the assembled stem a look-ahead peak stop at -2 dBFS
 """
 import json
@@ -40,12 +44,34 @@ import mix2 as M  # noqa: E402  the chain: equalise, de_ess, compress, peak_stop
 
 ROOT = M.ROOT
 SR = 48000
-FILM_S = 605.0
-VO3 = os.path.join(ROOT, "out", "vo3")
+VO3 = os.path.join(ROOT, "out", "vo3")     # the recording before this one, kept (listen3.py, measure3.py)
+VO = os.path.join(ROOT, "out", "vo4")      # the recording of record: the storyteller narration
 TARGET_LUFS = -18.0
-SEQ_START = {"S01": 0.0, "S02": 22.5, "S03": 90.0, "S04": 115.0, "S05": 160.0, "S06": 202.5, "S07": 230.0,
-             "S08": 305.0, "S09": 352.5, "S10": 432.5, "S11": 502.5, "S12": 557.5, "END": 605.0}
-SEQS = list(SEQ_START)   # round 3: four bars went from the dark (S08, S09) to S10; truth/events.build.mjs SEQ_LOCKED says the same
+
+
+def film_clock():
+    """({sequence id: start s, ..., "END": film length}, film length, where it was read).
+
+    The lock rules: src/events.json's sequences, if the lock holds every sequence the script's lines are in. Until the
+    editor has relocked for the prologue (S00) and the page (S12, S13), the script's proposed sequence map
+    (script/narration.json "sequences") stands in, and says so."""
+    script = json.load(open(os.path.join(ROOT, "script", "narration.json")))
+    need = {l["seq"] for l in script["lines"]}
+    ev = json.load(open(os.path.join(ROOT, "src", "events.json")))
+    if need <= {s["id"] for s in ev["sequences"]}:
+        start = {s["id"]: float(s["t0"]) for s in ev["sequences"]}
+        end, src = float(ev["meta"]["seconds"]), "src/events.json (the lock)"
+    else:
+        start = {s["id"]: float(s["start"]) for s in script["sequences"]}
+        end = max(s["start"] + s["seconds"] for s in script["sequences"])
+        src = "script/narration.json sequences (proposed: src/events.json is not yet locked for these sequences)"
+    start = dict(sorted(start.items(), key=lambda kv: kv[1]))
+    start["END"] = float(end)
+    return start, float(end), src
+
+
+SEQ_START, FILM_S, CLOCK_FROM = film_clock()
+SEQS = list(SEQ_START)
 MIN_GAP = 0.25           # least silence between two lines, or two separately placed pieces, before it is a misfit
 
 
@@ -148,7 +174,7 @@ def plan(placement, doc):
         if b0 - a1 >= 8.0:
             blocks.append({"from": round(a1, 2), "to": round(b0, 2), "seconds": round(b0 - a1, 2)})
     timing = {"film_seconds": FILM_S, "sample_rate": SR,
-              "about": "Built by src/voice/place.py from src/edit/placement.json and out/vo3/lines.json. A take is a piece of a line "
+              "about": "Built by src/voice/place.py from src/edit/placement.json and the recording's lines.json (see recording). A take is a piece of a line "
                        "(the whole line unless it is cued): start..end is where its samples lie, sound_start..sound_end where it "
                        "is heard. Sentence and take ids are those of timing2.json; was_start and was_end are the line in timing2.json. A sentence starts where its sound starts (the first of a line: where the clip starts, 20 ms earlier). Word times are a recogniser's, good to about 0.1 s; "
                        "the first and last word of every sentence are set on the waveform.",
@@ -162,15 +188,31 @@ def plan(placement, doc):
     return timing, laid
 
 
-def render(doc, timing, laid):
+def chain(seg, target):
+    """The voice chain on one line: (processed samples, de-esser's most dB, compressor's most dB)."""
+    x = M.equalise(seg, False)
+    x, r1 = M.de_ess(x)
+    x *= 10 ** ((target - M.lufs(x)) / 20)
+    x, r2 = M.compress(x, thresh_db=-11.0 + (target - TARGET_LUFS))
+    x *= 10 ** ((target - M.lufs(x)) / 20)
+    return x, r1, r2
+
+
+def line_target(doc, rec):
+    """The processed level of a line: TARGET_LUFS plus what its dry clip keeps of its own level."""
+    return TARGET_LUFS + (rec.get("lufs", doc["target_dry_lufs"]) - doc["target_dry_lufs"])
+
+
+def render(doc, timing, laid, vo_dir=None):
     """The stems: (dry, processed, levels report)."""
+    vo_dir = vo_dir or VO
     lines = timing["lines"]
     n = int(FILM_S * SR)
     dry, wet = np.zeros(n), np.zeros(n)
     report = {"target_lufs": TARGET_LUFS, "lines": []}
     max_deess = max_comp = 0.0
     for r, line in zip(doc["lines"], lines):
-        y, sr = sf.read(os.path.join(VO3, r["file"]), dtype="float64")
+        y, sr = sf.read(os.path.join(vo_dir, r["file"]), dtype="float64")
         assert sr == SR
         a0 = int(round(line["start"] * SR))
         seg = np.zeros(int(round(line["duration"] * SR)) + int(0.3 * SR))
@@ -180,14 +222,10 @@ def render(doc, timing, laid):
             seg[i:i + len(x)] += x
         seg = seg[:max(0, n - a0)]
         dry[a0:a0 + len(seg)] += seg
-        x = M.equalise(seg, False)
-        x, r1 = M.de_ess(x)
-        x *= 10 ** ((TARGET_LUFS - M.lufs(x)) / 20)
-        x, r2 = M.compress(x, thresh_db=-11.0)
-        x *= 10 ** ((TARGET_LUFS - M.lufs(x)) / 20)
+        x, r1, r2 = chain(seg, line_target(doc, r))
         wet[a0:a0 + len(x)] += x
         max_deess, max_comp = max(max_deess, r1), max(max_comp, r2)
-        report["lines"].append({"id": r["id"], "seq": r["seq"], "dry_lufs": round(M.lufs(seg), 2), "de_ess_max_db": round(r1, 2),
+        report["lines"].append({"id": r["id"], "seq": r["seq"], "target_lufs": round(line_target(doc, r), 2), "dry_lufs": round(M.lufs(seg), 2), "de_ess_max_db": round(r1, 2),
                                 "compressor_max_db": round(r2, 2)})
     wet, stop_ms, stop_db = M.peak_stop(wet)
     for line, rr in zip(lines, report["lines"]):
@@ -213,10 +251,14 @@ def render(doc, timing, laid):
 
 def main():
     placement = json.load(open(arg("--placement", os.path.join(ROOT, "src", "edit", "placement.json"))))["lines"]
-    out_dir = arg("--out", VO3)
+    vo_dir = arg("--vo", VO)
+    out_dir = arg("--out", vo_dir)
+    # the clock keeps its name: truth/events.build.mjs, truth/check_events.py and src/edit/voice_words.py read timing3.json
     timing_path = arg("--timing", os.path.join(HERE, "timing3.json"))
-    doc = json.load(open(os.path.join(VO3, "lines.json")))
+    doc = json.load(open(os.path.join(vo_dir, "lines.json")))
+    print(f"recording {os.path.relpath(vo_dir, ROOT)}; film clock from {CLOCK_FROM}: {FILM_S:g} s")
     timing, laid = plan(placement, doc)
+    timing["recording"], timing["clock_from"] = os.path.relpath(vo_dir, ROOT), CLOCK_FROM
     for m in timing["misfits"]:
         print("MISFIT", json.dumps(m))
     if "--check" in sys.argv:
@@ -224,7 +266,7 @@ def main():
         return
     if any(m["kind"].startswith(("overlaps", "piece starts", "runs past")) for m in timing["misfits"]):
         raise SystemExit("placement: voice would be laid over voice (see MISFIT above); nothing written")
-    dry, wet, report = render(doc, timing, laid)
+    dry, wet, report = render(doc, timing, laid, vo_dir)
     lines, n = timing["lines"], len(wet)
     os.makedirs(out_dir, exist_ok=True)
     sf.write(os.path.join(out_dir, "narration_dry.wav"), dry.astype(np.float32), SR, subtype="PCM_24")

@@ -1,24 +1,26 @@
 // things.js : the recurring things of the picture book, each one drawing function. Model sheets: sheets.js.
 // Every function takes the book B first and draws at B's current depth and place. Colours are palette names.
 // The car's side view is cut from the same profile as the photographed car (src/world/dims.js); its three-quarter
-// view is traced from Shot K and drawn in Shot K's own frame coordinates, so at the home camera it sits exactly
-// where the car under the lamp sits (the hand-over at the end of S01 and of the rewind, STYLE.md).
-import { smooth, ellipse, rect, rrect, limb, mix } from './book.js';
+// view is that car seen through Shot K's camera (car_k.js) and drawn in Shot K's own frame coordinates, so at the
+// home camera it sits exactly where the car under the lamp sits (the hand-over at the end of S01 and of the rewind).
+import { smooth, ellipse, rect, rrect, limb, mix, EMBER } from './book.js';
 import { CAR, PROFILE, DLO, PILLAR_B, WHEEL } from '../world/dims.js';
+import { K } from './car_k.js';
 
 // ------------------------------------------------------------------ the car
-// One design in every view: a plain grey five-door hatchback, the car under the lamp in Shot K. Its features, which
-// every view carries: the teardrop of side glass with a body-colour B pillar and a thin quarter divider; a line of
-// sun along the shoulder and a thin line of sky on the roof's edge; the flank turning under in one cut step of
-// shade; a swept head lamp (a pale lens with one thin slash: never lit); an unlit clay tail lamp; five-spoke
-// wheels. It is grey in every light: `flank` is the lit side, `top` what faces the sky, `face` what is turned
-// from the sun (one value step down). Warmth is the drawn highlight, never the local colour.
-export const CAR_SUN = { flank: mix('dove', 'peach', 0.22), top: mix('dove', 'paper', 0.5), face: mix('dove', 'stone', 0.8), glass: 'taupe', glint: 'cream', lens: mix('dove', 'stone', 0.3), tyre: 'umber', rim: 'dove' };
-export const CAR_DUSK = { flank: mix('stone', 'taupe', 0.15), top: mix('stone', 'dove', 0.4), face: mix('stone', 'taupe', 0.5), glass: mix('taupe', 'umber', 0.45), glint: 'peach', lens: mix('stone', 'dove', 0.5), tyre: 'umber', rim: mix('stone', 'dove', 0.3) };
+// One car (ruling 35): Shot K's dark five-door hatchback, in every view. It is a warm dark, deep umber-grey, never
+// pale: `flank` is the side the low sun reaches, `face` what is turned from it (the nose: one plane of shade with
+// nothing drawn on it: no lamp, no grille, no plate, so nothing can be read as a face, ruling 24), `top` the little
+// that takes the sky (the roof's edge, the bonnet's lip, the handles). Its features, which every view carries: two
+// side windows with a body-colour B pillar and a thick rear pillar; glass lighter than the body (it holds the sky)
+// with one cut step where the cabin shows; a line of sun along the shoulder; the sill and the arches in the car's
+// own dark; an unlit clay tail lamp; five-spoke wheels whose pale discs are what you read first.
+export const CAR_SUN = { flank: mix('taupe', 'umber', 0.26), top: mix('stone', 'dove', 0.3), face: mix('taupe', 'umber', 0.7), glass: mix('stone', 'peach', 0.3), glint: 'peach', shine: 'cream', lens: mix('taupe', 'umber', 0.5), tyre: 'umber', rim: mix('dove', 'stone', 0.35), cut: 'umber' };
+export const CAR_DUSK = { flank: mix('taupe', 'umber', 0.58), top: mix('stone', 'taupe', 0.35), face: mix('taupe', 'umber', 0.9), glass: mix('taupe', 'stone', 0.42), glint: 'peach', shine: 'peach', lens: mix('taupe', 'umber', 0.7), tyre: 'umber', rim: mix('stone', 'taupe', 0.4), cut: 'umber' };
 
-function wheel(B, cx, cy, rx, ry, T, { off = 0, seed = 1 } = {}) {          // a tyre, a rim, five spokes, a cap
+function wheel(B, cx, cy, rx, ry, T, { off = 0, seed = 1 } = {}) {          // a tyre, a rim, five spokes, a cap: square on (the side view)
   B.fill(ellipse(cx, cy, rx, ry), T.tyre, { seed, brush: 0.5, gap: false });
-  const hx = cx - off, R = [rx * 0.64, ry * 0.66];
+  const hx = cx - off, R = [rx * 0.7, ry * 0.7];
   B.fill(ellipse(hx, cy, R[0], R[1]), T.rim, { seed: seed + 1, edge: 0.6, brush: 0 });
   for (let k = 0; k < 5; k++) {                                              // the gaps between the spokes, as dark petals
     const a = -Math.PI / 2 + (k + 0.5) * Math.PI * 2 / 5;
@@ -27,64 +29,52 @@ function wheel(B, cx, cy, rx, ry, T, { off = 0, seed = 1 } = {}) {          // a
   B.fill(ellipse(hx, cy, R[0] * 0.15, R[1] * 0.15, 0, 12), T.tyre, { edge: 0, brush: 0 });
 }
 
-// Three-quarter front, nose to the right, from 0.75 m up: Shot K's view. Coordinates are Shot K's frame pixels;
-// the outline is traced from the photograph, and what is drawn inside it is the side view's design turned.
-const Q = {
-  body: smooth([[676, 590], [662, 552], [661, 500], [674, 467], [702, 446], [748, 420], [792, 398], [836, 384], [884, 376], [932, 372], [990, 373], [1040, 378],
-    [1086, 392], [1128, 413], [1166, 435], [1199, 453], [1252, 468], [1296, 482], [1320, 496], [1326, 520], [1325, 560], [1320, 584], [1304, 598], [1300, 600], [1200, 601], [1092, 600], [1010, 593], [770, 593], [700, 593]], 2),
-  bonnet: smooth([[1090, 447], [1090, 447], [1199, 454], [1252, 469], [1296, 483], [1321, 497], [1321, 497], [1200, 496], [1200, 496], [1100, 489], [1050, 487], [1050, 487], [1064, 468]], 2),
-  face: smooth([[1106, 497], [1106, 497], [1200, 498], [1340, 498], [1340, 620], [1112, 620], [1112, 620], [1101, 566]], 2),
-  dlo: smooth([[1080, 446], [1080, 446], [1058, 412], [1039, 391], [1039, 391], [960, 387], [884, 389], [836, 396], [800, 408], [772, 422], [752, 436], [738, 448], [738, 448], [806, 449], [960, 449]], 2),
-  screen: smooth([[1052, 386], [1052, 386], [1088, 393], [1128, 413], [1166, 435], [1197, 452], [1197, 452], [1096, 447], [1096, 447], [1072, 414]], 2),
-  lamp: smooth([[1050, 489], [1050, 489], [1120, 490], [1194, 496], [1194, 496], [1186, 507], [1110, 508], [1056, 504], [1056, 504]], 2),
-  tail: smooth([[664, 482], [672, 470], [681, 474], [686, 500], [670, 508]], 2),
-};
-// glints 0..1: how much of the drawn light is there (the lamp's slash, the shoulder and roof lines): the hand-over
-// holds them back until the flank has arrived. ground false: no dark under it (when a scene throws its own shadow).
+// Three-quarter front, nose to the right, from 0.75 m up: Shot K's view. Coordinates are Shot K's frame pixels.
+// Nothing here is drawn by eye: car_k.js is the photographed car's own body (dims.js, glsl.js) seen through Shot
+// K's camera (tools/trace_car.py), so the silhouette, the glass and the stance are Shot K's to the pixel, and the
+// wheels are the true ellipses of that view (a circle on the car, projected), tread and all. CARQ is that data,
+// for a scene that must put something behind the glass or on the body: CARQ.glass [rear, front], CARQ.screen,
+// CARQ.body, CARQ.wheels[i].wall, CARQ.contact (where the near tyres meet the road).
+export const CARQ = K;
+const lowered = (P, dy) => P.map(([x, y]) => [x, y + dy]);
+// glints 0..1: how much of the drawn light is there (the shoulder, roof and lip lines, the slashes in the glass):
+// the hand-over holds them back until the flank has arrived. ground false: no dark under it (when a scene throws
+// its own shadow). detail: the two lines a close view asks for (carCorner).
 export function carQuarter(B, { tones: T = CAR_SUN, detail = false, seed = 11, ground = true, glints = 1 } = {}) {
-  if (ground) B.shadow(smooth([[676, 600], [760, 590], [1000, 592], [1310, 594], [1348, 604], [1300, 616], [1000, 622], [720, 616]], 2), { alpha: 0.8, seed: seed + 40 });   // what it stands on: its own dark
-  B.fill(ellipse(905, 597, 30, 22), T.tyre, { seed: seed + 30, brush: 0 });             // the far wheels, under the sill
-  B.fill(ellipse(1238, 599, 36, 26), T.tyre, { seed: seed + 31, brush: 0 });
-  B.fill(Q.body, T.flank, { seed, grain: 0.02 });
-  B.inside(Q.body, { seed }, () => {
-    B.fill(Q.face, T.face, { seed: seed + 1, grain: 0.02 });                             // the nose, turned from the sun: one plane
-    B.fill(Q.bonnet, T.top, { seed: seed + 2, brush: 0.6 });                             // the bonnet, which takes the sky
-    B.shade(Q.body, 'umber', [0, 520, 0, 600], { a0: 0, a1: 0.26, seed, steps: 1 });     // the one soft layer: the flank turns under
-    B.fill(ellipse(727, 564, 37, 57), 'taupe', { seed: seed + 4, brush: 0 });            // arches
-    B.fill(ellipse(1050, 566, 51, 68), 'taupe', { seed: seed + 5, brush: 0 });
-    B.fill([[1128, 566], [1292, 569], [1284, 583], [1134, 581]], T.tyre, { seed: seed + 6, alpha: 0.5 });   // the lower intake
-    B.fill(Q.tail, 'clay', { seed: seed + 32, edge: 0.4, brush: 0 });                    // the tail lamp, unlit
-    if (glints) B.line([[760, 411], [800, 393.5], [836, 382], [884, 373.5], [932, 370], [990, 371], [1040, 376], [1082, 389]], T.top, 3.2, { alpha: 0.95 * glints, seed: 2 });   // the sky on the roof's edge
+  const shine = T.shine ?? T.glint, cut = T.cut ?? 'umber';
+  if (ground) B.shadow(smooth([[664, 600], [760, 590], [1000, 598], [1296, 602], [1344, 612], [1300, 628], [1060, 641], [990, 634], [780, 624], [700, 618]], 2), { alpha: 0.8, seed: seed + 40 });   // what it stands on: its own dark
+  K.far.forEach((f, i) => B.fill(f, T.tyre, { seed: seed + 30 + i, brush: 0 }));          // the far wheels, under the sill
+  B.fill(K.body, T.flank, { seed, grain: 0.02 });
+  B.inside(K.body, { seed }, () => {
+    B.fill(K.bonnet, T.bonnet ?? mix(T.flank, T.top, 0.5), { seed: seed + 2, grain: 0.02, gap: false });   // the bonnet's crown, which takes the sky
+    B.fill(K.face, T.face, { seed: seed + 1, grain: 0.02, gap: false });                 // the nose, turned from the sun: one plane, and nothing on it
+    B.fill(K.under, 'umber', { seed: seed + 3, alpha: 0.5, edge: 0.8 });                 // the sill turns under: the car's own dark
+    K.wheels.forEach((w, i) => B.fill(w.arch, mix(T.tyre, T.flank, 0.12), { seed: seed + 4 + i, brush: 0 }));
+    B.fill(K.tail, 'clay', { seed: seed + 32, edge: 0.4, brush: 0 });                    // the tail lamp, unlit
+    if (glints) B.line(lowered(K.roof.filter(p => p[0] > 742 && p[0] < 1088), 2.2), T.top, 3, { alpha: 0.9 * glints, seed: 2 });   // the sky on the roof's edge
+    if (glints) B.line(lowered(K.lip, 2), T.top, 2.2, { alpha: 0.75 * glints, seed: 12 });                                          // and on the bonnet's lip
   });
-  B.fill(Q.dlo, T.glass, { seed: seed + 7, grain: 0.03 });
-  B.fill(Q.screen, mix(T.glass, T.top, 0.42), { seed: seed + 8, brush: 0.6 });
-  B.inside(Q.dlo, { seed: seed + 7 }, () => {                                           // the sky in the glass: one slash; the B pillar; the quarter divider
-    B.fill([[872, 380], [912, 380], [872, 452], [832, 452]], T.glint, { alpha: 0.2, edge: 0.5 });
-    B.fill([[947, 380], [962, 380], [960, 452], [945, 452]], T.flank, { edge: 0.4, brush: 0 });
-    B.fill([[822, 392], [829, 392], [813, 452], [806, 452]], T.flank, { edge: 0.4, brush: 0 });
+  [...K.glass, K.screen].forEach((G, i) => {
+    B.fill(G, i < 2 ? T.glass : mix(T.glass, T.top, 0.3), { seed: seed + 7 + i, grain: 0.03, brush: 0.6 });
+    B.inside(G, { seed: seed + 7 + i }, () => {
+      B.shade(G, 'umber', [0, 414, 0, 462], { a0: 0, a1: 0.34, seed: seed + 7 + i, steps: 1 });    // the cabin shows in the lower glass: one cut step
+      if (glints) B.fill([[[796, 376], [812, 376], [782, 458], [766, 458]], [[914, 372], [944, 372], [908, 458], [878, 458]], [[1084, 380], [1110, 380], [1160, 474], [1130, 474]]][i], shine, { alpha: 0.34 * glints, edge: 0.5 });   // the sky in the glass: one slash
+    });
   });
-  B.inside(Q.screen, { seed: seed + 8 }, () => B.fill([[1094, 380], [1118, 380], [1166, 460], [1136, 460]], T.glint, { alpha: 0.2, edge: 0.5 }));
-  B.fill(Q.lamp, T.lens ?? T.glint, { seed: seed + 9, edge: 0.7, brush: 0 });            // the near head lamp: a pale lens, unlit
-  B.line([[1056, 505], [1110, 509], [1186, 508]], 'umber', 1.2, { alpha: 0.5, seed: 9 });
-  if (glints) B.line([[1066, 494], [1120, 495], [1176, 499]], T.glint, 1.8, { alpha: 0.9 * glints, seed: 10 });   // its one thin slash of sun
-  B.fill([[1204, 499], [1282, 500], [1280, 508], [1206, 507]], T.tyre, { seed: seed + 10, edge: 0.5, alpha: 0.85, brush: 0 });   // the grille
-  B.fill(ellipse(1300, 502.5, 12, 5, 0.03, 16), T.lens ?? T.glint, { edge: 0.4, brush: 0 });                                   // the far lamp
-  B.fill([[1236, 531], [1294, 532], [1293, 551], [1236, 550]], T.lens ?? T.glint, { edge: 0.5, alpha: 0.9, brush: 0 });        // the plate, blank
-  B.line([[976, 447], [968, 444]], T.flank, 4, { alpha: 1, edge: 0 });                   // the mirror on its stalk
-  B.fill(ellipse(966, 440, 19, 12, -0.08, 20), T.top, { seed: seed + 12, edge: 0.5, brush: 0 });
-  B.fill(ellipse(966, 444, 17, 8, -0.08, 20, 0, Math.PI), T.tyre, { edge: 0.3, alpha: 0.55 });
-  B.fill(ellipse(1183, 446, 10, 7, 0, 14), T.glass, { edge: 0.3, brush: 0 });
-  wheel(B, 727, 570, 30, 49, T, { off: 3, seed: seed + 13 });
-  wheel(B, 1050, 573, 42, 61, T, { off: 4, seed: seed + 20 });
-  if (glints) B.line([[700, 454], [806, 453.5], [960, 453.5], [1080, 451]], T.glint, 2.2, { alpha: 0.9 * glints, seed: 3 });   // the sun along the shoulder
-  B.line([[954, 455], [951, 520], [948, 588]], 'umber', 1.3, { alpha: 0.55, seed: 4 });                  // door cuts: the Xerox line
-  B.line([[812, 455], [806, 510], [790, 530], [768, 540]], 'umber', 1.3, { alpha: 0.55, seed: 5 });
-  B.line([[1086, 449], [1066, 466], [1048, 488], [1046, 508]], 'umber', 1.3, { alpha: 0.55, seed: 6 }); // the bonnet's edge: the one plane break
-  B.line([[826, 472], [848, 472]], 'umber', 2.2, { alpha: 0.6 }); B.line([[976, 471], [998, 471]], 'umber', 2.2, { alpha: 0.6 });
-  if (detail) {                                                                          // for the front corner, where the nose fills the frame
-    B.line([[1106, 441], [1150, 447], [1188, 449]], 'umber', 1.6, { alpha: 0.6, seed: 8 });   // a wiper
-    B.line([[1112, 522], [1200, 526], [1322, 528]], T.top, 1.4, { alpha: 0.6, seed: 9 });      // the bumper's top edge
-    B.line([[1118, 492], [1112, 506]], 'umber', 1, { alpha: 0.35 });                           // the lamp's one division: never a pupil
+  B.fill(K.mirror, T.face, { seed: seed + 12, edge: 0.5, brush: 0 });                     // the mirror
+  B.line([[K.mirror[2][0], K.mirror[2][1] - 14], [K.mirror[7][0], K.mirror[7][1] - 3]], T.top, 1.8, { alpha: 0.7 * glints, edge: 0 });
+  K.wheels.forEach((w, i) => {                                                            // the near wheels: true ellipses of this view
+    B.fill(w.tyre, T.tyre, { seed: seed + 13 + 7 * i, brush: 0.5, gap: false });
+    B.fill(w.rim, T.rim, { seed: seed + 14 + 7 * i, edge: 0.6, brush: 0 });
+    w.petals.forEach((p, k) => B.fill(p, T.tyre, { edge: 0.3, alpha: 0.8, seed: seed + 15 + k, brush: 0 }));
+    B.fill(w.cap, T.tyre, { edge: 0, brush: 0 });
+  });
+  if (glints) B.inside(K.body, { seed }, () => B.line(K.shoulder, T.glint, 2.2, { alpha: 0.85 * glints, seed: 3 }));   // the sun along the shoulder
+  K.cuts.forEach((c, i) => B.line(c, cut, 1.4, { alpha: 0.7, seed: 4 + i }));              // door cuts: the Xerox line
+  K.handles.forEach(h => B.line(h, T.top, 2.4, { alpha: 0.6 }));
+  if (detail) {                                                                          // for the front corner, where the nose fills the frame: still no face
+    B.line([[1112, 449], [1150, 455], [1186, 458]], cut, 1.6, { alpha: 0.6, seed: 8 });        // a wiper
+    B.line([[1108, 549], [1200, 553], [1316, 549]], T.flank, 1.4, { alpha: 0.55, seed: 9 });   // the bumper's one crease
   }
 }
 // The front corner is the three-quarter view seen closer: place it and scale it. carCorner(B, o) draws the nose
@@ -95,36 +85,30 @@ export function carCorner(B, o = {}) { B.place(960 - 1180 * 2.7, 430 - 500 * 2.7
 const sidePts = P => P.map(([u, y]) => [CAR.L / 2 - u, -y]);
 const SIDE = { body: sidePts(PROFILE.filter((_, i) => i % 2 === 0)), dlo: sidePts(DLO), r: WHEEL / 2 };
 export function carSide(B, { tones: T = CAR_SUN, seed = 21, glints = 1 } = {}) {
-  const r = SIDE.r, xf = CAR.xFront, xr = CAR.xRear, xb = CAR.L / 2 - PILLAR_B;
+  const r = SIDE.r, xf = CAR.xFront, xr = CAR.xRear, xb = CAR.L / 2 - PILLAR_B, shine = T.shine ?? T.glint, cut = T.cut ?? 'umber', X = u => CAR.L / 2 - u;
+  const edge = (x0, x1, dy) => SIDE.body.filter(p => p[1] < -0.6 && p[0] > x0 && p[0] < x1).sort((a, b) => a[0] - b[0]).map(p => [p[0], p[1] + dy]);
   B.fill(SIDE.body, T.flank, { seed, grain: 0 });
   B.inside(SIDE.body, { seed }, () => {
-    B.fill(smooth([[0.78, -0.99], [0.78, -0.99], [2.1, -0.76], [2.1, -0.76], [2.1, -0.70], [1.4, -0.86], [0.85, -0.93]], 2), T.top, { seed: seed + 2, brush: 0 });   // the bonnet, which takes the sky
-    B.shade(SIDE.body, 'umber', [0, -0.62, 0, -0.1], { a0: 0, a1: 0.26, seed, steps: 1 });
-    B.fill(ellipse(xf, -r, r * 1.22), 'taupe', { seed: seed + 3, brush: 0 }); B.fill(ellipse(xr, -r, r * 1.22), 'taupe', { seed: seed + 4, brush: 0 });
-    if (glints) B.line(SIDE.body.filter(p => p[1] < -1.2 && p[0] > -1.75 && p[0] < 0.75).sort((a, b) => a[0] - b[0]).map(p => [p[0], p[1] + 0.012]), T.top, 3.2, { alpha: 0.95 * glints, seed: 2 });   // the sky on the roof's edge
+    B.shade(SIDE.body, 'umber', [0, -0.5, 0, -0.06], { a0: 0, a1: 0.5, seed, steps: 1 });                         // the sill turns under: the car's own dark
+    B.fill(ellipse(xf, -r, r * 1.2), mix(T.tyre, T.flank, 0.12), { seed: seed + 3, brush: 0 }); B.fill(ellipse(xr, -r, r * 1.2), mix(T.tyre, T.flank, 0.12), { seed: seed + 4, brush: 0 });
+    B.fill(smooth([[X(3.70), -1.00], [X(3.90), -0.97], [X(3.93), -0.78], [X(3.76), -0.82]], 1), 'clay', { edge: 0.4, seed: seed + 7, brush: 0 });   // tail lamp, unlit
+    if (glints) B.line(edge(-1.62, 0.5, 0.014), T.top, 3, { alpha: 0.9 * glints, seed: 2 });                      // the sky on the roof's edge
+    if (glints) B.line(edge(1.0, 1.98, 0.012), T.top, 2.2, { alpha: 0.75 * glints, seed: 12 });                   // and on the bonnet's lip
   });
-  B.fill(SIDE.dlo, T.glass, { seed: seed + 5, grain: 0 });
-  B.inside(SIDE.dlo, { seed: seed + 5 }, () => {
-    B.fill([[0.22, -1.5], [0.50, -1.5], [0.12, -0.9], [-0.16, -0.9]], T.glint, { alpha: 0.2, edge: 0.4 });
-    B.fill([[xb - 0.05, -1.5], [xb + 0.045, -1.5], [xb + 0.035, -0.9], [xb - 0.045, -0.9]], T.flank, { edge: 0.3, brush: 0 });
-    B.fill([[-1.27, -1.5], [-1.225, -1.5], [-1.345, -0.9], [-1.39, -0.9]], T.flank, { edge: 0.3, brush: 0 });      // the quarter divider
-  });
-  B.inside(SIDE.body, { seed }, () => {
-    const L = smooth([[1.74, -0.80], [1.74, -0.80], [2.1, -0.74], [2.1, -0.74], [2.1, -0.62], [1.78, -0.69]], 2);
-    B.fill(L, T.lens ?? T.glint, { edge: 0.4, seed: seed + 6, brush: 0 });                                                      // head lamp: a pale lens, unlit
-    B.line([[1.78, -0.69], [2.1, -0.62]], 'umber', 1.2, { alpha: 0.5 });
-    if (glints) B.line([[1.8, -0.765], [2.04, -0.725]], T.glint, 1.6, { alpha: 0.9 * glints });
-    B.fill(smooth([[-2.1, -0.95], [-1.86, -0.95], [-1.84, -0.78], [-2.1, -0.74]], 2), 'clay', { edge: 0.4, seed: seed + 7, brush: 0 });   // tail lamp, unlit
-  });
-  B.line([[0.76, -0.985], [0.82, -1.0]], T.flank, 4, { alpha: 1, edge: 0 });
-  B.fill(ellipse(0.80, -1.02, 0.10, 0.065, -0.1, 16), T.top, { edge: 0.3, brush: 0 });
-  B.fill(ellipse(0.80, -1.0, 0.09, 0.04, -0.1, 16, 0, Math.PI), T.tyre, { edge: 0.3, alpha: 0.55 });
+  [[X(DLO.reduce((m, p) => Math.max(m, p[0]), 0)) - 0.1, xb - 0.05], [xb + 0.05, X(1.0)]].forEach(([x0, x1], i) => B.inside(rect(x0, -1.6, x1 - x0, 1), { edge: 0 }, () => {   // two windows; the B pillar is the body
+    B.fill(SIDE.dlo, T.glass, { seed: seed + 5, grain: 0, brush: 0.6 });
+    B.inside(SIDE.dlo, { seed: seed + 5 }, () => {
+      B.shade(SIDE.dlo, 'umber', [0, -1.2, 0, -0.93], { a0: 0, a1: 0.34, seed: seed + 5 + i, steps: 1 });         // the cabin shows in the lower glass
+      if (glints) B.fill(i ? [[0.26, -1.5], [0.48, -1.5], [0.16, -0.9], [-0.06, -0.9]] : [[-0.82, -1.5], [-0.70, -1.5], [-1.0, -0.9], [-1.12, -0.9]], shine, { alpha: 0.34 * glints, edge: 0.4 });
+    });
+  }));
+  B.fill(ellipse(X(1.335), -1.005, 0.095, 0.062, -0.1, 16), T.face, { edge: 0.3, brush: 0 });                      // the mirror
   wheel(B, xf, -r, r, r, T, { seed: seed + 8 }); wheel(B, xr, -r, r, r, T, { seed: seed + 15 });
-  if (glints) B.inside(SIDE.body, { seed }, () => B.line([[-2.0, -0.965], [-0.4, -0.975], [0.85, -0.965], [1.74, -0.81]], T.glint, 2.2, { alpha: 0.9 * glints, seed: 3 }));   // the sun along the shoulder
-  B.line([[xb, -0.95], [xb - 0.01, -0.25]], 'umber', 1.3, { alpha: 0.55, seed: 4 });
-  B.line([[0.82, -0.95], [0.86, -0.5], [0.72, -0.26]], 'umber', 1.3, { alpha: 0.55, seed: 5 });
-  B.line([[-1.38, -0.97], [-1.36, -0.72], [-1.2, -0.66]], 'umber', 1.3, { alpha: 0.55, seed: 6 });
-  B.line([[xb - 0.32, -0.86], [xb - 0.14, -0.86]], 'umber', 2.2, { alpha: 0.6 }); B.line([[xb + 0.72, -0.86], [xb + 0.9, -0.86]], 'umber', 2.2, { alpha: 0.6 });
+  if (glints) B.inside(SIDE.body, { seed }, () => B.line([0.62, 1.4, 2.4, 3.2, 3.98].map(u => [X(u), -(0.79 + 0.016 * u)]), T.glint, 2.2, { alpha: 0.85 * glints, seed: 3 }));   // the sun along the shoulder
+  B.line([[xb, -0.95], [xb - 0.01, -0.25]], cut, 1.4, { alpha: 0.7, seed: 4 });
+  B.line([[X(1.20), -0.95], [X(1.16), -0.62], [X(1.20), -0.42], [X(1.36), -0.26]], cut, 1.4, { alpha: 0.7, seed: 5 });
+  B.line([[X(3.40), -1.02], [X(3.44), -0.80], [X(3.30), -0.70], [X(3.12), -0.66]], cut, 1.4, { alpha: 0.7, seed: 6 });
+  [PILLAR_B - 0.33, PILLAR_B + 0.74].forEach(u => B.line([[X(u), -(0.875 + 0.016 * u)], [X(u + 0.17), -(0.875 + 0.016 * u)]], T.top, 2.4, { alpha: 0.6 }));
 }
 
 // From above, nose to the right. Metres, origin at the middle of the car. The same parts: body, bonnet (which
@@ -132,10 +116,10 @@ export function carSide(B, { tones: T = CAR_SUN, seed = 21, glints = 1 } = {}) {
 export function carTop(B, { tones: T = CAR_SUN, seed = 31 } = {}) {
   const L = CAR.L / 2, W = CAR.halfW;
   const body = smooth([[-L, -W * 0.72], [-L + 0.25, -W], [0.9, -W], [L - 0.35, -W * 0.9], [L, -W * 0.5], [L, W * 0.5], [L - 0.35, W * 0.9], [0.9, W], [-L + 0.25, W], [-L, W * 0.72]], 3);
-  [-1, 1].forEach(s => { B.line([[0.62, s * W], [0.58, s * (W + 0.06)]], T.flank, 4, { alpha: 1, edge: 0 }); B.fill(ellipse(0.55, s * (W + 0.09), 0.11, 0.07, s * 0.5, 14), T.top, { edge: 0.3, brush: 0 }); });
+  [-1, 1].forEach(s => { B.line([[0.62, s * W], [0.58, s * (W + 0.06)]], T.flank, 4, { alpha: 1, edge: 0 }); B.fill(ellipse(0.55, s * (W + 0.09), 0.11, 0.07, s * 0.5, 14), T.face, { edge: 0.3, brush: 0 }); });
   B.fill(body, T.flank, { seed, grain: 0 });
   B.inside(body, { seed }, () => B.shade(body, 'umber', [0, W * 0.45, 0, W * 1.1], { a0: 0, a1: 0.26, seed, steps: 1 }));   // the far side, turned from the sun
-  B.fill(smooth([[0.66, -W * 0.82], [1.86, -W * 0.74], [2.0, 0], [1.86, W * 0.74], [0.66, W * 0.82], [0.8, 0]], 3), T.top, { seed: seed + 1, grain: 0 });   // bonnet
+  B.fill(smooth([[0.66, -W * 0.82], [1.86, -W * 0.74], [2.0, 0], [1.86, W * 0.74], [0.66, W * 0.82], [0.8, 0]], 3), mix(T.flank, T.top, 0.3), { seed: seed + 1, grain: 0 });   // bonnet
   const glass = smooth([[-1.86, -W * 0.7], [-1.5, -W * 0.8], [0.5, -W * 0.82], [0.74, -W * 0.7], [0.82, 0], [0.74, W * 0.7], [0.5, W * 0.82], [-1.5, W * 0.8], [-1.86, W * 0.7], [-1.92, 0]], 2);
   B.fill(glass, T.glass, { seed: seed + 2, brush: 0.5 });
   B.inside(glass, { seed: seed + 2 }, () => {
@@ -147,7 +131,6 @@ export function carTop(B, { tones: T = CAR_SUN, seed = 31 } = {}) {
   B.line([[1.32, -W * 0.72], [1.38, 0], [1.32, W * 0.72]], 'umber', 1.1, { alpha: 0.35 });
   B.line([[0.72, -W * 0.84], [0.66, -W * 0.5]], 'umber', 1.2, { alpha: 0.5 }); B.line([[0.72, W * 0.84], [0.66, W * 0.5]], 'umber', 1.2, { alpha: 0.5 });
   [-1, 1].forEach(s => {
-    B.fill([[L - 0.2, s * W * 0.78], [L - 0.04, s * W * 0.5], [L - 0.06, s * W * 0.3], [L - 0.26, s * W * 0.56]], T.lens ?? T.glint, { edge: 0.3, brush: 0 });
     B.fill([[-L + 0.02, s * W * 0.74], [-L + 0.12, s * W * 0.8], [-L + 0.1, s * W * 0.4], [-L + 0.02, s * W * 0.4]], 'clay', { edge: 0.3, brush: 0 });
   });
 }
@@ -194,7 +177,7 @@ export function ground(B, { hedge = true, x0 = -400, x1 = 2400, road = mix('dove
     const top = []; for (let x = x0; x <= x1; x += 46) top.push([x, hedgeY(x) - 78 - 9 * Math.sin(x * 0.045) - 6 * Math.sin(x * 0.013 + 1)]);
     const H = smooth([[x0, hedgeY(x0) + 6], ...top, [x1, hedgeY(x1) + 6]], 2);
     B.fill(H, 'clay', { seed: 4 });
-    B.shade(H, 'umber', [0, 470, 0, 590], { a0: 0, a1: 0.34, seed: 4, steps: 1 });
+    B.shade(H, 'umber', [0, 470, 0, 590], { a0: 0, a1: 0.46, seed: 4, steps: 1 });
   }
   B.fill([[x0, hedgeY(x0)], [x1, hedgeY(x1)], [x1, kerbY(x1)], [x0, kerbY(x0)]], pave, { seed: 5 });
   for (let x = x0 + 30; x < x1; x += 148) B.line([[x, hedgeY(x) + 2], [x - 16, kerbY(x - 16) - 2]], 'taupe', 1, { alpha: 0.28, seed: x | 0 });   // slab joints
@@ -204,11 +187,11 @@ export function ground(B, { hedge = true, x0 = -400, x1 = 2400, road = mix('dove
 }
 // lamp: the street lamp of Shot K, unlit by day: a column, an arm over the gutter, a head. Stands at x = 518.
 export function lamp(B, { x = 518, seed = 41, lit = false } = {}) {
-  const y = kerbY(x) - 14;
-  B.fill([[x - 5.5, y], [x - 4, 40], [x + 4, 40], [x + 5.5, y]], 'taupe', { seed, edge: 0.5 });
-  B.fill(rrect(x - 9, y - 96, 18, 98, 3), 'taupe', { seed: seed + 1, edge: 0.5 });
-  B.fill(smooth([[x + 4, 46], [x + 4, 24], [x - 20, 10], [x - 70, 8], [x - 70, 14], [x - 22, 17], [x - 4, 30], [x - 4, 46]], 2), 'taupe', { seed: seed + 2, edge: 0.4 });
-  B.fill(smooth([[x - 116, 12], [x - 100, 4], [x - 66, 6], [x - 64, 16], [x - 84, 24], [x - 112, 22]], 2), 'taupe', { seed: seed + 3, edge: 0.4 });
+  const y = kerbY(x) - 14, iron = mix('taupe', 'umber', 0.55);                 // cast iron against the sky: an umber dark
+  B.fill([[x - 5.5, y], [x - 4, 40], [x + 4, 40], [x + 5.5, y]], iron, { seed, edge: 0.5 });
+  B.fill(rrect(x - 9, y - 96, 18, 98, 3), iron, { seed: seed + 1, edge: 0.5 });
+  B.fill(smooth([[x + 4, 46], [x + 4, 24], [x - 20, 10], [x - 70, 8], [x - 70, 14], [x - 22, 17], [x - 4, 30], [x - 4, 46]], 2), iron, { seed: seed + 2, edge: 0.4 });
+  B.fill(smooth([[x - 116, 12], [x - 100, 4], [x - 66, 6], [x - 64, 16], [x - 84, 24], [x - 112, 22]], 2), iron, { seed: seed + 3, edge: 0.4 });
   B.fill(smooth([[x - 110, 21], [x - 84, 23], [x - 88, 29], [x - 106, 28]], 2), lit ? 'cream' : 'dove', { edge: 0.3, cast: false });
 }
 
@@ -287,7 +270,7 @@ export function keys(B, { a = 0, b = 0, c = 0, string = 420, ink = 'umber', pape
 // ------------------------------------------------------------------ home
 // house: the front of the house, 760 wide, standing on y = 0 about x = 0. One window lit. dusk true: the walls
 // are in shade and the window is the light. onWall: a function that paints on the wall (a shadow cast on it).
-export function house(B, { lit = true, dusk = true, seed = 91, onWall = null } = {}) {
+export function house(B, { lit = true, dusk = true, seed = 91, onWall = null, ember: coal = null, heat = 1 } = {}) {
   const wall = dusk ? mix('dove', 'stone', 0.55) : mix('cream', 'dove', 0.3), roof = dusk ? mix('clay', 'taupe', 0.45) : 'clay';
   B.fill(rect(-250, -372, 44, 90), wall, { seed: seed + 8 }); B.fill(rect(-256, -380, 56, 12), roof, { seed: seed + 9, edge: 0.5 });      // chimneys
   B.fill(rect(206, -372, 44, 90), wall, { seed: seed + 10 }); B.fill(rect(200, -380, 56, 12), roof, { seed: seed + 11, edge: 0.5 });
@@ -300,18 +283,67 @@ export function house(B, { lit = true, dusk = true, seed = 91, onWall = null } =
   const win = (x, on) => {
     const P = rect(x - 58, -176, 116, 118);
     B.fill(rect(x - 68, -186, 136, 138), 'cream', { seed: seed + 2 + x, edge: 0.6, alpha: dusk ? 0.75 : 1 });
-    B.fill(P, on ? 'peach' : 'taupe', { seed: seed + 3 + x, edge: 0.4 });
-    if (on) B.fill(rrect(x - 44, -164, 88, 94, 10), mix('cream', 'peach', 0.3), { seed: seed + 7, edge: 1.2, brush: 0.6, gap: false });   // the lamp inside: one lighter shape, not a glow
+    B.fill(P, on && !coal ? 'peach' : 'taupe', { seed: seed + 3 + x, edge: 0.4 });
+    if (on && coal) ember(B, [x - 58, -176, 116, 118], coal, { heat, seed: seed + 7 });                                                  // the lit window gone to a coal (ruling 38)
+    else if (on) B.fill(rrect(x - 44, -164, 88, 94, 10), mix('cream', 'peach', 0.3), { seed: seed + 7, edge: 1.2, brush: 0.6, gap: false });   // the lamp inside: one lighter shape, not a glow
     else B.fill([[x - 58, -176], [x + 2, -176], [x - 58, -100]], 'dove', { alpha: 0.2, edge: 0.3 });
-    [[x, -176, x, -58], [x - 58, -117, x + 58, -117]].forEach(([a, b, c, d]) => B.line([[a, b], [c, d]], on ? 'umber' : 'cream', 3.2, { alpha: on ? 0.75 : 0.6, edge: 0.2 }));
+    [[x, -176, x, -58], [x - 58, -117, x + 58, -117]].forEach(([a, b, c, d]) => B.line([[a, b], [c, d]], on ? 'umber' : 'cream', 3.2, { alpha: on ? (coal ? 0.95 : 0.75) : 0.6, edge: 0.2 }));
     B.fill(rect(x - 74, -58, 148, 10), 'cream', { edge: 0.5, alpha: dusk ? 0.75 : 1 });
   };
-  win(-208, lit); win(208, false);
+  win(-208, lit || !!coal); win(208, false);
   B.fill(rect(-62, -196, 124, 196), 'cream', { seed: seed + 4, edge: 0.6, alpha: dusk ? 0.75 : 1 });                                      // the door, in rose
   const D = rect(-48, -182, 96, 182); B.fill(D, 'rose', { seed: seed + 5, edge: 0.5 }); B.shade(D, 'umber', [0, -182, 0, 0], { a0: 0.4, a1: 0.16, seed: seed + 5, steps: 1 });
   B.fill(rect(-32, -166, 64, 42), mix('rose', 'umber', 0.45), { edge: 0.4 }); B.fill(ellipse(32, -92, 4.5, 4.5, 0, 10), 'cream', { edge: 0 });
   B.fill(rect(-84, -8, 168, 12), 'cream', { seed: seed + 6, edge: 0.5, alpha: dusk ? 0.8 : 1 });                                         // the step
 }
+// ember (ruling 38): what is left of the lit window when an ending stops: a coal in its possibility's own hue, the one
+// colour of a drawn frame that is not a paint. pane: [x, y, w, h], the window's glass. kind: 'fault' | 'accident' |
+// 'other' (palette.js EMBER, the tokens' hues). Three flat shapes: the pane holding a last dull heat, the bed of the
+// coal, and its heart at the token's own value (so that orange, green and amber are told apart at a tile 192 wide,
+// where the heart is about 7 by 4 pixels). heat 1..0: the heart shrinks into the bed. Use it with B.end({ stop: 1 }),
+// which takes every paint to umber and leaves this alone.
+export function ember(B, [x, y, w, h], kind, { heat = 1, seed = 5 } = {}) {
+  const hue = EMBER[kind] || kind, q = (u, v) => [x + w * u, y + h * v];
+  B.fill(rect(x, y, w, h), mix(hue, '#000000', 0.8), { seed, edge: 0.4, brush: 0, cast: false });                       // the glass keeps a last dull heat
+  const k = 0.6 + 0.4 * heat;
+  B.fill(smooth([q(0.06, 1), q(0.06, 1 - 0.34 * k), q(0.3, 1 - 0.56 * k), q(0.62, 1 - 0.5 * k), q(0.94, 1 - 0.3 * k), q(0.94, 1)], 2), mix(hue, '#000000', 0.3), { seed: seed + 1, edge: 0.8, brush: 0, cast: false });   // the bed of the coal
+  B.fill(smooth([q(0.16, 1), q(0.18, 1 - 0.2 * k), q(0.4, 1 - 0.36 * k), q(0.66, 1 - 0.3 * k), q(0.84, 1 - 0.16 * k), q(0.84, 1)], 2), hue, { seed: seed + 2, edge: 0.6, brush: 0, cast: false });                   // its heart, at the token's value
+}
+// What walking spared you (ruling 38, the opened dark tile): the same car, drawn as simply, in two misfortunes.
+// Both are in carSide's metres (nose to +x, y up negative, the ground at 0) and are drawn with it in one B.place.
+// bonnetUp: the bonnet standing open on its stay. Draw it after carSide. open 0..1.
+export function bonnetUp(B, { tones: T = CAR_DUSK, open = 1, seed = 131, steam = 1, t = 0 } = {}) {
+  const hx = CAR.L / 2 - 1.04, hy = -0.955, a = 0.2 + 0.86 * open, len = 0.98, c = Math.cos(a), s = Math.sin(a), tip = [hx + len * c, hy - len * s];
+  const nx = s, ny = c, th = 0.13;                                                                                                      // the panel's thickness, across it
+  B.fill(smooth([[hx - 0.03, hy + 0.02], [hx - 0.03, hy + 0.02], tip, tip, [tip[0] + 0.05 * nx, tip[1] + 0.05 * ny], [hx + 0.55 * len * c + th * nx, hy - 0.55 * len * s + th * ny], [hx + 0.06, hy + 0.12], [hx + 0.06, hy + 0.12]], 2), T.face, { seed, edge: 0.5, brush: 0 });   // the panel, its underside to us: the car's own dark against the wall
+  B.line([[hx, hy], tip], T.top, 2.2, { alpha: 0.7, seed });                                                                           // its edge takes what light there is
+  B.line([[CAR.L / 2 - 0.3, -0.80], [hx + 0.62 * len * c, hy - 0.62 * len * s + 0.03]], T.cut ?? 'umber', 1.6, { alpha: 0.9, seed: seed + 1 });   // the stay
+  if (steam) [[0.5, -1.25, 0.2], [0.62, -1.62, 0.27], [0.5, -2.05, 0.34]].forEach(([dx, y, r], i) =>                                  // what comes off the engine: three flat puffs, drifting
+    B.fill(ellipse(hx + dx + 0.05 * Math.sin(t * 0.9 + i * 1.7), y - 0.04 * Math.sin(t * 0.6 + i), r * 1.25, r, 0.2, 20), 'paper', { alpha: 0.42 * steam * (1 - 0.22 * i), edge: 1.2, seed: seed + 5 + i, cast: false }));
+  B.fill([[hx + 0.02, hy + 0.02], [CAR.L / 2 - 0.12, -0.80], [CAR.L / 2 - 0.12, -0.74], [hx + 0.02, hy + 0.09]], 'umber', { seed: seed + 2, edge: 0.4, brush: 0, alpha: 0.9 });   // the open bay
+}
+// towHook: the truck is out of frame to the right; its boom, its cable and its hook are what we see, and the car
+// hangs from the hook by its nose. Wrap carSide in towed() so that it tilts about its rear wheels.
+export const TOW = { tilt: -0.15 };
+export function towed(B, fn, { tilt = TOW.tilt } = {}) { B.place(CAR.xRear, 0, { rot: tilt }, () => B.place(-CAR.xRear, 0, {}, fn)); }
+export function towHook(B, { seed = 141, tilt = TOW.tilt } = {}) {
+  const nx = CAR.xRear + (CAR.L / 2 - 0.1 - CAR.xRear) * Math.cos(tilt) + 0.3 * Math.sin(tilt), ny = (CAR.L / 2 - 0.1 - CAR.xRear) * Math.sin(tilt) - 0.3 * Math.cos(tilt);   // the towing eye under the lifted nose
+  const top = [nx + 0.5, -2.3];
+  B.fill([[top[0] - 0.06, top[1] - 0.04], [9, -3.3], [9, -3.06], [top[0] + 0.02, top[1] + 0.1]], 'umber', { seed, edge: 0.6, brush: 0.5 });     // the boom
+  B.line([[top[0] + 1.1, top[1] - 0.14], [9, -1.9]], 'umber', 5, { alpha: 1, edge: 0.3 });                                                          // and its ram
+  B.fill(ellipse(top[0], top[1] + 0.02, 0.11, 0.11, 0, 16), 'umber', { seed: seed + 1, edge: 0.3, brush: 0 });                                    // its sheave
+  B.line([[top[0], top[1]], [nx + 0.06, ny - 0.2]], 'umber', 3.2, { alpha: 1, edge: 0.2 });                                                        // the cable, taut
+  B.line(ellipse(nx + 0.02, ny - 0.1, 0.08, 0.11, 0, 12, -0.4, Math.PI + 0.9), 'umber', 4.4, { alpha: 1, edge: 0 });                                // the hook
+}
+// rain: long thin strokes, all on one slant, falling fast. A pure function of t. x0..x1, y0..y1: the box they fall in.
+export function rain(B, t, { n = 150, x0 = -100, x1 = 2020, y0 = -60, y1 = 870, slant = -0.26, len = 64, speed = 1500, colour = 'dove', alpha = 0.34, seed = 3 } = {}) {
+  const h = B.ctx.math.hash1, H = y1 - y0;
+  for (let i = 0; i < n; i++) {
+    const far = h(seed + i * 3 + 2), l = len * (0.45 + 0.75 * far), y = y0 + ((h(seed + i * 3 + 1) * H + speed * (0.6 + 0.5 * far) * t) % H), x = x0 + h(seed + i * 3) * (x1 - x0) + slant * (y - y0);
+    B.line([[x, y], [x + slant * l, y + l]], colour, 0.9 + 1.1 * far, { alpha: alpha * (0.5 + 0.5 * far), edge: 0 });
+  }
+}
+
 // tree: a street tree on a thin trunk, standing on y = 0. season: 'leaf', 'bare', 'blossom', 'evening'.
 // The crown is three large lobes and a scatter of single leaves along its sunny side; the branches show through.
 export function tree(B, { season = 'evening', h = 420, seed = 101, sway = 0 } = {}) {
@@ -321,10 +353,10 @@ export function tree(B, { season = 'evening', h = 420, seed = 101, sway = 0 } = 
     [[-0.2, -0.86, 0.3, 0.22, -0.2], [0.2, -0.9, 0.3, 0.23, 0.25], [0, -1.02, 0.27, 0.2, 0]].forEach(([x, y, a, b, r], i) =>
       B.fill(ellipse(x * h + sx, y * h, a * h, b * h, r, 40), crown[i === 2 ? 1 : 0], { seed: seed + i, edge: 1.6 }));
   }
-  B.fill([[-8, 0], [-4.5, -h * 0.52], [4.5, -h * 0.52], [8, 0]], 'taupe', { seed, edge: 0.5 });
+  B.fill([[-8, 0], [-4.5, -h * 0.52], [4.5, -h * 0.52], [8, 0]], mix('taupe', 'umber', 0.5), { seed, edge: 0.5 });
   const branch = (x, y, a, len, w, d) => {
     const x1 = x + Math.sin(a) * len + sx * (3 - d) * 0.3, y1 = y - Math.cos(a) * len;
-    B.fill(limb(x, y, x1, y1, w, w * 0.6, 3), 'taupe', { edge: 0.3, seed: seed + d });
+    B.fill(limb(x, y, x1, y1, w, w * 0.6, 3), mix('taupe', 'umber', 0.5), { edge: 0.3, seed: seed + d });
     if (d > 0) { branch(x1, y1, a - 0.36 - 0.2 * rnd(), len * 0.7, w * 0.62, d - 1); branch(x1, y1, a + 0.33 + 0.2 * rnd(), len * 0.68, w * 0.62, d - 1); } else tips.push([x1, y1, a]);
   };
   branch(0, -h * 0.5, -0.52, h * 0.2, 4.5, 2); branch(0, -h * 0.5, 0.46, h * 0.21, 4.5, 2); branch(0, -h * 0.48, -0.03, h * 0.27, 4.5, 2);

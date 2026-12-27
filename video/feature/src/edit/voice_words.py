@@ -30,7 +30,7 @@ import soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 TIMING = os.path.join(ROOT, "src", "voice", "timing3.json")
-WAV = os.path.join(ROOT, "out", "vo3", "narration_dry.wav")
+WAV = os.path.join(ROOT, "out", "vo4", "narration_dry.wav")
 OUT = os.path.join(HERE, "voice.words.json")
 WIN, FLOOR_DB, MIN_PAUSE = 0.005, -52.0, 0.100
 
@@ -70,7 +70,7 @@ def main():
     assert next(it, None) is None
 
     out = {
-        "_": "Measured by src/edit/voice_words.py from out/vo3/narration_dry.wav and src/voice/timing3.json. pauses: [from, to] in film seconds, 100 ms or more under -52 dBFS inside the sentence. words: [word, onset, end] in film seconds, timing3.json's (a recogniser's, good to about 0.1 s; the first and last of a sentence are set on the waveform). Do not edit.",
+        "_": "Measured by src/edit/voice_words.py from out/vo4/narration_dry.wav and src/voice/timing3.json. pauses: [from, to] in film seconds, 100 ms or more under -52 dBFS inside the sentence. words: [word, onset, end] in film seconds, timing3.json's (a recogniser's, good to about 0.1 s; the first and last of a sentence are set on the waveform). Do not edit.",
         "timing_sha256": hashlib.sha256(raw).hexdigest(),
         "words": len(timing["words"]),
         "sentences": sentences,

@@ -1,5 +1,6 @@
 // sheets.js : the model sheets of the picture book, as one scene. One sheet per opts.sheet:
-//   node tools/still.cjs --scene ../book/sheets --t 0 --opts '{"sheet":"car"}'     car | things | street | people | palette
+//   node tools/still.cjs --scene ../book/sheets --t 0 --opts '{"sheet":"car"}'     car | things | street | people | palette | ending
+// opts.drain, opts.night (with opts.lamp), opts.stop and opts.lift go to B.end.
 // t moves what moves (the tag turns, the keys swing, the folder opens, the arm reaches), for checking motion.
 import { createBook, anim, mix, smooth, ellipse, rect, rrect, PAL, SHADOW } from './book.js';
 import { ROLES } from './palette.js';
@@ -17,10 +18,10 @@ const SHEETS = {
   car(t) {
     B.begin({ seed: 11 });
     floor(60, 760, 372); B.shadow(ellipse(410, 376, 330, 9), { alpha: 0.5 });
-    B.place(410, 372, { sx: 150 }, () => T.carSide(B)); label('SIDE  (PROFILE OF src/world/dims.js)', 60, 404); label('ONE CAR: TEARDROP GLASS, B PILLAR, QUARTER DIVIDER, SHOULDER LINE, ONE STEP OF SHADE, GREY UNLIT LAMP, CLAY TAIL LAMP', 60, 40);
+    B.place(410, 372, { sx: 150 }, () => T.carSide(B)); label('SIDE  (PROFILE OF src/world/dims.js)', 60, 404); label('ONE CAR, SHOT K\'S: A WARM DARK. TWO WINDOWS, B PILLAR, SHOULDER LINE, THE SILL IN ITS OWN DARK, PALE WHEEL DISCS, CLAY TAIL LAMP. NOTHING ON THE NOSE.', 60, 40);
     floor(60, 760, 742); B.shadow(ellipse(410, 746, 330, 9), { alpha: 0.5 });
     B.place(410, 742, { sx: 150 }, () => T.carSide(B, { tones: T.CAR_DUSK })); label('SIDE, DUSK PAINTS', 60, 774);
-    B.place(150, -226, { sx: 1.0 }, () => T.carQuarter(B)); floor(800, 1490, 384); label('THREE-QUARTER FRONT  (SHOT K\'S VIEW, TRACED)', 800, 416);
+    B.place(150, -226, { sx: 1.0 }, () => T.carQuarter(B)); floor(800, 1490, 384); label('THREE-QUARTER FRONT  (SHOT K\'S CAR, SHOT K\'S CAMERA)', 800, 416);
     B.place(1700, 250, { sx: 82 }, () => T.carTop(B)); label('FROM ABOVE', 1530, 404);
     B.inside(rect(830, 470, 1030, 290), { edge: 0 }, () => { B.fill(rect(830, 470, 1030, 290), mix('paper', 'peach', 0.5), { edge: 0 }); B.place(385, 176, { sx: 1 }, () => B.place(0, 0, {}, () => T.carCorner(B))); });
     label('FRONT CORNER  (NO CLOSER THAN THIS)', 830, 782);
@@ -73,6 +74,20 @@ const SHEETS = {
     label('CAST: LOW AND LONG ALONG THE ROAD;   THE TWO MEETING, ARMS OUT;   THE ONE WHO WALKS PAST', 40, 752);
     B.end(this.o);
   },
+  // The stopped ending (ruling 38): the ember in its three hues at three heats, and what was spared.
+  ending(t) {
+    B.begin({ seed: 16 });
+    ['fault', 'accident', 'other'].forEach((k, i) => [1, 0.5, 0].forEach((heat, j) => {
+      const x = 70 + 300 * i + 92 * j, y = 90;
+      B.fill(rect(x - 6, y - 6, 88, 90), 'cream', { seed: i * 3 + j, edge: 0.6 }); B.fill(rect(x, y, 76, 78), 'taupe', { edge: 0.4 }); T.ember(B, [x, y, 76, 78], k, { heat, seed: 7 + i });
+      [[x + 38, y, x + 38, y + 78], [x, y + 39, x + 76, y + 39]].forEach(([a, b, c, d]) => B.line([[a, b], [c, d]], 'umber', 3, { alpha: 0.95, edge: 0.2 }));
+    }));
+    label('THE EMBER: A KNOWN FAULT (ORANGE), HIDDEN DAMAGE (GREEN), SOMETHING ELSE (AMBER); HEAT 1, 0.5, 0. THE HEART IS THE TOKEN\'S VALUE.', 60, 216, { colour: 'cream' });
+    floor(60, 900, 640); B.place(470, 640, { sx: 190 }, () => { T.carSide(B, { tones: T.CAR_DUSK }); T.bonnetUp(B, { t }); }); label('THE BONNET UP, STEAM', 60, 672, { colour: 'cream' });
+    floor(1000, 1880, 640); B.place(1380, 640, { sx: 190 }, () => { T.towed(B, () => T.carSide(B, { tones: T.CAR_DUSK })); T.towHook(B); }); label('ON THE HOOK', 1000, 672, { colour: 'cream' });
+    T.rain(B, t, { colour: 'paper', alpha: 0.6, n: 200 });
+    B.end({ stop: 1, lift: 1, ...this.o });
+  },
   // The nine paints, the shadow plate over each, and each drained.
   palette(t) {
     B.begin({ seed: 15 });
@@ -87,4 +102,4 @@ const SHEETS = {
     B.end(this.o);
   },
 };
-export function draw(ctx, t, opts = {}) { SHEETS.o = { drain: opts.drain || 0, tooth: opts.tooth ?? 1 }; SHEETS[opts.sheet || 'car'].call(SHEETS, t); }
+export function draw(ctx, t, opts = {}) { SHEETS.o = { drain: opts.drain || 0, tooth: opts.tooth ?? 1, night: opts.night || 0, lamp: opts.lamp, ...(opts.stop !== undefined ? { stop: opts.stop } : {}), ...(opts.lift !== undefined ? { lift: opts.lift } : {}) }; SHEETS[opts.sheet || 'car'].call(SHEETS, t); }

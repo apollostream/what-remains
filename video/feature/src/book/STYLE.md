@@ -1,8 +1,22 @@
 # The picture book: style and kit
 
 The first telling (S02) and every reuse of it are drawn (DIRECTOR.md ruling 27). This is the rule of that style
-and the manual of the kit in `src/book/`. The standard is `out/stills/book/`: six style frames, the same drained,
-five model sheets, motion strips, the hand-over. A drawn shot that looks wrong beside those is not finished.
+and the manual of the kit in `src/book/`. The standard is `out/stills/book3/` (round 3): the six style frames, the
+same drained, the tag, folder, card and keys under the night drain, the stopped tile in its three embers, the two
+opened tiles, six model sheets. A drawn shot that looks wrong beside those is not finished. Round 2's standard
+(`out/stills/book/`) is superseded: its car was pale and its palette pink and neutral grey.
+
+## What changed in round 3 (rulings 27, 35, 37, 38)
+- **One car.** `carQuarter` is no longer traced by eye: it is the photographed car's own body seen through Shot K's
+  camera (`car_k.js`, written by `tools/trace_car.py`), with the wheels as true projected circles. It is a warm
+  dark in every view, with nothing drawn on its nose. `CAR_SUN` and `CAR_DUSK` are dark; they have three new
+  keys (`shine`, `cut`, and optionally `bonnet`). A scene that overrides `flank` or `face` with a pale mix must stop.
+- **Palette.** Peach hue 35 to 43; paper and cream toward cream; dove, stone and taupe are warm greys; the car,
+  the lamp post, the trunks and the hedge's shade carry umber. The shadow plate is an umber-mauve.
+- **`B.end({ night, lamp })`**: the drained page under Shot K's street lamp. **`B.end({ stop, lift })`** with
+  `T.ember`, `T.house({ ember })`, `T.bonnetUp`, `T.towed`, `T.towHook`, `T.rain`: the stopped and the opened tile.
+- Every round 2 signature still works. `carSide` lost its quarter divider and its head lamp (the model has neither
+  a third light nor, for us, a face).
 
 ## The style in ten rules
 1. **Flat.** A thing is two to four flat shapes of gouache. Form comes from the edge of a shape, never from modelling.
@@ -12,7 +26,8 @@ five model sheets, motion strips, the hand-over. A drawn shot that looks wrong b
 3. **One shade, cut.** A shape may carry one shade of one paint (`B.shade`): one or two flat steps with cut edges
    and a dry-brushed fringe. Never a smooth ramp, never a highlight blob. A sky is three cut bands. Light on lacquer
    is a drawn slash, a drawn line or `B.glint`. The sun is one disc and one pale halo.
-4. **Nine paints** (below) and the shadow plate. No tenth colour. A new tone is `mix(a, b, u)` of two paints.
+4. **Nine paints** (below) and the shadow plate. No tenth colour but the ember of a stopped ending. A new tone
+   is `mix(a, b, u)` of two paints.
 5. **Long shadows are the drawing.** The sun is 10 to 20 degrees up in every frame, and every standing thing
    throws one flat shadow from the shadow plate (`B.cast`): the car as well as the lamp post, the tree onto the
    wall, the eaves onto the house. One sun to a frame: all shadows parallel. A thing that has landed keeps its
@@ -33,20 +48,22 @@ five model sheets, motion strips, the hand-over. A drawn shot that looks wrong b
 
 | Paint | Value | Role | Lands (R, G, B) |
 |---|---|---|---|
-| paper | `#f3e9e3` | the page: sky, open ground; a warm white leaning to shell | 238, 232, 228 as bare ground |
-| cream | `#fcf4ee` | lightest: sun, paper objects, glints | 242, 241, 240 (the look takes its colour: it is the white) |
-| peach | `#f6c8bc` | the key (`tokens.firstTelling.key`): sky bands, the lit window, sky in lacquer | 243, 195, 183 |
-| rose | `#e29e9b` | accent, used small: the door, strings, cloud bars, the strike through the old price | 224, 157, 154 |
-| clay | `#a67069` | warm middle: hedge, roof, far trees, the unlit tail lamp | 165, 112, 106 |
-| dove | `#c6c1c0` | light grey: pavement, kerb, the car's lit flank (with at most 25% peach) | 195, 190, 189 |
-| stone | `#969190` | middle grey: road, the car's shaded planes | 147, 141, 140 |
-| taupe | `#615553` | dark grey: glass, trunks, lamp post, dashboard | 93, 81, 79 |
-| umber | `#34211c` | darkest (`tokens.firstTelling.shadow`): tyres, line, keys | 49, 33, 28 |
+| paper | `#f6ebe2` | the page: sky, open ground; a warm white leaning to cream | 238, 227, 218 as bare ground |
+| cream | `#fdf4ea` | lightest: sun, paper objects, glints | 242, 241, 239 (the look takes its colour: it is the white) |
+| peach | `#f8c9b6` | the key: sky bands, the lit window, the line of sun on the car | 245, 197, 177 |
+| rose | `#e29f98` | accent, used small: the door, strings, cloud bars, the strike through the old price | 223, 158, 150 |
+| clay | `#a26c5e` | warm middle: hedge, roof, far trees, the unlit tail lamp | 162, 109, 95 |
+| dove | `#ccc0b7` | light warm grey: pavement, kerb, the wheels' discs | 201, 189, 180 |
+| stone | `#9c8d84` | middle warm grey: road, walls in shade | 152, 137, 128 |
+| taupe | `#655249` | dark warm grey: the car's lit planes (with umber), the dashboard | 97, 79, 70 |
+| umber | `#34211c` | darkest (`tokens.firstTelling.shadow`): the car's shade, tyres, post, trunks, line, keys | 51, 34, 29 |
 
-Shadow plate: `#8a7376` multiplied at 0.62. Measured on the six frames (grain averaged out): every pixel over chroma
-0.04 lies between hue 21 and 42, maximum chroma 0.082; drained, none is over 0.003. Orange is hue 44 at chroma 0.177.
-**The car is grey in every light** (`CAR_SUN`, `CAR_DUSK`): its warmth is the drawn line of sun on the shoulder,
-never its local colour. Its head lamp is a grey lens with one thin slash: never the lightest paint, never lit.
+Shadow plate: `#886d6a` multiplied at 0.64. Measured on the six frames at half size (grain averaged over 5 px):
+every pixel over chroma 0.04 lies between hue 26 and 53, maximum chroma 0.078; drained, none is over 0.002. Orange
+is hue 44 at chroma 0.177: the key shares its hue at a third of its chroma and 0.87 lightness (for the director).
+**The car is a warm dark in every light** (`CAR_SUN`, `CAR_DUSK`: taupe and umber): never pale, never a hue. Its
+light is drawn: a peach line along the shoulder, the sky on the roof's edge and the bonnet's lip, one slash in each
+pane. Its glass is lighter than its body. **Nothing is drawn on its nose**: no lamp, no grille, no plate.
 
 ## Using the kit
 
@@ -67,15 +84,34 @@ export function draw(ctx, t, opts) {
   paint, [x0, y0, x1, y1], { a0, a1, steps })`, `B.line`, `B.text`, `B.shadow`, `B.cast`, `B.sun`, `B.flare`,
   `B.glint`, `B.haze`, `B.place(x, y, { rot, sx, sy }, fn)`. Each is documented where it is defined in `book.js`.
 - Points are design pixels at the home camera. Draw through `B` only, so that anything can be thrown as a shadow.
-- **The things** (`things.js`; model sheets `out/stills/book/sheet_*.png`): `carSide` (the photographed car's own
-  profile from `src/world/dims.js`; metres), `carQuarter` (outline traced from Shot K, in its frame pixels; the
-  same design inside it), `carCorner`, `carTop`; `sky`, `birds`, `backdrop`, `ground`, `lamp`, `kerbY(x)`; `tag`
+- **The things** (`things.js`; model sheets `out/stills/book3/sheet_*.png`): `carSide` (the photographed car's own
+  profile from `src/world/dims.js`; metres), `carQuarter` (that car through Shot K's camera, in its frame pixels:
+  `car_k.js`; `T.CARQ` is the data: `glass[rear, front]`, `screen`, `body`, `wheels[i].wall`, `contact`, for a
+  scene that puts something behind the glass), `carCorner`, `carTop`; `sky`, `birds`, `backdrop`, `ground`, `lamp`, `kerbY(x)`; `tag`
   (the old price struck through above the new: no numeral), `folder`, `card`, `keys` (a fob key, a door key, the
   blank cream tag); `house` (`onWall` paints a shadow on it), `tree` (four seasons); `figure`, `YOU`, `SELLER`,
-  `walk(u, amp)`. `frames.js` holds the six frames as working examples.
-- **Drain.** `B.end({ drain: 1 })` gives every paint the grey of its own luminance and moves nothing: "regraded
-  neutral" for S05, S07, S08, S10, and 0 to 1 across the rewind. Darkness for the counted telling is the shot's
-  own `opts.look.exposure`. A reuse is the same function at the same `t` with `drain`, never a redrawing.
+  `walk(u, amp)`; `ember`, `bonnetUp`, `towed`, `towHook`, `rain` (below). `frames.js` holds the frames as working
+  examples: 1 to 6 the first telling, 7 the stopped ending, 8 the opened one.
+- **Drain.** `B.end({ drain: 1 })` gives every paint the grey of its own luminance and moves nothing: 0 to 1
+  across the rewind. A reuse is the same function at the same `t`, never a redrawing.
+- **Night (ruling 37).** `B.end({ night: 1, lamp: { x, y } })` is the reuse in the counted telling (the tag at S05,
+  the folder at S07, the card at S08, the keys at S10): the drained page under Shot K's street lamp. One cold key
+  (`tokens.objects.lamp`) falls from above as `1 / (1 + (d / h)^2)^fall` about the point `x, y` of the frame, and
+  the night gives back `amb` everywhere else. Aim `x, y` at the paper thing: it is then the lightest thing in the
+  frame, as paper is. Defaults (`NIGHT_LAMP`): x 960, y 340, h 300, squash 0.7, level 0.9, amb 0.012, fall 2.
+  Measured (half-size stills, mean code, 99th percentile): the tag 51, 208; the folder and card 39, 207; the keys
+  57, 200 (bright: give it `level: 0.7`); Shot K 42, 237. Do not also lower `opts.look.exposure`. `night` runs 0 to 1 for a transition. It replaces
+  `drain: 1` in those four shots (it drains by itself).
+- **Stopped and opened (ruling 38).** A stopped ending is the picture where it stood with `B.end({ stop: 1 })`:
+  every paint goes straight to deep umber by its own lightness (no grey and no blue on the way, at any `stop`
+  between 0 and 1), and the lit window is `T.house(B, { ember: 'fault' | 'accident' | 'other' })`: a coal of the
+  possibility's own hue (`EMBER`, the token values), the one colour the grade leaves alone (it keeps anything over
+  chroma 0.09, or green). `T.ember(B, [x, y, w, h], kind, { heat })` draws the coal in any pane. At tile size 192
+  by 80 the stopped tile's mean is code 37 against 143 for a warm one, and its most chromatic pixels measure
+  orange hue 44 (chroma 0.175), amber 73 (0.138), green 172 (0.121): 29 degrees between orange and amber.
+  The opened tile is the same picture with `lift: 1` (its lights raised, still umber) and what was spared: the
+  car on the hook (`T.towed(B, () => T.carSide(B, ...))` then `T.towHook(B)`) or with `T.bonnetUp(B, { t })`, and
+  `T.rain(B, t)`. No hue but the ember. Frames 7 and 8, and `sheets.js` `ending`.
 - **Paper.** Tooth, fibres and a slow mottle are fixed to the hero plane and travel with the camera. Edges and
   brushwork are worked out in each shape's own coordinates, so a push or a turning cut-out moves them with the
   shape. The registration wobble is fixed by `seed` and held for the shot. Never seed anything with time.
@@ -89,7 +125,9 @@ export function draw(ctx, t, opts) {
 - No colour outside the palette; no blue or green; no saturated sunset. The lit window is peach, not amber.
 - No photographic effect: no blur, no smooth gradient, no bloom, no lens flare but `B.flare` (three flat discs).
 - No outline, no cross-hatching, no drop shadow that is not a cast shadow with a sun. No tangents: move the thing.
-- No figure, hand or face. No legible number or word except `MECHANIC` on the card. No lit lamp on the car.
+- No figure, hand or face. No legible number or word except `MECHANIC` on the card. No lamp on the car at all.
+- No pale car, no second body style: every car in a drawn frame is `carQuarter`, `carSide` or `carTop` in dark tones.
+- No tint over a stopped tile: the hue is the ember only.
 - Nothing closer on the car's nose than `carCorner` (ruling 23). Show the kerb whenever the camera changes sides
   of the car: frame 1 stands in the road, frame 2 on the pavement (the car mirrored, the kerb between).
 
@@ -116,5 +154,7 @@ eight seconds. Its last second is the drawn kerb at the home camera, already gre
 photograph untouched, so the cut at 115.0 matches Shot K.
 
 ## For the director
-1. `tools/meter.cjs` counts the key as "orange" (hue within 20 degrees): accept it as measured, or move the token.
-2. `look.grain 0.6` on drawn shots. 3. The paper is shell white, not yellow cream; the folder is grey board.
+1. The key is now `#f8c9b6` (hue 43); `tokens.firstTelling.key` still says `#f6c8bc` (hue 35). Move the token or
+   rule that the book may differ. `tools/meter.cjs` counts the key as "orange" (hue within 20 degrees), as before.
+2. Scenes that must follow the kit: see the art director's round 3 report (pale tone overrides, pillar
+   coordinates, `drain: 1` to `night: 1`, the tile shader's tint).

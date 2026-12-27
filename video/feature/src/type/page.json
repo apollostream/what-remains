@@ -1,0 +1,26 @@
+{
+  "_": "The title designer's strings for S12 (ruling 45). cases: the thirteen other cases of the page, renamed in plain words from what each is about (ruling 39; jury, programmer: no house jargon). page is the page's own working name, as src/events.json T26a to T38a still carry it; name is what the film prints; lines is the name broken by sense for the small label under its river in the delta; question is the page's own headline for the case (out/page/shots.json; a date and two figures are left out of 10, 11 and 13, which the film does not show), set under the name while the case is forward (1, 3 and 9). insets: the label under each inset frame of the story, by the id of its picture event in src/events.json. The editor may take these into events.json; until then src/type/type.js reads them here and refuses to load if events.json's working names change.",
+  "cases": [
+    { "n": 1,  "page": "Bank text scam",      "name": "A text from the bank",        "lines": ["A text from", "the bank"],       "question": "A text says my bank account is locked. Is it a scam?" },
+    { "n": 2,  "page": "DNA match",           "name": "A DNA match",                 "lines": ["A DNA", "match"],                "question": "A database search matched his DNA to the crime scene. Is he guilty?" },
+    { "n": 3,  "page": "Screening test",      "name": "A positive test",             "lines": ["A positive", "test"],            "question": "The screening test came back positive. How worried should I be?" },
+    { "n": 4,  "page": "K2-18b life",         "name": "Life on another planet",      "lines": ["Life on", "another planet"],     "question": "Did the Webb telescope find signs of life on the planet K2-18b?" },
+    { "n": 5,  "page": "Amelia Earhart",      "name": "Amelia Earhart",              "lines": ["Amelia", "Earhart"],             "question": "What happened to Amelia Earhart?" },
+    { "n": 6,  "page": "Rookie quarterback",  "name": "A rookie's hot streak",       "lines": ["A rookie's", "hot streak"],      "question": "Our rookie quarterback has won his first five starts. Is he the real thing?" },
+    { "n": 7,  "page": "Silent recruiter",    "name": "No word after the interview", "lines": ["No word after", "the interview"], "question": "Two weeks since the final interview and not a word. What is going on?" },
+    { "n": 8,  "page": "Layoffs",             "name": "Rumors of layoffs",           "lines": ["Rumors", "of layoffs"],          "question": "Is my company about to announce layoffs?" },
+    { "n": 9,  "page": "Quiet friend",        "name": "A friend gone quiet",         "lines": ["A friend", "gone quiet"],        "question": "My close friend has gone quiet for three weeks. Did I do something wrong?" },
+    { "n": 10, "page": "Government shutdown", "name": "A government shutdown",       "lines": ["A government", "shutdown"],      "question": "Will the US government shut down when the stopgap runs out?" },
+    { "n": 11, "page": "Walnut headline",     "name": "A health headline",           "lines": ["A health", "headline"],          "question": "A headline says a daily handful of walnuts cuts dementia risk. Should I believe it?" },
+    { "n": 12, "page": "AI essay",            "name": "Who wrote the essay",         "lines": ["Who wrote", "the essay"],        "question": "Did my student write this essay, or did an AI?" },
+    { "n": 13, "page": "El Nino",             "name": "A wet winter",                "lines": ["A wet", "winter"],               "question": "Will this winter's El Niño give California an unusually wet winter?" }
+  ],
+  "insets": {
+    "inset-lot": "THE LOT",
+    "inset-tag": "THE PRICE",
+    "inset-folder": "THE FOLDER",
+    "inset-card": "THE MECHANIC",
+    "inset-stones": "THE LINE OF STONES",
+    "inset-white-river": "WHAT REMAINS"
+  }
+}

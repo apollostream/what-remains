@@ -1,16 +1,14 @@
 {
-  "_": "A test cut for the title designer: the shots of src/timeline.d/credits.json at their film times, slates between. node tools/still.cjs --timeline src/type/timeline.type.json --t 9:30",
-  "fps": 24, "duration": 605,
+  "_": "A test cut for the title designer: the shots of src/timeline.d/credits.json at their film times, the type bench (_type, whose local time is film time) everywhere else. node tools/still.cjs --timeline src/type/timeline.type.json --t 10:50",
+  "fps": 24, "duration": 660,
   "shots": [
-    { "id": "a", "scene": "_slate", "start": 0, "end": 85.5, "opts": { "seq": "S01", "name": "to the end card" } },
-    { "id": "S02-endcard", "scene": "endcard", "start": 85.5, "end": 107.0, "opts": { "look": { "grain": 0.6 } } },
-    { "id": "b", "scene": "_slate", "start": 107.0, "end": 502.5, "opts": { "seq": "S03", "name": "the rewind, to the sentence" } },
-    { "id": "S11-holmes", "scene": "holmes", "start": 502.5, "end": 538.5 },
-    { "id": "c", "scene": "_slate", "start": 538.5, "end": 557.5, "opts": { "seq": "S11", "name": "the kerb, the night" } },
-    { "id": "S12-credits", "scene": "credits", "start": 557.5, "end": 566.0 },
-    { "id": "S12-figure", "scene": "cr_figure", "start": 566.0, "end": 573.5 },
-    { "id": "S12-page", "scene": "cr_page", "start": 573.5, "end": 583.5, "opts": { "look": { "vignette": 0, "bloom": 0, "halation": 0 } } },
-    { "id": "S12-cases", "scene": "cr_cases", "start": 583.5, "end": 601.0, "opts": { "look": { "vignette": 0, "bloom": 0, "halation": 0 } } },
-    { "id": "S12-lastcard", "scene": "lastcard", "start": 601.0, "end": 605.0, "opts": { "look": { "vignette": 0 } } }
+    { "id": "S00-prologue", "scene": "cr_prologue", "start": 0, "end": 30.0, "opts": { "quality": "preview" } },
+    { "id": "a", "scene": "_type", "start": 30.0, "end": 108.0, "offset": 30.0, "opts": { "bg": "black" } },
+    { "id": "S02-endcard", "scene": "endcard", "start": 108.0, "end": 132.0, "opts": { "look": { "grain": 0.6 } } },
+    { "id": "b", "scene": "_type", "start": 132.0, "end": 530.0, "offset": 132.0, "opts": { "bg": "river" } },
+    { "id": "S11-holmes", "scene": "holmes", "start": 530.0, "end": 563.5 },
+    { "id": "c", "scene": "_type", "start": 563.5, "end": 647.5, "offset": 563.5, "opts": { "bg": "delta" } },
+    { "id": "S13-credits", "scene": "credits", "start": 647.5, "end": 655.5, "opts": { "quality": "preview" }, "transition": { "type": "dissolve", "duration": 2.0 } },
+    { "id": "S13-last", "scene": "lastcard", "start": 655.5, "end": 660.0, "opts": { "quality": "preview" } }
   ]
 }

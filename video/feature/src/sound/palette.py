@@ -88,10 +88,13 @@ def drip():
     return y / np.abs(y).max()
 
 
-def far_traffic(n):
+CAR_AT = 14.6      # seconds into the street bed at which the one far car is nearest (round three: in the hold after the last line)
+
+
+def far_traffic(n, name='traffic', car_at=CAR_AT, car_s=1.5):
     """Traffic a long way off (stereo). Air has taken the treble: what arrives is a low wash, 70 to 600 Hz, that
-    swells and thins as vehicles pass somewhere out of sight; and, late, one car a street away."""
-    r = rng('traffic')
+    swells and thins as vehicles pass somewhere out of sight; and, late, one car a street away (car_at None: no car)."""
+    r = rng(name)
     out = np.zeros((n, 2))
     mid = lp(hp(tilt(r.standard_normal(n), -7.5, 200.0), 85, 6), 650, 2)
     sw = np.clip(1 + 0.28 * slow_noise(r, n, 0.12) + 0.12 * slow_noise(r, n, 0.5), 0.3, 2)
@@ -100,13 +103,15 @@ def far_traffic(n):
         x = lp(hp(tilt(r.standard_normal(n), -7.5, 200.0), 85, 6), 650, 2)
         out[:, c] = (low + hp(0.8 * mid + 0.6 * x, 170, 4)) * sw
     out /= out.std()
-    # one car, a street away, at 17.5 s into the bed: tyre wash that brightens as it nears and darkens as it goes
+    if car_at is None:
+        return out
+    # one car, a street away: tyre wash that brightens as it nears and darkens as it goes
     t = np.arange(n) / SR
-    g = np.exp(-0.5 * ((t - 17.5) / 2.1) ** 2)
-    car = tilt(r.standard_normal(n), -5.0, 400.0)
+    g = np.exp(-0.5 * ((t - car_at) / car_s) ** 2)
+    car = hp(tilt(r.standard_normal(n), -5.0, 400.0), 60, 4)                         # nothing of ours lives below 28 Hz
     near = bp(car, 180, 1500, 2); far = bp(car, 120, 500, 2)
     car = (far / far.std() * (1 - g) + near / near.std() * g) * g
-    p = 0.55 - 0.5 * (t - 12.5) / 8.5
+    p = 0.55 - 0.5 * (t - (car_at - 5.0)) / 8.5
     l, rr = pan_lr(p)
     clo = lp(car, 170, 4); chi = car - clo
     out += 0.9 * np.stack([clo * 0.7071 + chi * l, clo * 0.7071 + chi * rr], axis=1)
@@ -361,24 +366,33 @@ def folder_lands():
     return y / np.abs(y).max()
 
 
+FOLDER = dict(lands=0.46, cover_lifts=1.55, cover_open=2.45, leaves=[3.00, 4.75], air=6.95)     # the picture's own clock (src/scenes/bB_folder.js)
+
+
 def folder_pages():
-    """PAPER LIFTING (mono, 9.4 s, the folder shot's own clock). The folder lands; the cover lifts in the breeze
-    and lies open; three pages turn on their own. Returns (audio, [(local t, what)])."""
+    """PAPER LIFTING (mono, 9.4 s, the folder shot's own clock, as the drawn shot has it). The folder is tossed
+    and lands; the cover, which is only board, lifts, stands and falls open; two leaves turn, each lifted slowly,
+    quick through upright and let down on the air under it; and the air tries the last leaf once more.
+    Returns (audio, [(local t, what)])."""
     n = n_of(9.4)
     y = np.zeros(n)
     marks = []
 
     def put(t, x, g, what):
-        k = n_of(t); y[k:k + len(x)] += x[:n - k] * g; marks.append((t, what))
+        k = n_of(t); y[k:k + len(x)] += x[:n - k] * g
+        if what:
+            marks.append((t, what))
 
-    put(0.42, folder_lands(), 0.9, 'folder lands on the bonnet')
-    cov = paper_move('cover', 1.25, weight=1.5, bright=0.75, skew=0.8)
-    put(2.20, cov / np.abs(cov).max(), 0.85, 'cover lifts')                           # drawn: the paper leads, and the landing is only a little louder than a page
-    put(3.38, paper_pat('cover', soft=1.3, low=1.1), 0.30, 'cover lies open')
-    for i, (t, d) in enumerate([(4.35, 0.62), (5.72, 0.55), (7.05, 0.66)]):
-        pg = paper_move(f'page{i}', d, weight=1.0, bright=1.0, skew=0.55)
-        put(t, pg / np.abs(pg).max(), 0.74 + 0.06 * i, f'page {i + 1} turns')
-        put(t + d - 0.03, paper_pat(f'page{i}', soft=1.0, low=1.35), 0.17, f'page {i + 1} falls')
+    put(FOLDER['lands'], folder_lands(), 0.9, 'folder lands on the bonnet')
+    cov = paper_move('cover', FOLDER['cover_open'] - FOLDER['cover_lifts'], weight=1.5, bright=0.75, skew=0.8)
+    put(FOLDER['cover_lifts'], cov / np.abs(cov).max(), 0.85, 'cover lifts')          # drawn: the paper leads, and the landing is only a little louder than a page
+    put(FOLDER['cover_open'], paper_pat('cover', soft=1.3, low=1.1), 0.30, 'cover lies open')
+    for i, (t, d) in enumerate(zip(FOLDER['leaves'], (0.70, 0.66))):
+        pg = paper_move(f'page{i}', d, weight=1.0, bright=1.0, skew=0.45)             # slow to lift, quick through upright
+        put(t, pg / np.abs(pg).max(), 0.74 + 0.06 * i, f'leaf {i + 1} turns')
+        put(t + d - 0.03, paper_pat(f'page{i}', soft=1.0, low=1.35), 0.17, f'leaf {i + 1} falls')
+    air = paper_move('air', 0.9, weight=0.9, bright=0.9, skew=1.0)
+    put(FOLDER['air'], air / np.abs(air).max(), 0.22, 'the air lifts the last leaf and lets it down')
     return hp(y, 140, 4), marks
 
 
@@ -407,7 +421,8 @@ def card_slides(dur=2.0):
     r = rng('card-slide')
     n = n_of(dur)
     u = np.arange(n) / n
-    v = np.sin(np.pi * u) ** 1.5                                                   # speed
+    # speed: a push, an all-but-pause, a second push (the picture, bB_card.js: 7.5417 to 9.5417)
+    v = np.sin(np.pi * np.clip(u / 0.44, 0, 1)) ** 1.5 + 0.9 * np.sin(np.pi * np.clip((u - 0.54) / 0.46, 0, 1)) ** 1.5 + 0.04 * np.sin(np.pi * u)
     x = r.standard_normal(n)
     lo = bp(x, 700, 2400, 2); hi = bp(x, 1800, 5500, 2)
     tooth = 1 + 0.55 * slow_noise(r, n, 55) + 0.25 * slow_noise(r, n, 9)
@@ -654,3 +669,197 @@ def near_ballast(n):
     f, u = lamp_hum('street', n)
     flut = 1 + 0.05 * slow_noise(r, n, 0.7) + 0.02 * slow_noise(r, n, 9)
     return f.astype(np.float64) * flut, (u.astype(np.float64) + 0.10 * lamp_buzz('street', n)) * flut
+
+
+# =============================================================== round three: the lot as a place, the river travelled, the endings
+
+def lot_air(n):
+    """THE AIR OVER THE LOT (stereo, unit level): what a microphone on a crane hears over a hundred wet streets
+    at night. The town a long way off (the street bed's own far wash, with no car in it), and open air: 150 Hz
+    to 2.2 kHz falling 5 dB an octave, the two ears mostly their own. No hum: the hum is the lamps'."""
+    r = rng('lot-air')
+    wash = far_traffic(n, name='lot-wash', car_at=None)
+    air = np.zeros((n, 2)); mid = r.standard_normal(n)
+    for c in range(2):
+        x = 0.45 * mid + 0.89 * r.standard_normal(n)
+        air[:, c] = lp(hp(tilt(x, -5.0), 150, 4), 2200, 2) * amp(1.3 * slow_noise(r, n, 0.2))
+    y = wash + 0.8 * air / air.std()
+    return y / y.std()
+
+
+def far_drip(i, metres):
+    """WET GROUND (mono): one drop from a lamp arm or a gutter onto wet tarmac, a long way off. The street bed's
+    own drip (the same bubble), heard across the lot: the air has taken its top (the further, the duller) and
+    what is left is the small round plop of the bubble."""
+    r = rng(f'far-drip:{i}')
+    d = drip()
+    s = r.uniform(0.8, 1.3)                                                        # each puddle traps its own bubble
+    m = int(len(d) * s); d = np.interp(np.arange(m) / s, np.arange(len(d)), d)
+    d = lp(d, float(np.clip(9000 * 40 / metres, 1400, 9000)), 2)
+    return d / np.abs(d).max()
+
+
+def weir_paper(n):
+    """THE PAPER WEIR, STANDING IN THE CURRENT (mono, unit level): a sheet of heavy paper held across moving
+    water. It does not ring. It drums: the sheet is pushed and let go by the current a few times a second (a low
+    flutter, 90 to 420 Hz, each push its own size), and where it bows it buckles: small dry crackles, the folder's
+    own paper, far fewer than a page turning. Heard growing as the lens comes down the valley toward it."""
+    r = rng('weir-paper')
+    push = np.clip(1 + 0.9 * slow_noise(r, n, 3.2) + 0.4 * slow_noise(r, n, 9), 0, 4)
+    drum = bp(tilt(r.standard_normal(n), -4.0), 90, 420, 2) * push
+    rate = 38 * np.clip(0.5 + 0.8 * slow_noise(r, n, 1.1), 0.05, 3)
+    imp = (r.random(n) < rate / SR) * np.clip(r.pareto(2.6, n) + 0.2, 0, 6) * r.choice([-1, 1], n)
+    cr = bp(imp, 800, 5200, 1) + 0.8 * reson(imp, 1450, 2.2) + 0.5 * reson(imp, 2350, 2.5)
+    hush = bp(r.standard_normal(n), 500, 3200, 1) * np.clip(1 + 0.5 * slow_noise(r, n, 5), 0, 3)
+    y = drum / drum.std() + 0.55 * cr / (cr.std() + 1e-9) + 0.35 * hush / hush.std()
+    return hp(y / y.std(), 85, 4)
+
+
+def weir_pour(n):
+    """WATER THROUGH THE WEIR'S OPENINGS (four mono sources, one an opening): the hiss itself, forced through four gaps in a
+    sheet of paper and falling a hand's height on the other side. Lower and fuller than the water of the open
+    bed (220 Hz to 3.5 kHz, falling 3 dB an octave), never steady: each opening gulps on its own, several times
+    a second. It is the water's own noise and nothing else: no recorded water."""
+    r = rng('weir-pour')
+    out = np.zeros((n, 2))
+    out = np.zeros((n, 4))
+    for j in range(4):                                                            # four openings across the valley, blue to amber: build.py puts each where the narrows has it
+        x = bp(tilt(r.standard_normal(n), -3.0), 220, 3500, 2)
+        g = np.exp(0.5 * slow_noise(r, n, 4.5) + 0.3 * slow_noise(r, n, 13) - 0.17)
+        out[:, j] = x / x.std() * g * (1.0, 0.8, 0.7, 0.6)[j]                      # the blue opening is the widest
+    return out
+
+
+def lap(n, name='lap'):
+    """WATER CLOSE TO THE LENS (stereo, unit level): the body of the moving water when the lens is low over it.
+    The hiss's own noise an octave and more down (200 to 900 Hz, falling 3 dB an octave), in slow swells that
+    cross from one ear to the other as the surface heaves past: the part of running water that a distant
+    microphone loses first."""
+    r = rng('lap:' + name)
+    out = np.zeros((n, 2)); common = slow_noise(r, n, 0.9)
+    for c in range(2):
+        x = bp(tilt(r.standard_normal(n), -3.0), 200, 900, 2)
+        sw = np.exp(0.42 * (0.7 * np.roll(common, n_of(0.19) * c) + 0.7 * slow_noise(r, n, 2.3)) - 0.09)
+        out[:, c] = x * sw
+    return out / out.std()
+
+
+def stone_lap(i):
+    """THE WATER BREAKING OVER ONE GROUP OF STONES (mono, about 0.2 s): three stones standing in the current.
+    The water folds over each and traps air: two to four small bubbles (a closing cavity: a tone between 500 and
+    1500 Hz that rises as it sounds, gone in 40 ms) inside a short breath of the hiss. Every group is its own."""
+    r = rng(f'stone-lap:{i % 97}')
+    n = n_of(r.uniform(0.16, 0.24))
+    u = np.arange(n) / n
+    y = bp(r.standard_normal(n), 420, 2600, 1) * np.sin(np.pi * u ** 0.6) ** 2 * (1 + 0.5 * slow_noise(r, n, 30))
+    y = 0.5 * y / np.abs(y).max()
+    for _ in range(r.integers(2, 5)):
+        k = int(r.uniform(0.02, 0.6) * n); m = min(n - k, n_of(r.uniform(0.03, 0.055)))
+        tt = np.arange(m) / SR; f0 = r.uniform(500, 1500)
+        f = f0 * (1 + r.uniform(0.1, 0.3) * (tt / tt[-1]) ** 1.5)
+        b = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-4.6 * tt / tt[-1]) * np.clip(tt / 0.002, 0, 1)
+        y[k:k + m] += r.uniform(0.35, 1.0) * b
+    y = hp(y, 300, 2)
+    return y / np.abs(y).max() * r.uniform(0.6, 1.0)
+
+
+def tile_stop(i, kind):
+    """ONE ENDING STOPS (mono, 90 ms): a drawn picture going to a coal. Not a relay: these are pages. A leaf of
+    heavy paper let fall shut (the book's own dull knock, no ring), and inside it, 3 ms on, the lamp's release
+    heard small, a fifth down and through the paper: the window going out. Each of the three kinds of wrong
+    has its own stock, so the forty-six, the thirty and the thirteen are three voices."""
+    r = rng(f'tile:{i}')
+    low = (1.0, 1.0, 1.18, 1.42)[kind] * r.uniform(0.92, 1.08)
+    y = np.zeros(n_of(0.09))
+    pat = paper_pat(f'tile{i}', soft=r.uniform(0.9, 1.25), low=low)
+    _put(y, pat, 0, 1.0)
+    rel = release(1000 + i)
+    m = int(len(rel) * 1.5); rel = np.interp(np.arange(m) / 1.5, np.arange(len(rel)), rel)      # a fifth down
+    _put(y, lp(rel, 3800, 2), n_of(0.003), 0.22)
+    y = hp(y, 150, 2)
+    return y / np.abs(y).max() * r.uniform(0.7, 1.0)
+
+
+def rain_on_bonnet(seconds):
+    """WHAT WAS SPARED, 1: RAIN ON A RAISED BONNET (stereo, unit level). The same light rain as the rain shot, one
+    event a drop, but on a single sheet of painted steel propped open in the street: about 70 drops a second on
+    the bonnet's own modes (the ones the keys find: 236 to 810 Hz, damped) with the dull contact of each, and
+    the wet road under it, far and soft. No glass, no cabin: this is outside."""
+    r = rng('bonnet-rain')
+    n = n_of(seconds)
+    out = np.zeros((n, 2))
+    modes = np.array([236.0, 322.0, 437.0, 590.0, 810.0, 1120.0])
+    for v, f in enumerate(modes):
+        t60 = 0.03 * (300 / f) ** 0.4
+        ir = strike(modal([f, f * r.uniform(1.6, 1.9)], [t60, t60 * 0.6], [1.0, 0.4], 0.08), r.uniform(0.6, 1.1))
+        m = len(ir)
+        th = bp(r.standard_normal(m), 500, 4200, 1) * env_ad(m, 0.0003, 0.006)
+        ir = ir / np.abs(ir).max() + 1.1 * th / np.abs(th).max()
+        k = r.poisson(70 / len(modes) * seconds)
+        pos = (r.uniform(0, max(seconds - 0.09, 0.01), k) * SR).astype(int)
+        a = np.clip(r.pareto(2.6, k) + 0.3, 0.3, 2.4)
+        tr = np.zeros(n); np.add.at(tr, pos, a)
+        y = signal.fftconvolve(tr, ir)[:n]
+        l, rr = pan_lr(r.uniform(-0.35, 0.35))
+        out[:, 0] += y * l; out[:, 1] += y * rr
+    out /= out.std()
+    road = np.zeros((n, 2)); mid = r.standard_normal(n)
+    for c in range(2):
+        x = bp(tilt(0.5 * mid + 0.87 * r.standard_normal(n), -1.5), 700, 4800, 1) * (1 + 0.15 * slow_noise(r, n, 4.0))
+        road[:, c] = x / x.std()
+    y = out + amp(-9) * road
+    return hp(y / y.std(), 200, 4)
+
+
+CHAIN = np.array([1380.0, 2260.0, 3410.0, 4950.0, 6600.0])     # a welded steel link: thick, short, well damped by its neighbours
+
+
+def tow_chain():
+    """WHAT WAS SPARED, 2: A TOW CHAIN (mono, 1.5 s). A recovery chain drawn through a towing eye and taken up:
+    seven links knock over the eye, each sooner than the last as the slack goes (a link is a short thick steel
+    ring: five inharmonic partials from 1.4 to 6.6 kHz that its neighbours kill in 40 ms, over the dull knock
+    of its weight), a rattle of the loose end, and the chain comes taut: one heavier knock with the bumper's
+    low answer under it. Steel, like the keys and the door, but heavy and dead."""
+    r = rng('tow-chain')
+    n = n_of(1.5)
+    y = np.zeros(n)
+
+    def link(g, heavy=1.0):
+        w = r.uniform(0.3, 1.0, len(CHAIN)) / (1 + 0.3 * np.arange(len(CHAIN)))
+        f = CHAIN * r.uniform(0.9, 1.1) / heavy ** 0.3
+        x = strike(modal(f, 0.04 * heavy / (1 + 0.4 * np.arange(len(CHAIN))), w * contact_gain(f, 0.25 * heavy), 0.12), 0.25 * heavy)
+        m = len(x)
+        x = x / np.abs(x).max() + 0.7 * heavy * _thud(r, m, 180, 1400, 0.02 * heavy)
+        return g * x / np.abs(x).max()
+
+    t = 0.05; gap = 0.26
+    for k in range(7):
+        _put(y, link(r.uniform(0.35, 0.6) * (0.7 + 0.05 * k)), n_of(t))
+        if k % 2:
+            _put(y, link(r.uniform(0.1, 0.2)), n_of(t + r.uniform(0.02, 0.045)))      # the link behind it follows
+        t += gap; gap *= 0.80
+    for k in range(5):                                                              # the loose end
+        _put(y, link(r.uniform(0.06, 0.14)), n_of(t + 0.03 + 0.035 * k + r.uniform(0, 0.012)))
+    taut = t + 0.22
+    _put(y, link(1.0, heavy=1.8), n_of(taut))
+    b = strike(bonnet_ir(0.6), 2.5)
+    _put(y, b / np.abs(b).max(), n_of(taut), 0.5)
+    y = hp(y, 110, 4)
+    return y / np.abs(y).max(), taut
+
+
+def wiper(seconds=1.08):
+    """THE WIPER'S ONE SWEEP (mono): rubber on wet glass, up and back in about a second. The blade's hush follows
+    its speed (it slows at the top and turns), brighter on the way up; and it parks with one soft knock of the
+    arm on its stop. Drawn: one clean gesture, no motor."""
+    r = rng('wiper')
+    n = n_of(seconds + 0.12)
+    t = np.arange(n) / SR; u = np.clip(t / seconds, 0, 1)
+    v = np.abs(np.sin(2 * np.pi * u)) ** 0.8 * (u < 1)                              # up, turn, back
+    x = r.standard_normal(n)
+    y = (bp(x, 500, 2600, 2) * (0.6 + 0.4 * (u < 0.5)) + 0.5 * bp(x, 1800, 5200, 2) * (u < 0.5)) * v * (1 + 0.25 * slow_noise(r, n, 40))
+    y = y / np.abs(y).max()
+    park = strike(modal([210.0, 340.0], [0.03, 0.02], [1, 0.6], 0.08), 3.0)
+    _put(y, park / np.abs(park).max(), n_of(seconds), 0.5)
+    y = hp(y, 150, 4)
+    return y / np.abs(y).max()

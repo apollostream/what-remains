@@ -1,5 +1,517 @@
 {
- "voice_notes": "THE VOICE (DIRECTOR.md rulings 42, 43 and 45, after the owner watched draft 2). One narrator for the whole film, American, second person, present tense: a storyteller talking one friend through an afternoon and an idea, across a table. Sentences lead into each other (so, now, and then, only, which brings us); questions are asked and answered; there are asides and a little dry humour; you is the listener and we is the two of us. It is never a row of captions read aloud, never recited and never portentous. Nothing is shouted, whispered or laughed. The cast and method are those of record (out/vo3). The voice is one natural, present, dry voice from the first line to the last. DIRECTION FOR MELODY AND DYNAMICS. Each line's delivery field says where the pitch rises, where it comes down and where it rests, which words are leaned on and which are thrown away. Questions really rise. A comma that ends a cued piece is a phrase left in the air for the next piece to pick up, not a full stop. Asides run a little quicker and lower (speed 0.95 to 0.96); landings are slower (0.88 to 0.90); the ordinary pace is 0.92. Two lines in a row should not end on the same deep fall: where the delivery says light, level or left in the air, the last word stays up. RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; pieces that end in a comma or a colon belong to one sentence and must not be given a falling close) or breaks (a held silence of the given seconds after the numbered sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that take three times: pitch and length are then identical by construction. TIMING. Times are film seconds on the proposed clock of this draft: the prologue S00 comes first, so everything from S01 on is later than in draft 2 (the sequences field gives each sequence's proposed start and length, and where it began on the draft 2 script clock). earliest_start and pause_after are hints for the editor, who places the recorded lines and locks the film (src/edit/placement.json; src/events.json rules). est_duration is the expected length of the line from the measured rate of this voice: a call lasts 0.25 seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; a lower speed is slower in proportion. Lines marked with a long pause_after are followed by passages that belong to the picture and the orchestra (the wordless field lists them); do not fill them. CUES. cue_map lists every word or sentence the lock table of truth/events.build.mjs hangs a picture event on, with where that word or sentence is now. Most pointers are unchanged; the ones that moved are marked. TEXT. Numbers are spelled as they are to be said and every one is a fact of truth/facts.mjs (node truth/audit.mjs --narration). The word is curb, spoken and printed (ruling 34). The film's words for what is counted are curb, lamp and light; the word world is never spoken. One proper name is spoken, once, in the prologue (N0001: Sherlock Holmes, as ruling 42 has the narrator say it); the source of the quotation is set in type. The wording of the quotation in N1101 is exact. N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 (its second and third sentences) is printed on screen as it is spoken. The page's name in N1201 is What Remains. LISTEN CHECKS. Wording kept from the earlier recordings because a recogniser returns it: ask if, not ask to; out of a hundred, not in a hundred; drive home, not drive it home; hidden damage, not covered damage; hoped for, not wanted, at the end of N1104. New wording has not been through a recogniser yet. The speed, sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a reader that does not need them.",
+ "voice_notes": "THE VOICE (DIRECTOR.md rulings 42, 43 and 45, after the owner watched draft 2). One narrator for the whole film, American, second person, present tense: a storyteller talking one friend through an afternoon and an idea, across a table. Sentences lead into each other (so, now, and then, only, which brings us); questions are asked and answered; there are asides and a little dry humour; you is the listener and we is the two of us. It is never a row of captions read aloud, never recited and never portentous. Nothing is shouted, whispered or laughed. The cast and method are those of record (out/vo3). The voice is one natural, present, dry voice from the first line to the last. DIRECTION FOR MELODY AND DYNAMICS. Each line's delivery field says where the pitch rises, where it comes down and where it rests, which words are leaned on and which are thrown away. Questions really rise. A comma that ends a cued piece is a phrase left in the air for the next piece to pick up, not a full stop. Asides run a little quicker and lower (speed 0.95 to 0.96); landings are slower (0.88 to 0.90); the ordinary pace is 0.92. Two lines in a row should not end on the same deep fall: where the delivery says light, level or left in the air, the last word stays up. RENDERING. A line is one call, so the voice carries its own flow from sentence to sentence and leaves its own short gaps; do not build silences between the sentences of a line. The calls field lists what is synthesised together. A line is split only where it has cues (each piece is its own call and starts at the film time given in at, at the speed given; pieces that end in a comma or a colon belong to one sentence and must not be given a falling close) or breaks (a held silence of the given seconds after the numbered sentence; what follows is a new call). Synthesis is deterministic, so in N0904 render the words Walk away once and use that take three times: pitch and length are then identical by construction. TIMING. Times are film seconds on the proposed clock of this draft: the prologue S00 comes first, so everything from S01 on is later than in draft 2 (the sequences field gives each sequence's proposed start and length, and where it began on the draft 2 script clock). earliest_start and pause_after are hints for the editor, who places the recorded lines and locks the film (src/edit/placement.json; src/events.json rules). est_duration is the expected length of the line from the measured rate of this voice: a call lasts 0.25 seconds plus its words divided by the rate, plus sentence_gap for each sentence boundary inside it; a lower speed is slower in proportion. Lines marked with a long pause_after are followed by passages that belong to the picture and the orchestra (the wordless field lists them); do not fill them. CUES. cue_map lists every word or sentence the lock table of truth/events.build.mjs hangs a picture event on, with where that word or sentence is now. Most pointers are unchanged; the ones that moved are marked. TEXT. Numbers are spelled as they are to be said and every one is a fact of truth/facts.mjs (node truth/audit.mjs --narration). The word is curb, spoken and printed (ruling 34). The film's words for what is counted are curb, lamp and light; the word world is never spoken. One proper name is spoken, once, in the prologue (N0001: Sherlock Holmes, as ruling 42 has the narrator say it); the source of the quotation is set in type. The wording of the quotation in N1101 is exact. N0802 repeats the first two sentences of N0205 word for word, over the same frames. The rule in N0404 (its second and third sentences) is printed on screen as it is spoken. The page's name in N1202 is What Remains. LISTEN CHECKS. Wording kept from the earlier recordings because a recogniser returns it: ask if, not ask to; out of a hundred, not in a hundred; drive home, not drive it home; hidden damage, not covered damage; hoped for, not wanted, at the end of N1104. New wording has not been through a recogniser yet. The speed, sentence_gap, est_duration, calls, breaks and cues fields are additions to the basic line record and may be ignored by a reader that does not need them.",
+ "sequences": [
+  {
+   "id": "S00",
+   "title": "Prologue: the sentence",
+   "start": 0.0,
+   "seconds": 27.5,
+   "new": true
+  },
+  {
+   "id": "S01",
+   "title": "The kerb",
+   "start": 27.5,
+   "seconds": 22.5,
+   "draft2_script_start": 0.0
+  },
+  {
+   "id": "S02",
+   "title": "The first telling: how it felt",
+   "start": 50.0,
+   "seconds": 67.5,
+   "draft2_script_start": 22.5
+  },
+  {
+   "id": "S03",
+   "title": "The stop",
+   "start": 117.5,
+   "seconds": 25.0,
+   "draft2_script_start": 90.0
+  },
+  {
+   "id": "S04",
+   "title": "A hundred kerbs",
+   "start": 142.5,
+   "seconds": 50.0,
+   "draft2_script_start": 115.0
+  },
+  {
+   "id": "S05",
+   "title": "The price, counted",
+   "start": 192.5,
+   "seconds": 42.5,
+   "draft2_script_start": 160.0
+  },
+  {
+   "id": "S06",
+   "title": "Ten thousand",
+   "start": 235.0,
+   "seconds": 27.5,
+   "draft2_script_start": 202.5
+  },
+  {
+   "id": "S07",
+   "title": "The folder, counted",
+   "start": 262.5,
+   "seconds": 67.5,
+   "draft2_script_start": 230.0
+  },
+  {
+   "id": "S08",
+   "title": "The small thing, counted",
+   "start": 330.0,
+   "seconds": 47.5,
+   "draft2_script_start": 305.0
+  },
+  {
+   "id": "S09",
+   "title": "What remains",
+   "start": 377.5,
+   "seconds": 80.0,
+   "draft2_script_start": 357.5
+  },
+  {
+   "id": "S10",
+   "title": "A hundred endings",
+   "start": 457.5,
+   "seconds": 70.0,
+   "draft2_script_start": 442.5
+  },
+  {
+   "id": "S11",
+   "title": "Whatever remains",
+   "start": 527.5,
+   "seconds": 55.0,
+   "draft2_script_start": 502.5
+  },
+  {
+   "id": "S12",
+   "title": "The page",
+   "start": 582.5,
+   "seconds": 62.5,
+   "new": true
+  },
+  {
+   "id": "S13",
+   "title": "Credits",
+   "start": 645.0,
+   "seconds": 15.0,
+   "new": true
+  }
+ ],
+ "wordless": [
+  {
+   "passage": "S00, the sentence stands in type before a word is said",
+   "from": 0.0,
+   "to": 6.0,
+   "seconds": 6.0
+  },
+  {
+   "passage": "S01, the car alone",
+   "from": 38.14,
+   "to": 44.5,
+   "seconds": 6.36
+  },
+  {
+   "passage": "S02 into S03, the end card, the roll and its halt",
+   "from": 110.65,
+   "to": 124.0,
+   "seconds": 13.35
+  },
+  {
+   "passage": "S05, the strike and the lamps out",
+   "from": 205.82,
+   "to": 214.0,
+   "seconds": 8.18
+  },
+  {
+   "passage": "S06, the lights run downhill and level",
+   "from": 249.84,
+   "to": 258.0,
+   "seconds": 8.16
+  },
+  {
+   "passage": "S07, the folder gate",
+   "from": 285.21,
+   "to": 293.0,
+   "seconds": 7.79
+  },
+  {
+   "passage": "S07, the water levels, thirty to forty-six",
+   "from": 307.98,
+   "to": 317.0,
+   "seconds": 9.02
+  },
+  {
+   "passage": "S08, the silence, the door, and the dark after it",
+   "from": 349.68,
+   "to": 363.0,
+   "seconds": 13.32
+  },
+  {
+   "passage": "S09, the exposure opens",
+   "from": 389.94,
+   "to": 408.5,
+   "seconds": 18.56
+  },
+  {
+   "passage": "S09 into S10, white water, then the keys",
+   "from": 451.22,
+   "to": 460.0,
+   "seconds": 8.78
+  },
+  {
+   "passage": "S10, the hundred with eleven warm, and the years",
+   "from": 481.06,
+   "to": 505.0,
+   "seconds": 23.94
+  },
+  {
+   "passage": "S11, the title",
+   "from": 555.75,
+   "to": 564.75,
+   "seconds": 9.0
+  },
+  {
+   "passage": "S11, dusk to night",
+   "from": 569.71,
+   "to": 576.0,
+   "seconds": 6.29
+  },
+  {
+   "passage": "S11 into S12, the lamp's pool held",
+   "from": 579.66,
+   "to": 584.0,
+   "seconds": 4.34
+  }
+ ],
+ "cue_map": [
+  {
+   "draft2_pointer": "N0201_1 start",
+   "picture": "the hand-over: the car turns to the drawing",
+   "now": "same",
+   "words": "You've already decided"
+  },
+  {
+   "draft2_pointer": "N0202_1 end of clean; word the; pause; end",
+   "picture": "the cut to the dial, two frames before the miles are low",
+   "now": "N0202_2: end of clean; word the; end",
+   "words": "Well, why wouldn't you? / It's clean, the miles are low, and the seller couldn't be nicer."
+  },
+  {
+   "draft2_pointer": "N0204_2 end",
+   "picture": "the folder shot's last words",
+   "now": "N0204_1 end",
+   "words": "somebody cared for this car"
+  },
+  {
+   "draft2_pointer": "N0205_1 start; word mechanic",
+   "picture": "the card is laid",
+   "now": "same",
+   "words": "You ask if you can take it to your own mechanic."
+  },
+  {
+   "draft2_pointer": "N0205_2 end; N0205_3 end",
+   "picture": "the card slides back; the drift",
+   "now": "same",
+   "words": "The seller would rather you didn't. / But they say it kindly, and it's such a small thing."
+  },
+  {
+   "draft2_pointer": "N0206_1 end",
+   "picture": "the keys are taken",
+   "now": "same",
+   "words": "So of course you take the keys."
+  },
+  {
+   "draft2_pointer": "N0207_1 to N0207_4",
+   "picture": "the keys, the door, the rain, the years",
+   "now": "same pieces, now one sentence",
+   "words": "You drive home, / you park it right outside your door, / it gets you to work in the rain, / and the years go by."
+  },
+  {
+   "draft2_pointer": "N0208_1 end",
+   "picture": "the end card",
+   "now": "same",
+   "words": "It feels like a good car, and a good decision."
+  },
+  {
+   "draft2_pointer": "N0301_1 start, end",
+   "picture": "the halted card's silence; the counter answers only one car",
+   "now": "same",
+   "words": "It's a nice story, but there's only one car in it."
+  },
+  {
+   "draft2_pointer": "N0302_1 start; N0302_2 end",
+   "picture": "the question; the digital zero after Keep your answer",
+   "now": "same",
+   "words": "So, honestly: would you have bought it? / Keep your answer."
+  },
+  {
+   "draft2_pointer": "N0402_1 start",
+   "picture": "the blue group takes colour",
+   "now": "same",
+   "words": "Fifty-five of them really are sound cars at a fair price."
+  },
+  {
+   "draft2_pointer": "N0402_1 words hidden, or",
+   "picture": "the green and amber groups light as they are named",
+   "now": "N0402_2 words hidden, or",
+   "words": "The rest have something wrong: a fault the seller knows about, hidden damage, or something else."
+  },
+  {
+   "draft2_pointer": "N0402_2 start, end",
+   "picture": "your curb is framed",
+   "now": "N0402_3 start, end",
+   "words": "And you're at one of these curbs, with no way of knowing which."
+  },
+  {
+   "draft2_pointer": "N0403_2 start, end",
+   "picture": "the stones are laid on the number",
+   "now": "same",
+   "words": "Say eighty-five out of a hundred, to buy or to leave."
+  },
+  {
+   "draft2_pointer": "N0403_3 start, end",
+   "picture": "the line of stones is pointed at",
+   "now": "N0403_3 start to N0403_4 end",
+   "words": "See the line of stones? / That's your eighty-five."
+  },
+  {
+   "draft2_pointer": "N0404_1, N0404_2, N0404_3",
+   "picture": "the rule sets in type with its two sentences",
+   "now": "same",
+   "words": "From here on, there's just one rule. / Don't ask what it means. / Ask at how many curbs it would happen."
+  },
+  {
+   "draft2_pointer": "N0501_1 start",
+   "picture": "the tag insert",
+   "now": "same",
+   "words": "Start with the price."
+  },
+  {
+   "draft2_pointer": "N0502_1 start; N0502_2 start",
+   "picture": "the plate: the sound car's figure",
+   "now": "same",
+   "words": "How often does a perfectly sound car get priced like that? / One time in five."
+  },
+  {
+   "draft2_pointer": "N0502_3 word more; end",
+   "picture": "the plate's other three figures; the wait before the strike",
+   "now": "N0502_4 word more; end (N0502_3 is the question But a car with something wrong?)",
+   "words": "More than half the time."
+  },
+  {
+   "draft2_pointer": "N0503_2 word eleven",
+   "picture": "the eleven blue lamps pulse",
+   "now": "N0503_4 word eleven",
+   "words": "Only eleven of them are sound,"
+  },
+  {
+   "draft2_pointer": "N0503_3 word thirty",
+   "picture": "the figure 30 sets",
+   "now": "N0503_4 word thirty (thirty-seven is kept out of this sentence so that the word is found once)",
+   "words": "which comes to about thirty out of a hundred."
+  },
+  {
+   "draft2_pointer": "N0504_1 end; N0504_2 end",
+   "picture": "the hold on the eleven; the move in on the quarter lamp",
+   "now": "same",
+   "words": "As for the luck you felt, it's only eleven of these curbs. / The other twenty-six have the same price, and something wrong with them."
+  },
+  {
+   "draft2_pointer": "N0602_1 word ten",
+   "picture": "each lamp resolves into a hundred lights",
+   "now": "same",
+   "words": "ten thousand in all"
+  },
+  {
+   "draft2_pointer": "N0602_2 word let; end of run",
+   "picture": "the lights let go",
+   "now": "same",
+   "words": "Then let them run downhill, like water, and find their level."
+  },
+  {
+   "draft2_pointer": "N0603_1 start",
+   "picture": "the levelled river",
+   "now": "same",
+   "words": "Funny thing: you know more than you did, and you're less sure."
+  },
+  {
+   "draft2_pointer": "N0702_2 pause",
+   "picture": "the cut from the folder to the river, in the breath after ask anyway",
+   "now": "same",
+   "words": "So ask anyway: at how many curbs is there a folder like this one?"
+  },
+  {
+   "draft2_pointer": "N0703_2 start; words of, about; end",
+   "picture": "the figures at the weir's openings",
+   "now": "N0703_3 start; words of, about; end",
+   "words": "Seven sound cars in ten have a folder like this, and of the others, only about one in three."
+  },
+  {
+   "draft2_pointer": "N0705_1 start; word count",
+   "picture": "count against share: the camera rises, the light thins while the blue widens",
+   "now": "same",
+   "words": "But the others lost far more, and what you believe doesn't go by the count."
+  },
+  {
+   "draft2_pointer": "N0706_1 end",
+   "picture": "after the readout has stopped at 46",
+   "now": "same",
+   "words": "So the folder did help: thirty has become forty-six."
+  },
+  {
+   "draft2_pointer": "N0707_1 start, end",
+   "picture": "wide and blue on the left",
+   "now": "same",
+   "words": "But forty-six isn't enough to buy, and it isn't enough to leave."
+  },
+  {
+   "draft2_pointer": "N0707_2 word and; end of stand",
+   "picture": "the cut to Shot K on and you stand there",
+   "now": "same",
+   "words": "It's an uncomfortable place to stand, and you stand there."
+  },
+  {
+   "draft2_pointer": "N0801_1 end",
+   "picture": "the card insert",
+   "now": "N0801_2 end",
+   "words": "And then, the small thing. / Remember?"
+  },
+  {
+   "draft2_pointer": "N0802_1 start; N0802_2 start",
+   "picture": "the card laid and slid back: the same frames as S02",
+   "now": "same",
+   "words": "You ask if you can take it to your own mechanic. / The seller would rather you didn't."
+  },
+  {
+   "draft2_pointer": "N0803 end; N0803_2 end",
+   "picture": "the two bars of silence before the door",
+   "now": "N0803 end; N0803_4 end",
+   "words": "But when there's something wrong, it's about half."
+  },
+  {
+   "draft2_pointer": "N0804_1 start",
+   "picture": "the third levelling begins",
+   "now": "same",
+   "words": "The seller is still friendly, and the folder is still full."
+  },
+  {
+   "draft2_pointer": "N0805_1 word eleven",
+   "picture": "the readout arrives at 11",
+   "now": "same",
+   "words": "And yet forty-six has fallen all the way to eleven."
+  },
+  {
+   "draft2_pointer": "N0902_1 end",
+   "picture": "the exposure opens",
+   "now": "same",
+   "words": "Give your eyes a moment, because what's left, however faint, is all there is."
+  },
+  {
+   "draft2_pointer": "N0903_1 start",
+   "picture": "the voice returns over the lit river",
+   "now": "same",
+   "words": "You'd think by now you could say what's wrong with it."
+  },
+  {
+   "draft2_pointer": "N0903_2 start",
+   "picture": "the ONE HALF rule",
+   "now": "N0903_3 start (N0903_2 is You can't.)",
+   "words": "A known fault, the likeliest, sits at forty-six, right where the sound car stood."
+  },
+  {
+   "draft2_pointer": "N0903_3 end",
+   "picture": "the rule goes",
+   "now": "N0903_4 end",
+   "words": "That wasn't enough to buy, and it isn't enough to name the fault."
+  },
+  {
+   "draft2_pointer": "N0904_1; N0904_3, N0904_5, N0904_7 start",
+   "picture": "the question; each strand gives up its hue on its Walk away",
+   "now": "same pieces; the three names are now asked",
+   "words": "So ask a different question: for each one, what would you do? / A known fault? / Walk away. / Hidden damage? / Walk away. / Something else? / Walk away."
+  },
+  {
+   "draft2_pointer": "N0905_2 word eighty-nine",
+   "picture": "89 at the stones",
+   "now": "same",
+   "words": "That's eighty-nine out of a hundred, past your line of stones."
+  },
+  {
+   "draft2_pointer": "N0906_2 end",
+   "picture": "the hold on white water",
+   "now": "same",
+   "words": "But you do know what to do about it."
+  },
+  {
+   "draft2_pointer": "N1001_1 end",
+   "picture": "the keys are let go on the heel of keys",
+   "now": "same",
+   "words": "And so you thank them, and hold out the keys."
+  },
+  {
+   "draft2_pointer": "N1002_1 start; N1002_2 end",
+   "picture": "the warm door has its seconds before the voice; the tiles divide",
+   "now": "same",
+   "words": "Remember the answer you kept? / This is the other side of it: what leaving costs."
+  },
+  {
+   "draft2_pointer": "N1003_2 end",
+   "picture": "eighty-nine tiles stop",
+   "now": "same",
+   "words": "In eleven of them, the car is good, and it stays good."
+  },
+  {
+   "draft2_pointer": "N1004_1 end of car",
+   "picture": "the shadow is passing the one house",
+   "now": "N1004_2 end of car (N1004_1 is Here's the hard part.)",
+   "words": "You were right to walk, and you may have walked away from a good car."
+  },
+  {
+   "draft2_pointer": "N1004_2 start; N1004 end",
+   "picture": "the pull-back begins on Both are true",
+   "now": "N1004_3 start; N1004 end",
+   "words": "Both are true."
+  },
+  {
+   "draft2_pointer": "N1101_2 to N1101_5",
+   "picture": "the four lines of the sentence set",
+   "now": "same pieces; N1101_1 is now the lead-in, not an attribution",
+   "words": "when you have eliminated the impossible, / whatever remains, / however improbable, / must be the truth."
+  },
+  {
+   "draft2_pointer": "N1102_1 start; word ruled",
+   "picture": "the first wave: eliminated the impossible goes to embers",
+   "now": "same",
+   "words": "Only, we never ruled anything out, did we?"
+  },
+  {
+   "draft2_pointer": "N1102_2 word none",
+   "picture": "the second wave: however improbable",
+   "now": "same",
+   "words": "All four possibilities lost lights, and none lost them all."
+  },
+  {
+   "draft2_pointer": "N1102_3 word isn't",
+   "picture": "the third wave: must be the truth",
+   "now": "same",
+   "words": "So what remains isn't the truth."
+  },
+  {
+   "draft2_pointer": "N1104_1 end",
+   "picture": "the pool of light is held after it",
+   "now": "same",
+   "words": "And about one time in nine, it's the car you hoped for."
+  },
+  {
+   "draft2_pointer": "N1201_2, N1201_3, N1201_4 (the three examples on their cases)",
+   "picture": "cases 01, 03 and 09",
+   "now": "N1206_2, N1206_3, N1206_4",
+   "words": "It could be a message from your bank, / or a test result, / or a friend who's gone quiet."
+  }
+ ],
  "lines": [
   {
    "id": "N0001",
@@ -8,6 +520,7 @@
    "earliest_start": 6.0,
    "pause_after": 0.5,
    "delivery": "a friend glancing up at the quotation and grinning at it; the question really rises; the second sentence comes down a tone, wry, with a small lean on anything and a throwaway not completely",
+   "from_sequence_start": 6.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -22,6 +535,7 @@
    "earliest_start": 13.4,
    "pause_after": 2.5,
    "delivery": "one thought unrolling: the list of three gathers pace, the question is asked for real and left a beat, then lighter and quicker; of all places is the smile, and a used car lands plainly, a touch slower",
+   "from_sequence_start": 13.4,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -36,6 +550,7 @@
    "earliest_start": 35.5,
    "pause_after": 5.0,
    "delivery": "close, quiet, pleased for you; then six seconds of nothing",
+   "from_sequence_start": 8.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -50,6 +565,7 @@
    "earliest_start": 44.5,
    "pause_after": 2.0,
    "delivery": "a nudge, lightly",
+   "from_sequence_start": 17.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -64,6 +580,7 @@
    "earliest_start": 51.0,
    "pause_after": 0.4,
    "delivery": "warm, teasing; if you're honest is an aside, dropped in pitch; the car turns to the drawing on You've",
+   "from_sequence_start": 1.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -78,6 +595,7 @@
    "earliest_start": 56.0,
    "pause_after": 0.8,
    "delivery": "the question tossed off, quick; then the list in one breath, rising through it; couldn't be nicer with a smile",
+   "from_sequence_start": 6.0,
    "speed": 0.95,
    "sentence_gap": 0.45,
    "calls": [
@@ -92,6 +610,7 @@
    "earliest_start": 63.5,
    "pause_after": 1.0,
    "delivery": "the question rises, delighted; the answer comes down slowly, savouring it; the last sentence almost laughed",
+   "from_sequence_start": 13.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -106,6 +625,7 @@
    "earliest_start": 71.0,
    "pause_after": 0.6,
    "delivery": "one long sentence, the voice climbing through the list and settling, reassured, on somebody cared for this car",
+   "from_sequence_start": 21.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -120,6 +640,7 @@
    "earliest_start": 80.5,
    "pause_after": 0.5,
    "delivery": "the first two sentences level and light, with no weight at all (they come back word for word in N0802); the third waves it away, quicker",
+   "from_sequence_start": 30.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -134,6 +655,7 @@
    "earliest_start": 90.25,
    "pause_after": 0.4,
    "delivery": "settled, happy; of course is the lean; the keys are taken on the last word",
+   "from_sequence_start": 40.25,
    "speed": 0.95,
    "sentence_gap": 0.45,
    "calls": [
@@ -148,6 +670,7 @@
    "earliest_start": 92.95,
    "pause_after": 1.0,
    "delivery": "one sentence carried across four pictures: each piece ends up in the air, on its comma, and the next picks it up; only the last comes down, slower and content",
+   "from_sequence_start": 42.95,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -187,6 +710,7 @@
    "earliest_start": 107.5,
    "pause_after": 5.0,
    "delivery": "content, unhurried; a small pause at the comma; the end card answers it",
+   "from_sequence_start": 57.5,
    "speed": 0.88,
    "sentence_gap": 0.45,
    "calls": [
@@ -201,6 +725,7 @@
    "earliest_start": 124.0,
    "pause_after": 0.7,
    "delivery": "the first words after the long hold on the halted card: friendly, no blame, the but turning it over gently",
+   "from_sequence_start": 6.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -215,6 +740,7 @@
    "earliest_start": 128.5,
    "pause_after": 1.7,
    "delivery": "leaning in; honestly drops, the question rises and is left hanging for the held beat; Keep your answer is quiet and level",
+   "from_sequence_start": 11.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -236,6 +762,7 @@
    "earliest_start": 138.0,
    "pause_after": 1.5,
    "delivery": "brisk, inviting, laid over the tail of the rewind; again is the word that turns the film",
+   "from_sequence_start": 20.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -250,6 +777,7 @@
    "earliest_start": 147.75,
    "pause_after": 0.5,
    "delivery": "picks up the sentence N0303 left open; the three sames tick off quicker and lighter, each a little lower",
+   "from_sequence_start": 5.25,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -264,6 +792,7 @@
    "earliest_start": 155.5,
    "pause_after": 0.5,
    "delivery": "fair to the car first, really are leaned on; the three kinds of wrong named lightly, each as its group lights; the last sentence slows and comes close",
+   "from_sequence_start": 13.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -278,6 +807,7 @@
    "earliest_start": 168.5,
    "pause_after": 0.5,
    "delivery": "a tip between friends; the aside about the car is the joke, quick and low; the number said as an ordinary choice; the question points at the stones, which are in the picture by then, and the answer is plain",
+   "from_sequence_start": 26.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -292,6 +822,7 @@
    "earliest_start": 181.0,
    "pause_after": 1.0,
    "delivery": "letting a friend in on a trick; the second and third sentences are the rule, said slower and evenly, and the type sets with them",
+   "from_sequence_start": 38.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -306,6 +837,7 @@
    "earliest_start": 193.0,
    "pause_after": 1.0,
    "delivery": "rolling up the sleeves",
+   "from_sequence_start": 0.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -320,6 +852,7 @@
    "earliest_start": 197.0,
    "pause_after": 3.0,
    "delivery": "asking the rule's question out loud, a real question; the first answer short and flat; the second question rises higher, and the answer drops, slower",
+   "from_sequence_start": 4.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -334,6 +867,7 @@
    "earliest_start": 214.0,
    "pause_after": 0.6,
    "delivery": "after five seconds of dark, quietly; the second sentence explains, relieved; the count short; the last sentence does the sum aloud and slows on about thirty",
+   "from_sequence_start": 21.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -348,6 +882,7 @@
    "earliest_start": 226.9,
    "pause_after": 0.5,
    "delivery": "kind, a little rueful; the second sentence dry, and something wrong with them thrown away",
+   "from_sequence_start": 34.4,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -362,6 +897,7 @@
    "earliest_start": 235.5,
    "pause_after": 0.4,
    "delivery": "an aside, quick, amused: the one joke about arithmetic",
+   "from_sequence_start": 0.5,
    "speed": 0.96,
    "sentence_gap": 0.45,
    "calls": [
@@ -376,6 +912,7 @@
    "earliest_start": 242.2,
    "pause_after": 8.0,
    "delivery": "widening with the picture, one long rising sentence up to ten thousand in all; then gentler, like water almost sung; the orchestra has what follows",
+   "from_sequence_start": 7.2,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -390,6 +927,7 @@
    "earliest_start": 258.0,
    "pause_after": 0.5,
    "delivery": "noticing it as you say it, a little surprised; and you're less sure comes down slowly",
+   "from_sequence_start": 23.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -404,6 +942,7 @@
    "earliest_start": 263.0,
    "pause_after": 0.4,
    "delivery": "brisk, turning the page",
+   "from_sequence_start": 0.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -418,6 +957,7 @@
    "earliest_start": 265.0,
    "pause_after": 1.0,
    "delivery": "gentle, owning up for both of us (we); then direct: the rule's question asked again, rising",
+   "from_sequence_start": 2.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -432,6 +972,7 @@
    "earliest_start": 276.0,
    "pause_after": 4.0,
    "delivery": "the little question bright; the admission warm and generous; the two counts said evenly, only dropping a tone",
+   "from_sequence_start": 13.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -446,6 +987,7 @@
    "earliest_start": 293.0,
    "pause_after": 0.5,
    "delivery": "after the gate, leaning in: did you see that, quick and up; then exact and unhurried",
+   "from_sequence_start": 30.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -460,6 +1002,7 @@
    "earliest_start": 299.5,
    "pause_after": 9.0,
    "delivery": "the idea of the film, found rather than announced: far more is leaned on; count is set against share; the last clause explains it simply, slower; then the orchestra alone while the water levels",
+   "from_sequence_start": 37.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -474,6 +1017,7 @@
    "earliest_start": 317.0,
    "pause_after": 0.5,
    "delivery": "pleased for you, lighter; after the readout has stopped",
+   "from_sequence_start": 54.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -488,6 +1032,7 @@
    "earliest_start": 320.8,
    "pause_after": 2.0,
    "delivery": "steadying; the two halves balanced; the second sentence slow, and the last five words arrive with the picture of the curb",
+   "from_sequence_start": 58.3,
    "speed": 0.9,
    "sentence_gap": 0.45,
    "calls": [
@@ -502,6 +1047,7 @@
    "earliest_start": 330.5,
    "pause_after": 0.5,
    "delivery": "almost offhand; Remember rises, and is left",
+   "from_sequence_start": 0.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -516,6 +1062,7 @@
    "earliest_start": 333.5,
    "pause_after": 0.5,
    "delivery": "no weight on it: the same words as in the first telling, at the same pace",
+   "from_sequence_start": 3.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -530,6 +1077,7 @@
    "earliest_start": 339.75,
    "pause_after": 11.0,
    "delivery": "even-handed, the advocate for the seller first, with a shrug on people are busy; the first count light; the turn on But is slower and lower; nothing is said again until the door has closed and the dark has had its bar",
+   "from_sequence_start": 9.75,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -544,6 +1092,7 @@
    "earliest_start": 363.0,
    "pause_after": 0.8,
    "delivery": "quiet, level, no accusation: the stillest line in the film",
+   "from_sequence_start": 33.0,
    "speed": 0.88,
    "sentence_gap": 0.45,
    "calls": [
@@ -558,6 +1107,7 @@
    "earliest_start": 367.4,
    "pause_after": 0.5,
    "delivery": "and yet turns it; all the way falls with the readout, which arrives at 11 inside the word eleven",
+   "from_sequence_start": 37.4,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -572,6 +1122,7 @@
    "earliest_start": 371.2,
    "pause_after": 0.5,
    "delivery": "wondering at it, to a friend; one polite little no is the aside, lighter and quicker; the end plain",
+   "from_sequence_start": 41.2,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -586,6 +1137,7 @@
    "earliest_start": 378.0,
    "pause_after": 0.5,
    "delivery": "quiet, steady, in the dark, company rather than commentary; the second sentence reassures, and didn't happen is let go softly",
+   "from_sequence_start": 0.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -600,6 +1152,7 @@
    "earliest_start": 385.8,
    "pause_after": 18.0,
    "delivery": "quieter still, an invitation; however faint is the aside; then the opening of the exposure, wordless",
+   "from_sequence_start": 8.3,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -614,6 +1167,7 @@
    "earliest_start": 408.5,
    "pause_after": 0.6,
    "delivery": "the first words after the river is lit, and conversational on purpose: the first sentence runs up, hopeful; You can't is short and dry; then working it out, exact, right where the sound car stood said with a small surprise",
+   "from_sequence_start": 31.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -628,6 +1182,7 @@
    "earliest_start": 422.2,
    "pause_after": 2.0,
    "delivery": "the turn of the film, offered lightly as a new idea; each name is asked, rising; the words Walk away are one take, used three times, flat and sure",
+   "from_sequence_start": 44.7,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -685,6 +1240,7 @@
    "earliest_start": 436.0,
    "pause_after": 1.5,
    "delivery": "settled, almost amused at how simple it is; the number said plainly; past your line of stones with a small lift; begins two seconds after the light arrives",
+   "from_sequence_start": 58.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -699,6 +1255,7 @@
    "earliest_start": 445.0,
    "pause_after": 6.0,
    "delivery": "unhurried and friendly, answering the question N0903 raised; still is leaned on in the first sentence and do in the second; one thought completed",
+   "from_sequence_start": 67.5,
    "speed": 0.88,
    "sentence_gap": 0.45,
    "calls": [
@@ -713,6 +1270,7 @@
    "earliest_start": 460.0,
    "pause_after": 4.0,
    "delivery": "quiet, close, decent; the keys are let go on the heel of the last word",
+   "from_sequence_start": 2.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -727,6 +1285,7 @@
    "earliest_start": 468.0,
    "pause_after": 0.8,
    "delivery": "gently, the question rising; then level: what leaving costs is said without weight",
+   "from_sequence_start": 10.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -741,6 +1300,7 @@
    "earliest_start": 474.25,
    "pause_after": 15.0,
    "delivery": "inviting you to imagine; the second sentence slower, and it stays good said tenderly; then the strings alone",
+   "from_sequence_start": 16.75,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -755,6 +1315,7 @@
    "earliest_start": 505.0,
    "pause_after": 3.0,
    "delivery": "said to a friend who has just done the right thing: the first sentence low and brief; the second balanced, neither half louder; the last three words on their own after the held beat, said, not declaimed",
+   "from_sequence_start": 47.5,
    "speed": 0.9,
    "sentence_gap": 0.45,
    "calls": [
@@ -776,6 +1337,7 @@
    "earliest_start": 519.5,
    "pause_after": 3.0,
    "delivery": "quiet, an afterthought that is the point",
+   "from_sequence_start": 62.0,
    "speed": 0.9,
    "sentence_gap": 0.45,
    "calls": [
@@ -790,6 +1352,7 @@
    "earliest_start": 530.5,
    "pause_after": 1.0,
    "delivery": "the lead-in easy, a storyteller closing the circle; the quotation in four phrases, each landing with its line of type, heard now with a raised eyebrow",
+   "from_sequence_start": 3.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -835,6 +1398,7 @@
    "earliest_start": 544.5,
    "pause_after": 6.5,
    "delivery": "a kind correction, shared: did we rises; the second sentence even; isn't the truth is plain, not sad; humbler and more useful climb a step each, and enough to act on comes down and rests; ends before the title forms",
+   "from_sequence_start": 17.0,
    "speed": 0.9,
    "sentence_gap": 0.45,
    "calls": [
@@ -849,6 +1413,7 @@
    "earliest_start": 564.75,
    "pause_after": 5.0,
    "delivery": "calm, close, over the curb; Instead is the hinge, and how sure is leaned on",
+   "from_sequence_start": 37.25,
    "speed": 0.9,
    "sentence_gap": 0.45,
    "calls": [
@@ -863,6 +1428,7 @@
    "earliest_start": 576.0,
    "pause_after": 2.0,
    "delivery": "calm, plain, no fall into sadness; the pool of light is held after it",
+   "from_sequence_start": 48.5,
    "speed": 0.9,
    "sentence_gap": 0.45,
    "calls": [
@@ -871,12 +1437,13 @@
    "est_duration": 3.66
   },
   {
-   "id": "N1201",
+   "id": "N1202",
    "seq": "S12",
    "text": "Now, everything you just watched, you can do yourself. That river is a real page, called What Remains.",
    "earliest_start": 584.0,
    "pause_after": 1.0,
    "delivery": "a new breath, bright, handing something over; you can do yourself lifts; the page's name said plainly, as a name",
+   "from_sequence_start": 1.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -885,12 +1452,13 @@
    "est_duration": 5.7
   },
   {
-   "id": "N1202",
+   "id": "N1203",
    "seq": "S12",
    "text": "Here's our afternoon on it: the same four possibilities, in the same four colors.",
    "earliest_start": 591.5,
    "pause_after": 2.0,
    "delivery": "showing a friend around: easy, the two sames tapping lightly",
+   "from_sequence_start": 9.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -899,12 +1467,13 @@
    "est_duration": 4.14
   },
   {
-   "id": "N1203",
+   "id": "N1204",
    "seq": "S12",
    "text": "Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.",
    "earliest_start": 599.0,
    "pause_after": 1.0,
    "delivery": "one sentence across three stops of the page, each piece left in the air for the next; the numbers light; that polite little no said with the affection of a shared joke, and slower",
+   "from_sequence_start": 16.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -938,12 +1507,13 @@
    ]
   },
   {
-   "id": "N1204",
+   "id": "N1205",
    "seq": "S12",
    "text": "At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine.",
    "earliest_start": 617.5,
    "pause_after": 1.0,
    "delivery": "pointing; the verdict said as an old friend met again, walk away a little slower",
+   "from_sequence_start": 35.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -952,12 +1522,13 @@
    "est_duration": 5.53
   },
   {
-   "id": "N1205",
+   "id": "N1206",
    "seq": "S12",
    "text": "But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.",
    "earliest_start": 626.0,
    "pause_after": 0.5,
    "delivery": "the turn outward, lighter and quicker; each example ends up in the air and lands on its own case; the last is the gentlest",
+   "from_sequence_start": 43.5,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
@@ -991,12 +1562,13 @@
    ]
   },
   {
-   "id": "N1206",
+   "id": "N1207",
    "seq": "S12",
    "text": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
    "earliest_start": 635.5,
    "pause_after": 2.0,
    "delivery": "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102",
+   "from_sequence_start": 53.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [

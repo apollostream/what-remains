@@ -26,24 +26,24 @@ function film(Type, ev, frames) {
     set globalAlpha(v) { alpha = v; }, get globalAlpha() { return alpha; }, set font(v) { font = v; }, get font() { return font; },
     set letterSpacing(v) { ls = parseFloat(v); }, set shadowBlur(v) { shadow = v > 0; }, getTransform: () => ({ a: 1 }),
     measureText(t) { const px = parseFloat(font.match(/([\d.]+)px/)[1]); return { width: t.length * (px * 0.6 + ls), actualBoundingBoxLeft: 0, actualBoundingBoxRight: t.length * px * 0.6 }; },
-    translate(x, y) { this.x = x; this.y = y; }, scale(k) { this.k = k; }, strokeText() {}, fillRect() {}, createLinearGradient: () => ({ addColorStop() {} }),
+    translate(x, y) { this.x = x; this.y = y; }, scale(k) { this.k = k; }, strokeText() {}, fillRect() {}, strokeRect() {}, createLinearGradient: () => ({ addColorStop() {} }),
     fillText(t) { if (shadow || alpha <= 0) return;
       const m = font.match(/([\d.]+)px "([^"]+)"/), size = Math.round(parseFloat(m[1]) * (this.k || 1) * 10) / 10;
       const r = note(seen, t, { size, fam: m[2] }); note(comps, comp);
       if (alpha >= 0.999) { if (r.fullAt !== frame) { r.full++; r.fullAt = frame; } r.x.add(this.x); r.y.add(this.y); }
       if (!flight(frame)) fonts.set(m[2] + ' ' + size, t); },
   };
-  const T21 = ev.text.find(t => t.id === 'T21'), flight = f => f >= T21.f0 && f < T21.f0 + 61;      // the title in flight grows through every size
-  const lv = ev.picture.find(p => p.id === 'level-2'), edge = T => { const u = Math.min(1, Math.max(0, (T - lv.t0) / (lv.t1 - lv.t0))); return lv.blue_edge_from + (lv.blue_edge_to - lv.blue_edge_from) * u; };
+  const T21 = ev.text.find(t => t.id === 'T21'), T39 = ev.text.find(t => t.id === 'T39');
+  const flight = f => (f >= T21.f0 && f < T21.f0 + 61) || (f >= T39.grows.f0 && f < T39.grows.f1);      // the title in flight and the address growing pass through every size
   const ctx = { ease: { glide: (u, p = 0.8) => u < 0.5 ? 0.5 * Math.pow(2 * u, 1 / (1 - p) > 3 ? 3 : 2) : 1 - 0.5 * Math.pow(2 * (1 - u), 2), span: (t, a, d) => Math.min(1, Math.max(0, (t - a) / d)), strike: u => u * u * u },
     sceneFor: () => [0.2, 0.2, 0.2], colour: { grade: v => v.map(x => Math.min(1, Math.sqrt(x))) }, look: {} };
   const call = (name, o) => { comp = name; Type[name](ctx, g, frame / FPS, o); };
   for (frame = 0; frame < frames; frame++) {
     const T = frame / FPS; alpha = 1; g.k = 1; g.s = [];
     const s = Type.counterAt(T); if (s) call('counter', { lit: s.lit ?? 0 });
-    call('endCard'); call('creditLine'); call('groupLabels'); call('stonesTag'); call('rule'); call('listed'); call('plate');
-    call('openingFigures', { x: [0, 1, 2, 3], y: 0 }); call('readout', { edgeX: edge(T) }); call('oneHalf'); call('verdict'); call('holmes');
-    call('assumption'); call('pageTag'); call('caseName'); call('attributions'); call('lastCard');
+    call('prologue'); call('endCard'); call('creditLine'); call('groupLabels'); call('stonesTag'); call('rule'); call('listed'); call('plate'); call('thirty', { edgeX: 500 });
+    call('openingFigures', { x: [0, 1, 2, 3], y: 0 }); call('readout', { edgeX: 500, share: 0.3 }); call('oneHalf'); call('strandCaptions', { x: [500, 900, 1300] }); call('verdict'); call('holmes');
+    call('pageCaption'); call('address'); call('inset'); for (let n = 1; n <= 13; n++) call('caseLabel', { n, x: 130 * n, y: 600 }); call('caseForward'); call('attributions');
   }
   return { seen, comps, fonts };
 }
@@ -53,20 +53,20 @@ function shown(Type, ev, R, t) {
   const within = (rr, pad = 2) => rr && rr.filter(([a, b]) => a >= t.f0 - pad && b < t.f1 + pad);      // the runs of this event (a string such as 10 is set by more than one event)
   const range = rr => rr && rr.length ? [rr[0][0], rr[rr.length - 1][1] + 1, rr] : null;
   const all = (...parts) => { const rs = parts.map(p => range(within(runs(p)))); return rs.every(Boolean) && rs.every(r => r[0] === rs[0][0] && r[1] === rs[0][1]) ? rs[0] : null; };
-  if (t.string === null) return range(within(comps.get('attributions')?.runs));             // T40: the attributions, whose words are ATTRIBUTION.md's (section 5)
+  if (t.string === null) return range(within(comps.get('attributions')?.runs));
+  if (t.id === 'T44') return all(...Type.HOLMES);                                           // the sentence whole: the four lines of S11, in S11's place
+  if (t.case) return all(...Type.PAGE_CASES[t.case - 1].lines);                             // a case: the kit prints its plain name (src/type/page.json), in two lines
+  if (t.id === 'T42') return range(within(comps.get('readout')?.runs));                      // the readout again, falling             // T40: the attributions, whose words are ATTRIBUTION.md's (section 5)
   if (t.id === 'T21') { const a = within(runs('hat')), b = within(runs('hat Remains')); return a?.length && b?.length ? [a[0][0], b[b.length - 1][1] + 1] : null; }   // the title is set from the two lit words: its letters are on screen from the frame they move
   if (t.id === 'T15') return range(within(comps.get('readout')?.runs));                      // the readout: a figure that changes, T15's string is its first value
   if (t.id === 'T12') { const run = ev.picture.find(p => p.id === 'counter-runs'), r = range(within(runs(t.string))); return r && Math.abs(r[0] - (run.f1 - 1)) <= 1 ? [run.f0, r[1], r[2]] : r; }   // it runs to this figure in the frames of counter-runs
   const direct = range(within(runs(t.string))); if (direct) return direct;
-  const names = Type.HOLMES && [['A fault the seller', 'knows about'], ['Accident damage,', 'covered up'], ['Something', 'else is wrong']].find(l => l.join(' ') === t.string);
-  if (names) return all(...names);                                                          // a name broken by sense into two lines
   const figs = t.string.split(/\s{2,}/); if (figs.length > 1) return all(...new Set(figs));  // four figures set apart on four axes
   if (t.id === 'T07') return all('ENOUGH TO ACT', '85');                                     // the figure is set apart from its words, in ink
   return null;
 }
 function compare(Type, ev, R, say) {
-  const covered = [], out = {};                                                             // the stretches rule 9 covers: object shots and Shot K, joined where they follow one another
-  for (const s of ev.shots.filter(s => /^object|^shotK/.test(s.kind))) { const l = covered[covered.length - 1]; if (l && Math.abs(l.f1 - s.f0) <= 1) l.f1 = s.f1; else covered.push({ f0: s.f0, f1: s.f1 }); }
+  const out = {};
   for (const t of ev.text) {
     if (t.prop) { say(true, `${t.id} "${t.string}" is a prop inside the picture, not set by the kit`); continue; }
     const r = shown(Type, ev, R, t), label = `${t.id} "${(t.string ?? '(the attributions)').slice(0, 44)}"`;
@@ -74,8 +74,8 @@ function compare(Type, ev, R, say) {
     out[t.id] = r;
     let ok = Math.abs(r[0] - t.f0) <= 1 && Math.abs(r[1] - t.f1) <= 1, why = '';
     if (r[2] && r[2].length > 1) for (let i = 1; i < r[2].length; i++) {                     // a gap: allowed only where rule 9 forbids type (an object shot or Shot K is on screen)
-      const a = r[2][i - 1][1] + 1, b = r[2][i][0], c = covered.some(s => Math.abs(s.f0 - a) <= 1 && b >= s.f1 - 1 && b <= s.f1 + 13);
-      if (!c) { ok = false; why += ` off screen ${(a / FPS).toFixed(2)} to ${(b / FPS).toFixed(2)} with no object shot or Shot K there;`; } }
+      const a = r[2][i - 1][1] + 1, b = r[2][i][0], c = (t.hidden || []).some(h => Math.abs(h.f0 - a) <= 1 && Math.abs(h.f1 - b) <= 1);
+      if (!c) { ok = false; why += ` off screen ${(a / FPS).toFixed(2)} to ${(b / FPS).toFixed(2)}, which events.json does not list as hidden;`; } }
     say(ok, `${label}  events.json ${t.t0} to ${t.t1}  kit ${(r[0] / FPS).toFixed(3)} to ${(r[1] / FPS).toFixed(3)}${why}`);
   }
   return out;
@@ -83,11 +83,11 @@ function compare(Type, ev, R, say) {
 
 const Type = await import('./type.js');
 let bad = 0; const say = (ok, s) => { if (!ok) bad++; if (!ok || process.argv.includes('--all')) console.log((ok ? '  ok   ' : '  DIFF ') + s); };
-const R = film(Type, EV, EV.meta?.frames ?? 605 * FPS);
+const R = film(Type, EV, EV.meta.frames);
 console.log('1. events.json against the kit: letters, first frame, last frame (one frame of tolerance; --all lists every event)');
 const here = compare(Type, EV, R, say);
 console.log(`     ${Object.keys(here).length} text events set by the kit, ${bad} difference(s)`);
-for (const t of EV.text) if (t.string && !R.seen.has(t.string) && [...R.seen.keys()].some(k => fold(k) === fold(t.string))) console.log(`     note  ${t.id}: events.json spells "${t.string}"; the kit sets "${[...R.seen.keys()].find(k => fold(k) === fold(t.string))}" (same letters; the accent is the page's own spelling)`);
+for (const t of EV.text) if (t.case && process.argv.includes('--all')) console.log(`     note  ${t.id}: events.json carries the page's working name "${t.string}"; the kit prints "${Type.CASES[t.case - 1]}" (src/type/page.json)`);
 
 console.log('2. the clock is read, not copied: every time in events.json moved by 3.25 s, the kit loaded again');
 { const SHIFT = 3.25, DF = SHIFT * FPS, tmp = path.join(FEATURE, 'out/tmp/titles-check');
@@ -95,8 +95,8 @@ console.log('2. the clock is read, not copied: every time in events.json moved b
   const ev2 = { ...EV, text: move(EV.text), picture: move(EV.picture), shots: move(EV.shots) };
   for (const d of ['src/type', 'src/book', 'truth']) fs.mkdirSync(path.join(tmp, d), { recursive: true });
   fs.writeFileSync(path.join(tmp, 'src/events.json'), JSON.stringify(ev2));
-  for (const f of ['src/type/type.js', 'src/book/palette.js', 'truth/facts.mjs']) fs.copyFileSync(path.join(FEATURE, f), path.join(tmp, f));
-  const Type2 = await import(path.join(tmp, 'src/type/type.js') + '?' + fs.statSync(path.join(FEATURE, 'src/type/type.js')).mtimeMs), R2 = film(Type2, ev2, 605 * FPS + DF);
+  for (const f of ['src/type/type.js', 'src/type/page.json', 'src/book/palette.js', 'truth/facts.mjs']) fs.copyFileSync(path.join(FEATURE, f), path.join(tmp, f));
+  const Type2 = await import(path.join(tmp, 'src/type/type.js') + '?' + fs.statSync(path.join(FEATURE, 'src/type/type.js')).mtimeMs), R2 = film(Type2, ev2, EV.meta.frames + DF);
   let moved = 0, stuck = 0; const quiet = () => {}, there = compare(Type2, ev2, R2, quiet);
   for (const id of Object.keys(here)) { if (there[id] && there[id][0] === here[id][0] + DF && there[id][1] === here[id][1] + DF) moved++; else { stuck++; console.log(`  DIFF ${id} did not follow the clock: ${here[id].slice(0, 2)} then ${there[id]?.slice(0, 2)}`); } }
   let strings = 0; for (const [s, r] of R.seen) { const r2 = R2.seen.get(s); if (!r2 || r2.runs.length !== r.runs.length || r.runs.some(([a, b], i) => r2.runs[i][0] !== a + DF || r2.runs[i][1] !== b + DF)) { strings++; if (strings <= 8) console.log(`  DIFF "${s.slice(0, 40)}" is on screen at frames that did not move with the clock`); } }
@@ -109,7 +109,7 @@ bad += sizes.size > 6 ? 1 : 0; console.log(`  ${sizes.size <= 6 ? 'ok  ' : 'DIFF
 { const fam = new Set([...R.fonts.keys()].map(k => k.replace(/ [\d.]+$/, ''))); bad += fam.size === 3 ? 0 : 1; console.log(`  ${fam.size === 3 ? 'ok  ' : 'DIFF'} ${fam.size} families`); }
 
 console.log('4. holds at full opacity against reading time (1.5 s + 0.3 s a word). The times are the edit\'s; this is a report');
-const part = /^WORLDS LIT|^W$|^w$|^r$|^R$|ever|^,$|hat$|emains$|^\d\d$|^\.\d\d$|^\d+$/;
+const part = /^(CURBS|LIGHTS) LIT|^W$|^w$|^r$|^R$|ever|^,$|hat$|emains$|^\d\d$|^\.\d\d$|^\d+$/;
 for (const [t, r] of R.seen) { const words = t.split(/\s+/).length, need = 1.5 + 0.3 * words, got = r.full / FPS;
   if (got < need && !part.test(t)) console.log(`       short ${got.toFixed(2)} s of ${need.toFixed(1)} s  "${t.slice(0, 60)}"`); }
 
@@ -123,8 +123,9 @@ console.log('5. the attributions against src/music/ATTRIBUTION.md (the credit li
   console.log(`       ${Type.ATTRIBUTIONS.length} lines, ${all} words, ${(r.full / FPS).toFixed(2)} s at full strength; read line by line they ask ${Type.ATTRIBUTIONS.map(l => (1.5 + 0.3 * l.join('').split(/\s+/).length).toFixed(1)).join(', ')} s, read as one text ${(1.5 + 0.3 * all).toFixed(1)} s`); }
 
 console.log('6. the counter');
-{ const cy = new Set(); for (const [t, r] of R.seen) if (t.startsWith('WORLDS LIT')) r.y.forEach(y => cy.add(y));
+{ const cy = new Set(); for (const [t, r] of R.seen) if (/^(CURBS|LIGHTS) LIT/.test(t)) r.y.forEach(y => cy.add(y));
   say(cy.size === 1, `one baseline: ${[...cy]}`);
-  for (const t of EV.text.filter(t => /^WORLDS LIT/.test(t.string || ''))) { const r = R.seen.get(t.string), mid = Math.round((t.f0 + Math.min(t.f1, t.f0 + 96)) / 2);
+  say(![...R.seen.keys()].some(t => /WORLD|KERB/i.test(t)), 'no string the kit sets says "world" or "kerb" (rulings 33f, 34)');
+  for (const t of EV.text.filter(t => /^(CURBS|LIGHTS) LIT/.test(t.string || ''))) { const r = R.seen.get(t.string), mid = Math.round((t.f0 + Math.min(t.f1, t.f0 + 96)) / 2);
     say(!!r && r.runs.some(([a, b]) => a <= mid && b >= mid), `${t.string} stands ${((mid - t.f0) / FPS).toFixed(1)} s into ${t.id}`); } }
 console.log(bad ? `\n${bad} difference(s)` : '\nno differences'); process.exit(bad ? 1 : 0);

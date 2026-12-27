@@ -1,28 +1,31 @@
-// bA_shadows.js : the two shadows on the pavement (script S02 item 2, third cut; cut list S02.2c, 30.958 to 35.0).
+// bA_shadows.js : the two shadows on the pavement (script S02 item 2, third cut; cut list S02.2c, 57.125 to 60.625).
 // We have walked round to the pavement and look down at the paving: the kerb, the gutter and the car's sill and
 // wheels are along the top of the frame (the car from its other side, nose to the left: the kerb between says
 // so). The sun is behind us and to the right, so both shadows lie up the paving and lean left. The seller is only
 // ever this shadow: broader, in a hat. Both are thrown by one cast, so where they cross they are one tone.
-// Local time 0 is the cut (film 30.958, in the voice's one pause before "and the seller's friendly"):
-//   0.00  only the hat and a shoulder of the second shadow are in the frame, at its right edge; it comes at a walk
-//         (two steps a second, the head bobbing and the shoulders swaying against the legs)
-//   1.20  its arm is already on the way out (the offer comes first)   1.45  your arm answers
-//   1.55  it stops beside yours: the body runs a little past its feet and rocks back once
-//   T_MEET = 2.042 (film 33.0, the editor's cue, just after "friendly")  the hands meet, as one shape
-//   2.06 to 2.48  one pump of the hands (ten frames): the elbows give, the seller's shoulders follow two frames late
-//   2.70 to 3.45  the seller's free hand comes up across the chest to the brim, the hat lifts and tips forward
-//         with a small nod, the hand leaves and the hat sits back a frame later. Then fourteen frames of stillness.
+// Local time 0 is the cut (film 57.125, in the voice's one pause before "and the seller couldn't be nicer"):
+//   0.00  the second shadow is coming in at the right edge, the hat and the shoulders in the frame, at a walk (two
+//         steps a second, the head bobbing and the shoulders swaying against the legs): he arrives as he is named
+//   1.12 to 1.77  as he comes to a stop his free hand goes up across the chest to the brim, the hat lifts and tips
+//         forward with a small nod, the hand leaves and the hat sits back a frame later: on "nicer" (58.1 to 58.69)
+//   1.40  he stops beside you: the body runs a little past its feet and rocks back once
+//   1.45  his other arm is already on the way out (the offer comes first)   1.60  your arm answers
+//   T_MEET = 1.958 (film 59.083, the editor's cue shadows-meet, in the silence after "nicer")  the hands meet, as
+//         one shape
+//   1.98 to 2.40  one pump of the hands (ten frames): the elbows give, the seller's shoulders follow two frames late
+//   2.40 to 3.50  it holds, and only the camera goes on: "And the price?" (59.75) is asked over the held hands,
+//         and the cut to the tag comes in the breath after the question.
 // A pure function of t at any t: before 0 the walk runs back off the frame, past the end the hold goes on.
 //   opts.drain 0..1 (the rewind); opts.meet: another local time for the meeting (everything moves with it).
 import { createBook, mix, smooth, ellipse, rect } from '../book/book.js';
 import * as T from '../book/things.js';
 export const id = 'bA_shadows';
-export const duration = 4.042;
-export const T_MEET = 2.042;
+export const duration = 3.5;
+export const T_MEET = 1.958;
 let B;
 export function init(ctx) { B = createBook(ctx); }
 
-const YOU_X = 760, YOU_S = 560, THEM_X = 1166, THEM_S = 585, FOOT = 900, ARRIVE = 1.55, SLOW = 0.35, SPEED = 732;
+const YOU_X = 760, YOU_S = 560, THEM_X = 1166, THEM_S = 585, FOOT = 900, ARRIVE = 1.4, SLOW = 0.35, SPEED = 732;
 const UP = 0.165, FORE = 0.15, HAND = 0.045;                                  // the kit figure's arm (things.js, figure)
 // The figure's arm as two angles [upper, lower] (the kit's: from hanging, positive toward +x) that put the hand's
 // middle (or `reach` along it) on the point p; s: the shoulder; both in the figure's own units. The elbow hangs,
@@ -45,11 +48,12 @@ export function draw(ctx, t, opts = {}) {
   const amp = 0.8 * Math.min(1, Math.max(0, (ARRIVE - s) / SLOW)), ph = 0.1 + s, st = amp > 0 ? T.walk(ph, amp) : null;
   const w1 = e.span(s, ARRIVE - 0.14, 0.33), over = 7 * Math.sin(Math.PI * w1), rock = -0.016 * Math.sin(Math.PI * e.span(s, ARRIVE - 0.1, 0.33));   // the stop: past the feet, and back
   const sx = THEM_X + left - over, bob = -13 * amp * Math.abs(Math.sin(TAU * ph));
-  const offer = e.glide(e.span(s, 1.2, T_MEET - 1.2), 0.9), answer = e.glide(e.span(s, 1.45, T_MEET - 1.45), 0.9);
+  const offer = e.glide(e.span(s, 1.45, T_MEET - 1.45), 0.9), answer = e.glide(e.span(s, 1.6, T_MEET - 1.6), 0.9);
   const pw = e.span(s, T_MEET + 0.02, 0.42), pump = Math.sin(TAU * pw), pw2 = e.span(s, T_MEET + 0.103, 0.42);   // one pump; the shoulders two frames behind
-  const tip = e.glide(e.span(s, 2.70, 0.30), 1) * (1 - e.glide(e.span(s, 3.17, 0.28), 1)), fore = e.glide(e.span(s, 2.70, 0.19), 1) * (1 - e.glide(e.span(s, 3.26, 0.19), 1));
-  const lift = e.glide(e.span(s, 2.96, 0.1), 1) * (1 - e.glide(e.span(s, 3.21, 0.085), 1)), nod = Math.sin(Math.PI * e.span(s, 2.9, 0.42));
-  const push = e.glide(e.span(s, -0.4, 5.2), 1);
+  const H = 1.12;                                                             // the hat: the hand starts for the brim here
+  const tip = e.glide(e.span(s, H, 0.30), 1) * (1 - e.glide(e.span(s, H + 0.37, 0.28), 1)), fore = e.glide(e.span(s, H, 0.19), 1) * (1 - e.glide(e.span(s, H + 0.46, 0.19), 1));
+  const lift = e.glide(e.span(s, H + 0.26, 0.1), 1) * (1 - e.glide(e.span(s, H + 0.51, 0.085), 1)), nod = Math.sin(Math.PI * e.span(s, H + 0.2, 0.42));
+  const push = e.glide(e.span(s, -0.4, 4.6), 1);
   B.begin({ seed: 2, cam: { x: 960 - 70 * push, y: 402 + 12 * push, zoom: 1.02 + 0.05 * push }, ground: mix('paper', 'dove', 0.42) });
   B.depth(1);
   B.fill(rect(-40, -40, 2000, 900), mix('paper', 'dove', 0.42), { seed: 1, edge: 0, grain: 0.02 });

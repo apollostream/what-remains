@@ -36,8 +36,8 @@
 // opts: { only: 'lights' } the possibility light alone, for the meter; { type: false } no type; { norm: false } the
 // frame before it is scaled to its count (to see how far the scaling has to reach: tools/meter.cjs gives its mean).
 import { HYP } from '../../truth/facts.mjs';
-import { LIGHTS, LAMPS, LOT, STONES, u as seeded } from '../../truth/lights.mjs';
-import { makeRiver, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW } from './state.js';
+import { LIGHTS, LAMPS, LOT, STONES, GATES as TRUTH_GATES, u as seeded } from '../../truth/lights.mjs';
+import { makeRiver, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW, MARK_Y } from './state.js';
 import { createBokeh } from './bokeh.js';
 import { createWorld } from '../world/world.js';
 import * as Type from '../type/type.js';
@@ -81,6 +81,12 @@ const WARM_VEIL = [0.00560, 0.00110, 0.00020], WARM_STONE = [1.22, 0.99, 0.82];
 const K_OV = 1.23;                                  // overhead: thick water gives up its even glow (the halos, the sheen) so that its dashes stay apart; what it gives up is put back into every light, so the scaling to the count (rule 4) has little to do: measured 0.98 to 1.05
 const HUE_TRIM = [-1.5, 5.8, 1.2, 4.2];                // degrees of OKLCH hue, by kind (blue, orange, green, amber)
 const OV = { rx: 45, ry: 43 };                      // the hundred lights of one lamp stand in an oval about its pool, thick in the middle: no rectangle for the eye
+// Round four: the walls stand up (ruling 32). Heights in valley px: the paper weir, the workshop door. WALL_AMB: how
+// much of the pack's own glow a wall takes from afar (so it is seen on the cut, small, and brightens as it is approached).
+const WALL_H = [120, 430], WALL_AMB = [2.4e6, 3.0e6], BED_N = 512;
+const TRAV = { flame: 0.46, pool: 0.10, wide: 0.10, streak: 0.20, halo: 0.14 };   // the travelling camera: ten thousand lights are lights first, and their glow on the water second
+const HAZE_AMB = 0.25;                             // the travelling camera: the mist far down the valley takes this much of the pack's own glow (nothing else lights it)
+let bedTex, bedData;
 
 let river, world, bake, cell, sharp, disc, halo, mapS, mapW, lampU, streak, embers, lampEmbers, comp, profProg, meanProg, gainProg, meanBuf, stoneLayer, ovx, ovy;
 let lampB, lampS, out8, dep, bri, size, flick, pal, emberC, stoneC, paperC, steelC, lampSum, lampCnt;
@@ -124,7 +130,7 @@ const SOFT = [[0, 0, 0.2], ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [6 * Math.cos(k 
 // gates(X, Y, shadow) -> rgb and coverage of paper or steel at a place in the valley; shadow: what it leaves of the water's light just below it.
 const GATES = `
     uniform vec3 uPaper, uSteel; uniform vec2 uGate2, uGate3; uniform float uPx, uKp, uKs;
-    uniform vec4 uG2x, uG2w, uG3x, uG3w, uWin, uLab; uniform sampler2D uGm, uGw; uniform float uFig, uGateK;
+    uniform vec4 uG2x, uG2w, uG3x, uG3w, uWin, uLab; uniform sampler2D uGm, uGw; uniform float uFig, uGateK, uFlatG;
     const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
     float solid(float X, vec4 x0, vec4 w){ float open = 0.0;
       for (int k = 0; k < 4; k++) open = max(open, smoothstep(-uPx, uPx, X - x0[k]) * smoothstep(-uPx, uPx, x0[k] + w[k] - X));
@@ -149,7 +155,7 @@ const GATES = `
         shadow = 1.0 - 0.6 * uGateK * so * (1.0 - body) * smoothstep(uGate2.y + 30.0, uGate2.y - 4.0, gy) * step(0.0, gy);   // its shadow on the water below
         shade *= 1.0 - 0.5 * smoothstep(2.4, 4.0, gy) * smoothstep(11.0, 5.0, gy);   // wet at the foot, where the water stands against it
         vec3 Lq = uKp * mix(vec3(dot(Lp, LUMA)), Lp, 0.6);                // cream paper: it takes the colour of the strand that lights it
-        r = vec4(uPaper * shade * Lq / (1.0 + 1.3 * dot(Lq, LUMA)), body * uGateK);
+        r = vec4(uPaper * shade * Lq / (1.0 + 1.3 * dot(Lq, LUMA)), body * uGateK * uFlatG);
         if (gy < -uPx) r = vec4(uPaper * 0.55 * Lq / (1.0 + 1.3 * dot(Lq, LUMA)), 0.5 * uGateK * so * smoothstep(-22.0, -1.0, gy) * (0.15 + 0.85 * smoothstep(0.3, 0.7, vnoise(vec2(X / 30.0, gy * 0.5 - uT * 1.6)))));   // and lies in the water in front of it, broken by the ripples
       }
       // the workshop door: dark steel, found by the light it stops and by the line of light along its upstream edge
@@ -176,7 +182,7 @@ const GATES = `
         float shade = up * (0.80 * brush * seam * (1.0 - 0.55 * rvS) + 1.5 * rivet * up) + web * webSh * brush + rib * (0.55 * brush) + dn * (0.30 * brush * seam + 0.5 * rivet)
                     + 1.9 * lip * (0.6 + 0.8 * vnoise(vec2(X / 5.0, 2.0)));
         shadow = 1.0 - 0.8 * uGateK * so * (1.0 - body) * smoothstep(uGate3.y + 34.0, uGate3.y - 2.0, gy) * step(0.0, gy);
-        r = vec4(uSteel * (uKs * Lp * shade + 0.0045 * (0.25 + up + 0.5 * dn + 0.6 * rib) * brush * seam), body);   // (a trace of its own, so the slit can be found in the dark)
+        r = vec4(uSteel * (uKs * Lp * shade + 0.0045 * (0.25 + up + 0.5 * dn + 0.6 * rib) * brush * seam), body * uFlatG);   // (a trace of its own, so the slit can be found in the dark)
       }
       return r;
     }`;
@@ -220,6 +226,9 @@ export async function init(ctx) {
   pal = { hue: HYP.map((h, k) => unit(turn(ctx.sceneFor(h.colour), HUE_TRIM[k]))), lamp: world.lampUnit, white: unit(ctx.colour.hexLin('#fff1d6')) };   // the lamp of Shot K; the decision light at its own chromaticity
   emberC = ctx.sceneFor('#2c333b'); stoneC = ctx.sceneFor('#c9cfc8'); paperC = ctx.colour.hexLin('#e9e2d0'); steelC = ctx.sceneFor('#8d949b');
   meanBuf = new Float32Array(480 * 201 * 4);
+  { const gl = ctx.gl; bedData = new Float32Array(BED_N * 4); bedTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, bedTex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindTexture(gl.TEXTURE_2D, null); }
   // the frame's mean, exactly: each of 480 by 201 pixels is the box average of the pixels it covers (4 by 4 at full size, 2 by 2 at half)
   meanProg = ctx.shader(`uniform sampler2D uTex; const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
     void main(){ vec2 d = 0.25 / uRes; vec3 c = texture(uTex, vUv + d).rgb + texture(uTex, vUv - d).rgb + texture(uTex, vUv + vec2(d.x, -d.y)).rgb + texture(uTex, vUv + vec2(-d.x, d.y)).rgb;
@@ -234,14 +243,48 @@ export async function init(ctx) {
   comp = ctx.shader(`
     uniform vec3 uEye, uRight, uUp, uFwd, uStone, uStoneAmb; uniform vec2 uTan, uStoneBR, uCen;
     uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uRoad; uniform vec2 uPoolC;
-    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf; uniform vec3 uDusk;
+    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax; uniform vec3 uPmAdd;
     ${ctx.NOISE}
     ${GATES}
+    // ROUND FOUR: the walls stand up. A face of paper or of steel at a place across the valley X and a height hy above the
+    // water. It is lit by the lights at its foot (strongest low down: they ride just over the water) and, from afar, by
+    // the glow of the whole pack coming (amb), so it is seen small on the cut and brightens as it is approached.
+    float wallTop(int g, float X){ if (g == 1) return uGh.y; float u = X / 21.0 + 1.3 * vnoise(vec2(X / 41.0, 5.0)); return uGh.x * (0.70 + 0.30 * hash21(vec2(floor(u), 3.0))); }
+    vec3 wallCol(int g, float X, float hy){
+      if (g == 0) {
+        vec3 Lp = lightAt(vec2(X, uGate2.x - 8.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 40.0)) + 0.7 * lightAt(vec2(X, uGate2.x - 90.0)) + 0.55 * lightAt(vec2(X, uGate2.x - 150.0)) + 0.5 * lightAt(vec2(X, uGate2.x - 220.0)) + 0.45 * lightAt(vec2(X, uGate2.x - 300.0));
+        float u = X / 21.0 + 1.3 * vnoise(vec2(X / 41.0, 5.0)), si = floor(u), f = fract(u), hh = hash21(vec2(si, 3.0)), top = uGh.x * (0.70 + 0.30 * hh);
+        float shade = max(1.5 * smoothstep(0.13, 0.03, f), mix(0.50, 0.26, f)) * (1.0 - 0.8 * smoothstep(0.86, 0.99, f)) * (0.72 + 0.56 * hh) * (0.88 + 0.24 * vnoise(vec2(X * 0.7, hy * 0.25)));   // a sheet on edge: its lit edge, its face, the dark where the next one stands
+        shade *= 1.0 - 0.55 * smoothstep(9.0, 2.0, hy);                         // wet at the foot
+        shade += 0.5 * smoothstep(5.0, 1.0, top - hy);                           // the top edge catches the light
+        vec3 Lq = uKp * mix(vec3(dot(Lp, LUMA)), Lp, 0.6) * (0.25 + 0.75 / (1.0 + hy * hy / 2600.0)) + uGAmb2 * (0.6 + 0.4 * hy / uGh.x);
+        return uPaper * shade * Lq / (1.0 + 1.3 * dot(Lq, LUMA));
+      }
+      vec3 Lp = lightAt(vec2(X, uGate3.x - 8.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 36.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 110.0)) + 0.7 * lightAt(vec2(X, uGate3.x - 200.0)) + 0.6 * lightAt(vec2(X, uGate3.x - 300.0));
+      // a workshop door of plate steel: plates butted at seams, a rail at its head and a kick plate at its foot, ribs
+      // pressed across it, a row of rivets along rail and plate; brushed, so its shine runs in streaks down it
+      float D = uGh.y, brush = 0.55 + 0.5 * vnoise(vec2(X / 2.4, hy / 90.0)) + 0.35 * vnoise(vec2(X / 60.0, hy / 31.0));
+      float pid = floor(X / 131.0), px0 = (pid + 0.2 + 0.6 * hash21(vec2(pid, 71.0))) * 131.0, seam = 1.0 - 0.85 * smoothstep(2.4, 0.7, abs(X - px0));
+      float rail = smoothstep(D - 34.0, D - 30.0, hy), kick = smoothstep(46.0, 42.0, hy);
+      float rb = abs(fract(hy / 62.0 + 0.18) - 0.5) * 62.0, rib = smoothstep(7.0, 3.0, rb) * (1.0 - rail) * (1.0 - kick);
+      float vid = floor(X / 17.0), vx = (vid + 0.5 + 0.24 * (hash21(vec2(vid, 13.0)) - 0.5)) * 17.0;
+      float rivet = smoothstep(2.6, 1.2, length(vec2(X - vx, hy - 36.0))) + smoothstep(2.6, 1.2, length(vec2(X - vx, hy - (D - 17.0))));
+      float lip = smoothstep(3.5, 0.8, D - hy);
+      float shade = brush * seam * (0.55 + 0.35 * kick + 0.25 * rail + 0.22 * rib) * (1.0 - 0.45 * smoothstep(-3.0, 3.0, rb - 9.0) * smoothstep(16.0, 9.0, rb) * (1.0 - rail) * (1.0 - kick)) + 1.3 * rivet;
+      vec3 Ll = uKs * Lp * (0.10 + 0.90 / (1.0 + hy * hy / 5200.0)) + uGAmb3 * (0.5 + 0.5 * hy / D);
+      return uSteel * (Ll * shade + uGAmb3 * 2.2 * lip + 0.0030 * brush * seam);
+    }
+    // the bed at a place along the valley: r the left bank, g the right bank, b how pinched it is, a the bar's place
+    vec4 bed(float Y){ return texture(uBed, vec2((Y - uWin.y) * uWin.w, 0.5)); }
+    // the land's height at a place (valley px): nothing in the bed; outside it the bank rises from the water's edge to a
+    // top that is low where the valley is whole and a gorge's shoulder where it is pinched. o: how far outside the bed.
+    float terr(float X, float Y, out float od, out float top){ vec4 b = bed(Y); od = max(b.r - X, X - b.g) - 16.0 * vnoise(vec2(Y / 43.0, step(960.0, X) * 9.0 + 2.0)) * vnoise(vec2(Y / 211.0, 4.0));   // (the water's edge is not ruled: coves up to 16 px into the land, never into the bed)
+      top = 150.0 + 560.0 * smoothstep(0.02, 0.6, b.b); return od <= 0.0 ? 0.0 : min((0.42 + 1.5 * smoothstep(0.0, 0.5, b.b)) * od, top); }
     // the ripples that carry the glitter: three trains, crests across the valley, all running downstream
     float ripple(vec2 p){
       return vnoise((p + vec2(0.0, 0.11 * p.x)) / vec2(34.0, 9.0) + vec2(0.05 * uT, -1.45 * uT)) + 0.5 * vnoise((p - vec2(0.0, 0.085 * p.x)) / vec2(15.0, 4.6) + vec2(-0.1 * uT, -3.4 * uT) + 7.0)
            + 0.9 * vnoise(p / vec2(78.0, 26.0) + vec2(0.02 * uT, -0.42 * uT) + 19.0); }
-    float valleyY(float z){ return uNearY - (uKap > 1e-6 ? log(max(1.0 + z / uSpan * (exp(uKap) - 1.0), 1e-6)) / uKap * uLen : z / uZs); }   // the inverse of depthMap()
+    float valleyY(float z){ return uNearY - uSig * (uKap > 1e-6 ? log(max(1.0 + z / uSpan * (exp(uKap) - 1.0), 1e-6)) / uKap * uLen : z / uZs); }   // the inverse of depthMap()
     // The water's surface: three trains of ripples, crests across the valley, all running downstream (+y). 0..1, mean 0.5.
     // f: how much of the water one pixel covers; a train finer than that is let go (to its mean), not aliased.
     float wave(vec2 q, float f){
@@ -268,7 +311,7 @@ export async function init(ctx) {
       vec3 rd = normalize(uFwd + uRight * (vUv.x * 2.0 - 1.0) * uTan.x + uUp * (vUv.y * 2.0 - 1.0) * uTan.y);
       float gnd = step(rd.y, -1e-5);                                       // 0 above the horizon
       vec3 p = uEye + rd * (uEye.y / max(-rd.y, 1e-5));
-      float X = -p.x, Yw = uNearY - p.z;                                   // Yw: along the valley in the camera's units (equal to Y from overhead)
+      float X = -p.x, Yw = uYw0 - p.z;                                   // Yw: along the valley in the camera's units (equal to Y from overhead)
       float Y = valleyY(p.z);
       vec2 q = vec2(X, Yw); float fw = max(fwidth(Yw), fwidth(X)) + 1e-3;  // valley covered by one pixel
       vec2 muv = (vec2(X, Y) - uWin.xy) * uWin.zw; muv.y = 1.0 - muv.y;
@@ -314,28 +357,41 @@ export async function init(ctx) {
       if (uOnly > 0.5) { o = vec4(uOnly > 4.5 ? gw : uOnly > 3.5 ? gp : uOnly > 2.5 ? hl : uOnly > 1.5 ? dir - hl : dir + rf + gp + gw + lamps, 1.0); return; }   // (2 to 5: one part of the light alone, for the meter)
 
       vec3 Pm = vec3(0.0);                                                  // the mean of the far glow
-      if (uLow > 0.0) { for (int i = 0; i < 6; i++) Pm += texture(uProf, vec2((float(i) + 0.5) / 6.0, 0.5)).rgb / 6.0; }
+      if (uLow > 0.0) { for (int i = 0; i < 6; i++) Pm += texture(uProf, vec2((float(i) + 0.5) / 6.0, 0.5)).rgb / 6.0; Pm += uPmAdd; }
+      // the walls: the nearer face the ray meets, below its top and not in an opening
+      float wT = 1e9; int wG = -1; vec3 wP = vec3(0.0);
+      if (rd.z > 1e-5) for (int g = 0; g < 2; g++) { float zg = g == 0 ? uGz.x : uGz.y, hg = g == 0 ? uGh.x : uGh.y; if (hg <= 0.0 || zg <= uEye.z) continue;
+        float tau = (zg - uEye.z) / rd.z; vec3 h = uEye + rd * tau; float Xh = -h.x;
+        if (tau < wT && h.y > 0.0 && Xh > -40.0 && Xh < 1960.0 && h.y < wallTop(g, Xh) && solid(Xh, g == 0 ? uG2x : uG3x, g == 0 ? uG2w : uG3w) > 0.5) { wT = tau; wG = g; wP = h; } }
+      if (wG >= 0) { vec3 wc = wallCol(wG, -wP.x, wP.y); float Tw = exp(-max(wT - 2600.0, 0.0) / uAir);
+        o = vec4(mix(sky(normalize(vec3(rd.x, 0.0015, rd.z)), 0.006, Pm) * (0.8 * uSkyK), wc, Tw) + dir, 1.0); return; }
       if (gnd < 0.5) { o = vec4(sky(rd, 0.0, Pm) * (uSkyK * uLow) + dir, 1.0); return; }
 
       vec3 pool = gp + gw, col = vec3(0.0); float dist = length(p - uEye), keep = smoothstep(7.0, 1.8, fw);
-      float outside = max(-X, X - 1920.0);
+      // The land. The bed's banks are not straight any more (ruling 47): where a clue stands they close to a narrows and
+      // open again. The last stretch of the ray, where it is lower than the highest shoulder, is walked in ten steps;
+      // where it goes under the land, that is what is seen (so a shoulder hides the water behind it).
+      float outside = -1.0, bTop = 0.0, sgB = 1.0; vec3 hpB = p;
+      if (uLow > 0.001) { float tG = uEye.y / max(-rd.y, 1e-5), f0 = 1.0 - min(1.0, uTerrMax / uEye.y), fa = f0, oo, tt;
+        for (int i = 0; i < 10; i++) { float f = mix(f0, 1.0, (float(i) + 1.0) / 10.0); vec3 qq = uEye + rd * (tG * f);
+          if (terr(-qq.x, valleyY(qq.z), oo, tt) >= qq.y - 0.01 && oo > 0.0) {
+            float fb = f; for (int j = 0; j < 4; j++) { float fm = 0.5 * (fa + fb); vec3 qm = uEye + rd * (tG * fm); if (terr(-qm.x, valleyY(qm.z), oo, tt) >= qm.y - 0.01 && oo > 0.0) fb = fm; else fa = fm; }
+            hpB = uEye + rd * (tG * fb); float hh = terr(-hpB.x, valleyY(hpB.z), oo, tt); outside = max(oo, 0.01); bTop = step(tt - 0.5, hh); sgB = -hpB.x < 960.0 ? 1.0 : -1.0; break; }
+          fa = f; } }
       if (uLow > 0.001 && outside > 0.0) {
         // The banks. Ground that rises from the water's edge to a low top and runs back level: lit along its lip by
         // the strand beside it, and beyond that only by the glow of the sky. The water's edge itself is ruled straight.
-        float sg = X < 0.0 ? 1.0 : -1.0, c0 = X < 0.0 ? 0.0 : 1920.0;
-        float s = 0.40 * (0.65 + 0.7 * vnoise(vec2(p.z / 2600.0, 3.0 + sg))), BH = 170.0 * (0.5 + 1.0 * vnoise(vec2(p.z / 4200.0, 9.0 + sg)));
-        float tau = (s * (sg * uEye.x - c0) - uEye.y) / (rd.y - s * sg * rd.x);
-        vec3 hp = uEye + rd * tau; float d = sg * hp.x - c0, top = 0.0;
-        if (s * d > BH) { tau = (BH - uEye.y) / rd.y; hp = uEye + rd * tau; d = sg * hp.x - c0; top = 1.0; }
-        d = max(d, 0.0);
-        float Yb = valleyY(hp.z);
-        vec3 Lr = lightAt(vec2(sg > 0.0 ? 34.0 : 1886.0, Yb)) + 0.6 * lightAt(vec2(sg > 0.0 ? 120.0 : 1800.0, Yb));
+        float sg = sgB, top = bTop, d = outside; vec3 hp = hpB;
+        float Yb = valleyY(hp.z); vec4 bb = bed(Yb); float ex = sg > 0.0 ? bb.r : bb.g, pin = smoothstep(0.02, 0.6, bb.b);
+        vec3 Lr = lightAt(vec2(ex + sg * 34.0, Yb)) + 0.6 * lightAt(vec2(ex + sg * 120.0, Yb));
         vec2 bq = vec2(d, hp.z);
         float n1 = fbm(bq / vec2(60.0, 260.0)), n2 = vnoise(bq / vec2(11.0, 70.0)), n3 = fbm(bq / vec2(420.0, 1700.0) + 4.0);
         float wet = smoothstep(16.0, 2.0, d), lip = mix(1.0, 0.35, top);
         vec3 alb = vec3(0.090, 0.088, 0.083) * (0.8 + 0.4 * n2) * (0.45 + 1.1 * n1) * mix(1.0, 0.45, wet);
-        col = alb * Lr * uBankK * lip * (1.0 / (1.0 + d * d / 5000.0) + 0.08 / (1.0 + d * d / 300000.0));
-        col += Lr * 0.9 * wet * smoothstep(0.62, 0.92, vnoise(bq / vec2(4.0, 30.0)));                // the wet edge catches points of the water's light
+        alb *= mix(1.0, 0.55 + 0.9 * vnoise(vec2(hp.z / 700.0 + 0.02 * hp.y, hp.y / 19.0)) , pin * (1.0 - top));   // a gorge's shoulder is rock in beds
+        col = alb * Lr * uBankK * lip * (1.0 / (1.0 + d * d / mix(5000.0, 12000.0, pin)) + 0.08 / (1.0 + d * d / 300000.0));
+        col += Lr * 0.9 * wet * smoothstep(0.62, 0.92, vnoise(bq / vec2(4.0, 30.0))) * mix(1.0, keep, uTrav);
+        col *= mix(1.0, 0.42 * (0.45 + 1.1 * fbm(bq / vec2(23.0, 90.0) + 5.0)), uTrav);                // the wet edge catches points of the water's light
         col += alb * Pm * (2.2 * uSkyK) * (0.25 + 0.75 * top) * (0.4 + 1.2 * n3);   // the sky's glow on the land
         dist = length(hp - uEye);
       } else {
@@ -378,16 +434,17 @@ export async function init(ctx) {
           float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(-rd, n), 0.0, 1.0), 5.0);
           vec3 mir = sky(rr, 0.004 + 0.03 * (1.0 - kl), Pm) * (uSkyK * fres) * 0.62;
           float kd = smoothstep(80.0, 28.0, fq), dash = mix(1.0, 0.04 + 2.7 * smoothstep(0.47, 0.55, w0), kd);   // crests carry the light, troughs do not
-          float sheet = mix(1.0, 0.35 + 1.5 * smoothstep(0.38, 0.62, wave(qw * 0.45 + 31.0, fq * 0.45)), kd);
+          float sheet = mix(1.0, 0.35 + 1.5 * smoothstep(0.38, 0.62, wave(qw * 0.45 + 31.0, fq * 0.45)), kd * (1.0 - 0.65 * uTrav));
           vec3 rfl = texture(uS, vUv + vec2((wave(qw * vec2(0.25, 1.9) + 13.0, fq) - 0.5) * uRefl * uRefl * (26.0 * min(1.0, 2.5 / fq) + 7.0 * min(1.0, 9.0 / fq)) / 1920.0, 0.0)).rgb;   // and a reflection wanders from side to side as they pass under it
           vec3 lowc = mir + Pm * (0.035 * uSkyK) * (0.3 + 0.7 * sheet) * (0.4 + 0.6 * dash) + pool * sheet * (0.45 + 0.55 * dash) + rfl * dash;   // (and all of it carries a little of the glow that hangs over the lights)
+          lowc = mix(lowc, pool * (0.35 + 0.5 * fbm(q / 37.0)), lot);                // (the lot, seen from the valley: tarmac under its lights, no mirror)
           col = mix(col, lowc, uLow);
         }
       }
       float shadow; vec4 gt = gates(X, Y, shadow);                          // the paper weir and the steel door
       col = mix(col * shadow, gt.rgb, gt.a);
       if (uLow > 0.0) {                                                     // mist lies along both banks, over the water's edge and the land's: it takes the light of the strand beside it, and no edge is a ruled line through it
-        float de = min(abs(X), abs(X - 1920.0)), mi = smoothstep(0.45, 1.0, uLow) * 0.62 * smoothstep(170.0, 0.0, de) * smoothstep(0.18, 0.75, fbm(vec2(X / 230.0, Yw / uWs / 300.0) + vec2(0.004 * uT, -0.012 * uT) + 17.0));
+        vec4 bm = bed(Y); float de = min(abs(X - bm.r), abs(X - bm.g)), mi = smoothstep(0.45, 1.0, uLow) * 0.62 * smoothstep(170.0, 0.0, de) * smoothstep(0.18, 0.75, fbm(vec2(X / 230.0, Yw / uWs / 300.0) + vec2(0.004 * uT, -0.012 * uT) + 17.0));
         vec3 Lm = lightAt(vec2(clamp(X, 60.0, 1860.0), Y)) + 0.5 * lightAt(vec2(clamp(X, 160.0, 1760.0), Y));
         col = mix(col, Lm * 0.75 + Pm * (0.05 * uSkyK), mi);
       }
@@ -427,22 +484,22 @@ export async function init(ctx) {
 // The stones (script rule 5): three to a group, a group every 40.2 px down the lot and on down the bed, at x 288.
 // Drawn as masks: alpha the stone and its shadow, green the shadow alone (from above: where it keeps the light off
 // the water; seen low: its dark reflection toward the camera), red and blue the slope of the stone's surface.
-function drawStones(ctx, st, v, cam, low, dm) {
+function drawStones(ctx, st, v, cam, low, dm, hidden) {
   const g = stoneLayer.g, laid = st.stonesLaid, { hash2 } = ctx.math; stoneLayer.clear();
   if (laid > 0) {
-    const y0 = Math.max(0, low > 0 ? Math.min(v.top, st.packTop - 30) : v.top - 8), y1 = Math.max(v.bottom, v.nearY) + 8, sin = Math.sin(v.theta), list = [];
+    const y0 = Math.max(0, v.top - 8), y1 = v.bottom + 8, sin = Math.sin(v.theta), list = [];
     for (let gi = Math.floor(y0 / 40.2); gi <= Math.floor(y1 / 40.2); gi++) {
       const a = gi < STONES.groups ? Math.min(1, Math.max(0, laid - gi)) : laid >= STONES.groups ? 1 : 0; if (a <= 0) continue;
       for (let j = 0; j < 3; j++) {
-        const hs = hash2(gi, j, 7003), X = STONES.x + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + 2.6 * low);
-        const p = cam.project([-X, 0, dm.wz(Y)]); if (!(p[2] > 1)) continue;
+        const hs = hash2(gi, j, 7003), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, X = (low > 0 ? river.barX(Y) : STONES.x) + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + mix(1.6, 2.6, v.descent) * low);
+        const p = cam.project([-X, 0, dm.wz(Y)]); if (!(p[2] > 1) || hidden(X, 0, dm.wz(Y))) continue;
         const rx = rad * cam.focalPx / p[2], ry = rx * (0.44 + 0.56 * sin), cy = p[1] - 0.5 * ry * low; if (rx < 0.25) continue;
         list.push([p[0], cy, rx, ry, a * Math.min(1, rx / 0.8), hash2(gi, j, 7004)]);
       }
     }
     g.fillStyle = '#0f0';                                                 // shadows first, so no stone is shaded by its neighbour's
     for (const [x, cy, rx, ry, a] of list) { g.globalAlpha = a; g.beginPath();                                  // from above: where it keeps the light off the water; seen low: its dark reflection toward the camera
-      g.ellipse(x + 0.45 * rx * (1 - low), cy + mix(0.55, 3.4, low) * ry, mix(1.3, 0.92, low) * rx, mix(1.3, 3.0, low) * ry, 0, 0, 6.2832); g.fill(); }
+      g.ellipse(x + 0.45 * rx * (1 - low), cy + mix(0.55, mix(1.5, 3.4, v.descent), low) * ry, mix(1.3, 0.92, low) * rx, mix(1.3, mix(1.2, 3.0, v.descent), low) * ry, 0, 0, 6.2832); g.fill(); }
     for (const [x, cy, rx, ry, a, h] of list) {                           // no two alike in shape from above; red and blue carry the slope of its surface, across and along
       const ex = rx * mix(0.78 + 0.5 * h, 1, low), ey = ry * mix(1.22 - 0.5 * h, 1, low), rm = Math.max(ex, ey);
       g.globalAlpha = a; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, cy, ex, ey, 3.1416 * h * (1 - low), 0, 6.2832); g.fill();
@@ -462,25 +519,32 @@ export const liftFrame = t => river.liftFrame(t, world.CELL);
 export function draw(ctx, t, opts) {
   const st = river.lights(t, out8), v = st.view, { camera } = ctx.math;
   const cam = camera({ eye: v.eye, target: v.target, up: v.up, focal: v.focal, near: 20, far: 1e6 });
-  const part = ['flame', 'halo', 'pool', 'wide'].indexOf(opts.only), only = opts.only === 'lights' || part >= 0, R = st.resolve, low = v.descent, ex = st.exposure, z = v.zoom, zs = v.zs, runU = st.runU;
+  const part = ['flame', 'halo', 'pool', 'wide'].indexOf(opts.only), only = opts.only === 'lights' || part >= 0, R = st.resolve, low = v.low, desc = v.descent, sig = v.sig || 1, ex = st.exposure, z = v.zoom, zs = v.zs, runU = st.runU;
   const ey = v.eye[1], ez = v.eye[2], fy = v.fwd[1], fz = v.fwd[2], kinds = LIGHTS.kind, lamps = LIGHTS.lamp, ex0 = v.eye[0];
   const dm = depthMap(v), depthOf = Y => (dm.wz(Y) - ez) * fz - ey * fy, E = st.edges;
   // the valley map: the frame itself from overhead; in the low view the pack and its banks
-  const wq = sstep(0, 0.06, low), wx0 = mix(v.cx - v.width / 2, -400, wq), wx1 = mix(v.cx + v.width / 2, 2320, wq), wy0 = mix(v.top, st.packTop + LP / 2 - 569.5, wq), wy1 = mix(v.bottom, st.packTop + LP / 2 + 569.5, wq);
-  const sm = 1920 / (wx1 - wx0), squash = mix(ALONG, ELONG / (dm.stretch(v.nearY) * Math.sin(v.theta + 0.1477)), low);   // map px per valley px; a pool of light is squash times as long as wide in the valley (0.1477: half the vertical field of view)
+  // the valley map: the frame itself from overhead; from the travelling camera 2,278 px of the valley from just behind the near edge; in the low view of S09 the pack and its banks
+  const wS = sstep(0, 0.5, desc), ta = v.nearY + sig * 80, tb = v.nearY - sig * 2198, wx0 = low ? -400 : v.cx - v.width / 2, wx1 = low ? 2320 : v.cx + v.width / 2;
+  const wy0 = low ? mix(Math.min(ta, tb), st.packTop + LP / 2 - 569.5, wS) : v.top, wy1 = low ? mix(Math.max(ta, tb), st.packTop + LP / 2 + 569.5, wS) : v.bottom;
+  const sm = 1920 / (wx1 - wx0), ky = 804 / (wy1 - wy0) / sm, squash = ky * mix(ALONG, ELONG / (dm.stretch(v.nearY) * Math.sin(v.theta + 0.1477)), low);   // map px per valley px across; ky: the map's scale along the valley against that; a pool of light is squash / ky times as long as wide in the valley (0.1477: half the vertical field of view)
   // the descent: from straight above a light hides its own reflection. The reflection parts from it, and lengthens from nothing, as the camera comes down past 50 degrees
   const refl = Math.min(1, Math.max(0, (Math.cos(v.theta) - COS_REFL) / (Math.cos(THETA_LOW) - COS_REFL)));
-  const sFlame = mix(SHARE.core + SHARE.skirt, LOW.flame, low) / (SHARE.core + SHARE.skirt), sPool = mix(SHARE.pool, LOW.pool, low), sWide = mix(SHARE.wide, LOW.wide, low), sStreak = LOW.streak * sstep(0, 0.7, refl);
-  const sHalo = mix(SHARE.halo, LOW.halo, low), dPool = mix(D_POOL, LOW.dPool, low), dWide = mix(D_WIDE, LOW.dWide, low), others = sHalo + sPool + sWide + sStreak;   // (the low view keeps the shares it was approved with)
+  const lw = k => mix(TRAV[k], LOW[k], desc);
+  const sFlame = mix(SHARE.core + SHARE.skirt, lw('flame'), low) / (SHARE.core + SHARE.skirt), sPool = mix(SHARE.pool, lw('pool'), low), sWide = mix(SHARE.wide, lw('wide'), low), sStreak = lw('streak') * sstep(0, 0.7, refl);
+  const sHalo = mix(SHARE.halo, lw('halo'), low), dPool = mix(D_POOL, LOW.dPool, low), dWide = mix(D_WIDE, LOW.dWide, low), others = sHalo + sPool + sWide + sStreak;   // (the low view keeps the shares it was approved with)
   // 1. how far each light is, and what share of the frame's light a light at that distance gets
   const pw = P_LOW * low; let sw = 0, sg = 0;
   for (let i = 0; i < N; i++) { const d = depthOf(out8[i * 8 + 1]), lv = Math.min(out8[i * 8 + 2], 1); dep[i] = d; if (lv > 0.003 && d > 30) { sw += lv; sg += lv * (pw > 0 ? Math.pow(H0 / d, pw) : 1); } }
   // the plane of focus lies in the middle of the pack until the camera is low; then it settles at FOCUS times the near edge's distance. From high up every light is near that plane and sharp; only as the valley opens out in depth does the near water go soft
-  const gn = sg > 0 ? sw / sg : 1, dFocus = mix(depthOf(st.packTop + LP / 2), FOCUS * depthOf(st.packTop + LP), sstep(0.45, 1, low)), farK = 1 - sstep(0.12, 0.5, low);
-  const farHaze = 0.6 * sstep(0.12, 0.45, low) * (1 - sstep(0.75, 1, low));   // (the low view itself keeps the far end it was approved with)
+  const nearEnd = sig > 0 ? st.packTop + LP : st.packTop, gn = sg > 0 ? sw / sg : 1, dFocus = mix(depthOf(st.packTop + LP / 2), FOCUS * depthOf(nearEnd), sstep(0.45, 1, desc)), farK = 1 - sstep(0.12, 0.5, desc);
+  const farHaze = 0.6 * sstep(0.12, 0.45, desc) * (1 - sstep(0.75, 1, desc));   // (the low view itself keeps the far end it was approved with)
   const sd = sharp.data, dd = disc.data, hd = halo.data, md = mapS.data, wd = mapW.data, kd = streak.data, ed = embers.data;
   let ns = 0, nd = 0, nh = 0, nm = 0, nk = 0, ne = 0;
   lampSum.fill(0); lampCnt.fill(0);
+  const wallZ = [2, 3].map(g => dm.wz(river.GATE_Y[g])), wallOn = wallZ.map(z => low > 0 && sig < 0 && z > ez + 1 && farK > 0);
+  const hidden = (X, hgt, wz) => { for (let g = 0; g < 2; g++) if (wallOn[g] && wz > wallZ[g] + 0.5) { const u = (wallZ[g] - ez) / (wz - ez), hy = ey + (hgt - ey) * u, Xc = -(ex0 + (-X - ex0) * u), G = TRUTH_GATES[g + 1];
+    if (hy < WALL_H[g] && Xc > -40 && Xc < 1960 && !G.x0.some((a, k) => Xc > a && Xc < a + G.px[k])) return true; } return false; };
+  let aR = 0, aG = 0, aB = 0;
   for (let i = 0; i < N; i++) {
     const o = i * 8, lvl = out8[o + 2], k = kinds[i], la = lamps[i], d = dep[i];
     lampSum[la] += Math.min(lvl, 1); lampCnt[la]++;
@@ -489,7 +553,7 @@ export function draw(ctx, t, opts) {
     if (runU < 1) { X += ovx[i] * (1 - runU); Y += ovy[i] * (1 - runU); }                 // on the lot: an oval about its lamp's pool
     if (R < 1) { const l = LAMPS[la], px = l.x + cell.px, py = l.y + cell.py; X = px + (X - px) * mix(0.42, 1, R); Y = py + (Y - py) * mix(0.42, 1, R); }   // a pool opening out into its hundred lights
     const wz = dm.wz(Y), sc = H0 / d;                         // sc: screen px per valley px across, at this light
-    if (lvl < 1 && !only) {                                             // an ember: a grey body where a world went dark
+    if (lvl < 1 && !only && !hidden(X, 0, wz)) {                                             // an ember: a grey body where a world went dark
       const q = ne * 8; ed[q] = -X; ed[q + 1] = 0; ed[q + 2] = wz; ed[q + 3] = 3.3 + 1.5 * seeded(i, 3);
       ed[q + 4] = emberC[0]; ed[q + 5] = emberC[1]; ed[q + 6] = emberC[2]; ed[q + 7] = EMBER * (1 - Math.min(lvl, 1)) * R * (0.7 + 0.6 * seeded(i, 1)) * farK; ne++;   // (seen low, the dark upstream is behind the haze, with the door)
     }
@@ -497,23 +561,24 @@ export function draw(ctx, t, opts) {
     const ti = out8[o + 3], wh = out8[o + 4], h = pal.hue[k];
     let r = pal.lamp[0] + (h[0] - pal.lamp[0]) * ti, g = pal.lamp[1] + (h[1] - pal.lamp[1]) * ti, b = pal.lamp[2] + (h[2] - pal.lamp[2]) * ti;
     if (wh > 0) { r += (pal.white[0] - r) * wh; g += (pal.white[1] - g) * wh; b += (pal.white[2] - b) * wh; }
-    const fl = z * z * (pw > 0 ? Math.pow(sc, pw) : 1) * gn * (1 - farHaze * (1 - sstep(0, 0.22, (Y - st.packTop) / LP)));            // its share of the frame's light: all equal from overhead; on the way down the far end of the pack goes into the haze
+    const fl = z * z * (pw > 0 ? Math.pow(sc, pw) : 1) * gn * (1 - farHaze * (1 - sstep(0, 0.22, (sig > 0 ? Y - st.packTop : st.packTop + LP - Y) / LP)));            // its share of the frame's light: all equal from overhead; on the way down the far end of the pack goes into the haze
     const F = L0 * mix(K_OV, 1, low) * lvl * bri[i] * (1 + 0.13 * Math.sin(flick[i * 2] * t + flick[i * 2 + 1])) * ex * fl * R;   // its whole light in the frame, design px^2
     // the decision light is brighter than the hue it replaces: most of what it adds stays in the flame
     const gW = wh > 0 ? 1 + (DECISION_GAIN * (1 + st.bloom) - 1) * wh : 1, Fo = F / gW * (1 + WHITE_POOL * (gW - 1)), Ff = F * (SHARE.core + SHARE.skirt) * sFlame + (F - Fo) * others;
-    const hL = LIFT * low, p = cam.project([-X, hL, wz]), pw0 = low > 0 ? cam.project([-X, -hL, wz]) : p, rr2 = ((p[0] - 960) * (p[0] - 960) + (p[1] - 402) * (p[1] - 402)) / (1040 * 1040);
+    aR += F * r; aG += F * g; aB += F * b;
+    const hL = LIFT * low, hid = hidden(X, hL, wz), p = cam.project([-X, hL, wz]), pw0 = low > 0 ? cam.project([-X, -hL, wz]) : p, rr2 = ((p[0] - 960) * (p[0] - 960) + (p[1] - 402) * (p[1] - 402)) / (1040 * 1040);
     const coc = Math.max(low * (d < dFocus ? COC_NEAR * (dFocus / d - 1) / (FOCUS - 1) : COC_FAR * (1 - dFocus / d)), (1 - low) * FALL * rr2 * rr2 * Math.min(1, z)), m = sstep(3, 9, coc);
     const ds = size[i] * sc;                                            // core diameter on screen
-    let q = ns * 8; sd[q] = -X; sd[q + 1] = hL; sd[q + 2] = wz; sd[q + 3] = Math.hypot(ds, 0.6 * coc) / sc; sd[q + 4] = r; sd[q + 5] = g; sd[q + 6] = b; sd[q + 7] = Ff * (1 - m) / (SHARE.core + SHARE.skirt); ns++;
-    if (m > 0) { const hgt = Math.max(coc, 1.6 * ds); q = nd * 8; dd[q] = p[0]; dd[q + 1] = p[1]; dd[q + 2] = hgt * mix(1, OVAL, low); dd[q + 3] = hgt; dd[q + 4] = r; dd[q + 5] = g; dd[q + 6] = b; dd[q + 7] = Ff * m; nd++; }
-    q = nh * 8; hd[q] = -X; hd[q + 1] = hL; hd[q + 2] = wz; hd[q + 3] = (HALO_K * ds + coc) / sc; hd[q + 4] = r; hd[q + 5] = g; hd[q + 6] = b; hd[q + 7] = Fo * sHalo; nh++;
+    let q = ns * 8; sd[q] = -X; sd[q + 1] = hL; sd[q + 2] = wz; sd[q + 3] = Math.hypot(ds, 0.6 * coc) / sc; sd[q + 4] = r; sd[q + 5] = g; sd[q + 6] = b; sd[q + 7] = Ff * (1 - m) / (SHARE.core + SHARE.skirt); if (!hid) ns++;
+    if (m > 0 && !hid) { const hgt = Math.max(coc, 1.6 * ds); q = nd * 8; dd[q] = p[0]; dd[q + 1] = p[1]; dd[q + 2] = hgt * mix(1, OVAL, low); dd[q + 3] = hgt; dd[q + 4] = r; dd[q + 5] = g; dd[q + 6] = b; dd[q + 7] = Ff * m; nd++; }
+    q = nh * 8; hd[q] = -X; hd[q + 1] = hL; hd[q + 2] = wz; hd[q + 3] = (HALO_K * ds + coc) / sc; hd[q + 4] = r; hd[q + 5] = g; hd[q + 6] = b; hd[q + 7] = Fo * sHalo; if (!hid) nh++;
     // its light lying on the water, into the valley map. J: screen px^2 that one valley px^2 covers at this light.
     // It is kept inside its own strand (two kinds of light on one patch of water would make a third colour).
     const rho = Math.hypot(-X - ex0, ey, wz - ez), J = (H0 / rho) * (H0 / rho) * (ey / rho) * dm.stretch(Y), B = Fo / J * sm * sm * squash;
-    const inK = (m0) => { const a = E[k] + m0 - 14 * low, c = E[k + 1] - m0 + 14 * low, mid = (E[k] + E[k + 1]) / 2; return a < c ? mid + (X - mid) * (c - a) / (E[k + 1] - E[k]) : mid; };   // (drawn in toward the strand's middle in proportion, not stopped at a line: lights stopped at a line piled their glow into a ridge along the strand's edge)
-    q = nm * 8; md[q] = (inK(mix(0.22, 0.24, low) * dPool) - wx0) * sm; md[q + 1] = (Y - wy0) * sm; md[q + 2] = 0; md[q + 3] = squash * sm; md[q + 4] = r; md[q + 5] = g; md[q + 6] = b; md[q + 7] = B;
+    const Ea = low ? river.edge(Y, k) : E[k], Eb = low ? river.edge(Y, k + 1) : E[k + 1], inK = (m0) => { const a = Ea + m0 - 14 * low, c = Eb - m0 + 14 * low, mid = (Ea + Eb) / 2; return a < c ? mid + (X - mid) * (c - a) / (Eb - Ea) : mid; };   // (drawn in toward the strand's middle in proportion, not stopped at a line: lights stopped at a line piled their glow into a ridge along the strand's edge)
+    q = nm * 8; md[q] = (inK(mix(0.22, 0.24, low) * dPool) - wx0) * sm; md[q + 1] = (Y - wy0) * sm * ky; md[q + 2] = 0; md[q + 3] = squash * sm; md[q + 4] = r; md[q + 5] = g; md[q + 6] = b; md[q + 7] = B;
     wd[q] = (inK(mix(0.20, 0.26, low) * dWide) - wx0) * sm; wd[q + 1] = md[q + 1]; wd[q + 2] = 0; wd[q + 3] = md[q + 3]; wd[q + 4] = r; wd[q + 5] = g; wd[q + 6] = b; wd[q + 7] = B; nm++;
-    if (sStreak > 0) {                                                  // seen low, the light lies in the water toward the camera
+    if (sStreak > 0 && !hid) {                                                  // seen low, the light lies in the water toward the camera
       const len = sc * (62 + 80 * seeded(i, 1)) * (1 + 0.22 * Math.sin(0.7 * flick[i * 2] * t + 2 * flick[i * 2 + 1])) * refl;
       q = nk * 8; kd[q] = pw0[0]; kd[q + 1] = pw0[1]; kd[q + 2] = Math.max(3, 2.9 * ds, 0.7 * coc); kd[q + 3] = Math.max(len, 2); kd[q + 4] = r; kd[q + 5] = g; kd[q + 6] = b; kd[q + 7] = Fo * sStreak; nk++;
     }
@@ -528,7 +593,7 @@ export function draw(ctx, t, opts) {
   ctx.into(Sh, () => { ctx.clear(); streak.draw(nk, ctx.W, ctx.H, 1); });
   ctx.into(Gm, () => { ctx.clear(); if (nm) mapS.draw(nm, { energy: true, sizeMul: dPool, aspect: 1 / squash, brightMul: sPool }); });
   ctx.into(Gw, () => { ctx.clear(); if (nm) mapW.draw(nm, { energy: true, sizeMul: dWide, aspect: 1 / squash, brightMul: sWide }); });
-  const horV = 1 - cam.project([-960, 0, dm.wz(v.farY)])[1] / 804 + 0.07, Pf = ctx.temp(64, 1);   // the band of the frame where the far end of the water is
+  const horV = 1 - cam.project([-960, 0, dm.wz(low && desc < 1 ? mix(v.farVis, v.farY, desc) : v.farY)])[1] / 804 + 0.07, Pf = ctx.temp(64, 1);   // the band of the frame where the far end of the water is
   if (low > 0) ctx.pass(profProg, { uH: Hq, uHorV: horV }, { target: Pf });
 
   // the lot's own light, for the stones that stand on it: every lamp's scatter, in the mean colour of the lamps lit
@@ -538,13 +603,19 @@ export function draw(ctx, t, opts) {
   const dkL = lum([ar, ag, ab]) / LAMPS.length * (1 - R), dusk = pal.lamp.map(c => c * dkL);        // luminance: the share of lamps lit. Without hue: the scatter of a hundred lamps of four kinds is no kind's colour, and a tint of the whole lot would lie on every kerb (measured at 140 s: it pulled orange and amber about 3 degrees further off their tokens)
   if (R < 1) for (const l of LAMPS) { const lv = lampSum[l.lamp] / lampCnt[l.lamp] * lvlPulse(l) * lampB[l.lamp] * M0 * (1 - DUSK_SHARE) / cell.lampMean, ti = st.tintOf(l.lamp), h = pal.hue[l.kind], q = l.lamp * 4;
     lampU[q] = lv * mix(pal.lamp[0], h[0], ti); lampU[q + 1] = lv * mix(pal.lamp[1], h[1], ti); lampU[q + 2] = lv * mix(pal.lamp[2], h[2], ti); lampU[q + 3] = lampS[l.lamp]; }
-  if (!only) drawStones(ctx, st, v, cam, low, dm); else { stoneLayer.clear(); stoneLayer.upload(); }
+  if (!only) drawStones(ctx, st, v, cam, low, dm, hidden); else { stoneLayer.clear(); stoneLayer.upload(); }
   const gates = st.gates, whiteNow = Math.max(...st.white), lab = figureX(gates[0]);
+  // the bed along the valley, for the shader: left bank, right bank, how pinched it is, the bar's place (512 places down the map's window)
+  for (let j = 0; j < BED_N; j++) { const Y = wy0 + (j + 0.5) / BED_N * (wy1 - wy0), o = j * 4;
+    if (Y < -30) { bedData[o] = 960; bedData[o + 1] = 960; bedData[o + 2] = 0.35; bedData[o + 3] = 0; }      // above the lot the valley ends: land
+    else { bedData[o] = river.edge(Y, 0); bedData[o + 1] = river.edge(Y, 4); bedData[o + 2] = river.pinch(Y); bedData[o + 3] = river.barX(Y); } }
+  { const gl = ctx.gl; gl.bindTexture(gl.TEXTURE_2D, bedTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, BED_N, 1, 0, gl.RGBA, gl.FLOAT, bedData); gl.bindTexture(gl.TEXTURE_2D, null); }
+  const amb = g => { const D = Math.abs(wallZ[g] - dm.wz(st.packTop + LP / 2)), k = WALL_AMB[g] / (D * D + 1.2e6) / (L0 * N); return [aR * k, aG * k, aB * k]; };
   const U = { uPaper: paperC, uSteel: steelC, uKp: PAPER_K, uKs: STEEL_K, uGate2: [gates[0].y, gates[0].deep], uGate3: [gates[1].y, gates[1].deep], uPx: 0.7 * v.width / 1920,
     uG2x: gates[0].x0, uG2w: gates[0].px, uG3x: gates[1].x0, uG3w: gates[1].px, uLab: lab, uWin: [wx0, wy0, 1 / (wx1 - wx0), 1 / (wy1 - wy0)], uGm: Gm, uGw: Gw,
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uNearY: v.nearY, uZs: zs, uT: t, uFlat: opts.water === false ? 1 : 0, uCen: [v.cx, v.cy],
-    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low,
-    uSkyK: SKY_K, uAir: AIR, uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)), uWs: mix(1, 2.2, low), uWhite: whiteNow, uProf: Pf,
+    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
+    uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
     uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low)), uStoneBR: [mix(0.5, 0.10, whiteNow), mix(1.1, 1.3, whiteNow)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,
     uLotK: 1 - R, uSpillK: cell.spillK, uRoad: cell.road, uPoolC: [cell.px, cell.py], uPoolRef: M0 * st.lightSum * ex * (sPool + sWide), uRefl: refl, uStoneOn: st.stonesLaid >= STONES.groups ? 1 : 0,
@@ -592,14 +663,19 @@ export function type(ctx, g, t, opts) {
     Type.rule(ctx, g, t, { y: [2, 3].map(r => Type.midBaseline(S.line, r * G.row) + LOT_DY) });
     Type.plate(ctx, g, t, { x: PLATE_X, y: Math.round(G.row - 6) + LOT_DY + PLATE_DY, halo: 1 });   // (the road between the cars is lit now: the figures stand on the kit's full halo)
   }
-  if (t >= Type.CUE.openings.in && t < Type.CUE.openings.out) {                    // the figures on the paper beside each opening, in the strand's hue, exposed with the frame; the paper under them is in shade (render: uFig)
-    const G = st.gates[0];
-    Type.openingFigures(ctx, g, t, { x: figureX(G), y: Math.round(G.y - v.top + 30), light: st.light, halo: 0.6 });
+  const tcam = v.low ? ctx.math.camera({ eye: v.eye, target: v.target, up: v.up, focal: v.focal, near: 20, far: 1e6 }) : null, tdm = v.low ? depthMap(v) : null;
+  const O = Type.CUE.openings, oIn = Math.min(...(O.ins || [O.in]));
+  if (t >= oIn && t < O.out && tcam) {                                          // the figures on the paper beside each opening, in the strand's hue: they stand on the wall's face and come with it
+    const G = st.gates[0], P4 = figureX(G).map(x => tcam.project([-x, 0.5 * WALL_H[0], tdm.wz(G.y)]));
+    Type.openingFigures(ctx, g, t, { x: P4.map(p => Math.round(p[0])), y: P4.map(p => Math.round(p[1] + 8)), light: st.light, halo: 0.9 });
   }
-  if (t >= Type.CUE.readout.in && t < Type.CUE.readout.out) Type.readout(ctx, g, t, { edgeX: st.blueEdge, light: st.light, halo: 1, min: 6.2 });   // (measured 4.2 to 1 against the water at the kit's default floor: held a little higher over the glitter)
+  // the two readouts ride the blue edge on the marked near row (y 670), where one valley px is one design px: 30 to 46 as the bed opens below the paper, 46 to 11 below the door
+  if (v.low && v.descent === 0) { const E = st.edges; Type.readout(ctx, g, t, { share: st.blueEdge / 1920, edgeX: 960 + (st.blueEdge - v.cx) * v.markScale, y: MARK_Y + 26, light: st.light, halo: 1, min: 6.2 }); }
   if (v.descent === 1) {
     const sAt = y => (y - HORIZON_Y) / (804 - HORIZON_Y);                           // how far down the water a screen row is: 1 at the near edge
     Type.oneHalf(ctx, g, t, { y0: Math.round(HORIZON_Y + 60) });
     Type.verdict(ctx, g, t, { x: Math.round(960 + (STONES.x - 960) * sAt(Type.GRID.foot)) + 22 });
+    if (Type.strandCaptions) { const yc = Type.GRID.foot - 72, k = sAt(yc - 10), E = st.edges;                   // the three kinds of wrong, named again on their strands as each walk-away is said (ruling 33a)
+      Type.strandCaptions(ctx, g, t, { x: [1, 2, 3].map(j => Math.round(960 + ((E[j] + E[j + 1]) / 2 - 960) * k)), y: yc }); }
   }
 }

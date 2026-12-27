@@ -4,7 +4,7 @@
     out/venv/bin/python src/music/supervise.py            # measure out/music/stems, write the plot and the json
     out/venv/bin/python src/music/supervise.py --deliver  # also write out/music/score_mix.wav
 
-Reads the four 605 s stems (render_score.py all), the note list, events.json and the narration. Writes
+Reads the four stems (the lock's length, 660 s) (render_score.py all), the note list, events.json and the narration. Writes
 out/music/score_arc.png (loudness against time: sequences, narration, the plan's targets, hit points),
 out/music/checks/score.json (every number below) and prints:
   zero     the two hard stops, sample by sample, in every stem
@@ -33,7 +33,8 @@ from orchestra import INSTRUMENTS, SECTIONS, Orchestra        # noqa: E402
 
 SR = T.SR
 OUT = os.path.join(T.FEATURE, "out", "music")
-VOICE = os.path.join(T.FEATURE, "out", "vo3", "narration.wav")
+VOICE = os.path.join(T.FEATURE, "out", "vo4", "narration.wav")   # the storyteller, the voice of record (round 3)
+SILENCES = json.load(open(os.path.join(T.FEATURE, "src", "edit", "silences.json")))
 FRAME = 1.0 / T.FPS
 
 MUSIC_DB, VOICE_DB = T.MIX_GAIN_DB, -1.5                      # the first mix's static gains: every "under" figure is at these
@@ -46,36 +47,37 @@ E = lambda k: T.ev(k)[0]                                      # noqa: E731
 
 
 def plan():
-    s = lambda k: T.seq(k)[0]                                 # noqa: E731
+    """Third pass, the final round 3 lock: every span is an event of events.json. Where the orchestra is alone."""
     return [
-        ("S01 viola alone", 11.0, 16.0, -40, -34, "max"),
-        ("S02 arms meet", 32.7, 35.9, -32, -27, "max"),
-        ("S02 cadence", E("m-cadence"), 90.0, -28, -24, "max"),
-        ("S03 rewind", 107.0, 112.4, -32, -26, "max"),
+        ("S01 viola asks", E("m-theme-q-viola"), E("m-theme-q-viola") + 9.0, -40, -33, "max"),
+        ("S02 cadence and roll", E("m-cadence"), E("m-cut-off"), -28, -23, "max"),
+        ("S03 rewind", E("m-reversed"), T.ev("m-reversed")[1], -32, -26, "max"),
         ("S05 strike", E("m-strike"), E("m-strike") + 1.0, -23.5, -20.5, "max"),
-        ("S06 W alone", 216.5, 226.0, -30, -25, "max"),
-        ("S07 gate 2", E("m-gate-2"), E("m-gate-2") + 3.0, -33, -27, "max"),
-        ("S07 Q in F", 275.0, 286.9, -30, -25, "max"),
-        ("S08 THE DOOR", E("m-door"), E("m-door") + 1.5, -17.5, -15, "max"),
-        ("S09 forte hold", E("m-forte-hold"), E("m-forte-hold") + 7.0, -23.5, -20.5, "max"),
-        ("S09 D major alone", E("m-d-major"), E("m-d-major") + 4.4, -29, -24, "max"),
-        ("S10 the years", 473.0, 487.9, -31, -26, "max"),
-        ("S11 title", E("m-theme-q-complete"), E("m-glock-1") + 1.0, -27, -23, "max"),
-        ("S11 one line", 543.5, 550.0, -36, -30, "max"),
-        ("S12 before the voice", 559.5, 580.6, -31, -26, "max"),
-        ("S12 chaconne end", 597.0, 600.5, -27, -23, "max"),
-        ("S12 last chord", 601.0, 603.5, -34, -29, "max"),
+        ("S06 W alone", E("m-alone-1"), T.ev("m-alone-1")[1], -30, -25, "max"),
+        ("S07 gate 2", E("m-gate-2"), E("m-gate-2") + 5.5, -31, -26, "max"),
+        ("S07 Q in F", E("m-theme-q-major"), T.ev("m-theme-q-major")[1], -30, -25, "max"),
+        ("S08 THE DOOR", E("m-door"), E("m-door") + 2.5, -17.5, -15, "max"),
+        ("S09 forte hold", E("m-forte-hold"), T.ev("m-forte-hold")[1], -23.5, -20.5, "max"),
+        ("S09 D major alone", E("m-d-major"), E("m-d-major") + 2.0, -29, -24, "max"),
+        ("S10 the eleven", E("m-alone-years"), T.ev("m-alone-years")[1], -31, -26, "max"),
+        ("S10 all hundred", 518.1, 523.5, -31, -26, "max"),
+        ("S11 title", E("m-theme-q-complete"), E("m-glock-1") + 1.0, -28, -23, "max"),
+        ("S11 one line", E("m-glock-1") + 1.0, 566.5, -36, -29, "max"),
+        ("S12 the three stops", 612.1, 617.2, -34, -27, "max"),
+        ("S13 last chord", E("m-final-chord"), E("m-final-chord") + 2.5, -32, -27, "max"),
+        ("S13 the book's tune", 650.0, E("m-glock-2") + 1.0, -34, -27, "max"),
     ]
 
 
-CUES12 = [("c01", 0.0, 22.5), ("c02", 22.5, 90.0), ("c03", 107.0, 120.0), ("c04", 120.0, 160.0), ("c05", 160.0, 202.5), ("c06", 202.5, 230.0),
-          ("c07", 230.0, 305.0), ("c08", 305.0, 357.5), ("c09", 357.5, 442.5), ("c10", 442.5, 502.5), ("c11", 502.5, 557.5), ("c12", 557.5, 605.0)]
+CUES12 = [(q["id"], q["t0"], q["t1"]) for q in T.events()["sequences"]]      # the cue sheet's rows: one to a sequence
 # Picture-bound moments that are not struck (bowed or blown entries on a cut or a word): where the stem's level rises.
-SYNC = [("arms meet", 33.0), ("cut to the tag", 35.0), ("cut to the folder", 42.5), ("cut to the card", 52.5), ("statement 3", 70.0),
-        ("end card", 85.5), ("blue group", 130.5), ("orange group", "m-section-orange"), ("green group", "m-section-green"),
-        ("theme R", "m-theme-r"), ("eleven", 187.083), ("W", 215.833), ("Q in F", "m-theme-q-major"), ("three players", "m-three-players"),
+SYNC = [("prologue viola", "m-prologue-viola"), ("the question", "m-theme-q-viola"), ("first telling", "m-first-telling"),
+        ("cadence", "m-cadence"), ("violas take the D", 143.0), ("blue lamps", "m-belief-chord-0"),
+        ("orange group", "m-section-orange"), ("green group", "m-section-green"), ("theme R", "m-theme-r"), ("W", "m-alone-1"),
+        ("Q in F", "m-theme-q-major"), ("three players", "m-three-players"), ("D major", "m-d-major"),
         ("two players", "m-two-players"), ("years", "m-alone-years"), ("horn", "m-horn-q"), ("title", "m-theme-q-complete"),
-        ("pizzicato", "m-pizz"), ("scherzo", "m-scherzo"), ("final chord", "m-final-chord")]
+        ("line returns", "m-line-returns"), ("the page", "m-page-chamber"), ("Q quietly", "m-theme-q-quiet"),
+        ("final chord", "m-final-chord")]
 
 
 def alone(min_s=3.0):
@@ -190,9 +192,9 @@ def main(argv):
                    last_sample_before=float(np.abs(mix[a - 1]).max()))
         res["zero"].append(row)
         print(f"zero {t0}..{t1}: max |x| per stem {row['max_abs']}; before {row['last_50ms_before_dbfs']} dBFS, after {row['first_50ms_after_dbfs']} dBFS")
-    a0 = int(round(10.9 * SR))
+    a0 = int(round(E("m-prologue-viola") * SR))
     res["before_first_note_max_abs"] = float(np.abs(mix[:a0]).max())
-    print("before 10.9 s: max |x|", res["before_first_note_max_abs"])
+    print(f"before the first note ({E('m-prologue-viola')} s): max |x|", res["before_first_note_max_abs"])
 
     # ------------------------------------------------------------------ arc
     tt, mo = momentary(mix)
@@ -330,7 +332,7 @@ def main(argv):
 
     # ------------------------------------------------------------------ seams
     res["seams"] = []
-    seams = sorted({m.RANGE[1] for m in mods.values()} | {22.5, 160.0, 202.5, 305.0, 357.5, 502.5, 557.5})
+    seams = sorted({m.RANGE[1] for m in mods.values()} | {E("m-tail") + 7.958} | {q["t0"] for q in T.events()["sequences"] if q["t0"] > 0})
     for t in seams:
         if t >= T.FILM_S:
             continue
@@ -338,6 +340,8 @@ def main(argv):
         l0, l1 = db(P.rms(mix[a - SR:a])), db(P.rms(mix[a:a + SR]))
         m0 = float(mo[np.argmin(np.abs(tt - t))]) if t > 0.4 else None
         m1 = float(mo[np.argmin(np.abs(tt - (t + 0.4)))])
+        if np.abs(mix[a - SR:a + SR]).max() == 0:
+            continue
         j = np.abs(np.diff(mix[a - 480:a + 480], axis=0)).max()
         e10 = env(mix[a - SR // 2:a + SR // 2], 10.0)
         dip = db(e10[int(0.02 * SR):].min()) - db(np.median(e10[int(0.02 * SR):]))
@@ -469,13 +473,13 @@ def main(argv):
     # ------------------------------------------------------------------ rules
     wa = E("m-walk-away-orange")
     wa = T.snap(wa)
-    fs_early = [n for n in notes if n["pitch"] % 12 == 6 and 107.0 <= n["x"].get("written", n["start"]) < wa - 1e-3]
-    fs_ring = [n for n in notes if n["pitch"] % 12 == 6 and n["start"] < 107.0 and n["start"] + n["dur"] > 107.0]
+    rw = E("m-reversed")
+    fs_early = [n for n in notes if n["pitch"] % 12 == 6 and rw <= n["x"].get("written", n["start"]) < wa - 1e-3]
     fn_late = [n for n in notes if n["pitch"] % 12 == 5 and n["start"] >= wa - 0.05]
     fn_held = [n for n in notes if n["pitch"] % 12 == 5 and n["start"] < wa and n["start"] + n["dur"] > wa + 0.15]
     res["rules"] = dict(f_sharp_before_walk_away=len(fs_early), f_natural_starting_after=len(fn_late),
                         f_natural_held_past=[f"{n['inst']} {T.name(n['pitch'])} {n['start']:.2f}+{n['dur']:.2f}" for n in fn_held])
-    print(f"rules: F sharp written in 107..{wa:.2f}: {len(fs_early)}; F natural starting after: {len(fn_late)}; F natural held more than 0.15 s past it: {res['rules']['f_natural_held_past']}")
+    print(f"rules: F sharp written in {rw:g}..{wa:.2f}: {len(fs_early)}; F natural starting after: {len(fn_late)}; F natural held more than 0.15 s past it: {res['rules']['f_natural_held_past']}")
     loud = {"trumpets", "trumpet", "trombones", "trombone", "tuba", "bass_drum", "tam_tam", "cymbal", "bass_trombone"}
     spans = {}
     for n in notes:
@@ -484,7 +488,7 @@ def main(argv):
     res["rules"]["heavy_instruments"] = {k: [min(v), max(v), len(v)] for k, v in spans.items()}
     hv = sorted({(n["inst"], T.sequence_of(n["start"])) for n in notes if n["inst"] in loud})
     print("rules: heavy instruments by sequence:", hv)
-    pl = [(t, players_sounding(notes, t)) for t in np.arange(120.0, 445.0, 2.5) + 1.25]
+    pl = [(t, players_sounding(notes, t)) for t in np.arange(E("m-last-d"), E("m-d-major") + 2.5, 2.5) + 1.25]
     res["rules"]["players"] = pl
     print("rules: players sounding (sustained), mid-bar: " + " ".join(f"{t:.0f}:{p}" for t, p in pl[::2]))
     seq_top = {}
@@ -499,10 +503,10 @@ def main(argv):
     # the belief chord's balance, as it stands in the stems (amplitude follows share; the E choir is struck, so
     # a short window between strokes reads low), and the S09 crescendo bar by bar
     res["balance"] = []
-    for label, stage, a, b in (("S04 the hundred", 0, 136.6, 139.6), ("S04 the hundred, under the voice", 0, 144.5, 149.5), ("S04 the hundred, later", 0, 154.5, 157.3), ("S05 the thirty-seven", 1, 183.0, 188.5),
-                               ("S05 the thirty-seven, later", 1, 194.0, 198.5),
-                               ("S07 the seventeen", 2, 260.0, 275.0), ("S09 the hundred, forte", 3, 389.5, 395.5),
-                               ("S09 the hundred, piano", 3, 400.0, 412.0), ("S12 last chord (over the chaconne's tail)", 3, 601.4, 602.4)):
+    for label, stage, a, b in (("S04 the hundred, all four lit", 0, 165.0, 169.5), ("S04 the hundred, later", 0, 181.0, 187.0),
+                               ("S05 the thirty-seven", 1, 212.0, 218.0), ("S05 the thirty-seven, later", 1, 222.0, 230.0),
+                               ("S07 the seventeen", 2, 293.0, 300.0), ("S09 the hundred, forte", 3, 414.0, 418.5),
+                               ("S09 the hundred, piano", 3, 420.0, 431.0)):
         lv = [db(P.rms(st[c][int(a * SR):int(b * SR)])) for c in T.CHOIRS]
         want = T.belief_targets(T.shares(stage))
         ref = lv[int(np.argmax(want))]
@@ -519,12 +523,12 @@ def main(argv):
     lv = [db(P.rms(fc[c][int(0.5 * SR):int(2.5 * SR)])) for c in T.CHOIRS]
     amp = [10 ** ((x - max(lv)) / 20) for x in lv]
     want = T.belief_targets(T.shares(3))
-    row = dict(label="S12 last chord, alone, 0.5 to 2.5 s", t0=t_ch + 0.5, t1=t_ch + 2.5, shares=[round(100 * x, 2) for x in T.shares(3)],
+    row = dict(label="S13 last chord, alone, 0.5 to 2.5 s", t0=t_ch + 0.5, t1=t_ch + 2.5, shares=[round(100 * x, 2) for x in T.shares(3)],
                target_db=[round(w, 1) for w in want], measured_db=[round(x - lv[1], 1) for x in lv], error_db=[round(x - lv[1] - w, 1) for x, w in zip(lv, want)],
                shares_as_measured=[round(100 * x / sum(amp), 2) for x in amp])
     res["balance"].append(row)
     print(f"balance {row['label']:<42} shares {row['shares']} measured as shares {row['shares_as_measured']} error dB {row['error_db']}")
-    cr = [(t, round(float(mo[(tt > t + 0.4) & (tt <= t + 2.5)].max()), 1)) for t in np.arange(372.5, 397.5, 2.5)]
+    cr = [(t, round(float(mo[(tt > t + 0.4) & (tt <= t + 2.5)].max()), 1)) for t in np.arange(E("m-crescendo") - 2.5, E("m-forte-hold") + 2.5, 2.5)]
     res["crescendo"] = cr
     print("S09 crescendo, loudest 400 ms per bar: " + "  ".join(f"{t:.1f}:{v}" for t, v in cr) + f"   monotonic: {all(b[1] >= a[1] - 0.5 for a, b in zip(cr, cr[1:]))}")
 
@@ -575,9 +579,10 @@ def main(argv):
                       dc=[float(mix[:, 0].mean()), float(mix[:, 1].mean())])
     print("end of film:", res["end"])
     # silence by writing: the level in each tacet span
-    tac = [(0.0, 10.9), (448.0, 452.4), (470.4, 472.9), (497.0, 511.4), (551.5, 559.4)]
-    res["tacet"] = [dict(t0=a, t1=b, max_momentary=round(float(mo[(tt >= a + 0.4) & (tt <= b)].max()), 1)) for a, b in tac]
-    print("tacet by writing, loudest 400 ms:", "  ".join(f"{r['t0']:.0f}-{r['t1']:.0f}:{r['max_momentary']}" for r in res["tacet"]))
+    tac = [(q["t0"], q["t1"], q["id"]) for q in SILENCES["silences"]]
+    res["tacet"] = [dict(id=i, t0=a, t1=b, max_momentary=round(float(mo[(tt >= a + 0.4) & (tt <= b)].max()), 1),
+                         last_second=round(float(mo[(tt >= b - 1.0 + 0.4) & (tt <= b)].max()), 1)) for a, b, i in tac]
+    print("the named silences, loudest 400 ms (and in the last second):", "  ".join(f"{r['id']}:{r['max_momentary']} ({r['last_second']})" for r in res["tacet"]))
 
     os.makedirs(os.path.join(OUT, "checks"), exist_ok=True)
     json.dump(res, open(os.path.join(OUT, "checks", "score.json"), "w"), indent=1, default=float)
@@ -636,16 +641,22 @@ def plot(tt, mo, res, voice):
     ink, grid, mut = "#1f2328", "#d9dde3", "#6b7280"
     c_line, c_plan, c_voice, c_hit, c_zero, c_band, c_out = "#1f4e8c", "#d97706", "#8a939e", "#b42318", "#111111", "#2e7d32", "#b42318"
     fig, axes = plt.subplots(4, 1, figsize=(24, 17), dpi=100, facecolor="white")
-    spans = [(0, 152), (151, 303), (302, 454), (453, 605)]
+    spans = [(0, 166), (165, 331), (330, 496), (495, 661)]
     seqs = T.events()["sequences"]
     vt, vm = momentary(voice, hop=0.1)
     top, bot = -6, -62
     for ax, (x0, x1) in zip(axes, spans):
         ax.set_facecolor("white")
-        for a, b in T.hard_stops():
-            ax.axvspan(a, b, color=c_zero, alpha=0.10, lw=0)
+        for q in SILENCES["silences"]:
+            a, b = q["t0"], q["t1"]
+            ax.axvspan(a, b, color=c_zero, alpha=0.20 if q["kind"] == "digital_zero" else 0.09, lw=0)
             if x0 <= (a + b) / 2 <= x1:
-                ax.text((a + b) / 2, top - 4.2, "digital zero", ha="center", va="top", fontsize=9, color=c_zero)
+                ax.text((a + b) / 2, bot + 4.5, ("digital zero" if q["kind"] == "digital_zero" else "silence: " + q["id"].replace("-", " ")),
+                        ha="center", va="bottom", fontsize=8, color=c_zero, rotation=90 if b - a < 8 else 0)
+        for q in SILENCES.get("thin", []):
+            if x0 <= (q["t0"] + q["t1"]) / 2 <= x1:
+                ax.plot([q["t0"], q["t1"]], [bot + 3.2, bot + 3.2], color=c_band, lw=3, alpha=0.7, solid_capstyle="butt")
+                ax.text(q["t0"], bot + 3.6, "thin: " + q["id"].replace("-", " "), fontsize=7, color=c_band, va="bottom")
         sel = (vt >= x0) & (vt <= x1)
         ax.fill_between(vt[sel], bot, np.clip(vm[sel] + VOICE_DB, bot, 0), color=c_voice, alpha=0.22, lw=0)
         for r in res["under"]:
@@ -690,7 +701,7 @@ def plot(tt, mo, res, voice):
     u = res["under_summary"]
     axes[0].set_title(f"The score as one piece, at the mix's gains (music +{MUSIC_DB:g} dB, voice {VOICE_DB:g} dB).  blue line: music   grey: the voice   "
                       f"orange: the plan where the orchestra is alone   red marks: hit points (filled: struck or plucked; open: bowed or blown)\n"
-                      f"black bar: a sentence's loudness   blue bar: the music under it   shaded band: 10 to 14 LU under the sentence (green: the music is inside it; red: outside; the number is LU under)\n"
+                      f"dark shading: a named silence of the music (silences.json; ruling 44)   green rule at the foot: a named thin passage   black bar: a sentence's loudness   blue bar: the music under it   shaded band: 10 to 14 LU under the sentence (green: the music is inside it; red: outside; the number is LU under)\n"
                       f"{u['with_music']} sentences with music under them: {u['inside']} inside 10 to 14 LU; least {u['least']}, median {u['median']:.1f}, most {u['most']}",
                       fontsize=10, color=ink, loc="left")
     axes[-1].set_xlabel("film seconds", color=mut, fontsize=9)

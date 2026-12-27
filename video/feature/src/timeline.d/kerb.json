@@ -1,9 +1,9 @@
 {
-  "_": "Kerb lead: the four uses of Shot K (script rule 9). One scene at the same 120 local times with no opts, so the four sets of frame hashes are equal. Cuts in and out are hard; nothing is laid over it. Times are the editor's (src/edit/cutlist.md: S01.2, S04.1, S07.7, S11.5). The live continuations and every S02 shot belong to the shot teams.",
+  "_": "Kerb lead: the four uses of Shot K (script rule 9). One scene at the same 120 local times with no opts, so the four sets of frame hashes are equal. Cuts in and out are hard; nothing is laid over it. Times are the editor's final lock (src/events.json shot_k; src/edit/cutlist.md: S01.2, S04.1, S07.7, S11.5).",
   "shots": [
-    { "id": "S01-K", "scene": "shotK", "start": 2.5,   "end": 7.5,   "offset": 0 },
-    { "id": "S04-K", "scene": "shotK", "start": 115,   "end": 120,   "offset": 0 },
-    { "id": "S07-K", "scene": "shotK", "start": 300,   "end": 305,   "offset": 0 },
-    { "id": "S11-K", "scene": "shotK", "start": 538.5, "end": 543.5, "offset": 0 }
+    { "id": "S01-K", "scene": "shotK", "start": 30,    "end": 35,    "offset": 0 },
+    { "id": "S04-K", "scene": "shotK", "start": 140,   "end": 145,   "offset": 0 },
+    { "id": "S07-K", "scene": "shotK", "start": 330,   "end": 335,   "offset": 0 },
+    { "id": "S11-K", "scene": "shotK", "start": 563.5, "end": 568.5, "offset": 0 }
   ]
 }

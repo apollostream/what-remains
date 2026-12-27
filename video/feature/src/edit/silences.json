@@ -1,0 +1,169 @@
+{
+ "_": "Written by truth/events.build.mjs (the editor's lock); do not edit. Ruling 44: the score does not drop out. These, and only these, are the silences of the MUSIC; everywhere else music sounds, and under speech it may thin to a held texture but never to nothing. digital_zero: every sample of the whole mix is zero. dramatic: the orchestra is silent and something else is heard. thin: not silences; passages where the music is one held sound and must still be heard. The same list is src/edit/silences.json",
+ "film_seconds": 660,
+ "fps": 24,
+ "voice": "src/voice/timing3.json",
+ "silences": [
+  {
+   "id": "head-black",
+   "kind": "dramatic",
+   "t0": 0,
+   "t1": 1.5,
+   "events": [
+    "m-head-room"
+   ],
+   "heard": "room tone only",
+   "why": "the film's first black, before the first frame of type; the viola's note begins with the sentence",
+   "seconds": 1.5,
+   "seq": "S00",
+   "f0": 0,
+   "f1": 36,
+   "sample0_48k": 0,
+   "sample1_48k": 72000
+  },
+  {
+   "id": "the-film-stops",
+   "kind": "dramatic",
+   "t0": 115,
+   "t1": 130.458,
+   "events": [
+    "m-tacet-stop"
+   ],
+   "heard": "nothing from the orchestra: the cadence is cut off on its dominant, mid-bow, and its reverberation dies in the first two seconds; then the narrator, dry, over room tone",
+   "why": "the first telling is stopped. The script's largest silence, and the one the film turns on",
+   "seconds": 15.458,
+   "seq": "S03",
+   "f0": 2760,
+   "f1": 3131,
+   "sample0_48k": 5520000,
+   "sample1_48k": 6261984
+  },
+  {
+   "id": "digital-zero-1",
+   "kind": "digital_zero",
+   "t0": 130.458,
+   "t1": 132,
+   "events": [
+    "m-tacet-stop",
+    "s-zero-1"
+   ],
+   "heard": "nothing at all: every sample of the mix is zero",
+   "why": "the question and its answer are kept; the rewind begins on the next frame",
+   "seconds": 1.542,
+   "seq": "S03",
+   "f0": 3131,
+   "f1": 3168,
+   "sample0_48k": 6261984,
+   "sample1_48k": 6336000
+  },
+  {
+   "id": "digital-zero-2",
+   "kind": "digital_zero",
+   "t0": 357.5,
+   "t1": 362.5,
+   "events": [
+    "m-zero-2",
+    "s-zero-2"
+   ],
+   "heard": "nothing at all: every sample of the mix is zero",
+   "why": "two bars before the door; the picture alone approaches it",
+   "seconds": 5,
+   "seq": "S08",
+   "f0": 8580,
+   "f1": 8700,
+   "sample0_48k": 17160000,
+   "sample1_48k": 17400000
+  },
+  {
+   "id": "the-eighty-nine-stop",
+   "kind": "dramatic",
+   "t0": 490,
+   "t1": 493,
+   "events": [
+    "m-players-stop"
+   ],
+   "heard": "the hall's reverberation of the two players' last note, and nothing new",
+   "why": "eighty-nine tiles stop and the two players stop with them",
+   "seconds": 3,
+   "seq": "S10",
+   "f0": 11760,
+   "f1": 11832,
+   "sample0_48k": 23520000,
+   "sample1_48k": 23664000
+  },
+  {
+   "id": "after-the-last-footstep",
+   "kind": "dramatic",
+   "t0": 530,
+   "t1": 536.167,
+   "events": [
+    "m-room-only"
+   ],
+   "heard": "room tone, and the narrator saying the attribution and the first phrase of the sentence; the horn enters on whatever remains",
+   "why": "the black after S10: the sentence begins in the same silence it had in the prologue's first second",
+   "seconds": 6.167,
+   "seq": "S11",
+   "f0": 12720,
+   "f1": 12868,
+   "sample0_48k": 25440000,
+   "sample1_48k": 25736016
+  },
+  {
+   "id": "the-last-line",
+   "kind": "dramatic",
+   "t0": 573,
+   "t1": 580,
+   "events": [
+    "m-line-stops"
+   ],
+   "heard": "the night street alone (the sound department's bed), and the narrator's last line of the story",
+   "why": "the one string line stops before the story's last sentence, and returns as the page's sequence begins",
+   "seconds": 7,
+   "seq": "S11",
+   "f0": 13752,
+   "f1": 13920,
+   "sample0_48k": 27504000,
+   "sample1_48k": 27840000
+  }
+ ],
+ "total_seconds": 39.667,
+ "music_sounds_everywhere_else": true,
+ "tolerance_s": 1.5,
+ "thin": [
+  {
+   "id": "prologue-note",
+   "t0": 1.5,
+   "t1": 38.5,
+   "what": "one held viola note (a second desk on the fifth from the narrator's second line). It must be bowed through, re-taken if need be, never left to decay",
+   "seconds": 37
+  },
+  {
+   "id": "the-last-d",
+   "t0": 140,
+   "t1": 153.167,
+   "what": "one held D, the reversed cue's last note taken over by violas and cellos. Draft 2 dropped out here",
+   "seconds": 13.167
+  },
+  {
+   "id": "after-the-strike",
+   "t0": 206.3,
+   "t1": 211.5,
+   "what": "the strike's decay and, under it from the same frame, the chamber group's belief chord: no melody, but never nothing",
+   "seconds": 5.2
+  },
+  {
+   "id": "after-the-door",
+   "t0": 362.5,
+   "t1": 368,
+   "what": "the door's decay: tam-tam and bass drum must still be sounding at the end of it, when the three players enter",
+   "seconds": 5.5
+  },
+  {
+   "id": "under-the-keys",
+   "t0": 462.5,
+   "t1": 470.458,
+   "what": "the D major chord's tail, eight seconds: it must be a held pianissimo chord that thins, not a release left to die. Draft 2 dropped out here",
+   "seconds": 7.958
+  }
+ ]
+}

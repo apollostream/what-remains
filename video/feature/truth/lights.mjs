@@ -39,7 +39,7 @@ function shuffled(arr, name) {                  // Fisher-Yates on a copy
 /* ------------------------------------------------------------------- frame */
 
 /** Director's ruling 1. Every x and width is in these pixels; y is scaled from the script's 1080 to 804. */
-export const FRAME = { W: 1920, H: 804, FPS: 24, SECONDS: 605, FRAMES: 605 * 24, BAR_SECONDS: 2.5, BARS: 242, DELIVERY_H: 1080 };
+export const FRAME = { W: 1920, H: 804, FPS: 24, SECONDS: 660, FRAMES: 660 * 24, BAR_SECONDS: 2.5, BARS: 264, DELIVERY_H: 1080 };
 const W = FRAME.W;
 
 /* ----------------------------------------------------------------- the lot */
@@ -367,7 +367,7 @@ export function selfTest() {
 
   // the counter (rule 8, A2)
   ok(eq(COUNTERS, ["CURBS LIT 1 OF 1", "CURBS LIT 100 OF 100", "CURBS LIT 37 OF 100", "LIGHTS LIT 3,725 OF 10,000", "LIGHTS LIT 1,670 OF 10,000", "LIGHTS LIT 546 OF 10,000"]) && counterText(149, 400) === "LIGHTS LIT 149 OF 400", "the six counter strings: curbs, then lights (ruling 33f)");
-  ok(FRAME.FRAMES === 14520 && FRAME.BARS * FRAME.BAR_SECONDS === FRAME.SECONDS, "605 s, 14,520 frames, 242 bars");
+  ok(FRAME.FRAMES === 15840 && FRAME.BARS * FRAME.BAR_SECONDS === FRAME.SECONDS, "660 s, 15,840 frames, 264 bars (ruling 46)");
   return { ok: fails.length === 0, checks: n, fails };
 }
 

@@ -84,9 +84,9 @@ export function priceTag(B, t, o = {}) {
     B.haze(far, 'peach', () => {
       B.cast({ y0: gy, ax: cx, kx: -1.5, ky: 0.42, cross: [1, 0], seed: 60 + k, alpha: 0.5 }, () => B.place(cx - 995 * s, gy - 606 * s, { sx: s }, () => T.carQuarter(B, { ground: false })));
       B.place(cx - 995 * s, gy - 606 * s, { sx: s }, () => {
-        T.carQuarter(B, { seed: 50 + k, tones: { ...T.CAR_SUN, flank: mix('dove', 'stone', 0.45), face: mix('dove', 'peach', 0.2) } });   // the sun is ahead: their noses are lit, their flanks are not
-        B.line([[1112, 398], [1114, 410]], 'rose', 1.2 / s, { alpha: 0.9, edge: 0 });
-        B.fill([[1104, 408], [1124, 411], [1125, 442], [1105, 439]], 'cream', { seed: 70 + k, edge: 0.4, brush: 0 });                   // its tag, in its windscreen
+        T.carQuarter(B, { seed: 50 + k, tones: { ...T.CAR_SUN, flank: T.CAR_SUN.face, face: mix(T.CAR_SUN.flank, 'peach', 0.22), bonnet: mix(T.CAR_SUN.flank, 'peach', 0.45) } });   // the sun is ahead: their noses and bonnets take it, their flanks do not (one car: the same dark hatchback, ruling 35)
+        B.line([[1118, 400], [1120, 412]], 'rose', 1.2 / s, { alpha: 0.9, edge: 0 });
+        B.fill([[1110, 410], [1130, 413], [1131, 444], [1111, 441]], 'cream', { seed: 70 + k, edge: 0.4, brush: 0 });                   // its tag, in its windscreen
       });
     });
   });
@@ -114,17 +114,17 @@ export function bonnetTable(B) {
   B.depth(0.85);                                                               // the screen and the roof, beyond the bonnet
   const glass = smooth([[380, 300], [380, 300], [560, 92], [640, 70], [1500, 70], [1580, 96], [1740, 300], [1740, 300]], 2);
   B.fill(smooth([[330, 310], [540, 60], [640, 34], [1500, 34], [1600, 62], [1790, 310]], 2), T.CAR_SUN.flank, { seed: 2 });
-  B.fill(glass, 'taupe', { seed: 3, grain: 0 });
-  B.inside(glass, { seed: 3 }, () => { B.fill([[1180, 40], [1420, 40], [1250, 320], [1010, 320]], 'cream', { alpha: 0.16, edge: 0.4 }); B.fill([[1460, 40], [1500, 40], [1330, 320], [1290, 320]], 'cream', { alpha: 0.13, edge: 0.4 }); });
+  B.fill(glass, T.CAR_SUN.glass, { seed: 3, grain: 0 }); B.inside(glass, { seed: 3 }, () => B.shade(glass, 'umber', [0, 150, 0, 300], { a0: 0, a1: 0.34, seed: 3, steps: 1 }));
+  B.inside(glass, { seed: 3 }, () => { B.fill([[1180, 40], [1420, 40], [1250, 320], [1010, 320]], 'cream', { alpha: 0.3, edge: 0.4 }); B.fill([[1460, 40], [1500, 40], [1330, 320], [1290, 320]], 'cream', { alpha: 0.24, edge: 0.4 }); });
   B.depth(1);
   const bon = smooth([[-300, 1000], [-300, 380], [200, 318], [960, 296], [1720, 316], [2220, 372], [2220, 1000]], 3);
-  B.fill(bon, mix('dove', 'stone', 0.55), { seed: 5, grain: 0.03 });
+  B.fill(bon, T.CAR_SUN.flank, { seed: 5, grain: 0.03 });                    // the bonnet of the one car: a warm dark (ruling 35)
   B.inside(bon, { seed: 5 }, () => {
-    B.fill(smooth([[-300, 300], [960, 250], [2220, 300], [2220, 462], [1500, 418], [960, 408], [420, 424], [-300, 486]], 3), mix('dove', 'peach', 0.3), { seed: 9, cast: false, grain: 0.03, gap: false });   // the sky lying in the lacquer: one shape, one cut edge following the crown
-    B.shade(bon, 'taupe', [0, 520, 0, 900], { a0: 0, a1: 0.42, seed: 5, steps: 1 });   // the bonnet falls away from the sky toward us
+    B.fill(smooth([[-300, 300], [960, 250], [2220, 300], [2220, 462], [1500, 418], [960, 408], [420, 424], [-300, 486]], 3), mix(T.CAR_SUN.flank, 'peach', 0.38), { seed: 9, cast: false, grain: 0.03, gap: false });   // the sky lying in the lacquer: one shape, one cut edge following the crown
+    B.shade(bon, 'umber', [0, 520, 0, 900], { a0: 0, a1: 0.4, seed: 5, steps: 1 });   // the bonnet falls away from the sky toward us
   });
   B.line(smooth([[-300, 384], [200, 322], [960, 300], [1720, 320], [2220, 376]], 3, false), 'cream', 3, { alpha: 0.95, seed: 6 });
-  B.line([[640, 306], [700, 318], [1040, 314]], 'umber', 1.6, { alpha: 0.5, seed: 7 }); B.line([[1110, 312], [1170, 322], [1500, 322]], 'umber', 1.6, { alpha: 0.5, seed: 8 });   // wipers
+  B.line([[640, 306], [700, 318], [1040, 314]], 'umber', 1.8, { alpha: 0.8, seed: 7 }); B.line([[1110, 312], [1170, 322], [1500, 322]], 'umber', 1.8, { alpha: 0.8, seed: 8 });   // wipers
 }
 export function folderCard(B, t, o = {}) {
   const e = B.ease, d = anim.drop(t, 0.3, 0.42, 520, 0.03), c = anim.drop(t, 2.2, 0.3, 240, 0.05), u = e.glide(e.span(t, 0, 8));
@@ -149,7 +149,7 @@ export function keysSun(B, t, o = {}) {
   const e = B.ease, down = e.settle(e.span(t, 0.2, 1.3)), a = anim.swing(t - 0.5, 0.16, 2.1, 3), b = anim.swing(anim.lag(t - 0.5, 0.16), 0.3, 1.5, 2.6), c = anim.swing(anim.lag(t - 0.5, 0.09), 0.12, 0.9, 1.8);
   B.begin({ seed: o.seed ?? 5, cam: { x: 960, y: 402 + e.breath(t, 2, 4), zoom: 1.02 }, ground: mix('paper', 'peach', 0.55) });
   B.depth(0);
-  B.shade(rect(-100, -100, 2200, 1100), 'rose', [0, 180, 0, 720], { a0: 0, a1: 0.55, op: 'source-over', edge: 0, steps: 3, seed: 1 });
+  B.shade(rect(-100, -100, 2200, 1100), mix('peach', 'rose', 0.22), [0, 180, 0, 720], { a0: 0, a1: 0.8, op: 'source-over', edge: 0, steps: 3, seed: 1 });
   B.sun(1010, 336, 100, { halo: 1.9, strength: 0.5 });
   B.fill(smooth([[-40, 512], [400, 500], [860, 506], [900, 520], [420, 522], [-40, 530]], 3), 'cream', { alpha: 0.5, seed: 2, cast: false });
   B.fill(smooth([[1250, 250], [1500, 242], [1960, 250], [1960, 264], [1500, 260], [1280, 266]], 3), 'cream', { alpha: 0.55, seed: 3, cast: false });
@@ -157,7 +157,7 @@ export function keysSun(B, t, o = {}) {
   B.fill(smooth([[-300, 900], [-300, 668], [300, 630], [900, 664], [1500, 620], [2300, 652], [2300, 900]], 3), mix('dove', 'stone', 0.35), { seed: 4, grain: 0 });
   B.haze(0.25, 'rose', () => [[160, 250], [330, 190], [1580, 230], [1790, 280]].forEach(([x, h], i) => { const by = 664 - (i > 1 ? 30 : 12); B.fill(rect(x - 2.5, by - h * 0.7, 5, h * 0.7), 'taupe', { edge: 0.3 }); B.fill(ellipse(x, by - h * 0.75, 40 + 6 * i, h * 0.34, 0, 24), mix('clay', 'taupe', 0.3), { seed: 5 + i, grain: Math.PI / 2 }); }));
   B.depth(0.75);                                                               // the roof of the car, low in frame, the sun along it
-  B.fill(smooth([[-300, 900], [-300, 760], [500, 716], [1300, 712], [2300, 772], [2300, 900]], 3), 'taupe', { seed: 9, grain: 0 });
+  B.fill(smooth([[-300, 900], [-300, 760], [500, 716], [1300, 712], [2300, 772], [2300, 900]], 3), T.CAR_SUN.flank, { seed: 9, grain: 0 });
   B.line(smooth([[-300, 762], [500, 718], [1300, 714], [2300, 774]], 3, false), 'cream', 2.6, { alpha: 0.9, seed: 10 });
   B.depth(1);
   B.place(1000, -420 + 620 * down, { sx: 1.75 }, () => T.keys(B, { a, b, c, string: 700 }));
@@ -168,11 +168,13 @@ export function keysSun(B, t, o = {}) {
 // 6. The car at home by the door at dusk. One window lit. The sun is on the horizon behind the trees on the left,
 // and every standing thing throws its shadow long to the right: the tree's along the pavement and up the wall,
 // the eaves' on the wall, the house's along the ground, the car's across the road.
+// o.ember ('fault' | 'accident' | 'other') with o.stop 1: the stopped ending (frame 7). o.spared ('tow' | 'bonnet'):
+// the stopped ending opened (frame 8). o.night, o.lamp, o.stop go to B.end.
 export function home(B, t, o = {}) {
-  const e = B.ease, u = e.glide(e.span(t, 0, 8)), gy = 590, hx = 1150, cy = 778, sway = Math.sin(t * 0.9) * 0.4;
+  const e = B.ease, u = e.glide(e.span(t, 0, 8)), gy = 590, hx = 1150, cy = 778, sway = o.ember ? 0 : Math.sin(t * 0.9) * 0.4, cx = o.spared ? 1010 : 770;
   B.begin({ seed: o.seed ?? 6, cam: { x: 960, y: 402 - 5 * u, zoom: 1 + 0.035 * u }, ground: mix('paper', 'peach', 0.85) });
   B.depth(0);
-  B.shade(rect(-100, -100, 2200, 1100), 'rose', [0, 60, 0, 640], { a0: 0, a1: 0.9, op: 'source-over', edge: 0, steps: 3, seed: 1 });
+  B.shade(rect(-100, -100, 2200, 1100), mix('peach', 'rose', 0.36), [0, 60, 0, 640], { a0: 0, a1: 0.95, op: 'source-over', edge: 0, steps: 3, seed: 1 });
   B.shade(rect(-100, -100, 2200, 1100), 'taupe', [0, 400, 0, -120], { a0: 0, a1: 0.42, edge: 0, steps: 2, seed: 2 });
   B.sun(214, 548, 66, { halo: 1.9, strength: 0.45 });
   B.fill(smooth([[700, 150], [1100, 140], [1960, 150], [1960, 166], [1100, 160], [760, 168]], 3), 'cream', { alpha: 0.45, seed: 2, cast: false });
@@ -185,14 +187,27 @@ export function home(B, t, o = {}) {
   const tree = (x, s) => B.place(x, gy + 6, { sx: s }, () => T.tree(B, { season: o.season || 'evening', sway }));
   B.shadow([[412, gy + 2], [hx - 350, gy + 1], [hx - 350, gy + 11], [412, gy + 13]], { alpha: 0.55, seed: 21 });           // the tree's shadow runs along the pavement to the wall ...
   B.shadow([[hx + 350, gy - 2], [2300, gy - 2], [2300, gy + 34], [hx + 350, gy + 12]], { alpha: 0.55, seed: 22 });         // and the house's along the ground
-  B.place(hx, gy, { sx: 0.92 }, () => T.house(B, { onWall: () => B.cast({ y0: 0, ax: -306, kx: 0, ky: -1, cross: [1, 0], alpha: 0.5, seed: 23 }, () => B.place(-306, 52, { sx: 0.86 }, () => T.tree(B, { season: 'bare', sway }))) }));   // ... and climbs it
-  B.fill([[hx - 250, gy], [hx - 132, gy], [hx - 70, 646], [hx - 330, 646]], 'peach', { alpha: 0.5, seed: 7, cast: false });   // the window's light on the pavement
+  B.place(hx, gy, { sx: 0.92 }, () => T.house(B, { ember: o.ember, heat: o.heat ?? 1, onWall: () => B.cast({ y0: 0, ax: -306, kx: 0, ky: -1, cross: [1, 0], alpha: 0.5, seed: 23 }, () => B.place(-306, 52, { sx: 0.86 }, () => T.tree(B, { season: 'bare', sway }))) }));   // ... and climbs it
+  if (!o.ember) B.fill([[hx - 250, gy], [hx - 132, gy], [hx - 70, 646], [hx - 330, 646]], 'peach', { alpha: 0.5, seed: 7, cast: false });   // the window's light on the pavement
   tree(400, 1.12);
-  B.cast({ y0: cy, ax: 770, kx: 2.5, ky: -0.15, cross: [1, 0], alpha: 0.6, seed: 24, edge: 1.5 }, () => B.place(770, cy, { sx: 150 }, () => T.carSide(B)));   // the car's shadow, long across the road
-  B.shadow(smooth([[470, cy + 1], [600, cy - 6], [960, cy - 6], [1082, cy + 1], [960, cy + 8], [600, cy + 8]], 2), { alpha: 0.75 });
-  B.place(770, cy, { sx: 150 }, () => T.carSide(B, { tones: T.CAR_DUSK }));
+  const car = () => { if (o.spared === 'tow') T.towed(B, () => T.carSide(B, { tones: T.CAR_DUSK })); else T.carSide(B, { tones: T.CAR_DUSK }); if (o.spared === 'bonnet') T.bonnetUp(B, { t }); };
+  if (!o.spared) B.cast({ y0: cy, ax: cx, kx: 2.5, ky: -0.15, cross: [1, 0], alpha: 0.6, seed: 24, edge: 1.5 }, () => B.place(cx, cy, { sx: 150 }, () => T.carSide(B)));   // the car's shadow, long across the road
+  B.shadow(smooth([[cx - 300, cy + 1], [cx - 170, cy - 6], [cx + 190, cy - 6], [cx + 312, cy + 1], [cx + 190, cy + 8], [cx - 170, cy + 8]], 2), { alpha: 0.75 });
+  B.place(cx, cy, { sx: 150 }, car);
+  if (o.spared === 'tow') B.place(cx, cy, { sx: 150 }, () => T.towHook(B));
+  if (o.spared) { B.depth(1.1); T.rain(B, t, { colour: 'paper', alpha: 0.7, n: 240 }); }        // it rains on what was spared
   B.end(o);
 }
 
-const FRAMES = [kerb, shadows, priceTag, folderCard, keysSun, home];
-export function draw(ctx, t, opts = {}) { FRAMES[(opts.frame || 1) - 1](B, t, { drain: opts.drain || 0, tooth: opts.tooth ?? 1, season: opts.season, cam: opts.cam }); }
+// 7. A stopped ending (ruling 38): frame 6 where it stood, every paint gone to deep umber, the lit window gone to a
+// coal of its possibility's hue. o.ember: 'fault' (orange) | 'accident' (green) | 'other' (amber). Nothing moves.
+export const stopped = (B, t, o = {}) => home(B, 3.4, { ...o, season: o.season || 'bare', ember: o.ember || 'fault', stop: o.stop ?? 1 });
+// 8. The stopped ending opened for two seconds (ruling 38): what walking spared you. The same door, the same car
+// on a tow hook (or with its bonnet up), in the rain; no hue but the ember. The picture is the stopped one lifted a
+// stop and a half by the shot's own look (opts.look.exposure), not repainted.
+export const spared = (B, t, o = {}) => home(B, t, { ...o, season: o.season || 'bare', ember: o.ember || 'fault', stop: o.stop ?? 1, lift: o.lift ?? 1, spared: o.spared || 'tow' });
+
+const FRAMES = [kerb, shadows, priceTag, folderCard, keysSun, home, stopped, spared];
+export function draw(ctx, t, opts = {}) {
+  FRAMES[(opts.frame || 1) - 1](B, t, { drain: opts.drain || 0, tooth: opts.tooth ?? 1, season: opts.season, cam: opts.cam, night: opts.night || 0, lamp: opts.lamp, ...(opts.stop !== undefined ? { stop: opts.stop } : {}), ember: opts.ember, spared: opts.spared, heat: opts.heat, ...(opts.lift !== undefined ? { lift: opts.lift } : {}) });
+}

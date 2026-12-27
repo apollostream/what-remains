@@ -45,10 +45,13 @@ SQ = [dict(s, **s.get("script", {})) for s in E["sequences"]]
 ok([(s["id"], s["title"], s["seconds"]) for s in SQ] == [(a, b, c) for a, b, c in G["SEQS"]], "sequence ids, titles and the script's durations are the generator's")
 ok(all(near(s["t0"], G["START"][s["id"]]) and near(s["t1"], G["START"][s["id"]] + G["DUR"][s["id"]]) for s in SQ), "the script's sequence starts are the generator's")
 movedq = [s for s in E["sequences"] if "script" in s]
-ok([s["id"] for s in movedq] == ["S08", "S09", "S10"] and near(sum(s["seconds"] for s in E["sequences"]), G["TOTAL"]) and all(near(a["t1"], b["t0"]) for a, b in zip(E["sequences"], E["sequences"][1:]))
-   and all(float(s["t0"] / 2.5).is_integer() and float((s["t0"] - s["script"]["t0"]) / 2.5).is_integer() for s in movedq), "the edit moves two sequence lines (S09, S10) by whole bars; the twelve still tile 605 s")
+# Final lock of round 3 (rulings 42 to 47): the script proposes a start and a length for each of fourteen sequences; the edit sets the
+# lengths from the recorded voice. Every sequence that is not where the script proposed keeps the script's line and says why.
+ok(near(sum(s["seconds"] for s in E["sequences"]), 660) and G["TOTAL"] <= 660 and E["sequences"][0]["t0"] == 0 and all(near(a["t1"], b["t0"]) for a, b in zip(E["sequences"], E["sequences"][1:]))
+   and all(float(s["t0"] / 2.5).is_integer() and float(s["seconds"] / 2.5).is_integer() and s.get("why") for s in movedq) and all(float(s["seconds"] / 2.5).is_integer() for s in E["sequences"]),
+   "the edit sets the sequence lengths in whole bars; the fourteen tile 660 s (ruling 46); every one that differs from the script's proposal says why")
 ok(all(s["bar0"] == int(round(s["t0"] / 2.5)) + 1 and s["bar1"] == int(round(s["t1"] / 2.5)) for s in E["sequences"]), "sequence bars are the generator's")
-ok(near(E["meta"]["seconds"], G["TOTAL"]) and E["meta"]["frames"] == round(G["TOTAL"] * 24) and E["meta"]["bars"] == int(G["TOTAL"] / 2.5), "605 s, 14,520 frames, 242 bars")
+ok(near(E["meta"]["seconds"], 660) and E["meta"]["frames"] == 15840 and E["meta"]["bars"] == 264 and G["TOTAL"] <= 660, "660 s, 15,840 frames, 264 bars: the most ruling 46 allows, and no less than the script proposes")
 
 # ---- frames and bars of every event
 def walk(o, path=""):
@@ -67,14 +70,14 @@ for p, o in walk(E):
             times.add(round(o[tk], 3))
             if fk in o and o[fk] != int(round(o[tk] * 24 + 1e-9)):
                 bad.append((p, tk, o[tk], o[fk]))
-    if "t" in o and "bar" in o and o["bar"] != min(242, int(o["t"] / 2.5 + 1e-9) + 1):
+    if "t" in o and "bar" in o and o["bar"] != min(264, int(o["t"] / 2.5 + 1e-9) + 1):
         bad.append((p, "bar", o["t"], o["bar"]))
-    if "t0" in o and "bar0" in o and o["bar0"] != min(242, int(o["t0"] / 2.5 + 1e-9) + 1):
+    if "t0" in o and "bar0" in o and o["bar0"] != min(264, int(o["t0"] / 2.5 + 1e-9) + 1):
         bad.append((p, "bar0", o["t0"], o["bar0"]))
 ok(not bad, f"frames are round(t * 24) and bars are floor(t / 2.5) + 1 everywhere {bad[:3]}")
 
 # ---- narration
-ok([l["id"] for l in E["narration"]] == [x[0] for x in G["L"]] and len(E["narration"]) == 53, "53 lines, the generator's ids in order")
+ok([l["id"] for l in E["narration"]] == [x[0] for x in G["L"]] and len(E["narration"]) == 60, "60 lines, the generator's ids in order")
 ok(all(near(e["script"]["t0"], x[1]) and e["text"] == x[4] and near(e["script"]["t1"], x[1] + G["est"](x[0], x[1], x[4], x[5]), 0.006) and near(e["pause_after"], x[2]) for e, x in zip(E["narration"], G["L"])), "the script's line starts, texts, planned ends and pauses are the generator's")
 ok(all([(c["text"], c["script"]["t"], c["speed"]) for c in e.get("cues", [])] == [tuple(c) for c in x[5].get("cues", [])] for e, x in zip(E["narration"], G["L"])), "the script's cued pieces are the generator's")
 ok(E["narration"] and all(e["text"] == l["text"] and near(e["script"]["t0"], l["earliest_start"]) for e, l in zip(E["narration"], N)), "narration in events.json is narration.json")
@@ -89,7 +92,7 @@ ok(all(abs(e[k] * 24 - round(e[k] * 24)) < 0.013 for _, e in moved for k in e["s
 ok(all(not any(x["t0"] + 1e-9 < z["t1"] and x["t1"] - 1e-9 > z["t0"] for e in E["narration"] for x in e["sentences"]) or any(w["id"].startswith("voice-over") for w in E["lock"]["warnings"]) for z in E["digital_zero"]), "no sentence sounds inside a digital zero, or the lock says so in its warnings")
 q = {(a, b): G["QUIET_LEN"][nm] for nm, a, b in G["QUIET"]}
 eq_ = {(x["after"], x["before"]): x["seconds"] for x in E["quiet_script"]}
-ok(all(k in eq_ and near(eq_[k], v, 0.006) for k, v in q.items()), "the eleven named passages without a voice are in events.json, with the generator's lengths")
+ok(all(k in eq_ and near(eq_[k], v, 0.006) for k, v in q.items() if k[0] and v >= 5), "the script's named passages without a voice (five seconds or more, between two lines) are in events.json, with the generator's lengths")
 
 # ---- the arithmetic the script asserts, against lights.json
 ok(Lj["strandPx"] == G["widths"] and all(sum(w) == G["W"] for w in Lj["strandPx"]), "strand widths: the generator's largest remainder")
@@ -132,14 +135,27 @@ ok(not missing, f"every string in events.json is in the shooting script word for
 ok(not any("world" in (t["string"] or "").lower() or "kerb" in (t["string"] or "").lower() for t in E["text"]), "no string on screen says world or kerb (rulings 33f and 34)")
 
 # ---- every time written in the script's sequences is an event
-body = SCRIPT[SCRIPT.index("## S01."):SCRIPT.index("## Recurring motifs")]
+# The VISUAL, MUSIC and SOUND paragraphs of S01 to S11 are still on the draft 2 script clock (each sequence's heading says so), and so
+# is the script build, which events.json keeps as script_clock: its sequences' old lines and every instant it places an event at. The
+# NARRATION paragraphs are on the script's new clock and are checked above against the generator. S00, S12 and S13 are the writer's
+# proposal for new sequences; the lock re-times them and they are not compared here.
+SC = E["script_clock"]
+times = set(round(t, 3) for t in SC["times"])
+oldq = {q["id"]: q for q in SC["sequences"]}
+body = SCRIPT[SCRIPT.index("## S01."):SCRIPT.index("## S12.")]
 uncovered = []
 for sec in re.split(r"\n(?=## S\d\d\.)", body):
     sid = sec[3:6]
-    q_ = [s for s in SQ if s["id"] == sid][0]
+    q_ = oldq[sid]
+    para = ""
     for line in sec.split("\n"):
-        if line.startswith("**Start"):
+        if line.startswith("**Start") or line.startswith("*Clock"):
             continue
+        m_ = re.match(r"\*\*([A-Z ]+)\.\*\*", line)
+        if m_:
+            para = m_.group(1)
+        if para == "NARRATION" or line.startswith("- **N"):
+            continue                                            # on the new clock; compared with the generator above
         for m in re.finditer(r"(?<![\w.,#])(\d{1,3}\.\d{1,2})(?![\w%])", line):
             v = float(m.group(1))
             if q_["t0"] - 1e-9 <= v <= q_["t1"] + 2.5 and round(v, 3) not in times and not any(near(v, t_, 0.051) for t_ in times):

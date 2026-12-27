@@ -1,23 +1,27 @@
 // endcard.js : S02 shot 8 and S03 as far as the rewind. *The End*: the last page of the picture book (DIRECTOR.md
 // ruling 27; src/book/STYLE.md). The first telling is the story you tell yourself, so it ends as such stories end:
 // the sun going down, very large, behind the house where the car now stands, the title printed inside the sun.
-// Then the film stops: the birds hang where they were, the sun does not finish setting, the director's credit halts
-// half way up the page, and the counter appears, WORLDS LIT 1 OF 1. Local time 0 is film START (T02 in events.json).
+// Three seconds after it the credits begin to roll, at one rate, for four seconds. Then the film stops: the birds
+// hang where they were, the sun does not finish setting, the roll halts with its second line cut off by the bottom
+// edge. Nothing else is printed until the narrator has said "there's only one car in it"; then the counter answers,
+// CURBS LIT 1 OF 1 (ruling 33f). Local time 0 is film START (T02 in events.json); the shot ends where the rewind begins.
 //
 // Everything is the book's: its paper, its nine paints, its brush, its cast shadows (one sun, behind the things, so
 // every shadow comes down the page toward us and away from the sun's foot). Nothing is blurred or graded here.
 // The page is composed for its type. The title stands inside the sun's disc, on the lightest paint (umber on cream,
-// 13 to 1); the credit's halt line (y 670) and the counter's foot line (y 756) cross open pavement only: no shape
-// and no shadow comes within 40 px of either.
+// 13 to 1); the roll's halt line (y 670), the counter's foot line (y 756) and the foot of the frame where the second
+// credit breaks through cross open pavement and road only: no shape and no shadow comes within 40 px of them.
 // Motion, until the stop: the sun sinks 14 px, the birds cross, the rostrum camera pushes in 1.2%. All three run at
 // constant speed and are cut dead on the frame of the stop: a film that is stopped does not ease.
-// The rewind (to the cut at 115.0) is another team's picture; its type hook calls typeAt() below.
+// The rewind is another team's picture; its type hook calls typeAt() below for its first half second, in which the
+// roll runs back out of the foot of the frame and The End and the counter leave. After that typeAt draws nothing:
+// nothing is printed over the rewind or over Shot K (ruling 39).
 import * as Type from '../type/type.js';
 import { createBook, mix, smooth, rect, ellipse } from '../book/book.js';
 import * as T from '../book/things.js';
 export const id = 'endcard';
 export const START = Type.CUE.endCard.in;
-export const duration = Type.CUE.credit.cut - START;
+export const duration = Type.CUE.credit.back - START;            // to the rewind
 const STOP = Type.CUE.credit.halt - START;                       // local time of the stop
 const CAR_X = 606, HORIZON = 556, ROAD = 712, SUN = { x: 960, y: 566, r: 398, sink: 14 }; // the disc's top stands at y 168; the title's ink runs from y 304 to 424
 let B;
@@ -71,11 +75,10 @@ export function draw(ctx, t, opts = {}) {
   TREES.forEach(([x, s], i) => B.place(x, gy + 2, { sx: s }, () => T.tree(B, { season: 'evening', seed: 111 + i, sway: 0 })));
   B.end({ drain: opts.drain || 0 });
 }
-// The type of S02 shot 8 and of S03, over this card and over the rewind (T is film time). The type is the one thing
-// that does not run backwards: the same ink, flat, where the stop left it. The rewind passes o.on = 'dark' from the
-// frame its picture has gone dark (the hand-over back to the photographed kerb); the kit then sets its grey.
+// The type of S02 shot 8 and of S03, over this card and over the first half second of the rewind (T is film time).
+// o.on: 'light' (the book's page, the default) or 'dark'.
 export function typeAt(ctx, g, T, o = {}) {
   const on = o.on ?? 'light';
-  Type.endCard(ctx, g, T, { on }); Type.creditLine(ctx, g, T, { on }); Type.counter(ctx, g, T, { on, halo: 0 });
+  Type.endCard(ctx, g, T, { on }); Type.creditLine(ctx, g, T, { on }); if (T < Type.CUE.credit.cut) Type.counter(ctx, g, T, { on, halo: 0 });
 }
 export function type(ctx, g, t) { typeAt(ctx, g, START + t); }

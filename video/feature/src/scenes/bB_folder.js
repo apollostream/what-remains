@@ -3,19 +3,25 @@
 // across the bonnet toward the screen; the sun is low on the right and everything on the bonnet throws its shadow
 // to the left. Grey board, cream pages (ruling 3: never manila). Nothing in it is legible as a figure: the dates
 // are dry strokes, the stamp is a ring and a bar, the receipt is a slip with dabs for its sums.
-//   local 0 = the cut at 42.5. Ten seconds; a pure function of (t, opts) at any t.
-//   0.00  it is in the air above its place, already falling (never more than 48 px a frame: nothing is blurred)
-//   0.46  lands, rocks once, and is still by 0.9
-//   1.25  the breeze tries the cover         1.90  the cover lifts, stands, and falls open by 2.9: the column of dates
-//   3.50  a leaf turns: the receipt (the word at 4.04)        5.50  a leaf turns: the stamp ("cared", 6.08)
-//   6.40 to the cut  the stamp and the signature are what the shot holds. At 7.55 the air lifts the leaf that was
-//          turned last, and lets it down again by 8.6. The folder is never shut: the card (bB_card.js) is laid on it open.
-//   opts.drain   0..1 every paint to the grey of its own lightness (S07: 1; S07 shows local 1.85 to 8.89).
+//   local 0 = the cut at 67.5 (S02.4; 9.0 s). A pure function of (t, opts) at any t.
+//   0.00  it is in the air, tossed lightly across from the seller's side (the right), already in frame: it comes
+//         on a flat arc, its shadow ahead of it on the lacquer and closing (never more than 40 px a frame)
+//   0.46  it meets the bonnet, skids a hand's breadth on the lacquer and turns a degree as it stops; the cover,
+//         which is only board, jumps a finger's height and claps shut. Still by 0.9, before "There's even" (68.25)
+//   0.95  the breeze tries the cover        1.55  the cover lifts, stands, and falls open by 2.5: the column of
+//         dates ("every service", 69.99)
+//   3.00  a leaf turns: the receipt ("receipt", 71.11)      4.75  a leaf turns: the stamp ("somebody cared", 72.77)
+//         a leaf is lifted slowly at its free edge, goes quickly through upright, and is let down on the air under it
+//   5.60 to the cut  the stamp and the signature are what the shot holds. At 6.95 the air lifts the leaf that was
+//         turned last, and lets it down again by 8.0. The folder is never shut: the card (bB_card.js) is laid on it open.
+//   opts.drain   0..1 every paint to the grey of its own lightness (the rewind).
+//   opts.night   0..1 the drained page under Shot K's street lamp (ruling 37; S07: 1), opts.lamp its aim. The sun's
+//                sparkle on the lacquer is not drawn then. S07.1 shows local 1.5 to 8.042 (265.0 to 271.542).
 // The same bonnet and the same folder, open at the stamp, are the set of bB_card.js, which imports them from here.
 import { createBook, anim, mix, smooth, ellipse, rect } from '../book/book.js';
 import * as T from '../book/things.js';
 export const id = 'bB_folder';
-export const duration = 10;
+export const duration = 9;
 let B;
 export function init(ctx) { B = createBook(ctx); }
 
@@ -32,8 +38,9 @@ export const BON = smooth([[-600, 1200], [-600, 400], [200, 318], [960, 296], [1
 // dy, s, ox: where the set is put and how large. sky false: the scene paints its own sky and sun first. back, car:
 // the depths of the far street and of the screen (a shot that tilts a long way brings them nearer the bonnet's).
 // glintAt: where on the bonnet's edge the sun is caught (it lies under the sun, wherever this shot puts it).
-export function bonnet(B, { glint = 1, dy = 0, s = 1, ox = 0, sky = true, back = 0.4, car = 0.85, glintAt = GLINT, backSeed = 8, wide = false } = {}) { B.place(ox, dy, { sx: s }, () => bonnet0(B, glint, sky, back, car, glintAt, backSeed, wide)); B.depth(1); }
-function bonnet0(B, glint, sky, back, car, glintAt, backSeed, wide) {
+// lit: 1 by day; 0 takes the sun's slashes out of the glass (the night reuses).
+export function bonnet(B, { glint = 1, dy = 0, s = 1, ox = 0, sky = true, back = 0.4, car = 0.85, glintAt = GLINT, backSeed = 8, wide = false, lit = 1 } = {}) { B.place(ox, dy, { sx: s }, () => bonnet0(B, glint, sky, back, car, glintAt, backSeed, wide, lit)); B.depth(1); }
+function bonnet0(B, glint, sky, back, car, glintAt, backSeed, wide, lit) {
   if (sky) {
     B.depth(0); T.sky(B, { warm: 0.9, bars: false, horizon: 330 });
     B.sun(SUN[0], SUN[1], 30, { halo: 2.4, strength: 0.5 });
@@ -45,19 +52,19 @@ function bonnet0(B, glint, sky, back, car, glintAt, backSeed, wide) {
   B.depth(car);                                                                // the screen and the roof, beyond the bonnet
   const glass = smooth([[380, 300], [380, 300], [560, 92], [640, 70], [1500, 70], [1580, 96], [1740, 300], [1740, 300]], 2);
   B.fill(smooth([[330, 310], [540, 60], [640, 34], [1500, 34], [1600, 62], [1790, 310]], 2), T.CAR_SUN.flank, { seed: 2 });
-  B.fill(glass, 'taupe', { seed: 3, grain: 0 });
-  B.inside(glass, { seed: 3 }, () => { B.fill([[1180, 40], [1420, 40], [1250, 320], [1010, 320]], 'cream', { alpha: 0.16, edge: 0.4 }); B.fill([[1460, 40], [1500, 40], [1330, 320], [1290, 320]], 'cream', { alpha: 0.13, edge: 0.4 }); });
+  B.fill(glass, T.CAR_SUN.glass, { seed: 3, grain: 0 }); B.inside(glass, { seed: 3 }, () => B.shade(glass, 'umber', [0, 150, 0, 300], { a0: 0, a1: 0.34, seed: 3, steps: 1 }));   // the one car (ruling 35), in the kit's tones for this light: glass lighter than the body, the cabin dark in its foot
+  B.inside(glass, { seed: 3 }, () => { B.fill([[1180, 40], [1420, 40], [1250, 320], [1010, 320]], 'cream', { alpha: 0.3 * lit, edge: 0.4 }); B.fill([[1460, 40], [1500, 40], [1330, 320], [1290, 320]], 'cream', { alpha: 0.24 * lit, edge: 0.4 }); });
   B.depth(1);
   const bon = BON;
-  B.fill(bon, mix('dove', 'stone', 0.55), { seed: 5, grain: 0.03 });
+  B.fill(bon, T.CAR_SUN.flank, { seed: 5, grain: 0.03 });                    // a warm dark, as everywhere
   B.inside(bon, { seed: 5 }, () => {
-    B.fill(smooth([[-600, 300], [960, 250], [2520, 300], [2520, 470], [1500, 418], [960, 408], [420, 424], [-600, 500]], 3), mix('dove', 'peach', 0.3), { seed: 9, cast: false, grain: 0.03, gap: false });   // the sky lying in the lacquer
-    B.shade(bon, 'taupe', [0, 430, 0, 810], { a0: 0, a1: 0.42, seed: 5, steps: 1 });   // the bonnet falls away from the sky toward us: the edge of this step passes behind the folder, clear of its near edge
+    B.fill(smooth([[-600, 300], [960, 250], [2520, 300], [2520, 470], [1500, 418], [960, 408], [420, 424], [-600, 500]], 3), mix(T.CAR_SUN.flank, 'peach', 0.38), { seed: 9, cast: false, grain: 0.03, gap: false });   // the sky lying in the lacquer
+    B.shade(bon, 'umber', [0, 430, 0, 810], { a0: 0, a1: 0.4, seed: 5, steps: 1 });   // the bonnet falls away from the sky toward us: the edge of this step passes behind the folder, clear of its near edge
   });
   B.line(smooth([[-600, 404], [200, 322], [960, 300], [1720, 320], [2520, 396]], 3, false), 'cream', 3, { alpha: 0.95, seed: 6 });
-  B.line([[640, 306], [700, 318], [1040, 314]], 'umber', 1.6, { alpha: 0.5, seed: 7 }); B.line([[1110, 312], [1170, 322], [1500, 322]], 'umber', 1.6, { alpha: 0.5, seed: 8 });   // wipers
-  B.line([[452, 1100], [540, 640], [640, 372]], 'umber', 1.4, { alpha: 0.2, seed: 12 }); B.line([[1560, 1100], [1440, 640], [1316, 374]], 'umber', 1.4, { alpha: 0.2, seed: 13 });   // the bonnet's two creases, running to the screen
-  B.fill(ellipse(772, 352, 9, 3.5, 0, 12), 'taupe', { edge: 0.3, brush: 0 }); B.fill(ellipse(1190, 352, 9, 3.5, 0, 12), 'taupe', { edge: 0.3, brush: 0 });   // washer jets
+  B.line([[640, 306], [700, 318], [1040, 314]], 'umber', 1.8, { alpha: 0.8, seed: 7 }); B.line([[1110, 312], [1170, 322], [1500, 322]], 'umber', 1.8, { alpha: 0.8, seed: 8 });   // wipers
+  B.line([[452, 1100], [540, 640], [640, 372]], 'umber', 1.4, { alpha: 0.3, seed: 12 }); B.line([[1560, 1100], [1440, 640], [1316, 374]], 'umber', 1.4, { alpha: 0.3, seed: 13 });   // the bonnet's two creases, running to the screen
+  B.fill(ellipse(772, 352, 9, 3.5, 0, 12), 'umber', { edge: 0.3, brush: 0 }); B.fill(ellipse(1190, 352, 9, 3.5, 0, 12), 'umber', { edge: 0.3, brush: 0 });   // washer jets
   if (glint) B.glint(glintAt[0], glintAt[1], 74 * glint, { rot: 0.12 });
 }
 
@@ -116,7 +123,7 @@ const PAGES = ['dates', 'receipt', 'stamp', 'dates', 'rules'];                 /
 // A sheet turned by u about the spine (0 flat on the right, face up; 0.5 upright; 1 flat on the left, back up),
 // drawn in the folder's plane. bend: its free half lags the half at the spine by this much of a turn (paper).
 function sheet(B, u, { face, back, paper, paperBack = paper, sd, bend = 0, w = W, shadow = true, rise = RISE }) {
-  if (u < 0.002 || u > 0.998) bend = 0;
+  if (u < 0.002 || u > 0.96) bend = 0;                                         // lying, or all but: one sheet, no seam
   const half = (ua, x0, x1, ox, oy) => {
     const a = ua * Math.PI, c0 = Math.cos(a), c = Math.abs(c0) < 0.05 ? (c0 < 0 ? -0.05 : 0.05) : c0, s = Math.sin(a), up = c >= 0, P = [[x0, 0], [x1, 0], [x1, -H], [x0, -H]];   // a sheet is never quite edge-on: it has a thickness
     B.place(ox, oy, {}, () => affine(B, c, 0, -s * rise, 1, () => B.place(-x0, 0, {}, () => {
@@ -161,27 +168,69 @@ const ease = u => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u));
 // The cover: the breeze tries it, lets it down, then lifts it to upright, where it hangs a moment and falls open
 // (fastest at contact, one small rock). It stays open.
 export function coverAt(t) {
-  const tryIt = 0.07 * Math.sin(Math.PI * clamp((t - 1.25) / 0.5)) ** 2;
-  const x = (t - 1.9) / 1.0, s = t - 2.9;
-  const open = x <= 0 ? 0 : x < 0.56 ? 0.52 * ease(x / 0.56) ** 0.9 : x < 1 ? 0.52 + 0.48 * ((x - 0.56) / 0.44) ** 2 : 1 - 0.035 * Math.exp(-s / 0.1) * Math.abs(Math.sin(Math.PI * s / 0.17));
-  return Math.max(tryIt, open);
+  const sl = t - T_LAND, clap = sl > 0 ? 0.05 * Math.exp(-sl / 0.09) * Math.abs(Math.sin(Math.PI * sl / 0.21)) : 0;   // the landing: the board jumps once and claps shut
+  // the seller's finger is under its free edge at T_COVER and flicks it up: slowly, then briskly, to COVER_UP in
+  // COVER_GO. From there the board goes on by itself, as a thing does that turns on a hinge: it slows toward
+  // upright, passes through it (edge-on for one frame), and falls open on its own weight, fastest at contact,
+  // with one small clap. (Stepped from the release at a fixed step, so it is the same at any t.)
+  const x = (t - T_COVER) / COVER_GO, v0 = 2.26, G = 30;
+  let open = x <= 0 ? 0 : COVER_UP * Math.pow(Math.min(x, 1), v0 * COVER_GO / COVER_UP);
+  if (x > 1) {
+    let u = COVER_UP, v = v0, s = t - T_COVER - COVER_GO, landed = -1; const h = 1 / 480;
+    for (let i = 0; i * h < s; i++) { v += -G * Math.cos(Math.PI * u) * h; u += v * h; if (u >= 1) { landed = s - i * h; break; } }
+    open = landed < 0 ? u : 1 - 0.04 * Math.exp(-landed / 0.09) * Math.abs(Math.sin(Math.PI * landed / 0.19));
+  }
+  return Math.max(clap, open);
 }
 // A leaf lifted by the air and let down: up slowly, down on its own weight. 0..amp.
 export const lift = (t, t0, dur, amp) => { const x = (t - t0) / dur; return x <= 0 || x >= 1 ? 0 : x < 0.58 ? amp * ease(x / 0.58) : amp * (1 - ((x - 0.58) / 0.42) ** 2); };
-export const LEAF_T = [3.5, 5.5], LEAF_DUR = [0.9, 0.9], T_LIFT = 7.55;
-// How far each of the four leaves has turned. Two turn; the last of them is tried once more by the air.
-export const leavesAt = t => { const L = [0, 0, 0, 0]; LEAF_T.forEach((t0, i) => { const x = (t - t0) / LEAF_DUR[i]; L[i] = x <= 0 ? 0 : x >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(x, 0.85)); }); L[1] -= lift(t, T_LIFT, 1.05, 0.13); return L; };
+export const T_LAND = 10 / 24, T_COVER = 1.55, COVER_GO = 0.33, COVER_UP = 0.3, LEAF_T = [3.0, 4.75], LEAF_DUR = [0.85, 0.9], T_LIFT = 6.95;
+// How far each of the four leaves has turned. Two turn (lifted slowly, quick through upright, let down on the air;
+// the free edge breathes once as it lands); the last of them is tried once more by the air.
+export const leavesAt = t => { const L = [0, 0, 0, 0]; LEAF_T.forEach((t0, i) => { const x = (t - t0) / LEAF_DUR[i]; const s = t - t0 - LEAF_DUR[i]; L[i] = x <= 0 ? 0 : x >= 1 ? 1 - 0.022 * Math.exp(-s / 0.1) * Math.abs(Math.sin(Math.PI * s / 0.19)) : 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(x, 1.3)); }); L[1] -= lift(t, T_LIFT, 1.05, 0.13); return L; };
 export const LAY = { rot: -0.07, sx: 1.25, sy: 1.0 }, AT = [950, 706], DY = -112;
 
+// The toss: where the folder is at t, before and after it meets the bonnet at T_LAND. x, y: its offset from its
+// place; h: its height over the lacquer (its shadow stands off by this); rot: its turn. It comes from the right on
+// a flat arc, falling faster as it comes; then it skids SKID px on the lacquer and stops, turning a degree.
+const SKID = 44, FROM = 860, HIGH = 170;
+export function tossAt(t) {
+  const u = t / T_LAND, s = t - T_LAND;
+  if (u < 1) return { x: SKID + FROM * (1 - u), y: 0, h: HIGH * (1 - u * u), rot: 0.085 * (1 - u) + 0.017, land: clamp(u) ** 2 };
+  const k = Math.exp(-s / 0.075);                                              // friction: it loses its speed in three or four frames
+  return { x: SKID * k, y: 0, h: 0, rot: 0.017 * k * Math.cos(Math.PI * Math.min(s / 0.3, 1)), land: 1 };
+}
+
+// The seller's arm as its shadow, in design pixels: it lies along the bonnet from the right of frame (the sun is
+// low on the right and he stands that side). at: where the forefinger's tip is; open: 1 a flat hand (it has just
+// let the folder go), 0 the fingers curled under an edge. A sleeve that tapers, a cuff, four fingers in one wedge.
+const B_OUT = [2330, 470];
+function sellerArm(at, open) {
+  const ang = Math.atan2(-0.13, -1), c = Math.cos(ang), n = Math.sin(ang), len = 250 - 70 * (1 - open), o = [at[0] - len * c, at[1] - len * n];   // o: the wrist
+  const pt = (x, y) => [o[0] + x * c - y * n, o[1] + x * n + y * c];
+  const sleeve = [[-1500, -96], [-14, -47], [-14, 47], [-1500, 112]].map(p => pt(...p)), cuff = [[-44, -58], [0, -55], [0, 55], [-44, 60]].map(p => pt(...p));
+  const hand = smooth([[0, -42], [90, -48], [len - 60, -40], [len - 12, -20], [len, -4], [len - 14, 14], [len - 70, 30], [90, 42], [0, 42]].map(p => pt(...p)), 2);
+  const thumb = smooth([[30, 36], [84, 40], [128, 46 + 30 * open], [126, 60 + 34 * open], [92, 60 + 22 * open], [34, 52]].map(p => pt(...p)), 2);
+  return [sleeve, cuff, hand, thumb];
+}
 export function draw(ctx, t, opts = {}) {
-  const e = B.ease, d = anim.drop(t, -0.04, 0.5, 300, 0.03), u = e.glide(e.span(t, 1.7, 2.6)), p = e.glide(e.span(t, -1, 12));
+  const e = B.ease, d = tossAt(t), u = e.glide(e.span(t, 1.4, 2.4)), p = e.glide(e.span(t, -1, 11)), night = opts.night || 0;
   B.begin({ seed: 4, cam: { x: 1120 - 160 * u - 12 * p, y: 404 - 6 * p, zoom: 1.0 + 0.035 * p } });
-  bonnet(B, { dy: DY });
-  const cover = coverAt(t), leaves = leavesAt(t), off = 8 + 300 * (1 - d.land) - d.y * 0.6;                 // the shadow carries the height, and closes on the folder as it lands: 8 px at rest
-  const shadowOf = (x0, x1, a) => B.place(AT[0] - off * 0.8, AT[1] + off * 0.45, LAY, () => B.shadow([[x0, 6], [x1, 6], [x1, -H - 4], [x0, -H - 4]], { alpha: a, seed: 3, edge: 1.5 }));
+  bonnet(B, { dy: DY, glint: 1 - night, lit: 1 - night });
+  const cover = coverAt(t), leaves = leavesAt(t), off = 8 + d.h;                                             // the shadow carries the height, and closes on the folder as it lands: 8 px at rest
+  const shadowOf = (x0, x1, a) => B.place(AT[0] + d.x - off * 0.8, AT[1] + off * 0.45, { ...LAY, rot: LAY.rot + d.rot }, () => B.shadow([[x0, 6], [x1, 6], [x1, -H - 4], [x0, -H - 4]], { alpha: a, seed: 3, edge: 1.5 }));
   shadowOf(-6, W + 8, 0.3 + 0.34 * d.land);
   if (cover > 0.97) shadowOf(-W - 6, 0, 0.64);                                                           // and under the cover once it lies open
-  B.place(AT[0], AT[1] + d.y, { ...LAY, rot: LAY.rot + d.rot }, () => folder(B, { cover, leaves }));
-  B.depth(0); B.flare(SUN[0], SUN[1] + DY, { strength: 0.7, to: [1100, 470] });
-  B.end({ drain: opts.drain || 0 });
+  B.place(AT[0] + d.x, AT[1] - d.h * 0.85, { ...LAY, rot: LAY.rot + d.rot }, () => folder(B, { cover, leaves }));
+  // the seller, as his shadow: the arm that tossed it, still out at the right of frame on the cut and drawn back;
+  // then the same arm comes in again, a finger goes under the cover's free edge, lifts it through upright, lets it
+  // go and is drawn back. The shadow of his hand is where the shadow of what it holds is: at the cover's edge while
+  // that lies low, and out to the left with the cover's own shadow as it stands.
+  const a = Math.min(cover, COVER_UP) * Math.PI, tip = W * Math.cos(a) - W * Math.sin(a) * 0.35, r = LAY.rot, onPage = (x, y) => [AT[0] + LAY.sx * x * Math.cos(r) - y * Math.sin(r), AT[1] + LAY.sx * x * Math.sin(r) + y * Math.cos(r)];
+  const EDGE = onPage(tip + 14, -120), OUT = [B_OUT[0] - 160 * u, B_OUT[1]], tGo = T_COVER + COVER_GO;
+  const reach = e.settle(e.span(t, T_COVER - 0.62, 0.5)) * (1 - ease((t - tGo - 0.04) / 0.55) ** 1.5), tossed = 1 - ease(t / 0.5);
+  const hand = t < 0.75 ? [OUT[0] - 330 * tossed, OUT[1] + 60 * tossed] : [OUT[0] + (EDGE[0] - OUT[0]) * reach, OUT[1] + (EDGE[1] - OUT[1]) * reach];
+  if (tossed > 0.001 || (reach > 0.001 && t > 0.75)) B.cast({ y0: 0, ax: 0, kx: 0, ky: -1, cross: [1, 0], alpha: 0.56, seed: 21, edge: 1.5 }, () => sellerArm(hand, t < 0.75 ? 1 : 1 - 0.7 * e.span(t, T_COVER - 0.2, 0.2) * (1 - e.span(t, tGo, 0.15))).forEach((P, i) => B.fill(P, 'umber', { seed: 22 + i, edge: 0.7, brush: 0 })));
+  B.depth(0); B.flare(SUN[0], SUN[1] + DY, { strength: 0.7 * (1 - night), to: [1100, 470] });
+  B.end({ drain: opts.drain || 0, night, lamp: opts.lamp || {} });
 }

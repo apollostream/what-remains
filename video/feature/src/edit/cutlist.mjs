@@ -14,7 +14,8 @@ const FPS = E.meta.fps;
 
 /** Who makes each shot. The teams as the director named them; `note` where a shot has two parents. */
 const OWNER = {
-  "S01.1": ["kerbA", "black"], "S01.2": ["kerb"], "S01.3": ["kerbA", "the photograph is kerbA's to 15.0; from the drift-in the take is bookA's (bA_kerb), and the hand-over inside it is bookA's"],
+  "S00.1": ["prologue", "black"], "S00.2": ["prologue", "the title designer's type (T44, T45) on black"], "S00.3": ["prologue", "the type stays; the pool of light under it is Shot K's framing at night, kerbA's last image of S11"], "S00.4": ["prologue", "the pool alone; it must match kerb's Shot K at the cut"],
+  "S01.2": ["kerb"], "S01.3": ["kerbA", "the photograph is kerbA's to 15.0; from the drift-in the take is bookA's (bA_kerb), and the hand-over inside it is bookA's"],
   "S02.1": ["bookA"], "S02.2b": ["bookA"], "S02.2c": ["bookA"],
   "S02.3": ["bookB"], "S02.4": ["bookB"], "S02.5": ["bookB"], "S02.6": ["bookB"],
   "S02.7a": ["bookC"], "S02.7b": ["bookC"], "S02.7c": ["bookC"], "S02.8": ["credits"],
@@ -26,7 +27,7 @@ const OWNER = {
   "S10.1": ["bookB"], "S10.2": ["bookC"], "S10.3": ["bookC"], "S10.4": ["bookC"], "S10.5": ["bookC"],
   "S11.1": ["credits", "black"], "S11.2": ["credits"], "S11.3": ["credits"], "S11.4": ["credits"], "S11.5": ["kerb"], "S11.6": ["kerbA"],
 };
-const owner = s => OWNER[s.id] ?? (/^S0[6-9]/.test(s.id) ? ["river"] : /^S12/.test(s.id) ? ["credits"] : (() => { throw new Error("cutlist.mjs: no owner for " + s.id); })());
+const owner = s => OWNER[s.id] ?? (/^S0[6-9]/.test(s.id) ? ["river"] : s.id === "S12.1" ? ["kerbA", "the pool carried over from S11.6 without a cut"] : /^S12/.test(s.id) ? ["app"] : /^S13/.test(s.id) ? ["credits"] : (() => { throw new Error("cutlist.mjs: no owner for " + s.id); })());
 
 const tc = t => { const f = Math.round(t * FPS), m = Math.floor(f / FPS / 60), s = Math.floor(f / FPS) % 60, ff = f % FPS; return `${m}:${String(s).padStart(2, "0")}:${String(ff).padStart(2, "0")}`; };
 const sec = t => (Math.round(t * 1000) / 1000).toFixed(3).replace(/0{1,2}$/, "");

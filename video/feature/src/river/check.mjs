@@ -5,8 +5,8 @@
 //      tools/still.cjs --scene river --t ... --opts '{"type":false}') and compares it with state(t).blueEdge.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { makeRiver, LP, DECISION_GAIN, FUNNEL } from './state.js';
-import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, levelX } from '../../truth/lights.mjs';
+import { makeRiver, depthMap, LP, DECISION_GAIN, FUNNEL, MARK_Y } from './state.js';
+import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, GATES, levelX } from '../../truth/lights.mjs';
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
 const R = makeRiver(events), out = new Float32Array(R.N * 8), fails = []; let n = 0;
 const ok = (c, what) => { n++; if (!c) fails.push(what); };
@@ -15,26 +15,30 @@ const ok = (c, what) => { n++; if (!c) fails.push(what); };
 const PIC = Object.fromEntries(events.picture.map(e => [e.id, e]));
 const T_DOOR = PIC['level-3'].t0 - 0.6, T_DARK = PIC['level-3'].t1 + 1, T_LOCKED = PIC['exposure-opens'].t0 - 1, T_OPEN = PIC['exposure-opens'].t1 + 6;
 const T_SETTLED = events.sequences.find(q => q.id === 'S09').t0 - 1.5;   // the dark, framed and at rest, as 356 was before the trim
-const HOLD = [[170, 0, 0], [180, 1, 0], [213, 1, 0], [229, 1, 1], [252, 1, 1], [264, 2, 1], [299, 2, 2], [330, 2, 2], [T_DOOR, 3, 2], [T_DARK, 3, 3], [T_LOCKED, 3, 3], [T_OPEN, 3, 3]];   // t, gates passed, levelled to (341.4, not 338: until 341 a few lights still tick against the steel, and are counted)
+// FINAL LOCK OF ROUND 3 (the editor): the film is 660 s. The sample times typed below are round 3's; cm() carries each onto the film
+// clock by the clock map in src/events.json (whole bars), so every sample is the same moment of the river as before.
+const cm = t => t + events.meta.clock_map.steps.filter(x => t >= x.from).at(-1).add;
+const HOLD = [[cm(170), 0, 0], [cm(180), 1, 0], [events.picture.find(p => p.id === 'lights-let-go').t0 - 0.5, 1, 0], [cm(229), 1, 1], [cm(252), 1, 1], [cm(264), 2, 1], [cm(299), 2, 2], [cm(330), 2, 2], [T_DOOR, 3, 2], [T_DARK, 3, 3], [T_LOCKED, 3, 3], [T_OPEN, 3, 3]];   // t, gates passed, levelled to (341.4, not 338: until 341 a few lights still tick against the steel, and are counted)
 const WANDER = 24;                                  // a strand boundary's mean place is exact; the current moves every light up to 14 px, and a kind's own way of moving up to 9 more inside its strand
 for (const [t, s, lv] of HOLD) {
   const st = R.lights(t, out), c = [0, 0, 0, 0], v = st.view; let inside = true, frame = true;
   for (let i = 0; i < R.N; i++) { const L = out[i * 8 + 2], x = out[i * 8], y = out[i * 8 + 1], k = LIGHTS.kind[i]; if (L < 0.5) continue; c[k]++;
-    if (lv >= 1 && t !== 252 && t !== 330 && t !== 264 && t !== T_DOOR && !(x >= st.edges[k] - WANDER && x <= st.edges[k + 1] + WANDER)) inside = false;
-    if (v.descent === 0 && !(y >= v.farY - 1 && y <= v.nearY + 1 && x >= -4 && x <= 1924)) frame = false; }
+    if (lv >= 1 && t !== cm(252) && t !== cm(330) && t !== cm(264) && t !== T_DOOR && !(x >= st.edges[k] - WANDER && x <= st.edges[k + 1] + WANDER)) inside = false;
+    if (!v.low && !(y >= v.farY - 1 && y <= v.nearY + 1 && x >= -4 && x <= 1924)) frame = false; }
   ok(JSON.stringify(c) === JSON.stringify(COUNT[s]), `t ${t}: lit by kind ${c} should be ${COUNT[s]}`);
   ok(st.lit === LIT[s], `t ${t}: lit ${st.lit} should be ${LIT[s]}`);
   ok(Math.abs(st.lightSum - LIT[s] / R.N) < 1e-6 && Math.abs(st.lightSum - EXPOSURE.light[s]) < 0.5 / R.N, `t ${t}: light ${st.lightSum} should be ${LIT[s] / R.N} (exact ${EXPOSURE.light[s]})`);
-  ok(Math.abs(st.blueEdge - BLUE_EDGE_X[lv]) < 1e-6 && st.edges.every((e, j) => Math.abs(e - STRAND_X[lv][j]) < 1e-6), `t ${t}: blue edge ${st.blueEdge} should be ${BLUE_EDGE_X[lv]}`);
+  const Ew = s > lv && s >= 2 ? R.NARROWS[s] : STRAND_X[lv];       // between a gate and its levelling the marked row is in the narrows
+  ok(Math.abs(st.blueEdge - BLUE_EDGE_X[lv]) < 1e-6 && st.edges.every((e, j) => Math.abs(e - Ew[j]) < 1e-6), `t ${t}: blue edge ${st.blueEdge} should be ${BLUE_EDGE_X[lv]}`);
   ok(inside, `t ${t}: a lit light stands outside its strand`); ok(frame, `t ${t}: a lit light is outside the frame`);
 }
-ok(R.state(170).counter === COUNTERS[1] && R.state(180).counter === COUNTERS[2] && R.state(229).counter === COUNTERS[3] && R.state(264).counter === COUNTERS[4] && R.state(T_DARK).counter === COUNTERS[5], 'the counter strings');
+ok(R.state(cm(170)).counter === COUNTERS[1] && R.state(cm(180)).counter === COUNTERS[2] && R.state(cm(229)).counter === COUNTERS[3] && R.state(cm(264)).counter === COUNTERS[4] && R.state(T_DARK).counter === COUNTERS[5], 'the counter strings');
 ok(R.state(T_LOCKED).exposure === 1 && Math.abs(R.state(PIC['exposure-opens'].t1).exposure - EXPOSURE.gain) < 1e-9, `exposure 1 until ${PIC['exposure-opens'].t0}, 18.31 at ${PIC['exposure-opens'].t1}`);
 { const v = R.state(PIC['exposure-opens'].t1).view, hz = 402 - 402 * Math.tan(v.theta) / Math.tan(Math.atan(24.89 / 70 * 804 / 1920));   // where the horizon falls in the frame
   ok(Math.abs(hz - 268) < 0.5, `low view: horizon at y ${hz.toFixed(1)}, should be 268 (the upper third)`); }
 // the current moves lights about; it must not move the reading. Every lit light within WANDER of its place in the
 // truth module (levelX), and the lights next to the blue edge displaced by under 2 px on average.
-for (const [t, lvl] of [[229, 1], [290, 2], [299, 2], [T_DARK, 3], [T_LOCKED, 3]]) {
+for (const [t, lvl] of [[cm(229), 1], [cm(290), 2], [cm(299), 2], [T_DARK, 3], [T_LOCKED, 3]]) {
   R.lights(t, out); let far = 0, s = 0, n = 0;
   for (let i = 0; i < R.N; i++) { if (out[i * 8 + 2] < 0.5) continue; const d = out[i * 8] - levelX(i, lvl); far = Math.max(far, Math.abs(d)); if (Math.abs(levelX(i, lvl) - BLUE_EDGE_X[lvl]) < 60) { s += d; n++; } }
   ok(far <= WANDER && Math.abs(s / n) <= 2, `t ${t}: lights against their true places: farthest ${far.toFixed(1)} px, mean beside the blue edge ${(s / n).toFixed(2)} px over ${n} lights`);
@@ -43,22 +47,45 @@ for (const [t, lvl] of [[229, 1], [290, 2], [299, 2], [T_DARK, 3], [T_LOCKED, 3]
 // it passes or stops (the stopped lie in a drift up to DRIFT px deep against the face); above that every lit light is
 // still in its levelled place (within the current's wander). And no lit light is ever below a face it does not pass.
 const DRIFT = 60;
-for (const [t, g] of [[253, 2], [255.5, 2], [257, 2], [258.5, 2], [331, 3], [333, 3], [334.5, 3]]) {
+for (const [t, g] of [[cm(253), 2], [cm(255.5), 2], [cm(257), 2], [cm(258.5), 2], [cm(331), 3], [cm(333), 3], [cm(334.5), 3]]) {
   R.lights(t, out); let far = 0, wrong = 0;
   for (let i = 0; i < R.N; i++) { if (out[i * 8 + 2] < 0.5) continue; const x = out[i * 8], y = out[i * 8 + 1];
     if (y < R.GATE_Y[g] - FUNNEL - DRIFT) far = Math.max(far, Math.abs(x - levelX(i, g - 1)));
     if (LIGHTS.gates[i] < g && y > R.GATE_Y[g]) wrong++; }
   ok(far <= WANDER && wrong === 0, `t ${t}: upstream of gate ${g} beyond ${FUNNEL + DRIFT} px a light is ${far.toFixed(1)} px from its place; ${wrong} lit lights below a face they do not pass`);
 }
-// the camera travels one way, downstream (script rule 7), and has stopped by camera-stops; each gate stands in frame from the frame it is cut to; the pack is framed whole with dark water above and below it in every hold
-{ let back = 0, last = -1e9; for (let t = R.ev.run.t0; t < R.ev.open.t0; t += 1 / 24) { const cy = R.state(t).view.cy; if (cy < last - 1e-6) back++; last = cy; }
-  ok(back === 0, `the overhead camera travels upstream on ${back} frames`);
-  ok(Math.abs(R.state(R.ev.stop).view.cy - R.state(R.ev.open.t0).view.cy) < 1e-6, 'the camera has not stopped by camera-stops');
-  for (const g of [2, 3]) { const s = R.state(R.ev.view[g].t0); ok(R.GATE_Y[g] - s.view.top < 790, `gate ${g} is not in frame at ${R.ev.view[g].t0}: its face is at y ${(R.GATE_Y[g] - s.view.top).toFixed(0)}`); }
-  for (const t of [229, 290, 299, T_SETTLED, T_LOCKED]) { const s = R.state(t), a = s.packTop - s.view.top, b = s.view.bottom - s.packTop - LP; ok(Math.abs(a - b) < 12 && a > 60, `t ${t}: the pack is not centred: ${a.toFixed(0)} px of water above it, ${b.toFixed(0)} below`); } }
+// ROUND FOUR (rulings 32, 47): the travelling camera. THE MARKED NEAR ROW is frame row y = MARK_Y (670). On it, at every
+// hold and through every levelling, one valley px is one design px, the bed's middle is the frame's middle, and the band
+// order and widths are the truth's: checked here by projecting the bed's five edges at the marked row's place through the camera.
+{ const TX = 24.89 / 70, TV = TX * 804 / 1920;
+  const proj = (v, X, Y) => { const dm = depthMap(v), p = [-X - v.eye[0], -v.eye[1], dm.wz(Y) - v.eye[2]], z = p[1] * v.fwd[1] + p[2] * v.fwd[2], up = p[1] * v.up[1] + p[2] * v.up[2]; return [960 * (1 - p[0] / z / TX), 402 * (1 - up / z / TV)]; };
+  const L2 = PIC['level-2'], L3 = PIC['level-3'], L1 = PIC['level-1'];
+  const rows = [[L1.t1 + 1, STRAND_X[1]], [PIC['gate-2-in-view'].t0 + 1, STRAND_X[1]], [L2.t0 - 3, R.NARROWS[2]], [L2.t0, R.NARROWS[2]], [L2.t1, STRAND_X[2]], [L2.t1 + 8, STRAND_X[2]], [L3.t0, R.NARROWS[3]], [L3.t1, STRAND_X[3]], [L3.t1 + 0.9, STRAND_X[3]]];
+  for (const [t, want] of rows) { const st = R.state(t), v = st.view, px = st.edges.map(e => proj(v, e, st.markY)), w = px.map(p => p[0]);
+    const okRow = px.every(p => Math.abs(p[1] - MARK_Y) < 0.5), okW = want.every((x, j) => Math.abs(st.edges[j] - x) < 1e-6) && w.every((x, j) => j === 0 || Math.abs((x - w[j - 1]) - (want[j] - want[j - 1])) <= 2) && w.every((x, j) => j === 0 || x > w[j - 1]);
+    ok(okRow && okW, `t ${t}: on the marked row (y ${px[0][1].toFixed(1)}) the bands are at ${w.map(x => x.toFixed(1))}, widths should be ${want.map((x, j) => j ? x - want[j - 1] : 0).slice(1)}`); }
+  // through each levelling the blue edge on the marked row is the edit's: from the narrows' to the new share's, and its picture place is its valley place less the bed's middle, to 2 px
+  for (const [L, a, b] of [[L2, 567, 885], [L3, 885, 217]]) { let bad = 0; for (let t = L.t0; t <= L.t1 + 1e-9; t += 0.25) { const st = R.state(t), v = st.view, e = st.level[L === L2 ? 2 : 3], p = proj(v, st.blueEdge, st.markY);
+      if (Math.abs(st.blueEdge - (a + (b - a) * e)) > 0.01 || Math.abs(p[1] - MARK_Y) > 0.5 || Math.abs(p[0] - (960 + st.blueEdge - v.cx)) > 2 || Math.abs(v.markScale - 1) > 1e-9) bad++; }
+    ok(bad === 0, `the blue edge on the marked row is not the edit's on ${bad} samples of the levelling at ${L.t0}`); }
+  // a narrows is as wide as the lights that survive its clue, and each strand in it as wide as its surviving count (truth: GATES px)
+  for (const g of [1, 2, 3]) { const Nw = R.NARROWS[g], px = GATES[g - 1].px; ok(px.every((w, k) => Nw[k + 1] - Nw[k] === w) && Nw[1] === STRAND_X[g - 1][1] && Nw[0] >= 0 && Nw[4] <= 1920, `narrows ${g}: ${Nw} should have widths ${px} with the blue edge at ${STRAND_X[g - 1][1]}`); }
+  // the approach is the clock: from a gate's first sight to the end of its contact the water closes on it at one rate; it is in frame on the cut, above the pack
+  for (const g of [2, 3]) { const t0 = R.ev.view[g].t0, t1 = R.ev.contact[g].t1; let worst = 0; const v0 = R.packTop(t0 + 1) - R.packTop(t0);
+    for (let t = t0; t < t1 - 1; t += 0.5) worst = Math.max(worst, Math.abs(R.packTop(t + 1) - R.packTop(t) - v0));
+    const s = R.state(t0), y = proj(s.view, 960, R.GATE_Y[g])[1], yh = proj(s.view, 960, s.packTop + LP)[1];
+    ok(worst < 1e-6 && y > 20 && y < yh - 100, `gate ${g}: the rate of approach varies by ${worst.toFixed(3)} px/s; at first sight its foot is at y ${y.toFixed(0)} (the pack's head at ${yh.toFixed(0)})`);
+    ok(Math.abs(R.packTop(R.ev.contact[g].t0) + LP + 4 - R.GATE_Y[g]) < 1e-6, `gate ${g}: the pack's head is not at the face when the contact begins`); }
+  // the water only ever goes downstream and has stopped by camera-stops; the lens never looks straight down and the horizon is never in frame before the exposure opens
+  let back = 0, last = -1, steep = 0, hor = 0; for (let t = R.ev.run.t0; t < R.ev.open.t0; t += 1 / 24) { const s = R.state(t), th = s.view.theta * 180 / Math.PI; if (s.packTop < last - 1e-9) back++; last = s.packTop; if (th > 40.01) steep++; if (th < 8.6) hor++; }
+  ok(back === 0 && steep === 0 && hor === 0, `the water goes upstream on ${back} frames; the lens is steeper than 40 degrees on ${steep}; the horizon is in frame on ${hor}`);
+  ok(Math.abs(R.packTop(R.ev.stop) - R.packTop(R.ev.open.t0)) < 1e-6 && R.state(R.ev.stop).view.fit > 0.999, 'the camera has not stopped, fitted to the pack, by camera-stops');
+  // the hand-over: at the frame the lights let go, the lot's foot is level across the frame at y 470 and 1400 px wide (src/lot/geom.js headCam)
+  { const v = R.state(R.ev.run.t0).view, a = proj(v, 0, 804), b = proj(v, 1920, 804); ok(Math.abs(a[1] - 470) < 3 && Math.abs(b[0] - a[0] - 1400) < 6, `the hand-over frame: the lot's foot at y ${a[1].toFixed(1)}, ${(b[0] - a[0]).toFixed(0)} px wide (should be 470 and 1400)`); }
+}
 // the counter reaches 546 on the frame the door's contact ends (events.json T16), and no lit light is one that will stop (the lights that tick against the steel are four of the thread)
 ok(R.state(R.ev.contact[3].t1).counter === COUNTERS[5] && R.state(R.ev.contact[2].t1).counter === COUNTERS[4], `the counter at the end of each contact: ${R.state(R.ev.contact[2].t1).counter}; ${R.state(R.ev.contact[3].t1).counter}`);
-let mono = true, prev = 1e9; for (let t = 128; t < 376; t += 0.25) { const L = R.lights(t, out).lightSum; if (L > prev + 1e-9 && Math.abs(t - R.ev.pulse - 0.5) > 1.5) mono = false; prev = L; }   // (times from events.json: the edit moves them)
+let mono = true, prev = 1e9; for (let t = cm(128); t < cm(376) + 5; t += 0.25) { const L = R.lights(t, out).lightSum; if (L > prev + 1e-9 && Math.abs(t - R.ev.pulse - 0.5) > 1.5) mono = false; prev = L; }   // (times from events.json: the edit moves them)
 ok(mono, `the light of the frame never rises before the exposure opens (the blue pulse at ${R.ev.pulse} apart)`);
 { const T_PEAK = PIC['bloom-peak'].t ?? PIC['bloom-peak'].t0, T_WHITE = events.sequences.find(q => q.id === 'S09').t1 - 0.5, at = t => R.lights(t, out).lightSum, lot = at(T_OPEN);   // read from events.json: they were 422.5, 432 and 400
   ok(Math.abs(at(T_WHITE) / lot - 2) < 0.01, `the white water holds at twice the lot's light (${(at(T_WHITE) / lot).toFixed(3)})`);
@@ -70,9 +97,6 @@ for (const [dt, want] of [[0.1, 'LIGHTS LIT 149 OF 400'], [0.7, 'LIGHTS LIT 2,38
   ok(a(y.t0 - F) === 0 && a(y.t0) > 0 && a(y.t0 + 6 * F) > 0.99 && a((y.t0 + y.t1) / 2) === 1 && a(y.t1 - F) > 0 && a(y.t1) === 0 && a(y.t1 + 1) === 0 && a(130) === 0 && a(180) === 0, `the frame round your kerb is not drawn exactly inside ${y.t0} to ${y.t1}`);
   const lf = R.liftFrame(R.ev.lift.t0), v = R.state((y.t0 + y.t1) / 2).view;
   ok(s.lamp === YOU_LAMP && s.x === L.x && s.y === L.y && L.kind === 0 && L.lit === 1 && lf.lamp === YOU_LAMP && Math.abs(lf.cx - L.cx) < 1e-6 && Math.abs(lf.cy - L.cy) < 1e-6 && v.zoom === 1, 'the framed cell is not your kerb (a blue lamp the price leaves lit), the cell the lift rose from, seen with the whole lot in frame'); }
-// the paper weir stands above the counter's line (baseline 756, cap about 739) from the frame it is cut to until the water meets it, so no type lies on lit paper; the water still only ever approaches it
-{ let worst = 0, back = 0, last = -1e9; for (let t = R.ev.view[2].t0; t <= R.ev.contact[2].t0 + 1e-9; t += 1 / 24) { const s = R.state(t), foot = R.GATE_Y[2] + s.gates[0].deep - s.view.top; worst = Math.max(worst, foot); if (s.packTop < last - 1e-9) back++; last = s.packTop; }
-  ok(worst <= 724 && back === 0, `the paper weir's foot is at y ${worst.toFixed(0)} while the counter stands (must be 724 or above it in the frame)`); }
 // the one exposure change never falls or stalls: after its first half second and before its last its rate stays between 0.12 and 0.45 stops a second (state.js OPEN_RATE: paced so the displayed rise is even), and its ends are exact
 { const o = R.ev.open, st = t => Math.log2(R.state(t).exposure), rates = []; let mono = true; for (let t = o.t0; t < o.t1 - 1e-9; t += 0.5) { if (st(t + 0.5) < st(t)) mono = false; if (t >= o.t0 + 1 && t + 0.5 <= o.t1 - 1) rates.push((st(t + 0.5) - st(t)) / 0.5); }
   ok(mono && Math.min(...rates) > 0.12 && Math.max(...rates) < 0.45 && st(o.t0) === 0 && Math.abs(st(o.t1) - EXPOSURE.stops) < 1e-9, `the exposure opens at ${Math.min(...rates).toFixed(3)} to ${Math.max(...rates).toFixed(3)} stops a second`); }
