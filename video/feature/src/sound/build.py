@@ -41,9 +41,9 @@ LV = dict(
     lot_drip=-41.0,        # dBFS peak of the nearest of the far drips on the wet ground
     weir_paper=-35.0,      # LUFS at the weir itself: the paper drumming in the current (it is 17 dB under this at first sight)
     tile=-27.0,            # dBFS peak of the loudest of the eighty-nine endings stopping
-    spared_rain=-40.0,     # LUFS, the opened tile: rain on a raised bonnet
-    spared_chain=-26.0,    # dBFS peak, the opened tile: the tow chain coming taut
-    wiper=-37.0,           # dBFS peak, the wiper's one sweep in the rain shot
+    spared_rain=-42.0,     # LUFS, the opened tile: rain on a raised bonnet
+    spared_chain=-20.0,    # dBFS peak, the opened tile: the tow chain coming taut
+    wiper=-33.0,           # dBFS peak, the wiper's one sweep in the rain shot
     echo=-9.0,             # dB re its level in the story: the three objects heard again beside the page (None: none)
     hum100=-36.0,          # LUFS, the hundred ballasts; the hiss and the water are derived from it by count
     lift_air=-43.0,        # LUFS, momentary maximum of the air of the lift
@@ -727,8 +727,8 @@ H_READ = float(COL['height'][FRT > PIC['gate-2-contact']['t1']].max())          
 
 
 def closeness(h):
-    """0 at the reading height and above it; 1 when the lens is a quarter of that height over the water."""
-    return np.where(h > 0, np.clip(np.log2(H_READ / np.maximum(h, 1.0)) / 2, 0, 1), 0.0)
+    """0 at the reading height and above it; 1 when the lens is a third of that height over the water."""
+    return np.where(h > 0, np.clip(np.log2(H_READ / np.maximum(h, 1.0)) / np.log2(3.0), 0, 1), 0.0)
 
 
 def river_place():
@@ -960,24 +960,35 @@ def stones():
             bound='src/lot/geom.js stoneAt: the line of 85, from the far row to the near one, in the crane\'s frame')
 
 
+POST_DB = -8.0           # the nearest lamp's post against its own relay's click
+POST_POW = 7.0           # and how fast the post is lost with distance: the far row has none to speak of
+
+
 def releases():
     """THE STRIKE, IN A SPACE. Sixty-two lamps and a quarter go out across a place a hundred metres deep. Each
-    relay lets go where its lamp stands in the crane's frame; the near rows are closer: louder, brighter, and
-    first to arrive; the far rows are smaller, duller (the air has their top) and a few frames late, because
-    sound takes that long to cross the lot. The ground under each answers a few milliseconds on."""
+    relay lets go where its lamp stands in the crane's frame. The near rows are closer: louder, brighter, first
+    to arrive, and with the knock of their own posts under the click; the far rows are a tick: smaller, duller
+    (the air has their top) and a few frames late, because sound takes that long to cross the lot. The ground
+    under each answers a few milliseconds on, and the whole strike is heard in the open: a short scatter of
+    small returns from the hedges and the cars, no room."""
     lag = 6 / FPS                                                                 # the relay lets go on the frame its lamp collapses (u = 0.75 of the 8 frames)
     dmin = D_CRANE.min(); late = []
+    t00 = PIC['gate-1-strike']['t0']; buf = np.zeros((n_of(PIC['gate-1-strike']['t1'] - t00 + 1.2), 2))
     for l in TR['lampsOut']:
         part = l['lit'] > 0
         d, p = crane_place(HEADS[l['lamp']])
         x = peak_to(P.release(l['lamp'], partial=part), LV['release'] - (6 if part else 0)) * (1.0 if part else rng(f"rel-g:{l['lamp']}").uniform(0.75, 1.0))
+        pk = np.abs(x).max()
         x = lp(x, float(np.clip(13000 * (dmin / d) ** 4, 4500, 13000)), 1) * (dmin / d) ** REL_POW
+        post = P.lamp_post(l['lamp']) * pk * amp(POST_DB) * (dmin / d) ** POST_POW * (0.5 if part else 1.0)
+        x = np.concatenate([x, np.zeros(len(post) - len(x))]) + post
         dt = (d - dmin) / SOUND_MS; late.append(dt)
-        y = hp(lot(x, p, ground_ms=3.0 + 9.0 * (d - dmin) / dmin, wall_ms=110, ground_db=-10, wall_db=-19), 250, 4)
-        put(fx, y, l['t'] + lag + dt)
+        y = hp(lot(x, p, ground_ms=3.0 + 9.0 * (d - dmin) / dmin, wall_ms=110, ground_db=-10, wall_db=-19), 180, 4)
+        k = int(round((l['t'] + lag + dt - t00) * SR)); buf[k:k + len(y)] += y[:len(buf) - k]
         cue(f"s-release-{l['lamp']:02d}", 'fx', l['t'] + lag + dt, ('the partial release: the lamp that falls to a quarter (armature only, half as hard)' if part else f"release: lamp {l['lamp']} (column {l['col']}, row {l['row']}), {d:.0f} m off"),
-            pan=p, level='%.1f dBFS peak' % db(np.abs(x).max()), space='the lot, from the crane', source='palette.release',
+            pan=p, level='%.1f dBFS peak' % db(np.abs(x).max()), space='the lot, from the crane', source='palette.release, palette.lamp_post',
             bound='LAMPS[l].strike; where its head stands in the crane\'s frame; 6 frames after its light starts to fall, and %.0f ms for the distance' % (dt * 1000))
+    put(fx, convolve_st(buf, scatter_ir('strike', length_s=0.5, density=150, tail_db=-13.0))[:len(buf)], t00)
     return max(late)
 
 

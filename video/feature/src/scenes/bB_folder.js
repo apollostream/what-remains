@@ -4,12 +4,14 @@
 // to the left. Grey board, cream pages (ruling 3: never manila). Nothing in it is legible as a figure: the dates
 // are dry strokes, the stamp is a ring and a bar, the receipt is a slip with dabs for its sums.
 //   local 0 = the cut at 67.5 (S02.4; 9.0 s). A pure function of (t, opts) at any t.
-//   0.00  it is in the air, tossed lightly across from the seller's side (the right), already in frame: it comes
-//         on a flat arc, its shadow ahead of it on the lacquer and closing (never more than 40 px a frame)
-//   0.46  it meets the bonnet, skids a hand's breadth on the lacquer and turns a degree as it stops; the cover,
-//         which is only board, jumps a finger's height and claps shut. Still by 0.9, before "There's even" (68.25)
-//   0.95  the breeze tries the cover        1.55  the cover lifts, stands, and falls open by 2.5: the column of
-//         dates ("every service", 69.99)
+//   0.00  it is in the air, tossed across from the seller's side: on the cut only its leading third is inside the
+//         right edge of frame. It crosses at 86 px a frame on a flat arc, its shadow ahead of it on the lacquer
+//         and closing. The arm that tossed it is a shadow at the right of frame, and is drawn back.
+//   0.42  it meets the bonnet (T_LAND, film 67.917), skids a hand's breadth on the lacquer and turns a degree as it
+//         stops; the cover, which is only board, jumps a finger's height and claps shut. Still by 0.75 ("There's even", 68.25)
+//   0.93  the seller's arm comes in again along the bonnet, as its shadow; a finger goes under the cover's free edge
+//   1.55  and flicks it up (T_COVER): the board goes on by itself through upright (edge-on for one frame) and falls
+//         open by about 2.2 with one small clap: the column of dates ("every service", 69.99). The hand is drawn back.
 //   3.00  a leaf turns: the receipt ("receipt", 71.11)      4.75  a leaf turns: the stamp ("somebody cared", 72.77)
 //         a leaf is lifted slowly at its free edge, goes quickly through upright, and is let down on the air under it
 //   5.60 to the cut  the stamp and the signature are what the shot holds. At 6.95 the air lifts the leaf that was
@@ -210,7 +212,7 @@ function sellerArm(at, open) {
   const pt = (x, y) => [o[0] + x * c - y * n, o[1] + x * n + y * c];
   const sleeve = [[-1500, -96], [-14, -47], [-14, 47], [-1500, 112]].map(p => pt(...p)), cuff = [[-44, -58], [0, -55], [0, 55], [-44, 60]].map(p => pt(...p));
   const hand = smooth([[0, -42], [90, -48], [len - 60, -40], [len - 12, -20], [len, -4], [len - 14, 14], [len - 70, 30], [90, 42], [0, 42]].map(p => pt(...p)), 2);
-  const thumb = smooth([[30, 36], [84, 40], [128, 46 + 30 * open], [126, 60 + 34 * open], [92, 60 + 22 * open], [34, 52]].map(p => pt(...p)), 2);
+  const thumb = smooth([[30, 34], [84, 38], [132, 40 + 16 * open], [134, 52 + 18 * open], [96, 56 + 12 * open], [34, 50]].map(p => pt(...p)), 2);
   return [sleeve, cuff, hand, thumb];
 }
 export function draw(ctx, t, opts = {}) {
@@ -226,7 +228,7 @@ export function draw(ctx, t, opts = {}) {
   // then the same arm comes in again, a finger goes under the cover's free edge, lifts it through upright, lets it
   // go and is drawn back. The shadow of his hand is where the shadow of what it holds is: at the cover's edge while
   // that lies low, and out to the left with the cover's own shadow as it stands.
-  const a = Math.min(cover, COVER_UP) * Math.PI, tip = W * Math.cos(a) - W * Math.sin(a) * 0.35, r = LAY.rot, onPage = (x, y) => [AT[0] + LAY.sx * x * Math.cos(r) - y * Math.sin(r), AT[1] + LAY.sx * x * Math.sin(r) + y * Math.cos(r)];
+  const a = Math.min(cover, COVER_UP) * Math.PI, tip = W * Math.cos(a) - W * Math.sin(a) * 0.05, r = LAY.rot, onPage = (x, y) => [AT[0] + LAY.sx * x * Math.cos(r) - y * Math.sin(r), AT[1] + LAY.sx * x * Math.sin(r) + y * Math.cos(r)];
   const EDGE = onPage(tip + 14, -120), OUT = [B_OUT[0] - 160 * u, B_OUT[1]], tGo = T_COVER + COVER_GO;
   const reach = e.settle(e.span(t, T_COVER - 0.62, 0.5)) * (1 - ease((t - tGo - 0.04) / 0.55) ** 1.5), tossed = 1 - ease(t / 0.5);
   const hand = t < 0.75 ? [OUT[0] - 330 * tossed, OUT[1] + 60 * tossed] : [OUT[0] + (EDGE[0] - OUT[0]) * reach, OUT[1] + (EDGE[1] - OUT[1]) * reach];

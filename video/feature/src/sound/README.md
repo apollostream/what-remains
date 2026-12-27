@@ -78,3 +78,35 @@ it began with.
 - **Timings published for the picture** (`cues.json`, `publish`): tag ticks at shot-local 0.90, 1.52, 2.76,
   3.38, 4.62, 5.86, 6.48 s; folder lands 0.42, cover lifts 2.20, lies open 3.38, pages turn 4.35, 5.72, 7.05;
   S07 enters the folder shot 2.0 s in; a footstep every 0.80 s counted back from 502.2.
+
+## Third pass (round 3 lock, 660 s)
+
+Everything is placed from `src/events.json` (length included) and from two exports of the picture:
+
+    node src/sound/river_export.mjs      # out/sound/river_track.json: the river's lens, counts, strand edges, per frame
+    node src/sound/picture_export.mjs    # out/sound/picture_track.json: the lot's lens, lamps, stones, tiles, footfalls
+    python src/sound/build.py            # fx.wav, bg.wav, street_bed.wav, cues.json, cues.md   (about 2 minutes)
+    python src/sound/qc.py               # qc.md, sheets in out/stills/sound/, excerpts (--no-sheets, --no-excerpts)
+    python src/sound/audition_r3.py      # each new sound alone: out/sound/auditions/r3_*.wav and two sheets
+
+What changed in this pass:
+
+- Prologue (ruling 42): a room at -58 LUFS from the first frame; the street bed arrives from 14.08 s and is the
+  stored bed by 32.5 s, with one lamp (one phase of the 110 Hz line) through the cut at 30.0.
+- Ruling 32: sound stands where the lens stands. The lot is heard from the crane: each lamp by its distance
+  (`D_POW`, ridden by `RIDE`), air over it (`lot_air`), far drips on wet ground. The strike is in a space:
+  releases fall with distance cubed, lose their top to the air, arrive late by the true propagation delay, the
+  near rows carry the knock of their posts (`lamp_post`), and the whole is scattered in the open.
+- The river is travelled at water level: `closeness()` is 0 at the reading height (so the level is still the
+  count there and all through S09) and 1 a third of that height over the water. Near layers: `lap`, large drops,
+  `stone_lap` once a group of stones. The paper weir drums and pours (`weir_paper`, `weir_pour`) at the rate of
+  approach and passes behind. The door has no sound of its own; the water comes close, then the digital zero.
+- Ruling 47 in the ear: strand pans and the width of the close water come from the bed's edges on the lens's
+  marked row, so a narrows is narrow in stereo.
+- S10: eighty-nine `tile_stop`s on the picture's own frames; two seconds of what was spared (`rain_on_bonnet`,
+  `tow_chain`); footsteps on the drawn footfalls.
+- Ending: the bed held to 581 with the far car at 578.1; room tone under the page; three far "remembered" clue
+  sounds in the page sequence (set `LV['echo'] = None` in build.py to remove them).
+
+`audition.py` is round 2's and is not re-timed; `audition_r3.py` replaces it for the new sounds.
+Round 2's stems and sources are kept in `out/tmp/sound/round2/`.

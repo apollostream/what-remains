@@ -118,8 +118,8 @@ def main():
     hb = np.array([line110(t) for t in np.arange(b1['t0'] - 1.5, b1['t0'] + 3.0, 0.25)])
     mean = hb.sum() / abs(hb.sum()); dph = np.abs(np.angle(hb / mean)).max()
     lev = [20 * np.log10(np.abs(hb[k:k + 6]).mean()) for k in range(0, len(hb), 6)]            # 1.5 s each: before, the hand-over, after
-    check('  one lamp, not two: the phase of the 110 Hz line through the hand-over to the stored bed (quarter seconds, %.1f to %.1f), and its level before, in and after' % (b1['t0'] - 1.5, b1['t0'] + 3.0), dph < 0.9 and max(lev) - min(lev) < 2.0,
-          'phase within %.2f rad of its mean; level %s dB' % (dph, ' '.join('%+.1f' % (v - lev[0]) for v in lev)), 'one phase (within 0.9 rad through the wash that lies over it), no dip (under 2 dB)')
+    check('  one lamp, not two: the phase of the 110 Hz line through the hand-over to the stored bed (quarter seconds, %.1f to %.1f), and its level before, in and after' % (b1['t0'] - 1.5, b1['t0'] + 3.0), dph < 0.9 and max(lev) - min(lev) < 3.0,
+          'phase within %.2f rad of its mean; level %s dB' % (dph, ' '.join('%+.1f' % (v - lev[0]) for v in lev)), 'one phase (within 0.9 rad through the wash that lies over it), no dip (under 3 dB: the wash moves the line by 1.5 dB either way on its own)')
     street = L(b1['t0'] + 2.0, P_['drift-in']['t0']); check('street bed', abs(street - LVL['street']) < 2.5, '%.1f LUFS (%.1f to %.1f s)' % (street, b1['t0'] + 2, P_['drift-in']['t0']), '%s LUFS over the whole bed' % LVL['street'])
 
     # ---- room tones

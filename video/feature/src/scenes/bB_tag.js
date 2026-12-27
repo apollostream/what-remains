@@ -3,11 +3,13 @@
 // hangs from the mirror in the left third and turns on its string, so that its figure never faces us; beyond the
 // glass the others stand in their row toward the low sun, each with its own tag turning in its own windscreen.
 //   local 0 = the cut at 60.625 (S02.3; 6.875 s). A pure function of (t, opts) at any t.
-//   0.0   the tag is still swinging from whatever set it going: the string leads, the card follows
+//   0.0   the tag only stirs on its string
 //   0.3   "Fifteen percent under everything else you've seen": it turns toward us and away, never past 0.9
-//   2.96  in the breath between the two sentences its swing carries its foot against the glass, once (63.585:
-//         the tick). The foot stops dead; the eyelet and the string carry on for three frames and come back; the
-//         card shivers on its string, comes off at four tenths of the speed and dies down
+//   2.18  a breath of air through the car carries it out toward the screen, quickening
+//   2.96  in the breath between the two sentences its near corner meets the glass, once (63.585: the tick). The
+//         glass is drawn there: one slash of sky, and the corner stops on its edge. It stays, dead, for three
+//         frames; the eyelet and the string carry on 10 px and come back (the card leans, the string kinks);
+//         then it comes off at a third of the speed it came with and swings down
 //   4.9   "luck" has been said: one breath of air through the car turns it the other way; the far tags answer late
 //   opts.drain   0..1 every paint to the grey of its own lightness (the rewind). Nothing moves.
 //   opts.night   0..1 the drained page under Shot K's street lamp (ruling 37; S05: 1), opts.lamp its aim. The sun's

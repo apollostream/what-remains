@@ -2,27 +2,37 @@
 // Drawn with the picture-book kit (src/book/STYLE.md). The bonnet and the folder of bB_folder.js, as that shot left
 // them: open at the stamp. Closer, and from a little lower, so that the screen's foot and the wipers answer the
 // bonnet across the top of frame. One word, printed on the card itself (T01, a prop: the type kit does not set it).
-//   local 0 = the cut at 335.0 (S08.1; 12.0 s). S02.5 enters this clock at 2.0417 (film 76.5; 10.5 s). Film time is
+//   local 0 = the cut at 335.0 (S08.1; 12.0 s). S02.5 enters this clock at 2.0417 (film 76.5) and stays to 17.0417 (91.5). Film time is
 //   local + 74.4583 in S02 and local + 335 in S08: the same frames.
 //   0.5    (S08 only) the air lifts the edge of the stamped page and lets it down: "the small thing. Remember?"
-//   2.458  the card comes in over the near edge of frame, from your side, a finger's height above the paper
-//   3.0417 it is laid on the turned leaves (the sound: 77.5 and 338.042), and turns a degree as it settles
+//   2.458  the card comes in over the near edge of frame, from your side, a finger's height above the paper. No
+//          hand and no shadow of one brings it: the sun is ahead of us, so your shadow falls behind you, off the
+//          near edge of frame. (The seller stands beyond the car, and his falls toward us.)
+//   3.0417 it is laid on the turned leaves (the sound: 77.5 and 338.042): on that frame it is pressed down (its
+//          shadow closes altogether, and comes back to its own 2 px), and it turns a degree as it settles
 //   4.0    the air lifts the edge of the stamped page again
-//   5.708  the seller's shadow comes down the bonnet from the top of frame, hat first, as the two shadows on the
-//          pavement lay (bA_shadows): he stands at the far wing with the low sun behind him, and we see him from
-//          the hips up, upside down as a shadow is ("The seller", 80.165; in S08 it comes as you are asking).
-//          The body arrives and settles; the forearm unfolds, the upper arm swings out; the hand is on the
-//          card's far edge at 7.42, last of all.
-//   7.5417 to 9.5417  the hand pushes the card back toward us, a hand's width, until it overhangs the folder's
-//          near edge (82.0 to 84.0, "But they say it kindly"; 342.542 to 344.542, "would rather you didn't"): a
-//          push, an all-but-pause, a second push. The seller leans in with it.
-//   9.5417 from here the two uses part:
-//          S02 (opts.leave): the camera rises off the card, over the screen and the roof, toward the sun. The sky
-//          and the disc are the keys' own (bB_keys.js) and do not move with the camera, so at the cut (87.0, local
-//          12.5417) the roof is still sinking under a sun that is already where the keys' shot has it: the cut
-//          comes on the move, and the keys are already coming down.
-//          S08: the camera stays. The body straightens first and the hand leaves the card last (9.65 to 10.5); the
-//          card eases back 3 px; the shadow draws back up the bonnet, and its last edge is out by about 11.6.
+//   opts.seller { come, hand, push: [from, to], part }: the seller's cue, in local seconds, so that each use is timed
+//          to its own line. S08 (the defaults): 5.9, 7.4, 7.5417 to 9.5417, 9.64 (comes at 340.9 under 'to your own
+//          mechanic', hand on the card 342.4, pushes on 'The seller would rather you didn't', 342.54). S02: 5.2,
+//          6.5417, 6.7417 to 8.1417, 8.25 (comes at 79.66, hand 81.0, pushes 81.2 to 82.6 on 'would rather you
+//          didn't', and is drawn back under 'But they say it kindly').
+//   come   the seller's shadow comes down the car from the top of frame, hat first, as the two shadows on the
+//          pavement lay (bA_shadows): he stands beyond the far wing with the low sun behind him. His body lies on
+//          the screen and his head on the bonnet's band of sky; only his arm crosses the paper. The body arrives
+//          and settles; the forearm unfolds, the upper arm swings out; the hand (a cuff, four fingers in one
+//          wedge) is on the card's far edge at `hand`, last of all.
+//   push   the hand pushes the card back toward us until its near edge is just over the folder's near edge, well
+//          inside the frame: a push, an all-but-pause, a second push. The seller leans in a little with it.
+//   part   the body straightens first and the hand leaves the card last; the card eases back 3 px; the shadow
+//          draws back up the car, and its last edge is out two seconds after it parts.
+//   9.5417 S02 only (opts.leave; film 84.0): the camera rises off the card, over the screen and the roof, toward the
+//          sun, and comes to rest at 13.14 (87.6) with the roof a low band under the disc. The sky and the disc
+//          are at depth 0 and do not move.
+//   11.84  (86.3; T_KEYS - 0.7) the keys are let down toward that frame on their string (their shadow comes up the
+//          screen first; their tips enter at about 87.0): bB_keys.js drawTake, on the
+//          keys' clock (0 = T_KEYS = film 87.0). They hang by 88.1; their shadow lies on the roof and down the
+//          screen; your hand's shadow comes up the screen and takes hold; they knock once at 90.0 (key sound 1).
+//          There is no cut at 87.0: the timeline's S02-keys is this scene, continued. duration 17.05 covers it.
 //   opts.drain   0..1 every paint to the grey of its own lightness (the rewind).
 //   opts.night   0..1 the drained page under Shot K's street lamp (ruling 37; S08: 1), opts.lamp its aim.
 //   opts.leave   true: S02's camera.
@@ -53,7 +63,7 @@ const CARD0 = [-150, -168], CARD1 = [-164, -56], CARD_ROT = 0.13;             //
 // across the frame, mirrored, so that the arm that reaches is on the card's side. That arm is drawn here, not by
 // T.figure: two bones of fixed length on the page, an elbow, and a mitten for a hand, so that it reaches by turning
 // at the shoulder and the elbow and never by stretching.
-const DIR = [-0.47, 0.88], SH = { kx: DIR[0], ky: DIR[1], cross: [-1, -0.06], HH: 900 }, FOOT = [1640, -485], COME = 640, STEP = 34, GO = 400;
+const DIR = [-0.47, 0.88], SH = { kx: DIR[0], ky: DIR[1], cross: [-1, -0.06], HH: 900 }, FOOT = [1654, -511], COME = 640, STEP = 34, GO = 400;
 const SHOULDER = [0.1156, -0.782], UPPER = 205, FORE = 190, PALM = 108, REST = [-1.24, -1.1];
 const CAR_OUT = [...smooth([[330, 310], [540, 60], [640, 34], [1500, 34], [1600, 62], [1790, 310]], 2), [2600, 420], [2600, 1400], [-700, 1400], [-700, 420]];   // the car as we see it: roof, screen, bonnet, in the set's own pixels
 const BON_D = CAR_OUT.map(p => set([p[0], p[1] + DYC]));                       // in design pixels: what the seller's shadow can lie on
@@ -129,7 +139,7 @@ export function draw(ctx, t, opts = {}) {
     // the keys (bB_keys.js) are let down into this same frame, before the sun and over the roof: no cut. They are
     // drawn where the sun is, on the plane that does not move, and their shadow lies on the car: on the roof,
     // down the screen, toward us. `scr` puts a point of the car into that plane.
-    if (t > T_KEYS - 0.6) {
+    if (t > T_KEYS - 0.7) {
       const z = 1 + (cam.zoom - 1) * CAR, scr = ([x, y]) => [960 + z * (OX + S * x - 960 - (cam.x - 960) * CAR), 402 + z * (OY + S * (y + DYC) - 402 - (cam.y - 402) * CAR)];
       const car = CAR_OUT.map(scr);
       drawTake(B, t - T_KEYS, { clip: car, y0: scr([1000, 34])[1] + 5 });

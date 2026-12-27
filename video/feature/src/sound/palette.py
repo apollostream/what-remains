@@ -764,20 +764,34 @@ def stone_lap(i):
 
 
 def tile_stop(i, kind):
-    """ONE ENDING STOPS (mono, 90 ms): a drawn picture going to a coal. Not a relay: these are pages. A leaf of
-    heavy paper let fall shut (the book's own dull knock, no ring), and inside it, 3 ms on, the lamp's release
-    heard small, a fifth down and through the paper: the window going out. Each of the three kinds of wrong
-    has its own stock, so the forty-six, the thirty and the thirteen are three voices."""
+    """ONE ENDING STOPS (mono, 90 ms): a drawn picture's window going to a coal. It is the strike again, in the
+    picture book: the lamp's own release (the relay letting go), small, a fifth down and with its top taken off,
+    as if heard through the page; and under it, 2 ms on, the page itself: a leaf of heavy paper touching the
+    one beneath (dull, no ring, far quieter than the click). Each of the three kinds of wrong has its own
+    pitch, so the forty-six, the thirty and the thirteen are three voices."""
     r = rng(f'tile:{i}')
-    low = (1.0, 1.0, 1.18, 1.42)[kind] * r.uniform(0.92, 1.08)
+    down = 1.5 * (1.0, 1.0, 1.12, 1.26)[kind] * r.uniform(0.94, 1.06)
     y = np.zeros(n_of(0.09))
-    pat = paper_pat(f'tile{i}', soft=r.uniform(0.9, 1.25), low=low)
-    _put(y, pat, 0, 1.0)
     rel = release(1000 + i)
-    m = int(len(rel) * 1.5); rel = np.interp(np.arange(m) / 1.5, np.arange(len(rel)), rel)      # a fifth down
-    _put(y, lp(rel, 3800, 2), n_of(0.003), 0.22)
-    y = hp(y, 150, 2)
+    m = int(len(rel) * down); rel = np.interp(np.arange(m) / down, np.arange(len(rel)), rel)
+    rel = lp(rel, 5200, 2)
+    _put(y, rel / np.abs(rel).max(), 0, 1.0)
+    pat = hp(paper_pat(f'tile{i}', soft=r.uniform(0.8, 1.1), low=1.6), 260, 2)
+    _put(y, pat / np.abs(pat).max(), n_of(0.002), 0.30)
+    y = hp(y, 220, 2)
     return y / np.abs(y).max() * r.uniform(0.7, 1.0)
+
+
+def lamp_post(i):
+    """A LAMP POST ANSWERING ITS RELAY (mono, 0.25 s): the ballast sits in the foot of a hollow steel column, and
+    when the armature springs back the column takes the knock: a dull, short ring between 290 and 520 Hz with two
+    weak partials over it, gone in a sixth of a second. Only a near lamp gives it: the air and the distance
+    leave a far lamp nothing but its tick."""
+    r = rng(f'post:{i}')
+    f1 = r.uniform(290, 520)
+    ir = modal(f1 * np.array([1.0, 2.3, 3.9]), [0.16, 0.09, 0.05], [1.0, 0.5, 0.25] * r.uniform(0.6, 1.0, 3), 0.25)
+    y = strike(ir, 1.2)
+    return y / np.abs(y).max()
 
 
 def rain_on_bonnet(seconds):

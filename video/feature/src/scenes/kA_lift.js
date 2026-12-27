@@ -25,8 +25,8 @@
 //                evenly in stops, the rest evenly; the mist of the fields thins as the lens leaves the ground and
 //                the lot's far haze comes in behind it.
 //   The iris     is ridden, declared: the lot is graded 1.3 stops under Shot K (lot.json, read here), because a
-//                hundred lamps on a wet road put that much more light in the frame. The pull is one glide over the
-//                whole move (RIDE), measured on stills so that the frame's level rises once and never dips.
+//                hundred lamps on a wet road put that much more light in the frame. The pull (RIDE) is measured on
+//                stills so that the frame's mean stays within about four codes of Shot K's all the way.
 //                The look changes by a dissolve between two shots of this scene that draw the same picture
 //                (kerbA.json: S04-lift, S04-land; bloom 0.04 to the lot's, exposure 0 to the lot's); this scene
 //                reads that dissolve from kerbA.json and takes the look's own exposure back out, frame by frame,
@@ -125,8 +125,14 @@ function stateAt(t) {
   return state;
 }
 // The iris: stops under Shot K's exposure at film time t (0 at T0, the lot's grade from T1)
-// RIDE: stops, every half second from T0 to T1, as measured (out/tmp/kerb4/ride.mjs): the last is the lot's grade.
-export const RIDE = [0, 0.019, 0.176, 0.5, 0.133, -0.714, -1.509, -1.857, -1.947, -1.913, -2.003, -1.955, -1.722, -1.505, -1.365, -1.3];
+// RIDE: stops, every half second from T0 to T1; the last is the lot's grade. Found by measurement, six rounds of half-size
+// stills every half second, each knot moved by the stops between the frame's mean code and a straight line from Shot K's
+// mean (42.7) to the crane position's (44.3). The knot at 1.5 s is held to +0.7: there the lot has just been found, the
+// lantern's skirt is in and few lamps are up, so the frame really is darker (its mean dips about four codes), and
+// opening further would lift this kerb's own pool above what it was a half second before (its 99th percentile falls
+// evenly through the move: 237, 227, about 213, 203, 162 ... as measured at Shot K's quality).
+// If the lot's light, its look or the camera changes, measure again.
+export const RIDE = [0, 0.019, 0.18, 0.7, 0.116, -0.769, -1.567, -1.901, -1.956, -1.912, -2.005, -1.954, -1.721, -1.505, -1.365, -1.3];
 export function ride(t) {                                // a smooth curve through the knots (Catmull-Rom), scaled so that it ends on the lot's own exposure
   const n = RIDE.length - 1, x = Math.min(Math.max((t - T0) / (T1 - T0), 0), 1) * n, i = Math.min(Math.floor(x), n - 1), u = x - i;
   const p = k => RIDE[Math.min(Math.max(k, 0), n)], a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2);

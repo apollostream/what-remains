@@ -77,7 +77,7 @@ let B, world, BOUGH, open, CODE;
 //   picture = t * mix(white, drawing, w): the drawing in the light the exposure has let through.
 // At uEv 0 it is the photograph; when everything has opened it is the drawing; between, no edge is made that
 // is not in one of the two pictures.
-const OPEN = ctx => `uniform sampler2D uP, uD, uM; uniform float uStops, uLag, uIn, uOut, uCar, uCeilB, uPage, uDodge; uniform vec3 uFloorB;
+const OPEN = ctx => `uniform sampler2D uP, uD, uM; uniform float uStops, uLag, uIn, uOut, uCeilB, uPage, uDodge, uSky, uWet, uRing, uFlat, uP0; uniform vec3 uFloorB, uCam;
 ${ctx.SRGB}${GRADE}
 vec3 unlook(vec3 D){                                                 // book.js PAPER: the scene value that lands on a display colour
   vec3 lab = oklab(D); vec3 d = D; float t = max(dot(D, LUMA), 1e-5);
@@ -92,17 +92,32 @@ vec3 unlook(vec3 D){                                                 // book.js 
 }
 void main(){
   vec3 P = texture(uP, vUv).rgb, D = texture(uD, vUv).rgb; vec2 px = 1.0 / uRes; float m = 0.0;
-  for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++)       // the dodge, feathered over five design pixels: a printer's hand, not a matte
-    m += dot(texture(uM, vUv + uRes.x / 1920.0 * 1.3 * px * vec2(float(i), float(j))).rgb, LUMA) / 25.0;
-  m = clamp(1.8 * m / uDodge - 0.1, 0.0, 1.0);                       // and a little wide of the drawn outline, so the photographed edge is inside it
-  float ev = uStops - uLag * m * (1.0 - uCar);                       // the car is held back: it keeps its dusk while the street opens round it; on the word the hand is lifted
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)       // the car's own drawn silhouette, its edge softened by a pixel and a half and no more
+    m += dot(texture(uM, vUv + uRes.x / 1920.0 * 0.75 * px * vec2(float(i), float(j))).rgb, LUMA) / 9.0;
+  m = clamp((m / uDodge - 0.5) / 0.4, 0.0, 1.0);                     // and a pixel inside the drawn outline: nothing of the street is held back with it
+  vec2 q = (PX - vec2(960.0, 402.0)) / uCam.z + uCam.xy;             // this pixel on the drawing's own page
+  float sky = 1.0 - smoothstep(40.0, 430.0, q.y);                    // the graduated filter: the top of the sky is given more, so no lid of dusk is left over the page
+  float wet = 0.0, ring = 0.0;
+  for (int j = 0; j < 4; j++) for (int i = -2; i <= 2; i++) {       // the car's reflection in the wet road (its silhouette turned over about the line it stands on and smeared): dodged up, so it leaves with the road
+    vec2 r = (vec2(q.x + 16.0 * float(i), 2.0 * 616.0 - q.y + 22.0 * float(j) - 30.0) - uCam.xy) * uCam.z + vec2(960.0, 402.0);
+    wet += dot(texture(uM, vec2(r.x / 1920.0, 1.0 - r.y / 804.0)).rgb, LUMA) / uDodge / 20.0; }
+  wet = smoothstep(0.0, 0.8, wet) * smoothstep(598.0, 640.0, q.y);
+  for (int i = 0; i < 12; i++) { float a = 0.5236 * float(i), rr = (i & 1) == 0 ? 5.0 : 11.0;   // and a hand's breadth round the car, so that what of the photographed car stands outside the drawn one (a mirror, the roof's rim of lamp light, the tyres' feet) opens early and is gone
+    ring += dot(texture(uM, vUv + uRes.x / 1920.0 * rr * px * vec2(cos(a), sin(a))).rgb, LUMA) / uDodge / 12.0; }
+  ring = smoothstep(0.0, 0.5, ring) * (1.0 - m);
+  float ev = uStops + uSky * sky + uWet * wet * (1.0 - m) + uRing * ring - uLag * m;   // and the car is held back a little: it opens with the street, last
   vec3 t3 = toLinear(grade(P * exp2(max(ev, 0.0)))) / uCeil;        // the photograph, printed at this exposure
   float t = clamp(dot(t3, LUMA), 0.0, 1.0);
   t3 = mix(t3, vec3(1.0), uOut);  t = mix(t, 1.0, uOut);            // the last frames: whatever has not opened by its own light is let go
-  float w = (1.0 - pow(1.0 - t, mix(4.0, 8.0, m))) * uPage;
+  float w = (1.0 - pow(1.0 - t, mix(2.0, 16.0, m))) * mix(uPage, 1.0, m);   // the street's light leads its page; the car's page leads its light
   t3 = mix(t3, vec3(t), w);                                          // the light that is let through loses the dusk's own cast as the page takes it
   vec3 Dd = toLinear(grade(D));
   vec3 pic = t3 * mix(vec3(uCeil), Dd, w);
+  // The car. Its own highlights (the lamps, the grille, the wheels) are not printed up into the day: from before it
+  // begins to lift, the car is one dark of the photograph's flank, and that dark is opened by the same exposure
+  // onto the drawn car: dark to dark, shape on shape.
+  float tc = clamp(dot(toLinear(grade(vec3(uP0 * exp2(max(ev, 0.0))))), LUMA) / uCeil, 0.0, 1.0);
+  pic = mix(pic, mix(tc, 1.0, uOut) * Dd, m * uFlat);
   o = vec4(mix(P, unlook(max(pic, 0.0)), uIn), 1.0);                // uIn: the first frames ease the print in over the photograph itself
 }`;
 export async function init(ctx) {
@@ -147,11 +162,10 @@ const photo = (ctx, o, straight) => straight ? world.draw(ctx, { rig: world.rigs
 
 // ---------------------------------------------------------------- the hand-over (ruling 36)
 // u: 0 at T_HAND0, 1 at T_HAND1. The exposure, in stops, and the three eases that go with it.
-const STOPS = 12, LAG = 7, DODGE = '#b0b0b0';
+const STOPS = 12, LAG = 1.3, SKY = 3, WET = 1.6, RING = 3, P0 = 0.004, DODGE = '#b0b0b0';
 const sm = (x, a, b) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 export const stopsAt = u => STOPS * (0.25 * u * u + 0.75 * u);        // it starts from rest and runs at a steady rate: 0.3 stop a frame
-const openAt = u => ({ uStops: stopsAt(u), uLag: LAG, uIn: sm(u, 0, 0.1), uPage: sm(u, 0.04, 0.5), uCar: sm(u, U_CAR - 0.1, U_CAR + 0.1), uOut: sm(u, 0.86, 1) });
-const U_CAR = (T_CAR - T_HAND0) / (T_HAND1 - T_HAND0);                 // the car turns about the frame the word begins
+const openAt = u => ({ uStops: stopsAt(u), uLag: LAG, uSky: SKY * sm(u, 0.05, 0.35), uWet: WET * sm(u, 0.2, 0.5), uRing: RING * sm(u, 0.38, 0.52), uFlat: sm(u, 0.12, 0.36), uP0: P0, uIn: sm(u, 0, 0.1), uPage: sm(u, 0.25, 0.65), uOut: sm(u, 0.86, 1) });
 
 // You, as the shadow knows you: slight, one hand in a jacket pocket (the elbow stands out and light shows through
 // the crook), the legs a little apart. w 0..1: how much of a walk is in it; ph: the stride's phase; sh 0..1: the
@@ -222,6 +236,6 @@ export function draw(ctx, t, opts = {}) {
   const D = ctx.into(ctx.temp(), () => kerb(td, cam, { home, end: { drain } }));
   const M = ctx.into(ctx.temp(), () => kerb(td, cam, { home, mask: true }));
   const lk = ctx.look, eotf = ctx.colour.eotf;
-  ctx.pass(open, { uP: P, uD: D, uM: M, ...openAt(1 - hand), uDodge: CODE(DODGE),
+  ctx.pass(open, { uP: P, uD: D, uM: M, ...openAt(1 - hand), uDodge: CODE(DODGE), uCam: [cam.x, cam.y, cam.zoom],
     uEv: 0, uSat: 1, uGain: [1, 1, 1], uWhite: [1, 1, 1], uFloor: lk.floor, uCeil: eotf(lk.ceilingCode / 255), uKnee: lk.knee, uCeilB: eotf(lk.ceilingCode / 255), uFloorB: lk.floor });
 }

@@ -62,3 +62,5 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - Output: `out/what-remains-draft3.mp4`, `out/dailies/draft3/` (sheets, jury reviews).
 - Round 3 was paused and resumed (same run id) with the owner's draft 2 notes (rulings 42 to 46): prologue S00, storyteller narration in `out/vo4/`, app sequence (`src/app/`), score without dropouts, length up to 660 s.
 - Then: draft 4 = first full-size, full-settings render (owner: never lower quality in the final; cheaper only by reusing identical work); draft 5 = reinvention pass and final polish. Ask the owner to watch draft 3 for the picture-book decision.
+- Owner approved the vo4 storyteller voice ("good enough to keep").
+- Reinvention interrogation running in parallel with round 3 (read-only on source): run id `wf_91cd2e21-33d`, script `what-remains-interrogation-wf_91cd2e21-33d.js` in the same scripts folder; outputs in `out/reinvention/` (interrogations, pitches, cross-examinations, PLAN.md). Next: director adopts a plan from it for the reinvention round after draft 3.

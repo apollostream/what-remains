@@ -1,12 +1,10 @@
 // bB_keys.js : the keys on the string of a blank paper tag (ruling 27; cut list S02.6, and S10.1 in neutral dusk).
 // Drawn with the picture-book kit (src/book/STYLE.md), after its style frame 5 and its model sheet: a fat fob key,
-// a door key with cut teeth, a ring, a blank cream tag with a rose eyelet. No hand: the string leaves the top of
-// frame. We are low at the nose and look along the bonnet at the sun.
-//   S02.6 (no mode): local 0 = the cut at 87.0; 4.5 s.
-//     0.00  the keys are already coming down into frame on the cut (bB_card.js leaves on the move, under this same
-//           sky and sun): they are let down, stop at 1.1 with one dip of the string, and hang ("the keys", 88.89)
-//     3.00  the two keys swing together and touch once (key sound 1, 90.0), and part
-//           all the while the bunch turns slowly on its string; its long shadow lies down the bonnet toward us
+// a door key with cut teeth, a ring, a blank cream tag with a rose eyelet. The string leaves the top of frame; the hand that takes them in
+// S02 is its shadow (people are shadows). We are low at the nose and look along the bonnet at the sun.
+//   S02.6: the film's S02 keys are drawn by bB_card.js, which lets them down into its own last frame, over the
+//     car's roof and before this same sun (no cut at 87.0); it calls drawTake() below with the keys' clock (0 = film
+//     87.0). This scene without a mode draws the same thing over the bonnet (it is not in the cut). See take().
 //   S10.1 (opts.mode 'give'): local 0 = the cut at 462.5; 7.958 s. The same place, the sun gone (opts.dusk), under
 //     the street lamp (opts.night). The camera is tilted down a little from S02's, so that there is a bonnet to
 //     fall to: 250 px under the keys.
@@ -30,7 +28,7 @@ let B;
 export function init(ctx) { B = createBook(ctx); }
 
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
-const K = 1.4, LINE = 704, LF = 226, KX = 986;                                         // S02: scale of the bunch; where its shadow starts on the bonnet. LF: hinge to the fob's tip
+const K = 1.4, LINE = 704, LF = 226, KX = 960;                                         // S02: scale of the bunch; where its shadow starts on the bonnet. LF: hinge to the fob's tip
 const TILT = 64, K0 = 1.3, K1 = 1.5, LINE0 = 704, LINE1 = 752, FALL = 250, LIE = 0.45;   // S10: the camera's tilt; the bunch before and after it is held out; the line it lies on; its fall; how flat a lying thing is seen
 export const T_TOUCH = 3.0, T_HOLD = 3.4, T_GO = 131 / 24, T_METAL = 143 / 24, T_HANG = 1.1;
 const BONNET = smooth([[-300, 900], [-300, 668], [500, 620], [1300, 614], [2300, 680], [2300, 900]], 3);
@@ -66,7 +64,8 @@ function bunch(B, H, p, { paper = 'cream', ink = 'umber' } = {}) {
 
 // ------------------------------------------------------------------ the two clocks
 // S02: let down, hang, and be taken. t is the keys' own clock: 0 is film 87.0.
-//   -0.5   the ring comes into frame from the top, let down on its string
+//   -0.7   they are let down on their string from far above the frame. Their shadow is on the car before they are:
+//          it comes up the screen from the foot of frame. The keys' tips enter at about 0, the ring at about 0.6
 //   1.1    the hand that lets them down stops (T_HANG): the string gives once, 9 px; the tag, which is only paper and
 //          was held back by the air, swings through and dies in two swings of 0.6 s; the keys, heavier, in less
 //   2.3    your hand's shadow comes up the glass from the foot of frame toward the keys' shadow (opts: see takeHand)
@@ -74,7 +73,7 @@ function bunch(B, H, p, { paper = 'cream', ink = 'umber' } = {}) {
 //   3.0    and on that the two keys knock together, once (T_TOUCH; key sound 1, film 90.0), spring 0.26 apart and
 //          are still in two swings. The hand's shadow keeps hold. Nothing swings for ever.
 export function take(t, e) {
-  const down = e.settle(e.span(t, -0.5, 1.6)), sd = t - T_HANG, st = t - T_TOUCH, sp = t - (T_TOUCH - 0.125);
+  const down = e.settle(e.span(t, -0.7, 1.8)), sd = t - T_HANG, st = t - T_TOUCH, sp = t - (T_TOUCH - 0.125);
   const dip = (sd > 0 ? 9 * Math.exp(-sd / 0.16) * Math.sin(TAU * sd / 0.42) : 0) + (sp > 0 ? 7 * (sp / 0.125) * Math.exp(1 - sp / 0.125) * (0.35 + 0.65 * Math.exp(-Math.max(sp - 0.125, 0) / 0.5)) : 0);
   const a = 0.018 * Math.exp(-Math.max(t, 0) / 2.2) * Math.sin(TAU * (t + 0.5) / 2.2), tw = 0.86 + 0.13 * Math.sin(TAU * (t - 0.3) / 5.2);
   const close = clamp(sp / 0.125) ** 2, ring = st > 0 ? Math.exp(-st / 0.3) : 0;
@@ -83,7 +82,7 @@ export function take(t, e) {
   // the keys: they part a little as they stop; the fob is drawn in to the door key and springs off it
   const c0 = sd > 0 ? 0.09 * Math.exp(-sd / 0.3) * Math.sin(TAU * sd / 0.44) : -0.05 * (1 - down);
   const fob = c0 + (st < 0 ? -0.25 * close : -0.25 * ring * Math.cos(TAU * st / 0.46)), door = 0.6 * c0 + (st < 0 ? 0.05 * close : 0.05 * ring * Math.cos(TAU * st / 0.4) - 0.11 * ring * Math.sin(TAU * Math.min(st, 0.2) / 0.4));
-  const P = [KX, -660], L = 790 - 610 * (1 - down) + dip, top = [P[0] + L * Math.sin(a), P[1] + L * Math.cos(a)];
+  const P = [KX, -660], L = 790 - 1700 * (1 - down) + dip, top = [P[0] + L * Math.sin(a), P[1] + L * Math.cos(a)];
   return { P, H: [top[0] - 46 * K * Math.sin(-a), top[1] + 46 * K * Math.cos(a)], top, string: null, line: LINE,
     part: { K, tag: { rot: -a + b - 0.24, turn: tw }, fob: { rot: -a + 0.44 + fob, turn: tw }, door: { rot: -a + 0.12 + door, turn: tw }, ring: { rot: -a + 0.07 * ring * Math.sin(TAU * st / 0.26), turn: tw }, tagUnder: true } };
 }
@@ -131,7 +130,7 @@ function give(t, e) {
   const o = s / 0.29, over = s <= 0 ? 0 : o < 1 ? o * o : 1 - 0.045 * Math.exp(-(s - 0.29) / 0.09) * Math.abs(Math.sin(Math.PI * (s - 0.29) / 0.17));
   const thF = lerp(0.44, 1.42, over), flat = lerp(1, LIE, over);
   const H = [tipX + LF * Kg * Math.sin(thF), tipY - LF * Kg * Math.cos(thF) * flat];
-  // the tag: paper. It trails the falling ring by 35 degrees at most, then comes over to the right after the keys,
+  // the tag: paper. It trails the falling ring (by 50 degrees at contact, and more as the ring goes down under it), then comes over to the right after the keys,
   // turning once, and lies flat with one small lift of its far end
   const dn = clamp((s - 0.05) / 1.0), fall = dn * dn * (3 - 2 * dn), sl = s - 1.05;
   const up = clamp(s / 0.29), tagRot = s <= 0 ? lerp(-0.24 + b0 - a, -0.85, f) : lerp(lerp(-0.85, -2.05, up * (2 - up)), -Math.PI / 2 - 0.12, fall) + (sl > 0 ? 0.045 * Math.exp(-sl / 0.14) * Math.sin(TAU * sl / 0.34) : 0);   // as the ring goes down under it the tag is left standing up, then sinks
@@ -147,8 +146,8 @@ function give(t, e) {
     const loose = Math.min(1, g / 0.42), slack = loose * (26 + 96 * q) * Math.sin(Math.PI * q * 2.6 + 2.2 * g) * Math.min(1, 3 * q);   // it buckles as it falls: more toward the free end
     let x = top[0] + (P[0] - top[0]) * q * Math.max(0, 1 - g / 0.5) + slack, y = top[1] - hs * (1 - 0.42 * loose * (0.4 + 0.6 * q));
     if (s > 0) {
-      const fallen = (line - 46 * Kg - hs * 0.9) + (520 + 300 * q) * s + 500 * s * s;                                // each point's own fall after the keys have stopped
-      y = Math.max(y, Math.min(fallen, lieY)); const near = clamp(1 - (lieY - y) / 220); x = x + (lieX - x) * near * near;
+      const fallen = (line - 250 * Kg) - hs * (1 - 0.42 * (0.4 + 0.6 * q)) + 1000 * s + 5000 * s * s, lie = lieY + (top[1] - lieY) * Math.max(0, 1 - q / 0.1);   // the string was let go with the keys and falls as they fell: it goes on down at their speed, gathering, and is all on the bonnet seven frames after them. Where it joins the ring it stays on the ring
+      y = Math.max(y, Math.min(fallen, lie)); const near = clamp(1 - (lie - y) / 220); x = x + (lieX - x) * near * near;
     }
     str.push([x, y]);
   }
@@ -157,8 +156,8 @@ function give(t, e) {
 }
 
 // The sky of the keys' shot: three cut bands of rose on a peach ground, the sun, two bars of cloud. bB_card.js ends
-// its move on this same sky, so that the cut at 64.5 is a match on the disc.
-export const SKY_GROUND = mix('paper', 'peach', 0.55), SUN = [1010, 318, 96], SUN_DISC = mix('cream', 'peach', 0.5);   // the disc is a step under cream: the tag that hangs before it is the lightest thing in the frame
+// its move on this same sky, and the keys come down into it there.
+export const SKY_GROUND = mix('paper', 'peach', 0.55), SUN = [1010, 318, 96], SUN_DISC = mix('cream', 'peach', 0.38);   // the disc is a step under cream: the tag that hangs before it is the lightest thing in the frame
 export function sky(B, dusk = 0, sun = 1) {
   B.depth(0);
   B.shade(rect(-100, -100, 2200, 1100), 'rose', [0, 110, 0, 640], { a0: 0, a1: 0.55, op: 'source-over', edge: 0, steps: 3, seed: 1 });
