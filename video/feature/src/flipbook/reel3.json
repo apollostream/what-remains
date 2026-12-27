@@ -8,7 +8,7 @@
   {
    "start": 226.0,
    "image": "out/flipbook/stills/no_0.000.png",
-   "note": "THE NO. Daylight shadows frame, no child: the buyer and the hat by the car",
+   "note": "THE NO. Daylight shadows frame, no child: the buyer and the hat by the car (a high, close framing of the pavement: the casters stand below the frame, as in the picture book's handshake panel)",
    "caption": "[no voice: the buyer asks]"
   },
   {
@@ -285,65 +285,69 @@
   },
   {
    "start": 324.0,
-   "image": "out/flipbook/stills/curbB_hand.png",
+   "image": "out/flipbook/stills/curbC_hand.png",
    "dissolve": 1.0,
-   "note": "THE HAND. Shot K at night: the buyer's shadow by the car, a hand out to it",
+   "note": "THE HAND. Shot K at night. Figures as back-lit silhouettes with their shadows (owner's ruling: no shadows without casters in a wide shot). The buyer's hand is flat on the roof",
    "caption": "[night. the buyer's hand is flat on the roof]"
   },
   {
-   "start": 328.0,
+   "start": 327.5,
+   "image": "out/flipbook/stills/curbC_keys.png",
+   "crop": [
+    0.08,
+    0.24,
+    0.6,
+    0.6
+   ],
+   "note": "the seller holds the keys out",
+   "caption": "[the keys are held out]"
+  },
+  {
+   "start": 331.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     463.9
    ],
-   "note": "the keys held out (draft 3 at 7:44)",
-   "caption": "[the keys are held out]"
+   "note": "the keys, close (draft 3 at 7:44)"
   },
   {
-   "start": 331.5,
-   "frame": [
-    "out/what-remains-draft3.mp4",
-    466.7
-   ],
-   "note": "held out, and not taken"
-  },
-  {
-   "start": 334.5,
-   "image": "out/flipbook/stills/curbB_hand.png",
+   "start": 334.0,
+   "image": "out/flipbook/stills/curbC_keys.png",
    "crop": [
-    0.0,
-    0.5,
+    0.08,
+    0.24,
     0.6,
-    0.5
+    0.6
    ],
-   "note": "the two shadows close: the hand still on the car",
+   "push": 0.04,
+   "note": "held out, and not taken",
    "caption": "[and not taken]"
   },
   {
    "start": 338.0,
-   "image": "out/flipbook/stills/curbB_off.png",
+   "image": "out/flipbook/stills/curbC_off.png",
    "crop": [
-    0.0,
-    0.5,
+    0.08,
+    0.24,
     0.6,
-    0.5
+    0.6
    ],
    "note": "the hand comes off the roof, last",
    "caption": "[the hand comes off the roof last]"
   },
   {
    "start": 341.5,
-   "image": "out/flipbook/stills/curbB_walk.png",
-   "note": "the shadow walks away from the car"
+   "image": "out/flipbook/stills/curbC_walk.png",
+   "note": "the buyer walks away from the car"
   },
   {
    "start": 344.5,
-   "image": "out/flipbook/stills/curbB_rim.png",
+   "image": "out/flipbook/stills/curbC_rim.png",
    "note": "to the rim of the pool"
   },
   {
    "start": 348.0,
-   "image": "out/flipbook/stills/curbB_rim.png",
+   "image": "out/flipbook/stills/curbC_rim.png",
    "push": 0.04,
    "note": "held at the rim; no music",
    "caption": "[air brakes]"

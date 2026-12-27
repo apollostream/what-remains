@@ -62,3 +62,6 @@ The tool warns about panels held under 2 or over 6 seconds; these are warnings, 
 - `curb.js` (from `src/proof/shadows/a.js`): Shot K with the seller's shadow by the car and one buyer's shadow.
   opts `"bx"` (buyer's place in metres across the pool, omit for none), `"walk"` (stride phase), `"hand":1`. About 37 s a still.
 - `out/flipbook/stills/`: `table_{full,sound,four,buy,all55,bar85,bars,walk}.png`, `curb_{0,2,3,4,5}.png`.
+- `curb.js` with `"fig":1` also draws the people themselves as back-lit silhouettes where their shadows start (ruling: in a
+  wide shot the casters are seen). Stills: `out/flipbook/stills/curb_f{0,2,3,4,5}.png` (opts: `{}`, `bx -1.9 walk 0.8`,
+  `bx -0.6`, `bx 6.3 walk 0.3`, `bx 2.75 hand 1`, each with `"fig":1`). About 50 s a still. Without `fig` nothing changed.

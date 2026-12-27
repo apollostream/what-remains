@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """silhouettes.py : FLIPBOOK reel 3. The owner's ruling after reel 1: shadows in a wide shot with nobody there to cast
 them read as eerie. This lays plain back-lit figures (no faces; the seller with a hat brim) onto the night-curb stills
-curbB_*.png (curb.js, shadows only), standing at the feet of their shadows, and writes curbC_*.png. Rough, by hand:
+curbD_*.png (curb.js, shadows only), standing at the feet of their shadows, and writes curbC_*.png. Rough, by hand:
 the feet positions below were read off the stills. Run from video/feature/:  python3 src/flipbook/silhouettes.py
 """
 from PIL import Image, ImageDraw, ImageFilter
@@ -31,22 +31,24 @@ def figure(mask, fx, fy, h, hat=False, armR=None, armL=None, stride=0.0, coat=0.
         d.ellipse([*P(-0.125, 0.985), *P(0.125, 0.955)], fill=255)
         d.rounded_rectangle([*P(-0.06, 1.05), *P(0.06, 0.965)], radius=w(0.015), fill=255)
 
-def make(src, dst, buyer, seller_arm=None, keys=False):
+def make(src, dst, buyer, seller_arm=None, keys=False, SX=249):
     im = Image.open(D + src).convert('RGB'); W, H = im.size
     m = Image.new('L', (W * S, H * S), 0)
-    figure(m, 310, 306, 162, hat=True, armL=seller_arm, coat=0.36)
+    figure(m, SX, 306, 162, hat=True, armR=seller_arm, coat=0.36)
     if buyer: figure(m, **buyer)
     m = m.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.5))
     im.paste(Image.new('RGB', (W, H), INK), (0, 0), m)
     if keys and seller_arm:                                   # a glint where the keys hang from the seller's hand
-        d = ImageDraw.Draw(im); x, y = 310 + seller_arm[0] * 162, 306 - seller_arm[1] * 162 + 5
+        d = ImageDraw.Draw(im); x, y = SX + seller_arm[0] * 162, 306 - seller_arm[1] * 162 + 5
         d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(215, 215, 215)); d.line([(x, y), (x + 1, y + 7)], fill=(190, 190, 190), width=1)
     im.save(D + dst); print(D + dst)
 
-B = dict(fx=237, fy=306, h=152)
-OUT = (-0.30, 0.62)                                           # the seller's hand, held out toward the buyer
-make('curbB_hand.png', 'curbC_hand.png', dict(B, armR=(0.36, 0.74)))
-make('curbB_hand.png', 'curbC_keys.png', dict(B, armR=(0.36, 0.74)), seller_arm=OUT, keys=True)
-make('curbB_off.png', 'curbC_off.png', dict(B), seller_arm=OUT, keys=True)
-make('curbB_walk.png', 'curbC_walk.png', dict(fx=142, fy=306, h=152, stride=0.07), seller_arm=(-0.2, 0.5), keys=True)
-make('curbB_rim.png', 'curbC_rim.png', dict(fx=16, fy=307, h=152))
+# curbD_*: curb.js with the seller at hx 0.5 and the buyer beside the car (bx 1.9), so a hand can reach the roof.
+B = dict(fx=322, fy=306, h=152)
+ROOF = (0.37, 0.75)                                           # the buyer's hand, flat on the roof
+OUT = (0.27, 0.62)                                            # the seller's hand, held out toward the buyer
+make('curbD_hand.png', 'curbC_hand.png', dict(B, armR=ROOF))
+make('curbD_hand.png', 'curbC_keys.png', dict(B, armR=ROOF), seller_arm=OUT, keys=True)
+make('curbD_off.png', 'curbC_off.png', dict(B), seller_arm=OUT, keys=True)
+make('curbD_walk.png', 'curbC_walk.png', dict(fx=142, fy=306, h=152, stride=0.07), seller_arm=(0.2, 0.5), keys=True)
+make('curbD_rim.png', 'curbC_rim.png', dict(fx=26, fy=307, h=152))
