@@ -115,6 +115,16 @@ def redraw(x, pitch=(), stretch=(), gain=()):
     stretch: [(t0, t1, factor)]             the span is made factor times as long
     gain:    [(t0, t1, dB, ramp_s)]         level, applied before resynthesis with the same ramps
     Times are in the input's clock. Returns (samples, map from old time to new time)."""
+    # Praat's overlap-add fills lengthened voiceless stretches from randomly placed windows, so two runs differ in their
+    # samples. A redrawn take is therefore made once and kept (out/vo5/cache/redraw_*.npz): a rebuild returns the very
+    # samples that were measured, checked and listened to.
+    import hashlib
+    key = hashlib.sha1(np.asarray(x, np.float32).tobytes() + repr((list(pitch), list(stretch), list(gain))).encode()).hexdigest()[:16]
+    fp = os.path.join(CACHE, f"redraw_{key}.npz")
+    if os.path.exists(fp):
+        z = np.load(fp)
+        ko, kn = z["ko"], z["kn"]
+        return z["y"], (lambda tt: float(np.interp(tt, ko, kn)))
     x = x.astype(np.float64).copy()
     t = np.arange(len(x)) / SR
 
@@ -163,6 +173,7 @@ def redraw(x, pitch=(), stretch=(), gain=()):
         knots.append((snd.xmax, snd.xmax))
     y = call(man, "Get resynthesis (overlap-add)").values[0].astype(np.float32)
     ko, kn = np.array([k[0] for k in knots]), np.array([k[1] for k in knots])
+    np.savez(fp, y=y, ko=ko, kn=kn)
     return y, (lambda tt: float(np.interp(tt, ko, kn)))
 
 

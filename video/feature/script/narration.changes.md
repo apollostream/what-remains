@@ -8,14 +8,28 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 
 ## What was done
 
-- **811 words became 1182; 53 lines became 60.** 7 lines are new (N0001, N0002, N1202, N1203, N1204, N1205, N1207); 2 are unchanged (N0802, N0804); the rest are re-told. The brief asked for about 1,100 words: this is 82 over. The list of first cuts at the end shows what it would cost to come down.
+- **811 words became 1187; 53 lines became 61.** 8 lines are new (N0001, N0002, N0300, N1202, N1203, N1204, N1205, N1207); 2 are unchanged (N0802, N0804); the rest are re-told. The brief asked for about 1,100 words: this is 87 over. The list of first cuts at the end shows what it would cost to come down.
 - **Every line keeps its job** (the Job column) and its place against the picture. Cue words are kept or re-pointed: `narration.json` has a `cue_map` with every pointer of the lock table and where it is now.
-- **What makes it a storyteller and not captions:** each line now begins by taking hold of the one before (Well, And the price?, Only this time, As for the luck you felt, Oh and, So, On to, And you know what?, Did you see that?, And then, Now be fair, And yet, Think about that, Well here we are, You'd think, So ask, No, And so, Remember, Here's the hard part, Which brings us back, Only); 19 questions are asked (there were 4), most of them answered in the next breath; there are asides (if you're honest; before the car can talk you into anything; you can't have a quarter of a car; one polite little no; of all places); we appears where the narrator is in it too (when we stop counting; we never ruled anything out; the verdict we reached); and long sentences run among short ones (N0002, N0204, N0207, N0403, N0806, N1204, N1207 against You can't., Remember?, Both are true.).
-- **Callbacks, so the film is heard as one telling:** a nice story (N0301, N0703) answers the prologue; the luck you felt (N0504) answers N0203; your eighty-five and your line of stones (N0403, N0905, N1205); one polite little no (N0806, N1204); the answer you kept (N0302, N1002); we never ruled anything out (N1102) answers most days you can't rule anything out (N0001); Go on, ask it something (N1207) answers Go on, look at it (N0102).
+- **What makes it a storyteller and not captions:** each line now begins by taking hold of the one before (Well, And the price?, Only this time, As for the luck you felt, Oh and, So, On to, And you know what?, Did you see that?, And then, Now be fair, And yet, Think about that, Well here we are, You'd think, So ask, No, And so, Remember, Here's the hard part, Which brings us back, Only); 19 questions are asked (there were 4), most of them answered in the next breath; there are asides (before the car can talk you into anything; you can't have a quarter of a car; one polite little no; of all places); we appears where the narrator is in it too (when we stop counting; we never ruled anything out; the verdict we reached); and long sentences run among short ones (N0002, N0204, N0207, N0403, N0806, N1204, N1207 against You can't., Remember?, Both are true.).
+- **Callbacks, so the film is heard as one telling:** a nice story (N0301, N0703) answers the prologue; the luck you felt (N0504) answers N0203; eighty-five and the lines of stones (N0403, N0905, N1205); one polite little no (N0806, N1204); the answer you kept (N0302, N1002); we never ruled anything out (N1102) answers most days you can't rule anything out (N0001); Go on, ask it something (N1207) answers Go on. Look at it. (N0102).
 - **What the picture shows is not also said.** N1203 does not read the four figures off the page; N1204 leaves eleven to the page; N0706 drops out of a hundred because the readout is counting; N1207 does not read out the address.
 - **Wordless passages are the same ones**, none filled: see `wordless` in `narration.json` and A6 of the shooting script.
 - **Numbers:** `node truth/audit.mjs --narration` passes: every number word is a fact.
 - **One id changed:** the old N1201 is N1206 (it is now the fifth line of its sequence, and its old number is retired, not reused). All other surviving ids are unchanged.
+
+## After draft 3: the owner's notes (2026-12-27, DIRECTOR.md D3-1 to D3-8)
+
+Seven lines, changed in `tools/build_script.py` and recorded in `out/vo5/` (the picture is locked: no line moves its start). They are counted in the figures above and shown in their final wording in the table below; this is what each was in draft 3.
+
+| Id | In draft 3 | Now | Note |
+|---|---|---|---|
+| N0102 | Go on, look at it. | Go on. Look at it. | D3-1: the stress falls as GO on. LOOK at it. |
+| N0201 | You've already decided, if you're honest. You only came to make sure. | Honestly, you've already decided. You only came to make sure. | D3-2: it was heard as you decided that you are honest; the owner's wording |
+| N0300 | (nothing: about six seconds of silence after The End) | Hold on. | D3-3: the span is kept; a string pluck and this interjection about four seconds in |
+| N0403 | So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five. | So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way. | D3-5: the bar is shown for both decisions, so one line of stones no longer foreshadows walking away |
+| N0603 | Funny thing: you know more than you did, and you're less sure. | Funny thing: you know more than you did, and you're less sure about the true outcome. | D3-6: less sure of what; the owner's ending. It is longer than its place in the film: see out/vo5/lines.json |
+| N1004 | (the same words) | Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true. | D3-7: delivery only: a small beat, then the AND that joins the two true things is leaned on |
+| N1207 | (the same words) | Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something. | D3-8: delivery only: GO on, a clear pause, ASK it something, with a lift on ask |
 
 ## Words by sequence
 
@@ -23,11 +37,11 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 |---|---|---|
 | S00 Prologue: the sentence | 0 | 66 |
 | S01 The kerb | 7 | 12 |
-| S02 The first telling: how it felt | 109 | 130 |
-| S03 The stop | 22 | 33 |
-| S04 A hundred kerbs | 104 | 120 |
+| S02 The first telling: how it felt | 109 | 128 |
+| S03 The stop | 22 | 35 |
+| S04 A hundred kerbs | 104 | 121 |
 | S05 The price, counted | 69 | 92 |
-| S06 Ten thousand | 44 | 58 |
+| S06 Ten thousand | 44 | 62 |
 | S07 The folder, counted | 113 | 140 |
 | S08 The small thing, counted | 77 | 94 |
 | S09 What remains | 110 | 140 |
@@ -35,7 +49,7 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 | S11 Whatever remains | 72 | 83 |
 | S12 The page | 21 (the old credits line) | 136 |
 | S13 Credits | 0 | 0 |
-| Total | 811 | 1182 |
+| Total | 811 | 1187 |
 
 ## Every line
 
@@ -44,8 +58,8 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 | N0001 | (new) | That's Sherlock Holmes, and doesn't he make it sound easy? The trouble is, most days you can't rule anything out, not completely. | +22 | Greets the sentence on screen and turns it over. | NEW (ruling 42). The sentence is read by the eye; the voice answers it, with a question, and then the catch. The one spoken proper name in the film. |
 | N0002 | (new) | What you've got instead is a handful of explanations, a few clues, and a decision to make before you can be sure. So how do you think then? That's what this film is about, and it starts, of all places, with a used car. | +44 | Says what the film is about and hands over to the car. | NEW (ruling 42). One unrolling thought: a list of three, a real question, the answer, and of all places as the smile. Its last words are picked up by N0101. |
 | N0101 | You've found the car. | Here it is. You've found the car. | +3 | The car, found. | Here it is answers the prologue's with a used car; the old line was a bare statement to no one. |
-| N0102 | Look at it. | Go on, look at it. | +2 | Makes the viewer look. | Go on makes it a nudge from a friend. Not Remember this (the ear doctor's note stands: it would announce a trick). |
-| N0201 | You've already decided. You only came to make sure. | You've already decided, if you're honest. You only came to make sure. | +3 | Starts the hand-over to the drawing; the mistake, admitted. | if you're honest is the first aside: the narrator is on your side and teasing. Starts on You've, as the picture needs. |
+| N0102 | Look at it. | Go on. Look at it. | +2 | Makes the viewer look. | Go on makes it a nudge from a friend. Not Remember this (the ear doctor's note stands: it would announce a trick). After draft 3 (owner's note D3-1) it is two short sentences, Go on. Look at it., with the weight on Go and on Look. |
+| N0201 | You've already decided. You only came to make sure. | Honestly, you've already decided. You only came to make sure. | +1 | Starts the hand-over to the drawing; the mistake, admitted. | The narrator is on your side and teasing. In draft 3 the aside if you're honest was heard as you decided that you are honest; the owner's wording (note D3-2) puts Honestly first, so it can only be the narrator's. The hand-over still starts as the line begins. |
 | N0202 | It's clean, the miles are low, and the seller's friendly. | Well, why wouldn't you? It's clean, the miles are low, and the seller couldn't be nicer. | +6 | Three good signs, one a shot. | A question (Well, why wouldn't you?) leads in, so the list is an answer and not three captions. couldn't be nicer is how a person says friendly. The cue words clean and the (miles) are now in sentence 2. |
 | N0203 | And it's priced fifteen percent under the others, so you're in luck. | And the price? Fifteen percent under everything else you've seen. You can't believe your luck. | +3 | The price, and the word luck that S05 takes back. | Asked and answered: And the price? The luck is now felt (You can't believe your luck), which N0504 answers with the luck you felt. |
 | N0204 | There's even a folder, with every service and every receipt in order. Somebody cared for this car. | There's even a folder, every service and every receipt in order, which tells you somebody cared for this car. | +2 | The folder as proof of care. | One long sentence that climbs through the list and settles; which tells you shows the inference being made, which is the point of the first telling. |
@@ -53,12 +67,13 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 | N0206 | So you take the keys. | So of course you take the keys. | +2 | The keys. | of course: the decision was already made. |
 | N0207 | You drive home. You park it outside your door. You drive it to work in the rain. And you keep it for years. | You drive home, you park it right outside your door, it gets you to work in the rain, and the years go by. | 0 | The drive home, the door, the rain, the years. | Four separate statements, one to a shot, were the clearest case of captions read aloud. Now one sentence carried across the four pictures, each piece left in the air on its comma. Same four pieces, same pictures. |
 | N0208 | It feels like a good car. | It feels like a good car, and a good decision. | +4 | The verdict of the first telling. | and a good decision names what the film is about (the prologue promised a decision) just before The End. |
+| N0300 | (new) | Hold on. | +2 | Breaks the silence after The End. | NEW after draft 3 (owner's notes D3-3). The silence after The End ran about six seconds and felt too long; the span is kept, and four seconds into it, over a string pluck, the narrator cuts in lightly. Hold on, and not But wait, because the next line has its own but. |
 | N0301 | But in that telling there's only one car. | It's a nice story, but there's only one car in it. | +3 | The diagnosis, after the silence. | nice story ties back to the prologue; still one short sentence, and still ends on only one car for the counter (the newcomer: say less here). |
 | N0302 | Would you have bought it? Keep your answer. | So, honestly: would you have bought it? Keep your answer. | +2 | The question to the viewer; the answer kept. | So, honestly: leans in. Keep your answer. is unchanged and still stands alone after the held beat. |
 | N0303 | Now go back to the curb. | Now let's go back to the curb, and take that afternoon again. | +6 | Back to the curb. | we, for the first time: let's go back. take that afternoon again says what the second half is, and N0401 finishes the sentence. |
 | N0401 | From here, this car is one of a hundred you can't tell apart: the same paint, the same miles, the same friendly seller. | Only this time, the car is one of a hundred you couldn't tell apart: the same paint, the same miles, the same friendly seller. | +1 | One of a hundred. | Only this time picks up N0303, so the lift is one thought across the cut. couldn't for can't. |
 | N0402 | Fifty-five of them are sound cars at a fair price, and the rest have something wrong: a fault the seller knows about, hidden damage, or something else. You're at one of these curbs, and you don't know which. | Fifty-five of them really are sound cars at a fair price. The rest have something wrong: a fault the seller knows about, hidden damage, or something else. And you're at one of these curbs, with no way of knowing which. | +2 | The four kinds; you are at one curb. | really are is fair to the car first. The three kinds are named as they light, as in round 3. The last sentence is the storyteller's and, and ends on which. Cue words hidden and or are now in sentence 2; your curb is sentence 3. |
-| N0403 | Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones. | So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five. | +10 | The bar, set before the evidence, and pointed at. | The reason for setting it first is given as a joke (before the car can talk you into anything). The stones are pointed at with a question and its answer, which also says what the line of stones is (the newcomer took it for a scratch). |
+| N0403 | Before anything happens, decide how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. That's the line of stones. | So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way. | +11 | The bar, set before the evidence, and pointed at. | The reason for setting it first is given as a joke (before the car can talk you into anything). The stones are pointed at with a question and its answer, which also says what the line of stones is (the newcomer took it for a scratch). After draft 3 (owner's note D3-5) the picture shows the bar for both decisions, buying and walking away, so the words are See the two lines of stones? Eighty-five, either way.: one line of stones alone foreshadowed walking away. |
 | N0404 | There's just one rule. Don't ask what it means. Ask at how many curbs it would happen. | From here on, there's just one rule. Don't ask what it means. Ask at how many curbs it would happen. | +3 | The rule. | From here on leads in. The two sentences of the rule are unchanged and printed as spoken. |
 | N0501 | First, the price. | Start with the price. | +1 | Chapter: the price. | Start with, an invitation, for First. |
 | N0502 | How often is a sound car priced like that? One in five. But with something wrong, it's more than half. | How often does a perfectly sound car get priced like that? One time in five. But a car with something wrong? More than half the time. | +6 | The rule's question asked of the price. | Two questions, two answers, the second question higher: the melodic shape the owner asked for. One time in five for One in five (rhythm; same fact). |
@@ -66,7 +81,7 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 | N0504 | You called it luck, but luck is only eleven of these curbs. The other twenty-six have this price too. | As for the luck you felt, it's only eleven of these curbs. The other twenty-six have the same price, and something wrong with them. | +5 | Luck, answered. | As for the luck you felt answers N0203. and something wrong with them is the dry aside; nothing is said about why they have the price (the facts doctor's note stands). |
 | N0601 | One lamp isn't quite out: the counts don't come out even. | Oh, and that one lamp that won't quite go out? That's just arithmetic: you can't have a quarter of a car. | +10 | The quarter lamp. | The newcomer never understood the half-lit lamp: now it is a question, and the answer is the one arithmetic joke (you can't have a quarter of a car). |
 | N0602 | So step back, until each lamp is a hundred lights, ten thousand in all. Then let them run downhill and find their level. | So step back, until every lamp is a hundred lights, ten thousand in all. Then let them run downhill, like water, and find their level. | +2 | Ten thousand; the lights become water. | So follows from the joke (to be exact, step back). like water gives the levelling its picture in two words. Cue words ten, let, run kept in their sentences. |
-| N0603 | You know more than you did, and you're less sure. | Funny thing: you know more than you did, and you're less sure. | +2 | More known, less sure. | Funny thing: makes it something noticed, not declared. |
+| N0603 | You know more than you did, and you're less sure. | Funny thing: you know more than you did, and you're less sure about the true outcome. | +6 | More known, less sure. | Funny thing: makes it something noticed, not declared. After draft 3 (owner's note D3-6) it says what you are less sure of: about the true outcome. |
 | N0701 | Now the folder. | On to the folder. | +1 | Chapter: the folder. | On to, for Now the. |
 | N0702 | You wanted this to be true. Notice that, and ask anyway: at how many curbs is there a folder like this one? | You wanted this one to be true, and wanting is exactly when we stop counting. So ask anyway: at how many curbs is there a folder like this one? | +7 | The wish, owned up to; the question asked anyway. | wanting is exactly when we stop counting: the why, and we, so the narrator is in it too. The question is unchanged and still follows ask anyway and its breath (the cut is in that pause). |
 | N0703 | And here the first telling was right. Seven sound cars in ten have a folder like this, and of the others, only about one in three. | And you know what? Your first story got this right. Seven sound cars in ten have a folder like this, and of the others, only about one in three. | +3 | The first telling was right about the folder. | And you know what? Your first story got this right: generous, and story for the crew's word telling. The two counts are unchanged; they are now sentence 3. |
@@ -89,7 +104,7 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 | N1001 | So you hold out the keys. | And so you thank them, and hold out the keys. | +4 | The keys, given back. | you thank them: the seller is never accused, and the listener is told what kind of person walks away. |
 | N1002 | You kept an answer. This is what leaving costs. | Remember the answer you kept? This is the other side of it: what leaving costs. | +6 | The kept answer; the cost. | A question that reaches back to N0302. the other side of it is true whichever answer was kept (the cinema doctor's note stands). |
 | N1003 | Here are a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and stays good. | Picture a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and it stays good. | 0 | A hundred afternoons; eleven good. | Picture, an invitation, for Here are. it stays good. |
-| N1004 | You were right to walk, and you may have walked away from a good car. Both are true. | Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true. | +4 | Right to walk, and the cost. Both are true. | Here's the hard part leads in, quietly. The sentence and Both are true. are unchanged; the held beat is now after sentence 2. |
+| N1004 | You were right to walk, and you may have walked away from a good car. Both are true. | Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true. | +4 | Right to walk, and the cost. Both are true. | Here's the hard part leads in, quietly. The sentence and Both are true. are unchanged; the held beat is now after sentence 2. After draft 3 (owner's note D3-7) the words are the same and the and is leaned on, after a small beat: it joins two things that are both true. |
 | N1005 | You'll never find out which afternoon this was. | And you'll never find out which afternoon this was. | +1 | You never find out. | And: an afterthought that is the point. |
 | N1101 | A detective in a story once said: when you have eliminated the impossible, whatever remains, however improbable, must be the truth. | Which brings us back to where we began: when you have eliminated the impossible, whatever remains, however improbable, must be the truth. | +1 | The Holmes sentence, returning. | The attribution is gone (the prologue gave it): Which brings us back to where we began closes the circle. The quotation is exact, in the same four pieces. |
 | N1102 | But none of the four was ever ruled out. Each lost lights, and none lost them all. So what remains isn't the truth. It's enough to act on. | Only, we never ruled anything out, did we? All four possibilities lost lights, and none lost them all. So what remains isn't the truth. It's something humbler, and more useful: enough to act on. | +6 | The correction, and the title's meaning. | Only, we never ruled anything out, did we? answers the prologue's you can't rule anything out. something humbler, and more useful gives enough to act on a small climb to land from. Cue words ruled, none, isn't are where they were. |
@@ -100,7 +115,7 @@ The owner watched draft 2 and heard "declarative statements more suitable for ca
 | N1204 | (new) | Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no. | +35 | The three clues on the page, each beside its scene. | NEW. One sentence across three stops, like N0207. The page's own word, pinch. that polite little no is N0806's aside, back as a shared joke; its figure (eleven) is left to the page. |
 | N1205 | (new) | At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine. | +19 | The line and the verdict on the page. | NEW. your line of eighty-five; the verdict we reached. |
 | N1206 (was N1201) | It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet. | But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet. | +4 | It was never about cars: three other cases. | Was N1201 (It doesn't care what the question is. A message from your bank. A test result. A friend who has gone quiet.), the one line of the old credits. Renumbered because it is now fifth in its sequence. The three fragments are one sentence, each example still landing on its own case. |
-| N1207 | (new) | Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something. | +25 | How to use the page; the film's last words. | NEW. The page's three headings in the order you use them, ending on the title's words, what remains. Go on, ask it something gives back N0102's Go on, look at it. |
+| N1207 | (new) | Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something. | +25 | How to use the page; the film's last words. | NEW. The page's three headings in the order you use them, ending on the title's words, what remains. Go on, ask it something gives back N0102's Go on, look at it. After draft 3 (owner's note D3-8) it is said GO on, a clear pause, ASK it something!; the words are unchanged. |
 
 ## Caption lines the owner heard (marked on the first reading of the old text)
 
@@ -122,7 +137,7 @@ Changed on the read-throughs, for the reasons the brief gives:
 | N1204 | Add the clues one at a time and you'll know every move: becomes Add the clues, and you'll know every move: | 4 |
 | N0503 | Sixty-three just went dark: curbs where this price doesn't happen, so you're not at any of them. (one sentence) | 4 |
 | N0402 | with no way of knowing which becomes and you can't tell which | 2 |
-| N0403 | See the line of stones? That's your eighty-five. becomes That's the line of stones. | 3 |
+| N0403 | See the two lines of stones? Eighty-five, either way. becomes Those are the two lines of stones. | 3 |
 | N0703 | And you know what? (the admission stands without it) | 4 |
 | N0903 | the likeliest, | 2 |
 | N0806 | Think about that: | 3 |
@@ -144,8 +159,8 @@ Times in `narration.json` are on this draft's proposed film clock (the prologue 
 | N0001 | S00 | 6 | 6 | 6.81 | 0.92 |
 | N0002 | S00 | 13.4 | 13.4 | 13.37 | 0.92 |
 | N0101 | S01 | 35.5 | 8 | 2.64 | 0.92 |
-| N0102 | S01 | 44.5 | 17 | 1.64 | 0.92 |
-| N0201 | S02 | 51 | 1 | 4.03 | 0.92 |
+| N0102 | S01 | 44.5 | 17 | 2.09 | 0.92 |
+| N0201 | S02 | 51 | 1 | 3.48 | 0.92 |
 | N0202 | S02 | 56 | 6 | 5 | 0.95 |
 | N0203 | S02 | 63.5 | 13.5 | 5.32 | 0.92 |
 | N0204 | S02 | 71 | 21 | 5.53 | 0.92 |
@@ -153,12 +168,13 @@ Times in `narration.json` are on this draft's proposed film clock (the prologue 
 | N0206 | S02 | 90.25 | 40.25 | 2.13 | 0.95 |
 | N0207 | S02 | 92.95 | 42.95 | 11.25 | 0.92 |
 | N0208 | S02 | 107.5 | 57.5 | 3.15 | 0.88 |
+| N0300 | S03 | 122.5 | 5 | 0.81 | 0.92 |
 | N0301 | S03 | 124 | 6.5 | 3.31 | 0.92 |
 | N0302 | S03 | 128.5 | 11 | 3.98 | 0.92 |
 | N0303 | S03 | 138 | 20.5 | 3.58 | 0.92 |
 | N0401 | S04 | 147.75 | 5.25 | 6.92 | 0.92 |
 | N0402 | S04 | 155.5 | 13 | 12.26 | 0.92 |
-| N0403 | S04 | 168.5 | 26 | 11.6 | 0.92 |
+| N0403 | S04 | 168.5 | 26 | 11.88 | 0.92 |
 | N0404 | S04 | 181 | 38.5 | 6.71 | 0.92 |
 | N0501 | S05 | 193 | 0.5 | 1.36 | 0.92 |
 | N0502 | S05 | 197 | 4.5 | 8.82 | 0.92 |
@@ -166,7 +182,7 @@ Times in `narration.json` are on this draft's proposed film clock (the prologue 
 | N0504 | S05 | 226.9 | 34.4 | 7.37 | 0.92 |
 | N0601 | S06 | 235.5 | 0.5 | 6.29 | 0.96 |
 | N0602 | S06 | 242.2 | 7.2 | 7.64 | 0.92 |
-| N0603 | S06 | 258 | 23 | 3.58 | 0.92 |
+| N0603 | S06 | 257.95 | 22.95 | 4.51 | 0.96 |
 | N0701 | S07 | 263 | 0.5 | 1.36 | 0.92 |
 | N0702 | S07 | 265 | 2.5 | 8.76 | 0.92 |
 | N0703 | S07 | 276 | 13.5 | 9.21 | 0.92 |

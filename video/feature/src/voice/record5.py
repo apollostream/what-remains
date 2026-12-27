@@ -3,7 +3,8 @@
 Run from video/feature/ (one process at a time; the machine is shared):
     out/venv/bin/python src/voice/record5.py cands [fix ...]   say every candidate of the fixes (go, honestly, outcome, and, ask, hold, stones)
     out/venv/bin/python src/voice/record5.py table [fix ...]   the candidates and their measures, as text
-    out/venv/bin/python src/voice/record5.py build             choose, join into the lines, level, chain: lines/, wet/, old/, lines.json, listen.html
+    out/venv/bin/python src/voice/record5.py build             choose, join into the lines, level, chain: dry/, chain/, old/, context/, lines.json, listen.html
+    out/venv/bin/python src/voice/record5.py records           the kept takes as records of out/vo4/lines.json, for the placer: vo4_records.json
 
 The picture is locked. No line moves its start, and the sentences of a line that do not change keep vo4's own samples at
 vo4's own times (events are cued on them): only the changed sentence is new, cut at the pause the voice left from a call
@@ -145,6 +146,23 @@ FIXES = {
                                    (N0403_HEAD + "See the two lines of stones…? Eighty-five, either way.", "the question held open")]),
 }
 
+# Second rounds, after the first was measured against the slots (the reasons are in out/vo5/lines.json and the report):
+#   outcome  the longer line does not fit its 4.2 s at the method's speeds (4.5 s of sound at 0.92): said quicker
+#   and      the sentence must end where vo4's did (the shadow passes the house on "car"), with a beat added: said quicker
+#   stones   the new ending must be over by 180.4: said a little quicker
+FIXES["outcome2"] = dict(FIXES["outcome"], speeds=[0.96, 1.0, 1.04, 1.08],
+                         says=lambda b: [("Funny thing: you know more than you did, and you're less sure about the true outcome.", "as written"),
+                                         ("Funny thing — you know more than you did, and you're less sure about the true outcome.", "vo4's dash"),
+                                         ("Funny thing: you know more than you did and you're less sure about the true outcome.", "no comma before and: the voice carries on")])
+#   honestly the new first sentence is shorter than the old one, and its start and the second sentence's are fixed: said slower,
+#            so that the pause between the two does not open up
+FIXES["honestly2"] = dict(FIXES["honestly"], speeds=[0.80, 0.81, 0.82],
+                          says=lambda b: [x for x in FIXES["honestly"]["says"](b) if "beat" not in x[1]])
+FIXES["and2"] = dict(FIXES["and"], speeds=[0.88, 0.90, 0.92],
+                     says=lambda b: FIXES["and"]["says"](b)[:3])
+FIXES["stones2"] = dict(FIXES["stones"], speeds=[0.89, 0.90, 0.92],
+                        says=lambda b: [FIXES["stones"]["says"](b)[0], FIXES["stones"]["says"](b)[2]])
+
 
 def candidates(name, booth, two):
     fx = FIXES[name]
@@ -220,7 +238,8 @@ def candidates(name, booth, two):
                 c["fails"].append("not heard as the script's words")
             if part is not None and not all(c["part_heard_exactly"]):
                 c["fails"].append("the part on its own was not heard exactly by both recognisers")
-            if not R.BAND[0] <= c["f0_med_hz"] <= R.BAND[1] and len(re.findall(R3.WORD, seg_text)) > 4:
+            # the band is a whole call's median (record2): a short part cut from a call may sit off it and be the same voice
+            if part is None and not R.BAND[0] <= c["f0_med_hz"] <= R.BAND[1] and len(re.findall(R3.WORD, seg_text)) > 4:
                 c["fails"].append(f"median pitch {c['f0_med_hz']} Hz outside the voice's band")
             np.save(os.path.join(TAKES, key + ".npy"), seg)
             out.append(c)
@@ -253,3 +272,6 @@ if __name__ == "__main__":
     elif cmd == "build":
         import build5
         build5.main()
+    elif cmd == "records":
+        import build5
+        build5.records()

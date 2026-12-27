@@ -139,12 +139,12 @@ L = [
  # S01
  R("N0101", 8.0, 5.0, "close, quiet, pleased for you; then six seconds of nothing",
    "Here it is. You've found the car."),
- R("N0102", 17.0, 2.0, "a nudge, lightly",
-   "Go on, look at it."),
+ R("N0102", 17.0, 2.0, "a nudge, lightly; the weight on GO and on LOOK, the first word of each sentence, not on on (owner's note D3-1 on draft 3)",
+   "Go on. Look at it."),
 
  # S02, the story you tell yourself: easy, warm, a little amused; each line leans into the next
- R("N0201", 1.0, 0.4, "warm, teasing; if you're honest is an aside, dropped in pitch; the car turns to the drawing on You've",
-   "You've already decided, if you're honest. You only came to make sure."),
+ R("N0201", 1.0, 0.4, "warm, teasing; Honestly is the opener, set off by its comma, then you've already decided in one go (owner's note D3-2: the old aside, if you're honest, was heard as you decided that you are honest); the car turns to the drawing as the line begins",
+   "Honestly, you've already decided. You only came to make sure."),
  R("N0202", 6.0, 0.8, "the question tossed off, quick; then the list in one breath, rising through it; couldn't be nicer with a smile",
    "Well, why wouldn't you? It's clean, the miles are low, and the seller couldn't be nicer.", {"speed": 0.95}),
  R("N0203", 13.5, 1.0, "the question rises, delighted; the answer comes down slowly, savouring it; the last sentence almost laughed",
@@ -163,6 +163,8 @@ L = [
    "It feels like a good car, and a good decision.", {"speed": 0.88}),
 
  # S03, the stop: few words, after a long silence
+ R("N0300", 5.0, 0.5, "an interjection four seconds into the silence after The End, over the string pluck: light, someone cutting in at a party, left in the air, not an announcement; sent to the voice as Hold on with an ellipsis (owner's note D3-3)",
+   "Hold on."),
  R("N0301", 6.5, 0.7, "the first words after the long hold on the halted card: friendly, no blame, the but turning it over gently",
    "It's a nice story, but there's only one car in it."),
  R("N0302", 11.0, 1.7, "leaning in; honestly drops, the question rises and is left hanging for the held beat; Keep your answer is quiet and level",
@@ -175,8 +177,8 @@ L = [
    "Only this time, the car is one of a hundred you couldn't tell apart: the same paint, the same miles, the same friendly seller."),
  R("N0402", 13.0, 0.5, "fair to the car first, really are leaned on; the three kinds of wrong named lightly, each as its group lights; the last sentence slows and comes close",
    "Fifty-five of them really are sound cars at a fair price. The rest have something wrong: a fault the seller knows about, hidden damage, or something else. And you're at one of these curbs, with no way of knowing which."),
- R("N0403", 26.0, 0.5, "a tip between friends; the aside about the car is the joke, quick and low; the number said as an ordinary choice; the question points at the stones, which are in the picture by then, and the answer is plain",
-   "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five."),
+ R("N0403", 26.0, 0.5, "a tip between friends; the aside about the car is the joke, quick and low; the number said as an ordinary choice; the question points at the two lines of stones, one for buying and one for walking away, which are in the picture by then (owner's note D3-5), and the answer is plain",
+   "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way."),
  R("N0404", 38.5, 1.0, "letting a friend in on a trick; the second and third sentences are the rule, said slower and evenly, and the type sets with them",
    "From here on, there's just one rule. Don't ask what it means. Ask at how many curbs it would happen."),
 
@@ -195,8 +197,8 @@ L = [
    "Oh, and that one lamp that won't quite go out? That's just arithmetic: you can't have a quarter of a car.", {"speed": 0.96}),
  R("N0602", 7.2, 8.0, "widening with the picture, one long rising sentence up to ten thousand in all; then gentler, like water almost sung; the orchestra has what follows",
    "So step back, until every lamp is a hundred lights, ten thousand in all. Then let them run downhill, like water, and find their level."),
- R("N0603", 23.0, 0.5, "noticing it as you say it, a little surprised; and you're less sure comes down slowly",
-   "Funny thing: you know more than you did, and you're less sure."),
+ R("N0603", 22.95, 0.5, "noticing it as you say it, a little surprised; and you're less sure about the true outcome comes down (owner's note D3-6: less sure of what is now said). The line is now longer than its place: on this script clock it is given the quickest pace the script uses and starts 0.05 s sooner (it was 23.0 at the ordinary pace), and in the locked film, where its start cannot move, it still runs into On to the folder unless it is hurried further (out/vo5/lines.json)",
+   "Funny thing: you know more than you did, and you're less sure about the true outcome.", {"speed": 0.96}),
 
  # S07, the folder
  R("N0701", 0.5, 0.4, "brisk, turning the page",
@@ -251,7 +253,7 @@ L = [
    "Remember the answer you kept? This is the other side of it: what leaving costs."),
  R("N1003", 16.75, 15.0, "inviting you to imagine; the second sentence slower, and it stays good said tenderly; then the strings alone",
    "Picture a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and it stays good."),
- R("N1004", 47.5, 3.0, "said to a friend who has just done the right thing: the first sentence low and brief; the second balanced, neither half louder; the last three words on their own after the held beat, said, not declaimed",
+ R("N1004", 47.5, 3.0, "said to a friend who has just done the right thing: the first sentence low and brief; the second balanced on its AND, which is leaned on after a small beat because it joins two true things (owner's note D3-7), neither half louder; the last three words on their own after the held beat, said, not declaimed",
    "Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true.", {"speed": 0.9, "breaks": {2: 0.8}}),
  R("N1005", 62.0, 3.0, "quiet, an afterthought that is the point",
    "And you'll never find out which afternoon this was.", {"speed": 0.9}),
@@ -283,7 +285,7 @@ L = [
    "But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.",
    {"cues": [("But it was never really about cars.", 43.5, 0.92), ("It could be a message from your bank,", 46.0, 0.92),
              ("or a test result,", 48.75, 0.92), ("or a friend who's gone quiet.", 50.5, 0.9)]}),
- R("N1207", 53.0, 2.0, "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102",
+ R("N1207", 53.0, 2.0, "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102: GO on, a clear pause, ASK it something, with a lift on ask (owner's note D3-8)",
    "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something."),
 ]
 
@@ -384,7 +386,7 @@ def line_start(lid):
 QUIET = [
  ("S00, the sentence stands in type before a word is said", None, "N0001"),
  ("S01, the car alone", "N0101", "N0102"),
- ("S02 into S03, the end card, the roll and its halt", "N0208", "N0301"),
+ ("S02 into S03, the end card, the roll and its halt", "N0208", "N0300"),
  ("S05, the strike and the lamps out", "N0502", "N0503"),
  ("S06, the lights run downhill and level", "N0602", "N0603"),
  ("S07, the folder gate", "N0703", "N0704"),
@@ -557,7 +559,7 @@ def appendix():
      ("Fifty-five of them really are sound cars at a fair price", "prior 55 of 100"),
      ("a fault the seller knows about, hidden damage, or something else", "the three kinds of wrong, in the order they light (orange 20, green 15, amber 10); the same three are named again in N0904"),
      ("eighty-five out of a hundred, to buy or to leave", "the bar, 85%, which the page applies to any act. Buying stands at 55 at the start and never passes it."),
-     ("See the line of stones? That's your eighty-five.", "the bar of 85, drawn as the row of stones, pointed at in words as it is laid (ruling 33d)"),
+     ("See the two lines of stones? Eighty-five, either way.", "the bar of 85, drawn as a row of stones for each decision, buying and walking away, pointed at in words as it is laid (ruling 33d; owner's note D3-5 on draft 3)"),
      ("One time in five", "likelihood .20"),
      ("But a car with something wrong? More than half the time.", f"likelihoods .60, .55, .60, each above one half; weighted by the priors (12 + 8.25 + 6) / 45 = {fmt(others1, 1)}%"),
      ("Sixty-three just went dark ... That leaves thirty-seven. Only eleven of them are sound", f"100 - {fmt(lit[1])} = {fmt(100 - lit[1])}; {fmt(lit[1])}; 11"),
@@ -697,7 +699,7 @@ def record(lid, st, pa, dl, tx, opt):
 # full stops and question marks; a cued line's pieces are numbered the same way. "same" means the pointer needs no change.
 CUE_MAP = [
  # (pointer in the draft 2 lock, what hangs on it, pointer now, the words)
- ("N0201_1 start", "the hand-over: the car turns to the drawing", "same", "You've already decided"),
+ ("N0201_1 start", "the hand-over: the car turns to the drawing", "same", "Honestly, you've already decided"),
  ("N0202_1 end of clean; word the; pause; end", "the cut to the dial, two frames before the miles are low", "N0202_2: end of clean; word the; end", "Well, why wouldn't you? / It's clean, the miles are low, and the seller couldn't be nicer."),
  ("N0204_2 end", "the folder shot's last words", "N0204_1 end", "somebody cared for this car"),
  ("N0205_1 start; word mechanic", "the card is laid", "same", "You ask if you can take it to your own mechanic."),
@@ -711,7 +713,7 @@ CUE_MAP = [
  ("N0402_1 words hidden, or", "the green and amber groups light as they are named", "N0402_2 words hidden, or", "The rest have something wrong: a fault the seller knows about, hidden damage, or something else."),
  ("N0402_2 start, end", "your curb is framed", "N0402_3 start, end", "And you're at one of these curbs, with no way of knowing which."),
  ("N0403_2 start, end", "the stones are laid on the number", "same", "Say eighty-five out of a hundred, to buy or to leave."),
- ("N0403_3 start, end", "the line of stones is pointed at", "N0403_3 start to N0403_4 end", "See the line of stones? / That's your eighty-five."),
+ ("N0403_3 start, end", "the line of stones is pointed at", "N0403_3 start to N0403_4 end", "See the two lines of stones? / Eighty-five, either way."),
  ("N0404_1, N0404_2, N0404_3", "the rule sets in type with its two sentences", "same", "From here on, there's just one rule. / Don't ask what it means. / Ask at how many curbs it would happen."),
  ("N0501_1 start", "the tag insert", "same", "Start with the price."),
  ("N0502_1 start; N0502_2 start", "the plate: the sound car's figure", "same", "How often does a perfectly sound car get priced like that? / One time in five."),
@@ -721,7 +723,7 @@ CUE_MAP = [
  ("N0504_1 end; N0504_2 end", "the hold on the eleven; the move in on the quarter lamp", "same", "As for the luck you felt, it's only eleven of these curbs. / The other twenty-six have the same price, and something wrong with them."),
  ("N0602_1 word ten", "each lamp resolves into a hundred lights", "same", "ten thousand in all"),
  ("N0602_2 word let; end of run", "the lights let go", "same", "Then let them run downhill, like water, and find their level."),
- ("N0603_1 start", "the levelled river", "same", "Funny thing: you know more than you did, and you're less sure."),
+ ("N0603_1 start", "the levelled river", "same", "Funny thing: you know more than you did, and you're less sure about the true outcome."),
  ("N0702_2 pause", "the cut from the folder to the river, in the breath after ask anyway", "same", "So ask anyway: at how many curbs is there a folder like this one?"),
  ("N0703_2 start; words of, about; end", "the figures at the weir's openings", "N0703_3 start; words of, about; end", "Seven sound cars in ten have a folder like this, and of the others, only about one in three."),
  ("N0705_1 start; word count", "count against share: the camera rises, the light thins while the blue widens", "same", "But the others lost far more, and what you believe doesn't go by the count."),

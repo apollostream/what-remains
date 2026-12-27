@@ -116,8 +116,8 @@
   {
    "passage": "S02 into S03, the end card, the roll and its halt",
    "from": 110.65,
-   "to": 124.0,
-   "seconds": 13.35
+   "to": 122.5,
+   "seconds": 11.85
   },
   {
    "passage": "S05, the strike and the lamps out",
@@ -128,8 +128,8 @@
   {
    "passage": "S06, the lights run downhill and level",
    "from": 249.84,
-   "to": 258.0,
-   "seconds": 8.16
+   "to": 257.95,
+   "seconds": 8.11
   },
   {
    "passage": "S07, the folder gate",
@@ -191,7 +191,7 @@
    "draft2_pointer": "N0201_1 start",
    "picture": "the hand-over: the car turns to the drawing",
    "now": "same",
-   "words": "You've already decided"
+   "words": "Honestly, you've already decided"
   },
   {
    "draft2_pointer": "N0202_1 end of clean; word the; pause; end",
@@ -275,7 +275,7 @@
    "draft2_pointer": "N0403_3 start, end",
    "picture": "the line of stones is pointed at",
    "now": "N0403_3 start to N0403_4 end",
-   "words": "See the line of stones? / That's your eighty-five."
+   "words": "See the two lines of stones? / Eighty-five, either way."
   },
   {
    "draft2_pointer": "N0404_1, N0404_2, N0404_3",
@@ -335,7 +335,7 @@
    "draft2_pointer": "N0603_1 start",
    "picture": "the levelled river",
    "now": "same",
-   "words": "Funny thing: you know more than you did, and you're less sure."
+   "words": "Funny thing: you know more than you did, and you're less sure about the true outcome."
   },
   {
    "draft2_pointer": "N0702_2 pause",
@@ -561,32 +561,32 @@
   {
    "id": "N0102",
    "seq": "S01",
-   "text": "Go on, look at it.",
+   "text": "Go on. Look at it.",
    "earliest_start": 44.5,
    "pause_after": 2.0,
-   "delivery": "a nudge, lightly",
+   "delivery": "a nudge, lightly; the weight on GO and on LOOK, the first word of each sentence, not on on (owner's note D3-1 on draft 3)",
    "from_sequence_start": 17.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "Go on, look at it."
+    "Go on. Look at it."
    ],
-   "est_duration": 1.64
+   "est_duration": 2.09
   },
   {
    "id": "N0201",
    "seq": "S02",
-   "text": "You've already decided, if you're honest. You only came to make sure.",
+   "text": "Honestly, you've already decided. You only came to make sure.",
    "earliest_start": 51.0,
    "pause_after": 0.4,
-   "delivery": "warm, teasing; if you're honest is an aside, dropped in pitch; the car turns to the drawing on You've",
+   "delivery": "warm, teasing; Honestly is the opener, set off by its comma, then you've already decided in one go (owner's note D3-2: the old aside, if you're honest, was heard as you decided that you are honest); the car turns to the drawing as the line begins",
    "from_sequence_start": 1.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "You've already decided, if you're honest. You only came to make sure."
+    "Honestly, you've already decided. You only came to make sure."
    ],
-   "est_duration": 4.03
+   "est_duration": 3.48
   },
   {
    "id": "N0202",
@@ -719,6 +719,21 @@
    "est_duration": 3.15
   },
   {
+   "id": "N0300",
+   "seq": "S03",
+   "text": "Hold on.",
+   "earliest_start": 122.5,
+   "pause_after": 0.5,
+   "delivery": "an interjection four seconds into the silence after The End, over the string pluck: light, someone cutting in at a party, left in the air, not an announcement; sent to the voice as Hold on with an ellipsis (owner's note D3-3)",
+   "from_sequence_start": 5.0,
+   "speed": 0.92,
+   "sentence_gap": 0.45,
+   "calls": [
+    "Hold on."
+   ],
+   "est_duration": 0.81
+  },
+  {
    "id": "N0301",
    "seq": "S03",
    "text": "It's a nice story, but there's only one car in it.",
@@ -803,17 +818,17 @@
   {
    "id": "N0403",
    "seq": "S04",
-   "text": "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five.",
+   "text": "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way.",
    "earliest_start": 168.5,
    "pause_after": 0.5,
-   "delivery": "a tip between friends; the aside about the car is the joke, quick and low; the number said as an ordinary choice; the question points at the stones, which are in the picture by then, and the answer is plain",
+   "delivery": "a tip between friends; the aside about the car is the joke, quick and low; the number said as an ordinary choice; the question points at the two lines of stones, one for buying and one for walking away, which are in the picture by then (owner's note D3-5), and the answer is plain",
    "from_sequence_start": 26.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five."
+    "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way."
    ],
-   "est_duration": 11.6
+   "est_duration": 11.88
   },
   {
    "id": "N0404",
@@ -923,17 +938,17 @@
   {
    "id": "N0603",
    "seq": "S06",
-   "text": "Funny thing: you know more than you did, and you're less sure.",
-   "earliest_start": 258.0,
+   "text": "Funny thing: you know more than you did, and you're less sure about the true outcome.",
+   "earliest_start": 257.95,
    "pause_after": 0.5,
-   "delivery": "noticing it as you say it, a little surprised; and you're less sure comes down slowly",
-   "from_sequence_start": 23.0,
-   "speed": 0.92,
+   "delivery": "noticing it as you say it, a little surprised; and you're less sure about the true outcome comes down (owner's note D3-6: less sure of what is now said). The line is now longer than its place: on this script clock it is given the quickest pace the script uses and starts 0.05 s sooner (it was 23.0 at the ordinary pace), and in the locked film, where its start cannot move, it still runs into On to the folder unless it is hurried further (out/vo5/lines.json)",
+   "from_sequence_start": 22.95,
+   "speed": 0.96,
    "sentence_gap": 0.45,
    "calls": [
-    "Funny thing: you know more than you did, and you're less sure."
+    "Funny thing: you know more than you did, and you're less sure about the true outcome."
    ],
-   "est_duration": 3.58
+   "est_duration": 4.51
   },
   {
    "id": "N0701",
@@ -1314,7 +1329,7 @@
    "text": "Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true.",
    "earliest_start": 505.0,
    "pause_after": 3.0,
-   "delivery": "said to a friend who has just done the right thing: the first sentence low and brief; the second balanced, neither half louder; the last three words on their own after the held beat, said, not declaimed",
+   "delivery": "said to a friend who has just done the right thing: the first sentence low and brief; the second balanced on its AND, which is leaned on after a small beat because it joins two true things (owner's note D3-7), neither half louder; the last three words on their own after the held beat, said, not declaimed",
    "from_sequence_start": 47.5,
    "speed": 0.9,
    "sentence_gap": 0.45,
@@ -1567,7 +1582,7 @@
    "text": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
    "earliest_start": 635.5,
    "pause_after": 2.0,
-   "delivery": "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102",
+   "delivery": "warm, generous, one long easy sentence that slows into see what remains; then the last words as a smile, the same nudge as N0102: GO on, a clear pause, ASK it something, with a lift on ask (owner's note D3-8)",
    "from_sequence_start": 53.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
