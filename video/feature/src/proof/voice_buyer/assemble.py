@@ -196,17 +196,19 @@ def main():
     new, d4 = load_new()
     first = [l["id"] for l in SD.lines_of("first")]
     last = [l["id"] for l in SD.lines_of("last")]
-    missing = [i for i in first + last if i not in new]
+    stop = [l["id"] for l in SD.lines_of("stop")]
+    missing = [i for i in first + last + stop if i not in new]
     assert not missing, f"not recorded yet: {missing}"
-    failing = [i for i in first + last if not new[i]["kept"]["passed"]]
+    failing = [i for i in first + last + stop if not new[i]["kept"]["passed"]]
     rec = load_record(d4, SD.RECORD_FIRST + SD.RECORD_LAST)
     info = {}
-    for name, title, ids in (("buyer_first_minute", "The buyer: the first minute", first), ("buyer_last_minute", "The buyer: the last minute", last)):
+    for name, title, ids in (("buyer_first_minute", "The buyer: the first minute", first), ("buyer_last_minute", "The buyer: the last minute", last),
+                             ("buyer_table_and_bar", "The buyer: the four endings and the bar", stop)):
         x, voice = clip(new, ids, d4)
         sf.write(os.path.join(OUT, name + ".wav"), x.astype(np.float32), SR, subtype="PCM_16")
         info[name] = {"title": title, "ids": ids, "file": name + ".wav", "seconds": len(x) / SR, "seconds_of_voice": voice,
                       "lufs": P.M.lufs(x), "peak_dbfs": float(20 * np.log10(np.abs(x).max())), "words": sum(SD.words(new[i]["text"]) for i in ids)}
-    M = {"Y_first": measure(new, first), "Y_last": measure(new, last), "Y": measure(new, first + last),
+    M = {"Y_stop": measure(new, stop), "Y_first": measure(new, first), "Y_last": measure(new, last), "Y": measure(new, first + last),
          "B_first": measure(rec, SD.RECORD_FIRST), "B_last": measure(rec, SD.RECORD_LAST), "B": measure(rec, SD.RECORD_FIRST + SD.RECORD_LAST)}
     child = None
     cm = os.path.join(CHILD, "measures.json")
@@ -226,6 +228,7 @@ def main():
     L += ["", "For scale, the whole narration of record (`out/vo4/delivery.md`): pitch movement 13.3 st, deep final falls 0.41, 189 words a minute,",
           "consecutive sentences alike r 0.25, pitch reset 6.6 st.", "", "## By stretch", ""]
     L += table([M["Y_first"], M["B_first"], M["Y_last"], M["B_last"]], ["buyer first minute", "of record, first stretch", "buyer last minute", "of record, last stretch"])
+    L += ["", "The table and the bar (not in the two-stretch figures above):", ""] + table([M["Y_stop"]], ["buyer, the stop"])
     L += ["", "## The clips, as written to disk", "", "| clip | lines | words | seconds | seconds of voice | loudness LUFS | peak dBFS |", "|---|---|---|---|---|---|---|"]
     for k, c in info.items():
         L.append(f"| `{c['file']}` | {', '.join(c['ids'])} | {c['words']} | {c['seconds']:.1f} | {c['seconds_of_voice']:.1f} | {c['lufs']:.2f} | {c['peak_dbfs']:.1f} |")
@@ -271,13 +274,16 @@ def main():
          "<p class='small'>Headphones, at the level you would watch a film. Both clips are set to the same loudness "
          f"({LOUD:.0f} LUFS; measured {min(c['lufs'] for c in info.values()):.1f} and {max(c['lufs'] for c in info.values()):.1f}) and went through the film's voice chain. "
          "No music, no picture. Pauses between lines are shortened to about a second so each clip plays in one go: in the film the picture has the long ones "
-         "(some seventeen seconds of dark sit after “a good car”). Nobody on the crew can hear; every take was chosen by measurement.</p>",
+         "(some seventeen seconds of dark sit after “a good car”, and the wordless keys and the bus sit before “So I took the bus home”). Nobody on the crew can hear; every take was chosen by measurement.</p>",
          "<h2>The first minute</h2>",
          block("buyer_first_minute", "The buyer: prologue, the curb, the first telling",
                "whether “and I wanted that car” sounds like someone owning up to a friend, and whether “finally, a bit of luck” sounds pleased and not read.", M["Y_first"]),
          "<h2>The last minute</h2>",
-         block("buyer_last_minute", "The buyer: what remains, the concession, the last line",
+         block("buyer_last_minute", "The buyer: what remains, the concession, home, the last line",
                "whether “My gut knew that” is said about themselves with a shrug, and whether the last line lands as a confession and not a slogan.", M["Y_last"]),
+         "<h2>Also: the four endings and the bar (1:45 to 2:30)</h2>",
+         block("buyer_table_and_bar", "The buyer: the stop, the table of stakes, the bar",
+               "whether the four endings sound like someone counting on their fingers for a friend, or like a list being read; and whether eighty-five sounds chosen.", M["Y_stop"]),
          "<h2>What was measured</h2>",
          "<table><tr><th>over both stretches</th><th class='n'>the buyer</th><th class='n'>the narration of record</th>" + ("<th class='n'>the child version</th>" if child else "") + "</tr>"]
     for k, lab, fmt in (("words", "words", "{:.0f}"), ("words_per_sentence", "words a sentence", "{:.1f}"),
