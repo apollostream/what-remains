@@ -260,3 +260,5 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
     the script: the low price acts twice: it lowers C (and so the bar) and it is also the first clue against the car.
 
 54. **The story is fiction and must read as fiction (owner, 2026-12-27).** The buyer speaks as "I", but the viewer must never take the film as the director's autobiography: the afternoon never happened to the owner and did not motivate the page. So: the film is labelled "a story" at the start as well as the end; the buyer finds the page, never makes it ("Years later, I found a page…"); no line may imply the narrator built the page or directed the film; credits say the buyer and the afternoon are invented.
+
+55. **The hundred curbs stay (owner, 2026-12-27).** The owner likes how draft 3 plays the evidence out on a hundred street-lit curbs and found the flipbook lost it. The reinvention plan's cut of the lot (Tier C) is reversed: the price is counted on the lot of a hundred (63 go dark, 37 left, 11 sound), then each lamp becomes a hundred lights and runs into the river. The table shows the share; the lot and the river show the count. Buyer lines Y0304, Y0402, Y0403 carry it.
