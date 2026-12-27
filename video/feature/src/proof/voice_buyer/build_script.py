@@ -64,7 +64,7 @@ def check_numbers():
     assert walk20 < F["BAR_PCT"], walk20
     fact = set(sound) | set(left) | {F["BAR_PCT"], round(walk), L[2][0], 100}
     assert walk < 90 and sound[3] == 11 and round(walk) + sound[3] == 100       # the bar dragged to ninety: keep looking; "eighty-nine to eleven"
-    story = {1: "one (one by one, one thing, which one)", 2: "two years of saving: a story detail",
+    story = {1: "one (one of those days, each one, which one)", 2: "two years of saving: a story detail",
              5: "one time in five (CLUES[0].L_PCT[0] = 20)",
              4: "four ways to end: the four cells of the table", 90: "the bar dragged to ninety: the film's doubt, not a fact (88.7 is under it)"}
     seen = {}
@@ -94,6 +94,8 @@ def main():
             L += ["No voice.", ""]
         for l in ls:
             mark = {"first": " (recorded for the hearing: first minute)", "last": " (recorded for the hearing: last minute)", "stop": " (recorded for the hearing: the table and the bar)"}.get(l.get("rec"), "")
+            if l.get("changed"):
+                mark += " **CHANGED after the owner's hearing**"
             L += [f"**{l['id']}**{mark}", "", "> " + l["text"], "",
                   f"<small>{W(l['text'])} words; then {l['pause_after']:g} s before the next line at the least.</small>", ""]
     L += ["---", "", "## The figures, and where each is said", "",

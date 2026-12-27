@@ -14,9 +14,10 @@ A line is what is sent to the voice in one call (or in one call with its neighbo
 BEATS = [
     ("prologue", "0:00 to 0:28", "Prologue",
      "The Holmes sentence stands in type for six seconds before a word is said. A bus pulls away, in sound only.",
-     [dict(id="Y0001", speed=0.92, pause_after=3.0, rec="first",
-           text="Sherlock Holmes never had to buy a used car. He got to rule things out, one by one, until only the truth was left. "
-                "You and I don't get that. We get a few guesses, a few clues, and a bus to catch.")]),
+     [dict(id="Y0001", speed=0.90, pause_after=3.0, rec="first", changed=True,
+           text="Sherlock Holmes had a rule: rule out the impossible, and whatever is left must be the truth. I've always loved that. "
+                "But most days, nothing gets ruled out completely. A clue just makes some stories a little less likely, and others "
+                "a little more. This is about one of those days: the afternoon I went to buy a used car.")]),
     ("curb", "0:28 to 0:55", "The curb",
      "Shot K. The lamp comes on in shot. The seller's shadow, in its hat, is already there beside the car. One more shadow walks "
      "into the pool from the bus-stop side, stops short, and then goes once all the way round the car. The voice waits for it to stop.",
@@ -28,9 +29,9 @@ BEATS = [
      [dict(id="Y0201", speed=0.94, pause_after=1.0, rec="first",
            text="And it went beautifully. The car was clean. The seller couldn't have been nicer. The price was well under "
                 "anything else I'd seen, and I thought, finally, a bit of luck."),
-      dict(id="Y0202", speed=0.94, pause_after=1.0, rec="first",
-           text="There was a folder, with every receipt, so somebody had loved that car. I asked about my mechanic, "
-                "and he said he'd rather not, but he was so pleasant about it."),
+      dict(id="Y0202", speed=0.94, pause_after=1.0, rec="first", changed=True,
+           text="There was a folder, with every receipt, so somebody had loved that car. I asked the seller if he'd let me have "
+                "my mechanic take a look. He said he'd rather not, and said it so pleasantly I almost let it go."),
       dict(id="Y0203", speed=0.92, pause_after=6.0, rec="first",
            text="So I took the keys, and I drove it home, and it stood outside my door for years.")]),
     ("stop", "1:45 to 2:30", "The stop, and the four endings",
@@ -68,8 +69,8 @@ BEATS = [
      "exposure opens. Three strands turn white and pass the line of stones.",
      [dict(id="Y0901", speed=0.88, pause_after=17.0, rec="last",
            text="Five hundred and forty-six left. In eleven of every hundred, a good car."),
-      dict(id="Y0902", speed=0.92, pause_after=3.0, rec="last",
-           text="Which afternoon was mine? Wrong question. Ask what I'd do. "
+      dict(id="Y0902", speed=0.92, pause_after=3.0, rec="last", changed=True,
+           text="Which of those afternoons was mine? I couldn't tell. But I didn't need to. I only had to ask what I'd do in each one. "
                 "A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away."),
       dict(id="Y0903", speed=0.90, pause_after=4.0, rec="last",
            text="My gut knew that, the moment he said no. What it couldn't tell me is by how much. "

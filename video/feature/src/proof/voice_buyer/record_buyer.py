@@ -80,10 +80,12 @@ R3.heard_words = heard_words
 
 # ---- direction: hand punctuations of the same words, and pace, per line (record4.HAND and PACE, for these lines)
 R4.HAND.update({
-    "Y0001": [("Sherlock Holmes never had to buy a used car. He got to rule things out — one by one — until only the truth was left. You and I don't get that. "
-               "We get a few guesses, a few clues… and a bus to catch.", "one by one set off; the bus waited for"),
-              ("Sherlock Holmes never had to buy a used car. He got to rule things out, one by one, until only the truth was left; you and I don't get that. "
-               "We get a few guesses, a few clues, and a bus to catch.", "Holmes and us in one breath")],
+    "Y0001": [("Sherlock Holmes had a rule: rule out the impossible — and whatever is left, must be the truth. I've always loved that. "
+               "But most days… nothing gets ruled out completely. A clue just makes some stories a little less likely, and others, a little more. "
+               "This is about one of those days: the afternoon I went to buy a used car.", "the rule savoured; most days held; the two halves balanced"),
+              ("Sherlock Holmes had a rule. Rule out the impossible, and whatever is left must be the truth; I've always loved that. "
+               "But most days, nothing gets ruled out completely: a clue just makes some stories a little less likely — and others a little more. "
+               "This is about one of those days — the afternoon I went to buy a used car.", "loved that carried on the same breath; the afternoon set off")],
     "Y0101": [("I was the one at the curb — and I wanted that car. I'd saved two years for it, on the bus to work; and there was nothing left over for a repair. "
                "Since then… I've been back to that curb about ten thousand times.", "wanting set off; since then held"),
               ("I was the one at the curb, and I wanted that car. I'd saved two years for it — on the bus to work — and there was nothing left over for a repair. "
@@ -92,8 +94,11 @@ R4.HAND.update({
                "the list on semicolons, so the short sentences are not each closed with weight"),
               ("And it went beautifully: the car was clean, the seller couldn't have been nicer, the price was well under anything else I'd seen… and I thought, finally! A bit of luck.",
                "one breath, and finally lifted")],
-    "Y0202": [("There was a folder — with every receipt — so somebody had loved that car. I asked about my mechanic, and he said he'd rather not… but he was so pleasant about it.",
-               "the but waited for")],
+    "Y0202": [("There was a folder — with every receipt — so somebody had loved that car. I asked the seller if he'd let me have my mechanic take a look. "
+               "He said he'd rather not… and said it so pleasantly, I almost let it go.", "the refusal waited for"),
+              ("There was a folder, with every receipt; so somebody had loved that car. I asked the seller if he'd let me have my mechanic take a look; "
+               "he said he'd rather not — and said it so pleasantly I almost let it go.", "question and refusal in one breath")],
+    "Y0203": [("So I took the keys — and I drove it home — and it stood outside my door, for years.", "and, and, and")],
     "Y0301": [("That's how I'd already told it to myself — before I got off the bus.", "the admission, then when")],
     "Y0302": [("But that afternoon could end four ways. I buy it, and it's good — that's my story. I buy it, and it's bad — two years of saving, gone. "
                "Or, I walk away; and that costs the same whichever car it was: the bus home, months more of buses, and every weekend at somebody else's curb. I just never know… which one I left.",
@@ -127,7 +132,7 @@ R4.HAND.update({
               ("The count told me what to do; it never did stop me wanting that car.", "one sentence"),
               ("The count told me what to do. It never did stop me — wanting that car.", "wanting set off")],
 })
-R4.PACE.update({"Y0101": (-0.01, "close, remembering, a little rueful"), "Y0201": (0.02, "pleased with the afternoon"), "Y0202": (0.01, "still pleased"),
+R4.PACE.update({"Y0001": (-0.02, "warm, curious, unhurried"), "Y0101": (-0.01, "close, remembering, a little rueful"), "Y0201": (0.02, "pleased with the afternoon"), "Y0202": (0.01, "still pleased"),
                 "Y0901": (-0.02, "in the dark, quietly"), "Y0902": (0.01, "brisk: the wrong question waved off"), "Y0903": (-0.01, "the concession, plainly"),
                 "Y1302": (-0.02, "the last line"), "Y0302": (0.01, "counting them off"), "Y1001": (-0.01, "rueful"), "Y1002": (-0.02, "not knowing")})
 
