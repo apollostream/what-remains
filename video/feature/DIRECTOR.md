@@ -251,3 +251,5 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
     only in what is never known. The bar comes from three sizes the buyer can feel: the loss from a lemon (L), the gain from a
     great car (G), and the cost of going on without one (S): buy if the chance of a great car exceeds (L - S) / (L + G). A
     higher cost of waiting lowers the bar. The cost of being right is paid for certain; only which car was left stays unknown.
+    (Owner, added: S has three parts: the inconvenience in the moment; the ongoing cost of being without a car; and the
+    ongoing cost of the search itself: time, travel, listings, a mechanic for the next one.)
