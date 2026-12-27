@@ -33,6 +33,7 @@ END4 = {l["id"]: l["end"] for l in R5.T3["lines"]}
 DRAW = {"go": (1.5, 1.15, 1.5), "look": (2.5, 1.18, 1.5), "ask": (2.5, 1.18, 1.5), "and": (3.0, 1.15, 1.5), "and+": (4.5, 1.25, 2.5)}
 ASK_PAUSE = 0.40      # s after "Go on," (D3-8: a clear pause)
 AND_BEAT = 0.18       # s before the stressed "and" (D3-7: a small beat), at least
+GO_BREAK = 0.25       # s after "Go on," in N0102 (the owner, after listening: a short break, then the rest flowing)
 HOLD_AT = 119.0
 STONES_END = 180.4
 MIN_GAP = P.MIN_GAP
@@ -217,6 +218,10 @@ def worst(s):
     return min(v if v is not None else -99 for v in vals)
 
 
+def nn(v, d):
+    return d if v is None else v
+
+
 def strip(m):
     return {k: v for k, v in m.items() if not k.startswith("_")}
 
@@ -237,10 +242,79 @@ def fix_go(two):
              "B": dict(y=scale_to_lufs(b, lufs), marks=mb, how=f"take A with the stress drawn further on Go (+{DRAW['go'][0]} st, x{DRAW['go'][1]} long, +{DRAW['go'][2]} dB) and Look (+{DRAW['look'][0]} st, x{DRAW['look'][1]}, +{DRAW['look'][2]} dB) by Praat overlap-add")}
     for t in takes.values():
         t["stress"] = go_stress(t["y"], t["marks"], 2)
+    for t in takes.values():
+        t["text"] = "Go on. Look at it."
+    # ---- after the owner listened: A and B (Go and Look both leaned on) are not approved; two more ways (record5.py, third round)
+    # A2: the weight on Go only, a short break, look at it light and flowing (the manner of the kept N1207)
+    fs = [x for x in cands("goflow") if all(x["call_heard_exactly"])]
+    for x in fs:
+        x["_m"] = go_marks(x, x["_y"], "look")
+        m = strip(x["_m"])
+        x["_s"] = go_stress(x["_y"], m, 2)
+        x["_gl"] = V.stress(x["_y"], (m["go0"], m["go1"]), (m["s0"], m["s1"]), 1)      # Go against look
+        go_on = min(nn(x["_s"]["Go against on"][k], -99) for k in ("higher_st_med_crew", "higher_st_med_praat", "higher_st_p90_crew", "higher_st_p90_praat"))
+        go_look = min(nn(x["_gl"][k], -99) for k in ("higher_st_med_crew", "higher_st_med_praat", "higher_st_p90_crew", "higher_st_p90_praat"))
+        look = max(nn(x["_s"]["Look against at it"][k], 0.0) for k in ("higher_st_med_crew", "higher_st_med_praat"))
+        x["_pause"] = m["s0"] - m["on1"]
+        # the model runs on into look in every take (no true silence, whatever the punctuation): the quietest moment between
+        # the two, where a break can be opened, and how far under the take's loudest frame it is
+        db = lev5(x["_y"])
+        w = x["words"]
+        i0, i1 = int(max(w[1][2] - 0.12, m["go1"] + 0.15) / 0.005), int(min(w[2][1] + 0.06, m["s1"] - 0.06) / 0.005)
+        k = i0 + int(np.argmin(db[i0:i1]))
+        x["_dip"], x["_dip_db"] = round((k + 0.5) * 0.005, 3), float(db[k] - db.max())
+        x["_score"] = min(go_on, go_look) - max(0.0, look) - max(0.0, x["_dip_db"] + 24.0) * 0.5      # a shallow dip makes an audible cut
+    fs.sort(key=lambda x: -x["_score"])
+    f = fs[0]
+    m3 = strip(f["_m"])
+    m3["on1"] = m3["s0"] = f["_dip"]
+    y3 = f["_y"]
+    # the break: the take is parted at that quietest moment (15 ms fade out, 10 ms fade in) and GO_BREAK of silence put between
+    k = int(f["_dip"] * SR)
+    head, tail = y3[:k].copy(), y3[k:].copy()
+    n1, n2 = int(0.015 * SR), int(0.010 * SR)
+    head[-n1:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, n1)))
+    tail[:n2] *= 0.5 * (1 - np.cos(np.linspace(0, np.pi, n2)))
+    y2 = np.concatenate([head, np.zeros(int(GO_BREAK * SR), np.float32), tail]).astype(np.float32)
+    m2 = shift(m3, f["_dip"] - 1e-3, GO_BREAK)
+    m2["on1"] = f["_dip"]
+    how = (f"the weight on Go only, in the manner of the kept “Go on, ask it something”: the model's own stress (a stress mark on Go, none on look at it; nothing redrawn), "
+           f"model speed {f['speed']}, {f['why']}")
+    for name, yy, mm, more in (("A2", y2, m2, f"; a break of {GO_BREAK} s opened after on. The model would not stop there whatever the punctuation (36 takes), so the take is parted by hand "
+                                              f"at its quietest moment between on and look ({-f['_dip_db']:.0f} dB under the take's loudest) and silence put in: listen for a cut"),
+                               ("A3", y3, m3, "; exactly as the voice said it: on runs into look with no break")):
+        ss = go_stress(yy, mm, 2)
+        ss["Go against look"] = V.stress(yy, (mm["go0"], mm["go1"]), (mm["s0"], mm["s1"]), 1)
+        takes[name] = dict(y=scale_to_lufs(yy, lufs), marks=mm, stress=ss, text="Go on, look at it.", how=how + more)
+    # G: g'wan, one stressed syllable. The recognisers have no such word: kept when they return go on or a spelling of g'wan
+    gs = [x for x in cands("gwan") if "ɡwˈɑːn" in x["say"]]
+    for x in gs:
+        y = x["_y"]
+        on, off = R5.onset_end(y)
+        ps = [q for q in R3.pauses_in(y) if on + 0.2 < q[0] and q[1] < off - 0.3]
+        if ps:
+            q = max(ps, key=lambda q: q[1] - q[0])
+            g1, l0 = q
+        else:
+            g1 = l0 = R5.boundary(y, on + 0.45 * (off - on), 0.2)[0]
+        cl = closure_after(y, l0)
+        x["_m"] = {"g0": round(on, 3), "g1": round(g1, 3), "s0": round(l0, 3), "s1": cl if cl is not None else round(l0 + 0.15, 3), "end": round(off, 3)}
+        x["_gs"] = {"G'wan against look at it": V.stress(y, (x["_m"]["g0"], x["_m"]["g1"]), (x["_m"]["s0"], x["_m"]["end"]), 3),
+                    "Look against at it": V.stress(y, (x["_m"]["s0"], x["_m"]["s1"]), (x["_m"]["s1"], x["_m"]["end"]), 2),
+                    "pause_after_gwan_s": round(l0 - g1, 3)}
+    gs.sort(key=lambda x: (-min(nn(x["_gs"]["G'wan against look at it"][k], -99) for k in ("higher_st_med_crew", "higher_st_med_praat")), abs(x["speed"] - 0.87)))
+    if gs:
+        g = gs[0]
+        takes["G"] = dict(y=scale_to_lufs(g["_y"], lufs), marks=g["_m"], stress=g["_gs"], text="G'wan. Look at it.",
+                          how=f"g'wan as one stressed syllable, given to the model in phonemes ({g['say'][3:]}), model speed {g['speed']}. The recognisers have no such word: "
+                              f"they returned “{g['heard'][0]}” and “{g['heard'][1]}”. Takes they returned as another word (“Gwan's”, “G-WAN”, “Guam's”) were thrown out; "
+                              f"spelt out (G'wan, Gwahn) the model reads it wrongly")
     old = R5.old_clip("N0102")
     wo = D4["N0102"]["words"]
     mo = go_marks({"words": wo}, old, "look")
-    return dict(id="N0102", note="D3-1", cand=c, takes=takes, kept="A" if worst(takes["A"]["stress"]) >= STRESS_MIN else "B", old_stress=go_stress(old, strip(mo), 2), old_marks=strip(mo),
+    return dict(id="N0102", note="D3-1", cand=dict(f, call_heard=f["call_heard"]), takes=takes, kept="A2", first_round={"cand": c["key"], "say": c["say"], "speed": c["speed"]},
+                goflow_others=[(x["key"], x["speed"], x["why"], round(x["_score"], 2), round(x["_dip_db"], 1)) for x in fs[:8]],
+                gwan_others=[(x["key"], x["speed"], x["say"], x["heard"]) for x in gs[:6]], old_stress=go_stress(old, strip(mo), 2), old_marks=strip(mo),
                 others=[(x["key"], x["speed"], x["why"], worst(x["_s"])) for x in cs[:6]])
 
 
@@ -440,6 +514,12 @@ def fix_hold(two):
     pool = sorted([c for c in rows if c["_len"] <= 1.1] or rows, key=lambda c: (-c["landing_st"], c["_len"]))
     c = pool[0]
     y = scale_to_lufs(c["_y"], HOLD_LUFS)
+    # the film's lock wants 0.35 s between the end of one clip and the start of the next (truth/events.build.mjs): the clip's
+    # tail, 0.2 s of the n dying away under -42 dB, is closed 0.09 s after the last sound with a 40 ms fade
+    off = R5.onset_end(y)[1]
+    y = y[:int((off + 0.09) * SR)].copy()
+    n = int(0.040 * SR)
+    y[-n:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, n))).astype(np.float32)
     return dict(id="N0300", note="D3-3", cand=c, takes={"A": dict(y=y, how=f"said alone (model speed {c['speed']}, '{c['why']}'), the take that falls least at its end; set {round(-25.0 - HOLD_LUFS, 2)} LU under the narration's middle level, the bottom of the band vo4's lines keep")},
                 kept="A", on_s=0.0, others=[(x["key"], x["speed"], x["why"], x["landing_st"], round(x["_len"], 3), x["_move"]) for x in pool[:8]])
 
@@ -447,7 +527,7 @@ def fix_hold(two):
 HOLD_LUFS = -25.75
 
 NEW_TEXT = {
-    "N0102": "Go on. Look at it.",
+    "N0102": "Go on, look at it.",
     "N0201": "Honestly, you've already decided. You only came to make sure.",
     "N0300": "Hold on.",
     "N0403": "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way.",
@@ -456,7 +536,7 @@ NEW_TEXT = {
     "N1207": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
 }
 LISTEN_FOR = {
-    "N0102": "The weight on GO and on LOOK: each higher, longer and a little louder than the word after it. The old take leaned on “on”. B is A with the same stress pushed further; say which, or “more than B”, or “less than A”.",
+    "N0102": "You did not approve A or B (GO and LOOK both leaned on); they stay here for comparison. Two new ones. A2: the weight on GO only, a short break, then “look at it” light and flowing, the way “GO on, … ask it something” goes at the end of the film. A3: the same take without the break (the break in A2 is made by hand; the voice ran straight on). G: “G'WAN. Look at it.”, go on run into one leaned-on syllable. A2 is in the film for now, so that it can be assembled; say A2, A3 or G, or what is still wrong, and the line is swapped.",
     "N0201": "“Honestly,” as the opener, then “you've already decided” in one go; it should no longer be possible to hear “you decided you are honest”. The second sentence is the take you know, untouched.",
     "N0300": "A light “Hold on…”, someone cutting in at a party, not an announcement. In the film it lands on the string pluck, four seconds into the silence after The End; the second player gives it with the next line at the film's spacing.",
     "N0403": "“See the two lines of stones? Eighty-five, either way.” Everything before it is the take you know. Does the question sound asked, and “either way” plain?",
@@ -489,7 +569,7 @@ def finish(fx, two, slot_end, slot_rule, start=None, by="clip", next_start=None)
         lufs = R4.lufs_of(y)
         target = target_of(lufs)
         wet, r1, r2 = chain_line(y, target)
-        ok, hs = V.heard_as(two, y, text)
+        ok, hs = V.heard_as(two, y, text)      # (the words of a take whose punctuation differs are the same words)
         okw, hw = V.heard_as(two[:1], wet.astype(np.float32), text)
         words, wby = R3.word_times(two, y, text)
         suffix = "" if len(fx["takes"]) == 1 else "_" + name
@@ -497,7 +577,7 @@ def finish(fx, two, slot_end, slot_rule, start=None, by="clip", next_start=None)
         write(os.path.join(OUT, "chain", f"{i}{suffix}.wav"), wet)
         nxt = next_start if next_start is not None else (NEXT[i]["start"] if i in NEXT else None)
         ends = start + (len(y) / SR if by == "clip" else off)      # by clip: as place.py counts a line; by sound: the last sound
-        d = {"how": t["how"], "dry": f"dry/{i}{suffix}.wav", "chain": f"chain/{i}{suffix}.wav", "clip_seconds": round(len(y) / SR, 3),
+        d = {"how": t["how"], "text": t.get("text", text), "dry": f"dry/{i}{suffix}.wav", "chain": f"chain/{i}{suffix}.wav", "clip_seconds": round(len(y) / SR, 3),
              "last_sound_s": round(off, 3), "last_sound_at": round(start + off, 3), "clip_ends_at": round(start + len(y) / SR, 3),
              "silence_before_next_line_as_placed_s": round(nxt - (start + len(y) / SR), 3) if nxt is not None else None,
              "ends_at": round(ends, 3), "ends_counted_by": by, "margin_to_slot_end_s": round(slot_end - ends, 3),
@@ -532,7 +612,7 @@ def finish(fx, two, slot_end, slot_rule, start=None, by="clip", next_start=None)
             y, _ = sf.read(os.path.join(OUT, k[d]), dtype="float32")
             write(os.path.join(OUT, d, f"{i}.wav"), y)
         rec["file"], rec["dry_file"] = f"chain/{i}.wav", f"dry/{i}.wav"
-    for key in ("as_the_model_said_it", "gain_db", "room_s", "old_stress", "old_marks", "others", "all_fits", "both_fit", "comma_pause_s", "question_end_move_st", "gap_after_question_s", "speed_note", "fit_note", "if_next_line_moved", "pause_before_second_sentence_s", "clip_note"):
+    for key in ("as_the_model_said_it", "gain_db", "room_s", "old_stress", "old_marks", "others", "first_round", "goflow_others", "gwan_others", "all_fits", "both_fit", "comma_pause_s", "question_end_move_st", "gap_after_question_s", "speed_note", "fit_note", "if_next_line_moved", "pause_before_second_sentence_s", "clip_note"):
         if key in fx:
             rec[key] = fx[key]
     c = fx["cand"]
@@ -618,7 +698,7 @@ CSS = ("body{font:16px/1.5 Georgia,serif;max-width:920px;margin:2em auto;padding
        "p.c{color:#333;margin:.3em 0 .8em}div.take{margin:.8em 0 1.1em}div.take b{font:600 13px sans-serif;color:#555;letter-spacing:.04em;text-transform:uppercase}"
        "div.take.kept b{color:#7a4b00}p.t{margin:.3em 0 .2em;font-style:italic}audio{width:100%;height:36px;margin-top:.3em}"
        "small{color:#666;font:13px/1.45 sans-serif}table{border-collapse:collapse;font:13px/1.4 sans-serif;margin-top:1em}td,th{border:1px solid #ddd6c8;padding:.25em .5em;text-align:left;vertical-align:top}")
-TITLE = {"N0102": "1. “GO on. LOOK at it.”", "N0201": "2. “Honestly, you've already decided.”", "N0300": "3. “Hold on…” (new)", "N0403": "4. “See the two lines of stones? Eighty-five, either way.”",
+TITLE = {"N0102": "1. “GO on, look at it.”", "N0201": "2. “Honestly, you've already decided.”", "N0300": "3. “Hold on…” (new)", "N0403": "4. “See the two lines of stones? Eighty-five, either way.”",
          "N0603": "5. “…and you're less sure about the true outcome.”", "N1004": "6. “You were right to walk, AND you may have walked away from a good car.”", "N1207": "7. “GO on, … ASK it something!”"}
 
 
@@ -644,7 +724,8 @@ def page(recs, ctx):
          "<p><small>Your notes on draft 3, in film order. “Old” is the line as it is in draft 3 (vo4). “New” is the same voice, the same method and the "
          "same voice chain and level, with only the words or the stress you asked for changed: where a line has sentences that do not change, those are "
          "the very samples you approved, at the same moments, and only the changed sentence is new. Where there are two new takes, A and B, "
-         "the one marked KEPT is what goes into the film unless you say otherwise. Nothing here is in the film yet. "
+         "the one marked KEPT is what goes into the film unless you say otherwise. "
+         "After you listened (27 December): 2, 3 and 4 approved; 5, 6 and 7 the kept A takes; 1 not approved, and it has two new takes, A2 and G, below. "
          "Nobody on the crew can hear: every take was chosen by measurement and checked by a speech recogniser, and you are the only ear. Headphones.</small></p>"]
     for r in recs:
         i = r["id"]
@@ -657,7 +738,7 @@ def page(recs, ctx):
         many = len(r["takes"]) > 1
         for name, t in r["takes"].items():
             kept = name == r["kept"]
-            label = (f"New {name}" if many else "New") + (" (kept)" if kept and many else "")
+            label = (f"New {name}" if many else "New") + (" (kept)" if kept and many else "") + (" (not approved)" if i == "N0102" and name in ("A", "B") else "")
             small = t["how"]
             if "stress" in t:
                 small += ". Measured: " + stress_line(t["stress"])
@@ -665,7 +746,7 @@ def page(recs, ctx):
             if t["silence_before_next_line_as_placed_s"] is not None and r["ends_counted_by"] != "part":
                 small += f"; {t['silence_before_next_line_as_placed_s']:.2f} s of silence before the next line"
             H.append(f"<div class='take{' kept' if kept else ''}'><b>{label}</b><audio controls preload='none' src='{t['chain']}'></audio>"
-                     f"<p class='t'>{html.escape(r['new_text'])}</p><small>{html.escape(small)}</small></div>")
+                     f"<p class='t'>{html.escape(t['text'])}</p><small>{html.escape(small)}</small></div>")
         for label, fn in ctx.get(i, []):
             H.append(f"<div class='take'><b>{html.escape(label)}</b><audio controls preload='none' src='{fn}'></audio></div>")
         if "old_stress" in r and "error" not in r["old_stress"]:
@@ -751,12 +832,42 @@ def records():
                     "vo5_dry_file": "out/vo5/" + r["dry_file"]})
         out.append(rec)
     V.save_caches()
-    doc = {"about": "For the re-placing, after the owner approves by ear: each kept take of out/vo5 as a record of out/vo4/lines.json. To use: copy "
-                    "out/vo5/dry/<id>.wav over a COPY of out/vo4/lines/<id>.wav, replace these records in a copy of out/vo4/lines.json (N0300 goes "
-                    "between N0208 and N0301), add the placement below to src/edit/placement.json, and run place.py on that copy "
-                    "(--vo, --out). Pieces: N1004 is still two (the second on its own cue, N1004_c2 at 516.76, unchanged). If the owner "
-                    "chooses a B or C take, rebuild this file for that take (the words and level differ).",
+    doc = {"about": "For the placing: each kept take of out/vo5 as a record of out/vo4/lines.json (the owner has listened: N0201, N0300, N0403 approved; "
+                    "N0603, N1004, N1207 the A takes; N0102 is A2 for now and may be swapped for A3 or G). record5.py placefiles then makes "
+                    "out/vo5/place (these records merged into vo4's lines.json, the clips, the placement with N0300 added) for place.py. "
+                    "Pieces: N1004 is still two (the second on its own cue, N1004_c2, unchanged).",
            "placement_to_add": {"N0300": {"start": HOLD_AT}}, "records": out}
     json.dump(doc, open(os.path.join(OUT, "vo4_records.json"), "w"), indent=1, ensure_ascii=False, default=float)
     for rec in out:
         print(rec["id"], rec["duration"], [(s["id"], s["start"], s["end"]) for s in rec["sentences"]], [(p["id"], p["from"], p["to"], p["cut_before"]) for p in rec["pieces"]])
+
+
+def placefiles():
+    """out/vo5/place: what place.py reads, with the kept takes in. vo4's lines.json with the records of vo4_records.json put in
+    (N0300 between N0208 and N0301), every clip (vo4's own, or out/vo5/dry/<id>.wav), and the editor's placement with N0300 added.
+    Nothing of out/vo4 or src/edit is written."""
+    import shutil
+    dst = os.path.join(OUT, "place")
+    os.makedirs(os.path.join(dst, "lines"), exist_ok=True)
+    v = json.load(open(os.path.join(OUT, "vo4_records.json")))
+    recs = {r["id"]: r for r in v["records"]}
+    d = json.load(open(os.path.join(VO4, "lines.json")))
+    lines = []
+    for r in d["lines"]:
+        if r["id"] == "N0301":
+            lines.append(recs["N0300"])
+        lines.append(recs.get(r["id"], r))
+    d["lines"] = lines
+    d["vo5"] = "out/vo4/lines.json with the lines of out/vo5/vo4_records.json put in: " + ", ".join(sorted(recs))
+    json.dump(d, open(os.path.join(dst, "lines.json"), "w"), indent=1, ensure_ascii=False)
+    for r in lines:
+        src = os.path.join(OUT, "dry", r["id"] + ".wav") if r["id"] in recs else os.path.join(VO4, "lines", r["id"] + ".wav")
+        shutil.copyfile(src, os.path.join(dst, "lines", r["id"] + ".wav"))
+    p = json.load(open(os.path.join(P.ROOT, "src", "edit", "placement.json")))
+    at = list(p["lines"]).index("N0301")
+    items = list(p["lines"].items())
+    items[at:at] = list(v["placement_to_add"].items())
+    p["lines"] = dict(items)
+    p["vo5"] = "src/edit/placement.json with N0300 (Hold on.) added at 119.0; no other start changed"
+    json.dump(p, open(os.path.join(dst, "placement.json"), "w"), indent=1, ensure_ascii=False)
+    print(f"{dst}: {len(lines)} lines; vo5 takes: {sorted(recs)}")

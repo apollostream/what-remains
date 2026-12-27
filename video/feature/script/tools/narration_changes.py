@@ -20,7 +20,7 @@ WHY = {
  "N0001": ("Greets the sentence on screen and turns it over.", "NEW (ruling 42). The sentence is read by the eye; the voice answers it, with a question, and then the catch. The one spoken proper name in the film."),
  "N0002": ("Says what the film is about and hands over to the car.", "NEW (ruling 42). One unrolling thought: a list of three, a real question, the answer, and of all places as the smile. Its last words are picked up by N0101."),
  "N0101": ("The car, found.", "Here it is answers the prologue's with a used car; the old line was a bare statement to no one."),
- "N0102": ("Makes the viewer look.", "Go on makes it a nudge from a friend. Not Remember this (the ear doctor's note stands: it would announce a trick). After draft 3 (owner's note D3-1) it is two short sentences, Go on. Look at it., with the weight on Go and on Look."),
+ "N0102": ("Makes the viewer look.", "Go on makes it a nudge from a friend. Not Remember this (the ear doctor's note stands: it would announce a trick). After draft 3 (owner's note D3-1) the words are unchanged and the weight is on Go alone: GO on, a short break, look at it running on lightly, the way N1207 goes. (A first try as two sentences with Look leaned on as well was heard and not approved; a run-together G'wan is kept as an alternative take in out/vo5.)"),
  "N0201": ("Starts the hand-over to the drawing; the mistake, admitted.", "The narrator is on your side and teasing. In draft 3 the aside if you're honest was heard as you decided that you are honest; the owner's wording (note D3-2) puts Honestly first, so it can only be the narrator's. The hand-over still starts as the line begins."),
  "N0300": ("Breaks the silence after The End.", "NEW after draft 3 (owner's notes D3-3). The silence after The End ran about six seconds and felt too long; the span is kept, and four seconds into it, over a string pluck, the narrator cuts in lightly. Hold on, and not But wait, because the next line has its own but."),
  "N0202": ("Three good signs, one a shot.", "A question (Well, why wouldn't you?) leads in, so the list is an answer and not three captions. couldn't be nicer is how a person says friendly. The cue words clean and the (miles) are now in sentence 2."),
@@ -137,7 +137,7 @@ o.append("- **What makes it a storyteller and not captions:** each line now begi
 o.append("- **Callbacks, so the film is heard as one telling:** a nice story (N0301, N0703) answers the prologue; the luck you felt (N0504) answers "
          "N0203; eighty-five and the lines of stones (N0403, N0905, N1205); one polite little no (N0806, N1204); the answer you kept (N0302, "
          "N1002); we never ruled anything out (N1102) answers most days you can't rule anything out (N0001); Go on, ask it something (N1207) "
-         "answers Go on. Look at it. (N0102).")
+         "answers Go on, look at it. (N0102).")
 o.append("- **What the picture shows is not also said.** N1203 does not read the four figures off the page; N1204 leaves eleven to the page; "
          "N0706 drops out of a hundred because the readout is counting; N1207 does not read out the address.")
 o.append("- **Wordless passages are the same ones**, none filled: see `wordless` in `narration.json` and A6 of the shooting script.")
@@ -149,7 +149,7 @@ o.append("Seven lines, changed in `tools/build_script.py` and recorded in `out/v
 o.append("| Id | In draft 3 | Now | Note |")
 o.append("|---|---|---|---|")
 for lid, was_, note in [
-    ("N0102", "Go on, look at it.", "D3-1: the stress falls as GO on. LOOK at it."),
+    ("N0102", "(the same words)", "D3-1: delivery only: the weight on GO alone, a short break, look at it light and flowing"),
     ("N0201", "You've already decided, if you're honest. You only came to make sure.", "D3-2: it was heard as you decided that you are honest; the owner's wording"),
     ("N0300", "(nothing: about six seconds of silence after The End)", "D3-3: the span is kept; a string pluck and this interjection about four seconds in"),
     ("N0403", "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the line of stones? That's your eighty-five.", "D3-5: the bar is shown for both decisions, so one line of stones no longer foreshadows walking away"),

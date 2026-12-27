@@ -5,6 +5,7 @@ Run from video/feature/ (one process at a time; the machine is shared):
     out/venv/bin/python src/voice/record5.py table [fix ...]   the candidates and their measures, as text
     out/venv/bin/python src/voice/record5.py build             choose, join into the lines, level, chain: dry/, chain/, old/, context/, lines.json, listen.html
     out/venv/bin/python src/voice/record5.py records           the kept takes as records of out/vo4/lines.json, for the placer: vo4_records.json
+    out/venv/bin/python src/voice/record5.py placefiles        out/vo5/place: lines.json, lines/, placement.json for place.py (--vo, --placement)
 
 The picture is locked. No line moves its start, and the sentences of a line that do not change keep vo4's own samples at
 vo4's own times (events are cued on them): only the changed sentence is new, cut at the pause the voice left from a call
@@ -174,6 +175,14 @@ FIXES["goflow"] = dict(id="N0102", text="Go on, look at it.", part=None, speeds=
                                        ("ph:ɡˈoʊ ɔn, lˌʊk æɾɪt.", "Go carries it; look with the lesser stress mark"),
                                        ("ph:ɡˈoʊ ɔn. lˌʊk æɾɪt.", "the same, a full stop after on"),
                                        ("ph:ɡˈoːʊ ɔn, lʊk æɾɪt.", "Go held; look at it unstressed")])
+# (the model ran on straight into look in every one of those, full stop and ellipsis included: punctuation that makes it stop)
+FIXES["goflow2"] = dict(FIXES["goflow"], speeds=[0.85, 0.88],
+                        says=lambda b: [("ph:ɡˈoʊ ɔn! lʊk æɾɪt.", "Go carries it; an exclamation mark after on"),
+                                        ("ph:ɡˈoʊ ɔn — lʊk æɾɪt.", "Go carries it; a dash after on"),
+                                        ("ph:ɡˈoʊ ɔn; lʊk æɾɪt.", "Go carries it; a semicolon after on"),
+                                        ("ph:ɡˈoʊ ɔn… … lʊk æɾɪt.", "Go carries it; two beats after on"),
+                                        ("ph:ɡˈoʊ ɔn. lʊk æɾɪt!", "Go carries it; a full stop after on and an exclamation mark, as the kept N1207"),
+                                        ("ph:ɡˈoʊ ɔn: lʊk æɾɪt.", "Go carries it; a colon after on")])
 
 GWAN_SAYS = [("ph:ɡwˈɑːn. lʊk æɾɪt.", "g'wan with the vowel of father"), ("ph:ɡwˈɑːn… lʊk æɾɪt.", "the same, a beat after"),
              ("ph:ɡwˈɔːn. lʊk æɾɪt.", "g'wan with the vowel of on"), ("ph:ɡwˈɔːn… lʊk æɾɪt.", "the same, a beat after"),
@@ -321,3 +330,6 @@ if __name__ == "__main__":
     elif cmd == "records":
         import build5
         build5.records()
+    elif cmd == "placefiles":
+        import build5
+        build5.placefiles()

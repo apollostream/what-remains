@@ -561,17 +561,17 @@
   {
    "id": "N0102",
    "seq": "S01",
-   "text": "Go on. Look at it.",
+   "text": "Go on, look at it.",
    "earliest_start": 44.5,
    "pause_after": 2.0,
-   "delivery": "a nudge, lightly; the weight on GO and on LOOK, the first word of each sentence, not on on (owner's note D3-1 on draft 3)",
+   "delivery": "a nudge, lightly; the weight on GO only, not on on; a short break, then look at it light and flowing, as N1207 goes (owner's note D3-1 on draft 3, and after hearing the first try)",
    "from_sequence_start": 17.0,
    "speed": 0.92,
    "sentence_gap": 0.45,
    "calls": [
-    "Go on. Look at it."
+    "Go on, look at it."
    ],
-   "est_duration": 2.09
+   "est_duration": 1.64
   },
   {
    "id": "N0201",

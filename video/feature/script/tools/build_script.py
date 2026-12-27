@@ -139,8 +139,8 @@ L = [
  # S01
  R("N0101", 8.0, 5.0, "close, quiet, pleased for you; then six seconds of nothing",
    "Here it is. You've found the car."),
- R("N0102", 17.0, 2.0, "a nudge, lightly; the weight on GO and on LOOK, the first word of each sentence, not on on (owner's note D3-1 on draft 3)",
-   "Go on. Look at it."),
+ R("N0102", 17.0, 2.0, "a nudge, lightly; the weight on GO only, not on on; a short break, then look at it light and flowing, as N1207 goes (owner's note D3-1 on draft 3, and after hearing the first try)",
+   "Go on, look at it."),
 
  # S02, the story you tell yourself: easy, warm, a little amused; each line leans into the next
  R("N0201", 1.0, 0.4, "warm, teasing; Honestly is the opener, set off by its comma, then you've already decided in one go (owner's note D3-2: the old aside, if you're honest, was heard as you decided that you are honest); the car turns to the drawing as the line begins",
