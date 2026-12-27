@@ -64,16 +64,34 @@ R4.HAND.update({
                "We get a few guesses, a few clues… and a bus to catch.", "one by one set off; the bus waited for"),
               ("Sherlock Holmes never had to buy a used car. He got to rule things out, one by one, until only the truth was left; you and I don't get that. "
                "We get a few guesses, a few clues, and a bus to catch.", "Holmes and us in one breath")],
-    "Y0101": [("I was the one at the curb — and I wanted that car. I needed one; I'd saved two years for it; and this was the first I could afford that didn't look like a mistake. "
-               "Since then… I've been back to that curb about ten thousand times.", "wanting set off; the reasons piled up on semicolons; since then held"),
-              ("I was the one at the curb, and I wanted that car. I needed one, I'd saved two years for it, and this was the first I could afford — that didn't look like a mistake. "
-               "Since then, I've been back to that curb — about ten thousand times.", "the joke and the count set off")],
-    "Y0201": [("And it went beautifully. The car was clean; the seller couldn't have been nicer; and the price was well under anything else I'd seen — so I thought: finally, a bit of luck.",
+    "Y0101": [("I was the one at the curb — and I wanted that car. I'd saved two years for it; and there was nothing left over for a repair. "
+               "Since then… I've been back to that curb about ten thousand times.", "wanting set off; since then held"),
+              ("I was the one at the curb, and I wanted that car. I'd saved two years for it, and there was nothing left over — for a repair. "
+               "Since then, I've been back to that curb — about ten thousand times.", "the repair and the count set off")],
+    "Y0201": [("And it went beautifully. The car was clean; the seller couldn't have been nicer; the price was well under anything else I'd seen — and I thought: finally, a bit of luck.",
                "the list on semicolons, so the short sentences are not each closed with weight"),
-              ("And it went beautifully: the car was clean, the seller couldn't have been nicer, and the price was well under anything else I'd seen… so I thought, finally! A bit of luck.",
+              ("And it went beautifully: the car was clean, the seller couldn't have been nicer, the price was well under anything else I'd seen… and I thought, finally! A bit of luck.",
                "one breath, and finally lifted")],
-    "Y0202": [("There was even a folder — with every receipt — so somebody had loved that car. I asked if my mechanic could take a look, and he said he'd rather not… but he was so pleasant about it.",
+    "Y0202": [("There was a folder — with every receipt — so somebody had loved that car. I asked about my mechanic, and he said he'd rather not… but he was so pleasant about it.",
                "the but waited for")],
+    "Y0301": [("That's how I'd already told it to myself — before I got off the bus.", "the admission, then when")],
+    "Y0302": [("But that afternoon could end four ways. I buy it, and it's good — that's my story. I buy it, and it's bad — two years of saving, gone. "
+               "I walk away from a bad one… and I'm out a bus fare. Or, I walk away from a good one; and never know.",
+               "each ending turned on a dash; the bus fare thrown away; the last one slowed"),
+              ("But that afternoon could end four ways. I buy it, and it's good: that's my story. I buy it, and it's bad: two years of saving… gone. "
+               "I walk away from a bad one, and I'm out a bus fare! Or I walk away from a good one — and never know.",
+               "gone waited for; the bus fare light; never know set off")],
+    "Y0303": [("A bad one would hurt me five or six times as much as a good one missed. So — I set a bar: to buy, I'd want it good in eighty-five of every hundred afternoons like that one. "
+               "My story comes true in fifty-five. And I'd want to be just as sure before I walked; because one more question costs next to nothing.",
+               "so set off; the reason carried on"),
+              ("A bad one would hurt me five or six times as much as a good one missed; so I set a bar. To buy, I'd want it good in eighty-five of every hundred afternoons like that one. "
+               "My story… comes true in fifty-five. And I'd want to be just as sure before I walked — because one more question costs next to nothing.",
+               "the sum and the bar in one breath; fifty-five waited for")],
+    "Y1001": [("So I took the bus home — with two years of saving still in my coat.", "the coat set off"),
+              ("So, I took the bus home… with two years of saving, still in my coat.", "rueful, in three pieces")],
+    "Y1002": [("Either I'd been spared — or I'd left a good car at that curb. Eighty-nine to eleven says spared… I never did find out.",
+               "the two cells weighed; the last sentence waited for"),
+              ("Either I'd been spared, or I'd left a good car at that curb; eighty-nine to eleven says spared. I never did find out.", "the odds as an aside")],
     "Y0203": [("So I took the keys — and I drove it home — and it stood outside my door, for years.", "and, and, and")],
     "Y0901": [("Five hundred and forty-six, left. In eleven of every hundred… a good car.", "the good car waited for")],
     "Y0902": [("Which afternoon was mine? Wrong question. Ask what I'd do. A known fault? … Walk away. … Hidden damage? … Walk away. … Something else? … Walk away.",
@@ -91,7 +109,7 @@ R4.HAND.update({
 })
 R4.PACE.update({"Y0101": (-0.01, "close, remembering, a little rueful"), "Y0201": (0.02, "pleased with the afternoon"), "Y0202": (0.01, "still pleased"),
                 "Y0901": (-0.02, "in the dark, quietly"), "Y0902": (0.01, "brisk: the wrong question waved off"), "Y0903": (-0.01, "the concession, plainly"),
-                "Y1302": (-0.02, "the last line")})
+                "Y1302": (-0.02, "the last line"), "Y0302": (0.01, "counting them off"), "Y1001": (-0.01, "rueful"), "Y1002": (-0.02, "not knowing")})
 
 
 def runs(lines):

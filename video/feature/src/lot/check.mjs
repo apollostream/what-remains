@@ -112,7 +112,8 @@ if (!process.argv.includes('--no-render')) {
     nread++; if (LOT.kindOfCol[Math.max(0, Math.min(19, col))] !== p.kind) wrong++; }
   ok(nread > 60 && wrong <= 2, `across the near row of pools ${nread} coloured pixels were read and ${wrong} stand in another group's columns`);
   const b4 = read(at.before), pu = read(at.pulse), pl = ev.picture.find(p => p.id === 'blue-pulse').lamps, up = LAMPS.map((_, l) => pu[l].lum - b4[l].lum);
-  ok(pl.every(l => up[l] > 8) && LAMPS.every((L, l) => pl.includes(l) || up[l] < 5), `the pulse: the eleven blue pools are brighter than on the frame before (least +${Math.min(...pl.map(l => up[l])).toFixed(0)} codes), no other pool is (most +${Math.max(...LAMPS.map((L, l) => pl.includes(l) ? -99 : up[l])).toFixed(0)})`);
+  const least = Math.min(...pl.map(l => up[l])), most = Math.max(...LAMPS.map((L, l) => pl.includes(l) ? -99 : up[l]));
+  ok(least > 8 && most < least / 3, `the pulse: the eleven blue pools are brighter than on the frame before (least +${least.toFixed(0)} codes); no other pool rises by a third of that (most +${most.toFixed(0)}: a dead kerb beside a pulsing lamp, by the light it borrows)`);
 }
 console.log(`src/lot/check.mjs: ${n - bad} of ${n} checks pass`);
 process.exit(bad ? 1 : 0);

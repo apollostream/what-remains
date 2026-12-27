@@ -246,3 +246,8 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
     the first telling is the U cell; after walking, the buyer is in Y or V and never learns which. The buyer is characterised
     by the sizes of X and V. On the page, dragging the bar is changing what a mistake costs. The two-way bar ("to buy or to
     leave", keep looking between) stays, justified in one line: another clue has a cost too (pending the owner's answer).
+52. **Correction to 51 (owner): walking away is not cheap.** Walking costs the inconvenience now and the ongoing cost of being
+    without a car while the search starts again (S), whichever car it was. So Y and V are the same out of pocket; they differ
+    only in what is never known. The bar comes from three sizes the buyer can feel: the loss from a lemon (L), the gain from a
+    great car (G), and the cost of going on without one (S): buy if the chance of a great car exceeds (L - S) / (L + G). A
+    higher cost of waiting lowers the bar. The cost of being right is paid for certain; only which car was left stays unknown.

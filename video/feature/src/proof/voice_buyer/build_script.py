@@ -63,8 +63,12 @@ def check_numbers():
     walk20 = 100 * sum(at20[1:]) / sum(at20)
     assert walk20 < F["BAR_PCT"], walk20
     fact = set(sound) | set(left) | {F["BAR_PCT"], round(walk), L[2][0], 100}
-    story = {1: "one (one by one, one ending, one time in five, the one guess, one of the eleven)", 2: "two years of saving: a story detail",
-             5: "one time in five (CLUES[0].L_PCT[0] = 20)", 20: "the dial dragged to twenty: the plan's doubt, not a fact"}
+    assert walk < 90 and sound[3] == 11 and round(walk) + sound[3] == 100       # the bar dragged to ninety: keep looking; "eighty-nine to eleven"
+    ratio = F["BAR_PCT"] / (100 - F["BAR_PCT"])                                 # (X - Y) / (V - U) at a bar of 85: 5.67
+    assert 5 < ratio < 6, ratio                                                 # "five or six times as much"
+    story = {1: "one (one by one, one more question, one of two things)", 2: "two years of saving (a story detail)",
+             4: "four ways to end: the four cells of the table", 5: "five or six times: 85/15 = 5.67, between five and six",
+             6: "five or six times: 85/15 = 5.67", 90: "the bar dragged to ninety: the film's doubt, not a fact (88.7 is under it)"}
     seen = {}
     for l in SD.lines_of():
         for n in numbers_in(l["text"]):
@@ -81,6 +85,7 @@ def main():
     per = [(key, when, title, picture, ls, sum(W(l["text"]) for l in ls)) for key, when, title, picture, ls in SD.BEATS]
     total = sum(p[5] for p in per)
     centre = sum(p[5] for p in per if p[0] in ("price", "folder", "no", "remains"))
+    ratio = 85 / 15
     L = open(os.path.join(HERE, "script_head.md")).read().format(total=total, centre=centre).splitlines()
     L += ["", "| Time | Beat | Words |", "|---|---|---|"]
     for key, when, title, picture, ls, n in per:
@@ -91,7 +96,7 @@ def main():
         if not ls:
             L += ["No voice.", ""]
         for l in ls:
-            mark = {"first": " (recorded for the hearing: first minute)", "last": " (recorded for the hearing: last minute)"}.get(l.get("rec"), "")
+            mark = {"first": " (recorded for the hearing: first minute)", "last": " (recorded for the hearing: last minute)", "stop": " (recorded for the hearing: the table and the bar)"}.get(l.get("rec"), "")
             L += [f"**{l['id']}**{mark}", "", "> " + l["text"], "",
                   f"<small>{W(l['text'])} words; then {l['pause_after']:g} s before the next line at the least.</small>", ""]
     L += ["---", "", "## The figures, and where each is said", "",
@@ -103,7 +108,7 @@ def main():
         L.append(f"| {n:,} | {name[n]} | {', '.join(sorted(set(seen[n])))} |")
     L += ["", "Not figures of the film, and declared as such in `build_script.py`: " +
           "; ".join(f"{n} ({why})" for n, why in sorted(story.items()) if n in seen) + ".",
-          f"At a dial of twenty the same arithmetic gives walk away {walk20:.1f} in a hundred, under the bar of 85; the script says only that the answer is to keep looking, and speaks no figure for it.",
+          "At a bar of ninety the walk-away share (88.7) falls short, and no other action is near it; the script says only that the answer is to keep looking.",
           ""]
     L += open(os.path.join(HERE, "script_notes.md")).read().splitlines()
     open(os.path.join(OUT, "script_buyer.md"), "w").write("\n".join(L) + "\n")

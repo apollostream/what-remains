@@ -96,7 +96,7 @@ vec3 stoneLit(vec3 p, vec3 n, float bi, vec3 amb){
   vec3 q = abs(p - vec3(uStoneBox.x + (bi + 0.5) * uStoneBox.y, p.y, uStoneBox.z)), sz = stoneSize(bi);
   float arris = n.y > 0.5 ? smoothstep(0.22, 0.02, min(sz.x - q.x, sz.z - q.z)) : smoothstep(0.25, 0.0, 2.0 * sz.y - p.y);
   float foot = smoothstep(0.0, 0.55, p.y);                                                                           // the foot stands in the wet
-  vec3 alb = uStoneCol * 0.42 * grain * (1.0 - 0.35 * pit) * (1.0 + 0.30 * arris) * (0.45 + 0.55 * foot);
+  vec3 alb = uStoneCol * 0.70 * grain * (1.0 - 0.35 * pit) * (1.0 + 0.30 * arris) * (0.45 + 0.55 * foot);
   vec3 E = lampsAt(p + n * 0.02, n, -1.0, vec2(1.0, uBorrow.y));
   return alb * (E / 3.14159 * (1.0 + 0.6 * hit) + amb * (0.35 + 0.65 * max(n.y, 0.0))); }
 `;
@@ -306,7 +306,7 @@ export async function createLot(ctx) {
   const RIG = { ...D, fog: 0, near: 0, lampSpill: 0.15, lampCone: [Math.cos(47 * Math.PI / 180), Math.cos(13 * Math.PI / 180)],
     skyZen: k3(D.skyZen, DOME), skyHor: k3(D.skyHor, DOME), skyGlow: k3(D.skyGlow, 0.5), glowDir: [0.94, 0, 0.34],          // the last of the day is behind the crane
     lampHead: 0.012, streak: 0.55, glow: 1.6, haze: 0.0085, carFlag: 0.16, wet: 1, pool: 1,
-    borrow: 0.32, stoneSkirt: 0.5 };
+    borrow: 0.32, stoneSkirt: 0.8 };
   const FAR = 0.0062, HAZE_COL = k3(D.skyHor, 11.0);         // the far haze of the crane position: per metre beyond G.hazeFrom(cam), and its colour
   const NOFIG = [0, 0, 0, 0], NOSTONE = { uStone: [0, 1, 0, 0], uStoneBox: [0, 1, 0, 0], uStoneSize: [1, 1, 1], uStoneCol: [0, 0, 0] };
   const ambUp = rig => [0, 1, 2].map(i => rig.skyZen[i] * 0.5 + rig.skyHor[i] * 0.42 + rig.skyGlow[i] * 0.10);

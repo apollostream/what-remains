@@ -17,7 +17,9 @@ export const T = {
   moves: ['page-move-1', 'page-move-2', 'page-move-3', 'page-move-4'].map(iv),
   stops: ['page-stop-price', 'page-stop-folder', 'page-stop-mechanic'].map(iv),
   pinch: iv('page-pinch'), widen: iv('page-widen'),
-  thread: [fr(pic('page-stop-mechanic').t0 + 0.5), fr(pic('page-stop-mechanic').t0 + 3.0)],      // the app unit's: the third clue is counted as it is said
+  // the app unit's: each count ENDS on the number the narrator says (dailies: the picture's numbers came a second late):
+  // thirty by 600.0, forty-six by 606.6, the thread at 11 by 612.0. The editor's page-pinch and page-widen say on which words.
+  count: [[fr(pic('page-pinch').t0 - 0.75), fr(pic('page-pinch').t0 + 1.35)], [fr(pic('page-widen').t0 - 0.55), fr(pic('page-widen').t0 + 1.55)], [fr(pic('page-stop-mechanic').t0 + 0.2), fr(pic('page-stop-mechanic').t0 + 2.0)]],
   foot: iv('page-foot-held'), slide: iv('page-slides-away'),
   forward: ['case-forward-01', 'case-forward-03', 'case-forward-09'].map(id => ({ n: pic(id).case, t0: fr(pic(id).t0), t1: fr(pic(id).t1) })),
   cases: Array.from({ length: 13 }, (_, i) => fr(pic('case-' + String(i + 1).padStart(2, '0')).t0)),
@@ -46,24 +48,40 @@ const k4 = EV.shot_k.find(k => k.use === 4);
 export const poolTime = T => T - k4.t1;
 
 /* ---- the rostrum camera over the page. K: film px to one CSS px of the page. y0: the document's CSS y on the frame's top row.
-   The page's column (CSS x 20 to 780) always stands on the film's left margin, x 96. */
-export const LEFT = 96, KC = 1.4474;                        // close: the column is 1100 film px, the body type 23 px
+   The page's column (CSS x 20 to 780) always stands on the film's left margin, x 96.
+   NOTHING SCROLLS (the owner: "it scrolls by too fast"; dailies: every move was a comb of copies). There are three framings and the
+   camera never travels between them: one dissolves into the next. The top and the gates are at ONE scale, so the river stands on the
+   same film px in both and is the thing that does not change through the dissolve. All three clues are in ONE frame (the gates): the
+   page's three pinches are seen together for eighteen seconds, as the film's three gorges were one valley (ruling 47); what moves from
+   clue to clue is the light. The foot is the decision box alone, enlarged (2 film px to a CSS px: the plate's own pixels). */
+export const LEFT = 96, KC = 1.14;
 export function framings(app) {
-  const gate = k => app.strata.y + app.G.yw[k], H = 804 / KC;
-  const land = { K: KC, y0: app.strata.y + app.G.top + 10 };                        // the river's head just above the frame: banks from top to bottom
-  const top = { K: 1.2, y0: Math.round(app.ask.y + 24) };                           // the question, the bar, the head of the river: the whole top of the page
-  const stop = k => ({ K: KC, y0: Math.round(gate(k) - 175) });                     // a gate 253 px down the frame, its card beside it, the card before it out of the top
-  const foot = { K: KC, y0: Math.round(app.decide.y + app.decide.h + 20 - H) };     // the decision box stands on the foot
-  return { land, top, stops: [0, 1, 2].map(stop), foot };
+  const g = app.G, s = app.strata.y;
+  const gates = { K: KC, y0: Math.round(app.cards[1].y) };                           // from the first clue's card to under the third gate
+  if ((s + g.yw[2] + g.z[2] - gates.y0) * KC > 802 || (s + g.yw[0] - g.z[0] - gates.y0) * KC < 2) throw new Error('app/plan: the three gates of the page no longer fit one frame');
+  const top = { K: KC, y0: Math.round(app.ask.y + 22) };                             // the question, the bar, its key, the head of the river
+  const foot = { K: 2.0, y0: Math.round(app.decide.y + app.decide.h / 2 - 201) };    // the decision box, centred
+  return { gates, top, foot };
 }
-const mixF = (a, b, u) => ({ K: a.K + (b.K - a.K) * u, y0: a.y0 + (b.y0 - a.y0) * u });
-// The camera at film time T. glide: the engine's easing for camera moves.
-export function cameraAt(F, Tm, glide) {
-  const seg = [[T.draws[0], T.draws[1], F.land, F.top], [T.moves[0][0], T.moves[0][1], F.top, F.stops[0]], [T.moves[1][0], T.moves[1][1], F.stops[0], F.stops[1]],
-               [T.moves[2][0], T.moves[2][1], F.stops[1], F.stops[2]], [T.moves[3][0], T.moves[3][1], F.stops[2], F.foot]];
-  let c = F.land;
-  for (const [t0, t1, a, b] of seg) { if (Tm < t0) break; c = Tm >= t1 ? b : mixF(a, b, glide((Tm - t0) / (t1 - t0), 1)); }
-  return c;
+// The app unit's own cuts inside the editor's windows: each is a dissolve of one second (nothing has to be read in it).
+const mid = ([a, b]) => [fr((a + b) / 2 - 0.5), fr((a + b) / 2 + 0.5)];
+export const X = {
+  toTop: [fr(T.draws[1] + 0.1), fr(T.draws[1] + 1.1)],        // the gates, as the river landed on them, give way to the top (before "Here's our afternoon on it")
+  toGates: mid(T.moves[0]),                                    // the editor's first move
+  toFoot: mid(T.moves[3]),                                     // the editor's fourth
+  out: [T.slide[0], fr(T.slide[0] + 0.7)],                     // the lamp goes off the page: it does not slide (dailies: the rivers arrived over it)
+};
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, sp = (t, [a, b]) => (t - a) / (b - a);
+// The view at film time T: { a: the framing under, b: the framing coming in (or null), w: how far in it is }
+export function viewAt(F, Tm) {
+  if (Tm < X.toTop[1]) return { a: F.gates, b: Tm > X.toTop[0] ? F.top : null, w: sm(sp(Tm, X.toTop)), ia: 'land', ib: 'top' };
+  if (Tm < X.toGates[1]) return { a: F.top, b: Tm > X.toGates[0] ? F.gates : null, w: sm(sp(Tm, X.toGates)), ia: 'top', ib: 'gates' };
+  if (Tm < X.toFoot[1]) return { a: F.gates, b: Tm > X.toFoot[0] ? F.foot : null, w: sm(sp(Tm, X.toFoot)), ia: 'gates', ib: 'foot' };
+  return { a: F.foot, b: null, w: 0, ia: 'foot', ib: null };
 }
-// The page's animation clocks at film time T: clue k is being counted (0 to 1, linear, as the page runs it).
-export const animAt = Tm => [T.pinch, T.widen, T.thread].map(([a, b]) => Math.min(1, Math.max(0, (Tm - a) / (b - a))));
+// The page's animation clocks at film time T: clue k is being counted (0 to 1, linear, as the page runs it). As the river lands the
+// afternoon is whole on it (three gorges); once the top is all there is to see the clues are taken off, out of the frame, to be added
+// one at a time.
+export const animAt = Tm => Tm < X.toTop[1] ? [1, 1, 1] : T.count.map(([a, b]) => Math.min(1, Math.max(0, (Tm - a) / (b - a))));
+// Which clue the light is on at T, as a place between them: 0, 1, 2 (it glides in the editor's second and third moves).
+export const lampAt = Tm => sm(sp(Tm, T.moves[1])) + sm(sp(Tm, T.moves[2]));
