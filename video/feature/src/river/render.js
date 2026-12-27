@@ -35,12 +35,13 @@
 // The kerb lead's lift (src/scenes/kA_lift.js) reads this scene's frame and state(t).view and lands on it at 124.
 // opts: { only: 'lights' } the possibility light alone, for the meter; { type: false } no type; { norm: false } the
 // frame before it is scaled to its count (to see how far the scaling has to reach: tools/meter.cjs gives its mean).
-import { HYP } from '../../truth/facts.mjs';
+import { HYP, BAR } from '../../truth/facts.mjs';
 import { LIGHTS, LAMPS, LOT, STONES, GATES as TRUTH_GATES, u as seeded } from '../../truth/lights.mjs';
 import { makeRiver, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW, MARK_Y, WALL_H, LINTEL } from './state.js';
 import { createBokeh } from './bokeh.js';
 import { createWorld } from '../world/world.js';
 import * as Type from '../type/type.js';
+import * as StoneType from '../type/stones.js';
 
 export const duration = Infinity;
 const N = LIGHTS.n;
@@ -58,6 +59,7 @@ const LIFT = 16;                                    // low view: a light rides t
 const OVAL = 0.74;                                  // a scope lens: the out-of-focus light is this wide for its height
 const FALL = 6;                                    // overhead: circle of confusion in the corner of the frame, px
 const WHITE_POOL = 0.3;                             // of the decision light's extra brightness, the part that goes into halo, pools and reflection: the rest stays in the flame, so the white water is still lights
+const STONE_X2 = BAR * 1920;                       // the second line of stones, the bar to buy: the same measure as truth's STONES.x from the other bank (1632)
 const EMBER = 0.9, STONE_K = 30.0, STONE_FLOOR = 0.013, PAPER_K = 22.0, STEEL_K = 9.0;
 const GLINT = 8.6;                                  // overhead: how much of the glow on the water is glitter (against the even sheen and the bed's net)
 const THIN = 0.55;                                  // overhead: glow thinner than this share of the even glow dies away to black water, so the glow lies where the lights are thick
@@ -462,7 +464,7 @@ export async function init(ctx) {
           float caus = pow(1.0 - abs(2.0 * vnoise(qb / vec2(23.0, 31.0) + vec2(0.07 * uT, -0.33 * uT) + 0.35 * h0) - 1.0), 2.5);   // the bed, deeper: light gathered by the ripples lies on it in a net that slides against the lights
           float Lg = dot(pool, LUMA), thickN = Lg / (Lg + ${THIN.toFixed(2)} * uPoolRef + 1e-9), sg = mix(0.15, 0.075, thickN);   // where the light is thick FEWER facets answer, each brighter (dailies, round three: the densest strand had closed into a slab of embers): the dashes stay apart and the water between them stays black
           float gl = exp(-s2 / (sg * sg)) * (0.13 / sg) * mix(1.0, 0.35, smoothstep(2.0, 5.0, fw)) + 0.10 * smoothstep(2.0, 5.0, fw);
-          float riffle = exp(-(X - ${STONES.x.toFixed(1)}) * (X - ${STONES.x.toFixed(1)}) / 90.0) * uStoneOn;        // the water breaks over the stones: a seam of broken light down the bed
+          float riffle = (exp(-(X - ${STONES.x.toFixed(1)}) * (X - ${STONES.x.toFixed(1)}) / 90.0) + exp(-(X - ${STONE_X2.toFixed(1)}) * (X - ${STONE_X2.toFixed(1)}) / 90.0)) * uStoneOn;        // the water breaks over the stones: a seam of broken light down the bed, at each of the two lines
           A = (0.30 + 1.25 * smoothstep(0.30, 0.70, cur)) * ((0.035 + 0.16 * caus) * (1.0 - 0.9 * thickN * inX * (1.0 - lot)) + ${GLINT.toFixed(1)} * gl * (1.0 + 1.5 * riffle)) * mix(1.0, 0.80 + 0.30 * thickN, inX * (1.0 - lot));
           hl *= 1.0 - 0.85 * thickN * inX * (1.0 - lot) * (1.0 - uLow); dir = texture(uC, vUv).rgb + hl;   // and the halos do not close over thick water either
           A = mix(A, 0.7 + 0.6 * fbm(q / 37.0), lot);                      // the lot is tarmac, not water
@@ -532,20 +534,22 @@ export async function init(ctx) {
     }`);
 }
 
-// The stones (script rule 5): three to a group, a group every 40.2 px down the lot and on down the bed, at x 288.
+// The stones (script rule 5): three to a group, a group every 40.2 px down the lot and on down the bed, in TWO lines
+// (the owner's note D3-5): the bar to walk away at x 288 and the bar to buy at x 1632 (state.js barX and barX2: 15 and
+// 85 hundredths of the bed in from the blue bank), laid together and drawn alike, each with stones of its own.
 // Drawn as masks: alpha the stone and its shadow, green the shadow alone (from above: where it keeps the light off
 // the water; seen low: its dark reflection toward the camera), red and blue the slope of the stone's surface.
 function drawStones(ctx, st, v, cam, low, dm, hidden) {
   const g = stoneLayer.g, laid = st.stonesLaid, { hash2 } = ctx.math; stoneLayer.clear();
   if (laid > 0) {
     const y0 = Math.max(0, v.top - 8), y1 = v.bottom + 8, sin = Math.sin(v.theta), list = [];
-    for (let gi = Math.floor(y0 / 40.2); gi <= Math.floor(y1 / 40.2); gi++) {
+    for (let ln = 0; ln < 2; ln++) for (let gi = Math.floor(y0 / 40.2); gi <= Math.floor(y1 / 40.2); gi++) {
       const a = gi < STONES.groups ? Math.min(1, Math.max(0, laid - gi)) : laid >= STONES.groups ? 1 : 0; if (a <= 0) continue;
-      for (let j = 0; j < 3; j++) {
-        const hs = hash2(gi, j, 7003), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, 7002) - 0.5) * mix(0.26, 0.12, low)) * 40.2, X = (low > 0 ? river.barX(Y) : STONES.x) + (hash2(gi, j, 7001) - 0.5) * mix(13, 9, low), tr = low * (1 - v.descent), rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + mix(1.6, 2.6, v.descent) * low) * mix(1, [0.9, 0.0, 0.38][j], tr);   // travelling: one stone of each three is the one that is counted
+      for (let j = 0; j < 3; j++) { const sd = 7000 + 100 * ln;                 // each line has stones of its own
+        const hs = hash2(gi, j, sd + 3), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, sd + 2) - 0.5) * mix(0.26, 0.12, low)) * 40.2, X = (low > 0 ? (ln ? river.barX2(Y) : river.barX(Y)) : ln ? STONE_X2 : STONES.x) + (hash2(gi, j, sd + 1) - 0.5) * mix(13, 9, low), tr = low * (1 - v.descent), rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + mix(1.6, 2.6, v.descent) * low) * mix(1, [0.9, 0.0, 0.38][j], tr);   // travelling: one stone of each three is the one that is counted
         const p = cam.project([-X, 0, dm.wz(Y)]); if (!(p[2] > 1) || hidden(X, 0, dm.wz(Y))) continue;
         const rx = rad * cam.focalPx / p[2], ry = rx * mix(0.44 + 0.56 * sin, 0.52 + 0.4 * sin, tr), cy = p[1] - 0.5 * ry * low; if (rx < 0.25) continue;
-        list.push([p[0], cy, rx, ry, a * Math.min(1, rx / 0.8), hash2(gi, j, 7004)]);
+        list.push([p[0], cy, rx, ry, a * Math.min(1, rx / 0.8), hash2(gi, j, sd + 4)]);
       }
     }
     g.fillStyle = '#0f0';                                                 // shadows first, so no stone is shaded by its neighbour's
@@ -711,7 +715,7 @@ export function type(ctx, g, t, opts) {
   if (lot) {                                                                        // the kit's lanes are centred on the lot's row lines; the kerb cell's dark lies LOT_DY above them (its pool is at the top of the cell)
     const G = Type.GRID, S = Type.SIZE;
     Type.groupLabels(ctx, g, t, { yCount: Math.round(G.row + 26) + LOT_DY, yName: Math.round(4 * G.row - 9) + LOT_DY });
-    Type.stonesTag(ctx, g, t);
+    StoneType.stoneTags(ctx, g, t);                                 // the two lines' tags (D3-5), a line above the counter
     Type.rule(ctx, g, t, { y: [2, 3].map(r => Type.midBaseline(S.line, r * G.row) + LOT_DY) });
     Type.plate(ctx, g, t, { x: PLATE_X, y: Math.round(G.row - 6) + LOT_DY + PLATE_DY, halo: 1 });   // (the road between the cars is lit now: the figures stand on the kit's full halo)
   }
@@ -729,7 +733,9 @@ export function type(ctx, g, t, opts) {
   if (v.descent === 1) {
     const sAt = y => (y - HORIZON_Y) / (804 - HORIZON_Y);                           // how far down the water a screen row is: 1 at the near edge
     Type.oneHalf(ctx, g, t, { y0: Math.round(HORIZON_Y + 60) });
-    Type.verdict(ctx, g, t, { x: Math.round(960 + (STONES.x - 960) * sAt(Type.GRID.foot)) + 22 });
+    const xV = Math.round(960 + (STONES.x - 960) * sAt(Type.GRID.foot)) + 22;
+    Type.verdict(ctx, g, t, { x: xV });
+    StoneType.verdictTags(ctx, g, t, { x: [xV, Math.round(960 + (STONE_X2 - 960) * sAt(Type.GRID.foot)) - 6] });      // the two lines named at their feet (D3-5)
     if (Type.strandCaptions) { const yc = Type.GRID.foot - 72, k = sAt(yc - 10), E = st.edges;                   // the three kinds of wrong, named again on their strands as each walk-away is said (ruling 33a)
       Type.strandCaptions(ctx, g, t, { x: [1, 2, 3].map(j => Math.round(960 + ((E[j] + E[j + 1]) / 2 - 960) * k)), y: yc }); }
   }

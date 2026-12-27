@@ -23,6 +23,7 @@
 //   opts.type false: no type.   opts.samples: { bake, air, close, live } (for looking; the defaults are the film's).
 //   opts.rig: fields of the lot's light to change (for looking).
 import { makeStandin } from '../lot/type_standin.js';
+import * as Stones from '../type/stones.js';
 import { createLot } from '../lot/lot.js';
 import * as G from '../lot/geom.js';
 import { LAMPS, QUARTER_LAMP, YOU_LAMP, LIGHTS } from '../../truth/lights.mjs';
@@ -31,12 +32,12 @@ export const id = 'lot_hundred';
 export const duration = 660;
 export const LAMP_Y = 300;                    // the luminance of every lamp, neutral or in its hue: Shot K's lantern (rigs.js DUSK)
 const COAL = 0.09;                             // a coal: this much of a lit lamp's glass
-let coals, tenK, lot, lamps, events, white, hue, M, ease, Kit = null, Standin = null;
+let coals, tenK, lot, lamps, events, white, hue, M, ease, hop, Kit = null, Standin = null;
 const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 export async function init(ctx) {
   lot = await createLot(ctx);
   events = await (await fetch(new URL('../events.json', import.meta.url))).json();
-  lamps = G.makeLamps(events); M = ctx.math; ease = ctx.ease;
+  lamps = G.makeLamps(events); hop = G.makeHop(lamps.times); M = ctx.math; ease = ctx.ease;
   // The film's type is the kit's (ruling 17). If the kit cannot be loaded against this events.json the scene still draws
   // its picture, says so, and sets no type; opts.standin (for looking only) shows where the kit's texts will stand.
   try { Kit = await import('../type/type.js'); } catch (e) { console.warn('lot_hundred: the type kit did not load (' + e.message + '): no type is set over the lot'); }
@@ -150,13 +151,15 @@ export function type(ctx, g, T, opts) {
   Type.groupLabels(ctx, g, T, { x: A.x, yCount: yC, yName: [yC - 74, yC - 74, yC - 74, yC - 110] });
   const P = at(TX('T10a').f0 / 24), yP = P.y - 24;
   Type.plate(ctx, g, T, { x: P.x, y: yP, cx: Math.round((P.x[0] + P.x[3]) / 2), cy: yP - 62 });
-  Type.stonesTag(ctx, g, T, { x: G.STONE.lotX, y: 748 });
+  // the two lines' tags (D3-5), at the feet of the lines on the marked row; the stand-in has the kit's old single tag
+  if (kit) Stones.stoneTags(ctx, g, T, { x: G.STONE_LINES.map(l => l.lotX) }); else Type.stonesTag(ctx, g, T, { x: G.STONE.lotX, y: 748 });
   const R = at(tm.rule[0]);
   Type.rule(ctx, g, T, { y: [R.y - 158, R.y - 66], dim: 0, halo: 0.5 });
-  // your curb: a thin ink frame round the cell the lift rose from (events.json your-kerb)
+  // your curb, which could be any of them (D3-4): a thin ink frame that comes in on the cell the lift rose from, hops
+  // from curb to curb of all four kinds and goes out between two (events.json your-kerb; src/lot/geom.js makeHop)
   const f = Type.fade(T, tm.you[0], tm.you[1]);
   if (f.a > 0) {
-    const o = G.cellOff(LAMPS[YOU_LAMP].col, LAMPS[YOU_LAMP].row), C = G.CELL, x0 = o[0] + C.cx - C.h / 2 + 0.5, x1 = o[0] + C.cx + C.h / 2 - 0.5, z0 = o[2] + C.cz - C.w / 2 + 0.75, z1 = o[2] + C.cz + C.w / 2 - 0.45;
+    const o = hop.at(T).off, C = G.CELL, x0 = o[0] + C.cx - C.h / 2 + 0.5, x1 = o[0] + C.cx + C.h / 2 - 0.5, z0 = o[2] + C.cz - C.w / 2 + 0.75, z1 = o[2] + C.cz + C.w / 2 - 0.45;
     const P4 = [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([px, pz]) => cam.project([px, 0, pz]));
     g.save(); g.globalAlpha *= f.a; g.strokeStyle = Type.C.ink; g.lineWidth = 1.5; g.lineJoin = 'miter';
     g.beginPath(); P4.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); g.restore();

@@ -6,7 +6,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { makeRiver, depthMap, LP, DECISION_GAIN, FUNNEL, MARK_Y, WALL_H, LINTEL, WANDER_X } from './state.js';
-import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, GATES, levelX } from '../../truth/lights.mjs';
+import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, GATES, STONES, levelX } from '../../truth/lights.mjs';
+import { BAR, BAR_PCT, STAGE, WALK_AWAY } from '../../truth/facts.mjs';
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
 const R = makeRiver(events), out = new Float32Array(R.N * 8), fails = []; let n = 0;
 const ok = (c, what) => { n++; if (!c) fails.push(what); };
@@ -133,6 +134,21 @@ for (const [dt, want] of [[0.1, 'LIGHTS LIT 149 OF 400'], [0.7, 'LIGHTS LIT 2,38
   ok(bad === 0 && R.count(R.ev.strike.t1).lit === 37, `the counter and the lamps disagree on ${bad} frames of the strike`); }
 // the trace of warmth: nothing outside its event, whole at its middle
 { const w = R.ev.warm; ok(R.state(w.t0).warm === 0 && R.state(w.t1).warm === 0 && R.state((w.t0 + w.t1) / 2).warm === 1 && R.state(w.t0 - 5).warm === 0, 'the trace of warmth is not confined to its event'); }
+// THE TWO LINES OF STONES (the owner's note D3-5). The bar is one number, from truth/facts.mjs, and two lines: each is
+// where the blue edge (the sound share of the bed's width, from the blue bank) must stand for an action to pass it.
+{ const W = 1920, Ys = [0, 400, 804, 1100, 1500, R.GATE_Y[2] - 50, R.GATE_Y[2] + 120, R.FLARE[2][0], (R.FLARE[2][0] + R.FLARE[2][1]) / 2, R.FLARE[2][1] + 300, R.GATE_Y[3] + 150, R.FLARE[3][1] + 400];
+  ok(Math.abs(R.barX(0) - (1 - BAR) * W) < 1e-9 && Math.abs(R.barX2(0) - BAR * W) < 1e-9 && R.barX(0) === STONES.x, `on the whole valley the lines stand at ${(100 - BAR_PCT) * W / 100} (walk away) and ${BAR_PCT * W / 100} (buy): ${R.barX(0)}, ${R.barX2(0)}`);
+  let worst = 0, share = 0;
+  for (const Y of Ys) { const a = R.edge(Y, 0), b = R.edge(Y, 4); worst = Math.max(worst, Math.abs((R.barX(Y) - a) - (b - R.barX2(Y))));       // the same measure from either bank
+    share = Math.max(share, Math.abs((R.barX(Y) - a) / (b - a) - (1 - BAR)), Math.abs((R.barX2(Y) - a) / (b - a) - BAR)); }
+  ok(worst < 1e-6 && share < 1e-9, `down the bed (${Ys.length} places, narrows and flares among them) the two lines stand the same distance in from their banks (worst ${worst.toExponential(1)} px), at ${100 - BAR_PCT} and ${BAR_PCT} hundredths of the bed`);
+  // what the lines decide, at each stage, read off the blue edge of the truth module: between the lines until the last clue; then past the walk-away line and nowhere near the buy line
+  const side = STAGE.map((r, s) => BLUE_EDGE_X[s] <= R.barX(0) ? 'walk' : BLUE_EDGE_X[s] >= R.barX2(0) ? 'buy' : 'between');
+  const truth = STAGE.map((r, s) => WALK_AWAY[s] >= BAR ? 'walk' : r[0] >= BAR ? 'buy' : 'between');
+  ok(side.join() === truth.join() && side.join() === 'between,between,between,walk', `the blue edge against the two lines, stage by stage: ${side.join(', ')} (truth: ${truth.join(', ')})`);
+  ok(R.barX(0) - BLUE_EDGE_X[3] === events.picture.find(p => p.id === 'level-3').past_stones_px && R.barX2(0) - BLUE_EDGE_X[3] > 0.7 * W, `at the verdict the blue edge is ${R.barX(0) - BLUE_EDGE_X[3]} px past the walk-away line and ${R.barX2(0) - BLUE_EDGE_X[3]} px short of the buy line`);
+  ok(BLUE_EDGE_X[0] > R.barX(0) + 0.25 * W && BLUE_EDGE_X[0] < R.barX2(0) - 0.25 * W, `at the start the blue edge (${BLUE_EDGE_X[0]}) stands well inside both lines: ${BLUE_EDGE_X[0] - R.barX(0)} px from one, ${R.barX2(0) - BLUE_EDGE_X[0]} px from the other`);
+  ok(R.state(PIC['stones-laid'].t0).stonesLaid === 0 && R.state(PIC['stones-laid'].t1).stonesLaid === STONES.groups, 'the stones of both lines are laid by the one clock of stones-laid'); }
 console.log(fails.length ? `river check FAILED ${fails.length} of ${n}\n  ` + fails.join('\n  ') : `river check: ${n} checks passed`);
 
 const a = process.argv.indexOf('--stills');
@@ -148,7 +164,7 @@ if (a > 0) {
     // is left out (a stone takes the colour of the light beside it).
     let xb = -1, xo = 1e9; const cores = [];
     for (let y = Math.round(h * 0.06); y < Math.round(h * 0.94); y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, r = rgba[o], g = rgba[o + 1], b = rgba[o + 2];
-      if (Math.abs(x * k - 288) < 12) continue;
+      if (Math.abs(x * k - R.barX(0)) < 12 || Math.abs(x * k - R.barX2(0)) < 12) continue;
       if (b > 150 && b > 1.5 * r) cores.push([x, 0]); else if (r > 150 && r > 1.6 * b && r > 1.25 * g) cores.push([x, 1]); }
     for (const [x, c] of cores) if (c === 0 && Math.abs(x * k - want) < 150) xb = Math.max(xb, x);
     for (const [x, c] of cores) if (c === 1 && x > xb - 30 / k) xo = Math.min(xo, x);     // (an orange core well inside the blue would be a fault of the picture, and is reported by the gap it leaves)

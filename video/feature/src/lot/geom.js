@@ -24,7 +24,7 @@
 // The streets run on for a hundred metres beyond the far row before the top of the frame, into the haze.
 import { CELL, LAMP, CAR } from '../world/dims.js';
 import { LAMPS, YOU_LAMP, QUARTER_LAMP, LOT, lotXY, u as seeded } from '../../truth/lights.mjs';
-import { HYP, BAR_PCT } from '../../truth/facts.mjs';
+import { HYP, BAR_PCT, PRIOR_PCT, wholeCounts } from '../../truth/facts.mjs';
 
 export const W = 1920, H = 804, FPS = 24;
 export const SENSOR_W = 24.89, FOCAL = 35;
@@ -185,11 +185,55 @@ export function makeLamps(events) {
   return { times, level, hueMix, litCount, goes, gutter };
 }
 
-// ---- the stones (script S04; events.json stones-laid, stone_clicks): twenty, on the boundary at the 85 mark
-// (lot x 288, between columns 2 and 3: a hedge line), laid from the far row to the near one. Each is a block that
-// stands in the hedge and above it.
-export const STONE = { n: 20, lotX: (100 - BAR_PCT) * W / 100, w: 1.7, l: 2.0, h: 1.6 };
-export const stoneAt = i => [FAR_X + (i + 0.5) * (NEAR_X - FAR_X) / STONE.n, 0, zOfLotX(STONE.lotX)];
+// ---- the stones (script S04; events.json stones-laid, stone_clicks). THE BAR IS ONE NUMBER AND TWO LINES (the owner's
+// note D3-5 on draft 3: one line, for walking away only, gave the ending away). What the lines measure is where the
+// blue group's edge (the boundary between the sound cars and the three kinds of wrong: lot x = the sound share times
+// the lot's width, 1056 at the start) would have to stand for an action to pass the bar:
+//   line 0, to WALK AWAY: the walk-away share reaches the bar when the sound share has fallen to 100 - bar, so the
+//           edge stands at lot x (100 - BAR_PCT) / 100 of the width: 288, a hedge line three columns in from the blue side;
+//   line 1, to BUY: the sound share reaches the bar when the edge stands at lot x BAR_PCT / 100 of the width: 1632, the
+//           same measure from the other side, a hedge line three columns in from the amber side.
+// Twenty stones to a line, laid together stone for stone on the same clicks from the far row to the near one. Each
+// is a block that stands in the hedge and above it. Between the lines: keep looking.
+export const STONE = { n: 20, lotX: (100 - BAR_PCT) * W / 100, buyX: BAR_PCT * W / 100, w: 1.7, l: 2.0, h: 1.6 };
+export const STONE_LINES = [{ act: 'walk', lotX: STONE.lotX }, { act: 'buy', lotX: STONE.buyX }];
+export const stoneAt = (i, line = 0) => [FAR_X + (i + 0.5) * (NEAR_X - FAR_X) / STONE.n, 0, zOfLotX(STONE_LINES[line].lotX)];
+
+// ---- "one of these curbs, with no way of knowing which" (S04.3, events.json your-kerb; the owner's note D3-4 on
+// draft 3: the frame sat on one blue curb, which says you are at a sound car). The frame HOPS. It comes in on the curb
+// the lift rose from, then lands on HOP.landings curbs in all, of the four kinds in the proportion of the lot (truth's
+// priors, by truth's own rule for whole numbers, counted over the landings and the curb it is last bound for), spread
+// so that the rare kinds come early and no kind comes in a run it need not; and it never settles: on its last frames
+// it has left its last curb for another and goes out in the air between them, on no curb at all.
+// Times in frames: the first curb is held for HOP.first (the kit's fade in), then one hop every HOP.every (3.4 a
+// second), HOP.flight of them in the air, eased; the last flight begins when the last landing has had its dwell and
+// has gone HOP.last of its way when the frame is gone.
+export const HOP = { landings: 8, first: 12, every: 7, flight: 3, last: 0.3 };
+export function makeHop(times) {
+  const n = HOP.landings + 1, want = wholeCounts(PRIOR_PCT.map(p => p * n / 100), n), used = want.map(() => 0), stops = [YOU_LAMP];
+  const h = l => ((l * 2654435761) >>> 0) / 4294967296;
+  used[LAMPS[YOU_LAMP].kind]++;
+  for (let s = 1; s < n; s++) {
+    const prev = LAMPS[stops[s - 1]], d = want.map((w, k) => w * (s + 1) / n - used[k]), top = Math.max(...d);
+    // the kind most behind its share; of equals, not the kind just left, then the rarer
+    const kind = d.map((x, k) => k).filter(k => d[k] > top - 1e-9).sort((a, b) => (a === prev.kind) - (b === prev.kind) || want[a] - want[b])[0];
+    // a curb of that kind not yet visited, in another row and at least two streets off (a hop is seen), by a seeded order
+    const free = LAMPS.filter(L => L.kind === kind && !stops.includes(L.lamp)), far = free.filter(L => L.row !== prev.row && Math.abs(L.col - prev.col) >= 2);
+    stops.push((far.length ? far : free).sort((a, b) => h(b.lamp * 7 + s) - h(a.lamp * 7 + s))[0].lamp); used[kind]++;
+  }
+  const t0 = times.you[0], t1 = times.you[1], F = 1 / FPS, go = k => t0 + (HOP.first + (k - 1) * HOP.every) * F;      // when the hop to stop k leaves stop k - 1
+  const lastGo = go(HOP.landings);
+  /** The frame at T: { from, to: lamps; u: how far from one to the other (0: on `from`); off: the cell offset to draw it at (cellOff's) } */
+  function at(T) {
+    let from = stops[HOP.landings - 1], to = stops[HOP.landings], u = 0;
+    if (T >= lastGo) u = HOP.last * clamp((T - lastGo) / (t1 - lastGo));
+    else { let k = 1; while (k < HOP.landings - 1 && T >= go(k + 1)) k++;
+      if (T < go(1)) { from = to = stops[0]; } else { from = stops[k - 1]; to = stops[k]; u = smooth((T - go(k)) / (HOP.flight * F)); if (u >= 1) { from = to; u = 0; } } }
+    const a = cellOff(LAMPS[from].col, LAMPS[from].row), b = cellOff(LAMPS[to].col, LAMPS[to].row);
+    return { from, to, u, off: mix(a, b, u) };
+  }
+  return { stops, want, at, lastGo, rate: FPS / HOP.every };
+}
 
 // ---- the ten thousand on the lot (S06.2): light i lies on the ground of its own curb, where truth/lights.mjs lotXY(i)
 // puts it in the plan of the lot (x across the columns, y down the rows), a hand above the road.

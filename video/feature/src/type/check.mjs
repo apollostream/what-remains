@@ -6,18 +6,20 @@
 //   3. The scale: every size and family the kit sets on a held frame (six sizes, three families).
 //   4. Holds at full opacity against reading time. Reported, not judged: the times are the edit's.
 //   5. The attributions against src/music/ATTRIBUTION.md.   6. The counter: one baseline, the script's figures.
+//   7. The two lines of stones (src/type/stones.js, the owner's note D3-5): T07 is set by stones.js, not by the kit's
+//      stonesTag; its figures stand at the two lines, whose places are computed here from truth/facts.mjs.
 // The kit is run on a recording stand-in for the canvas, on every frame of the film (a second or two).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STAGE } from '../../truth/facts.mjs';
+import { STAGE, BAR_PCT, HYP, WALK_AWAY_PCT } from '../../truth/facts.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), FEATURE = path.resolve(HERE, '..', '..'), FPS = 24;
 const EV = JSON.parse(fs.readFileSync(path.join(FEATURE, 'src/events.json'), 'utf8'));
 const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');             // letters without their accents: an accent is the typesetter's (see the note printed for T38a)
 
 // Run the kit over the whole film. Returns, for every string and for every component, the runs of frames it is on
 // screen at any opacity ([first, last] inclusive), and what was set at full opacity.
-function film(Type, ev, frames) {
+function film(Type, ev, frames, Stones) {
   const seen = new Map(), comps = new Map(), fonts = new Map();
   let frame = 0, alpha = 1, font = '', ls = 0, shadow = false, comp = '';
   const note = (map, key, extra) => { let r = map.get(key); if (!r) map.set(key, r = { runs: [], full: 0, x: new Set(), y: new Set(), ...extra });
@@ -29,7 +31,7 @@ function film(Type, ev, frames) {
     translate(x, y) { this.x = x; this.y = y; }, scale(k) { this.k = k; }, strokeText() {}, fillRect() {}, strokeRect() {}, beginPath() {}, rect() {}, clip() {}, createLinearGradient: () => ({ addColorStop() {} }),
     fillText(t) { if (shadow || alpha <= 0) return;
       const m = font.match(/([\d.]+)px "([^"]+)"/), size = Math.round(parseFloat(m[1]) * (this.k || 1) * 10) / 10;
-      const r = note(seen, t, { size, fam: m[2] }); note(comps, comp);
+      const r = note(seen, t, { size, fam: m[2] }); note(comps, comp); (r.at ||= []).push([frame, comp, this.x, this.y, alpha]);
       if (alpha >= 0.999) { if (r.fullAt !== frame) { r.full++; r.fullAt = frame; } r.x.add(this.x); r.y.add(this.y); }
       if (!flight(frame)) fonts.set(m[2] + ' ' + size, t); },
   };
@@ -37,12 +39,12 @@ function film(Type, ev, frames) {
   const flight = f => (f >= T21.f0 && f < T21.f0 + 61) || (f >= T39.grows.f0 && f < T39.grows.f1);      // the title in flight and the address growing pass through every size
   const ctx = { ease: { glide: (u, p = 0.8) => u < 0.5 ? 0.5 * Math.pow(2 * u, 1 / (1 - p) > 3 ? 3 : 2) : 1 - 0.5 * Math.pow(2 * (1 - u), 2), span: (t, a, d) => Math.min(1, Math.max(0, (t - a) / d)), strike: u => u * u * u },
     sceneFor: () => [0.2, 0.2, 0.2], colour: { grade: v => v.map(x => Math.min(1, Math.sqrt(x))) }, look: {} };
-  const call = (name, o) => { comp = name; Type[name](ctx, g, frame / FPS, o); };
+  const call = (name, o) => { comp = name; (Stones[name] ? Stones : Type)[name](ctx, g, frame / FPS, o); };
   for (frame = 0; frame < frames; frame++) {
     const T = frame / FPS; alpha = 1; g.k = 1; g.s = [];
     const s = Type.counterAt(T); if (s) call('counter', { lit: s.lit ?? 0 });
-    call('prologue'); call('endCard'); call('creditLine'); call('groupLabels'); call('stonesTag'); call('rule'); call('listed'); call('plate'); call('thirty', { edgeX: 500 });
-    call('openingFigures', { x: [0, 1, 2, 3], y: 0 }); call('readout', { edgeX: 500, share: 0.3 }); call('oneHalf'); call('strandCaptions', { x: [500, 900, 1300] }); call('verdict'); call('holmes');
+    call('prologue'); call('endCard'); call('creditLine'); call('groupLabels'); call('stoneTags'); call('rule'); call('listed'); call('plate'); call('thirty', { edgeX: 500 });
+    call('openingFigures', { x: [0, 1, 2, 3], y: 0 }); call('readout', { edgeX: 500, share: 0.3 }); call('oneHalf'); call('strandCaptions', { x: [500, 900, 1300] }); call('verdict'); call('verdictTags', { x: [Type.GRID.stones + 16, 1920 - Type.GRID.stones] }); call('holmes');
     call('pageCaption'); call('address'); call('inset'); for (let n = 1; n <= 13; n++) call('caseLabel', { n, x: 130 * n, y: 600 }); call('caseForward'); call('attributions');
   }
   return { seen, comps, fonts };
@@ -91,9 +93,9 @@ function compare(Type, ev, R, say) {
   return out;
 }
 
-const Type = await import('./type.js');
+const Type = await import('./type.js'), Stones = await import('./stones.js');
 let bad = 0; const say = (ok, s) => { if (!ok) bad++; if (!ok || process.argv.includes('--all')) console.log((ok ? '  ok   ' : '  DIFF ') + s); };
-const R = film(Type, EV, EV.meta.frames);
+const R = film(Type, EV, EV.meta.frames, Stones);
 console.log('1. events.json against the kit: letters, first frame, last frame (one frame of tolerance; --all lists every event)');
 const here = compare(Type, EV, R, say);
 console.log(`     ${Object.keys(here).length} text events set by the kit, ${bad} difference(s)`);
@@ -106,8 +108,8 @@ console.log('2. the clock is read, not copied: every time in events.json moved b
   const ev2 = { ...EV, text: move(EV.text), picture: move(EV.picture), shots: move(EV.shots) };
   for (const d of ['src/type', 'src/book', 'truth']) fs.mkdirSync(path.join(tmp, d), { recursive: true });
   fs.writeFileSync(path.join(tmp, 'src/events.json'), JSON.stringify(ev2));
-  for (const f of ['src/type/type.js', 'src/type/page.json', 'src/book/palette.js', 'truth/facts.mjs']) fs.copyFileSync(path.join(FEATURE, f), path.join(tmp, f));
-  const Type2 = await import(path.join(tmp, 'src/type/type.js') + '?' + fs.statSync(path.join(FEATURE, 'src/type/type.js')).mtimeMs), R2 = film(Type2, ev2, EV.meta.frames + DF);
+  for (const f of ['src/type/type.js', 'src/type/stones.js', 'src/type/page.json', 'src/book/palette.js', 'truth/facts.mjs']) fs.copyFileSync(path.join(FEATURE, f), path.join(tmp, f));
+  const Type2 = await import(path.join(tmp, 'src/type/type.js') + '?' + fs.statSync(path.join(FEATURE, 'src/type/type.js')).mtimeMs), Stones2 = await import(path.join(tmp, 'src/type/stones.js') + '?' + fs.statSync(path.join(FEATURE, 'src/type/stones.js')).mtimeMs), R2 = film(Type2, ev2, EV.meta.frames + DF, Stones2);
   let moved = 0, stuck = 0; const quiet = () => {}, there = compare(Type2, ev2, R2, quiet);
   for (const id of Object.keys(here)) { if (there[id] && there[id][0] === here[id][0] + DF && there[id][1] === here[id][1] + DF) moved++; else { stuck++; console.log(`  DIFF ${id} did not follow the clock: ${here[id].slice(0, 2)} then ${there[id]?.slice(0, 2)}`); } }
   let strings = 0; for (const [s, r] of R.seen) { const r2 = R2.seen.get(s); if (!r2 || r2.runs.length !== r.runs.length || r.runs.some(([a, b], i) => r2.runs[i][0] !== a + DF || r2.runs[i][1] !== b + DF)) { strings++; if (strings <= 8) console.log(`  DIFF "${s.slice(0, 40)}" is on screen at frames that did not move with the clock`); } }
@@ -148,4 +150,26 @@ console.log('6. the counter');
   say(![...R.seen.keys()].some(t => /WORLD|KERB/i.test(t)), 'no string the kit sets says "world" or "kerb" (rulings 33f, 34)');
   for (const t of EV.text.filter(t => /^(CURBS|LIGHTS) LIT/.test(t.string || ''))) { const r = R.seen.get(t.string), mid = Math.round((t.f0 + Math.min(t.f1, t.f0 + 96)) / 2);
     say(!!r && r.runs.some(([a, b]) => a <= mid && b >= mid), `${t.string} stands ${((mid - t.f0) / FPS).toFixed(1)} s into ${t.id}`); } }
+console.log('7. the two lines of stones (src/type/stones.js)');
+{ const W = 1920, walkX = (100 - BAR_PCT) * W / 100, buyX = BAR_PCT * W / 100, T07 = EV.text.find(t => t.id === 'T07'), T18 = EV.text.find(t => t.id === 'T18');
+  const act = sound => [...new Set(HYP.filter((h, i) => (i === 0) === sound).map(h => h.action.toUpperCase()))];
+  say(Stones.LINES.walk === walkX && Stones.LINES.buy === buyX && walkX + buyX === W, `the lines stand at ${walkX} and ${buyX}: ${100 - BAR_PCT} and ${BAR_PCT} hundredths of the width, the same distance in from either side (stones.js has ${Stones.LINES.walk} and ${Stones.LINES.buy})`);
+  say(act(false).length === 1 && act(true).length === 1 && Stones.WORDS.walk === act(false)[0] && Stones.WORDS.buy === act(true)[0] && Stones.WORDS.figure === String(BAR_PCT), `the words are truth's actions: ${Stones.WORDS.walk}, ${Stones.WORDS.buy}; the figure is the bar, ${Stones.WORDS.figure}`);
+  const mid = Math.round((T07.f0 + T07.f1) / 2), on = (s, comp) => (R.seen.get(s)?.at || []).filter(a => a[0] === mid && a[1] === comp);
+  const figs = on(String(BAR_PCT), 'stoneTags').sort((a, b) => a[2] - b[2]), wk = on(Stones.WORDS.walk, 'stoneTags'), by = on(Stones.WORDS.buy, 'stoneTags'), hd = on('ENOUGH TO ACT', 'stoneTags'), cw = px => px * 0.6;   // the stand-in canvas: a glyph is 0.6 em wide
+  say(figs.length === 2 && wk.length === 1 && by.length === 1 && hd.length === 1, `at ${(mid / FPS).toFixed(2)} s the bar is set twice (${figs.length}), each action once (${wk.length}, ${by.length}), ENOUGH TO ACT once (${hd.length})`);
+  if (figs.length === 2 && wk.length && by.length && hd.length) {
+    const wFig = figs.map(() => 2 * (cw(Type.SIZE.lead) - 0.02 * Type.SIZE.lead) + 0.02 * Type.SIZE.lead), l0 = figs[0][2], r1 = figs[1][2] + wFig[1];      // the figure's ink: two glyphs, tracked -0.02 em, less the tracking after the last
+    say(Math.abs(l0 - (walkX + Stones.GAP)) <= 1 && Math.abs(r1 - (buyX - Stones.GAP)) <= 1, `the walk-away figure begins ${(l0 - walkX).toFixed(1)} px inside its line (x ${walkX}) and the buy figure ends ${(buyX - r1).toFixed(1)} px inside its own (x ${buyX})`);
+    say(wk[0][2] > figs[0][2] && by[0][2] < figs[1][2] && Math.abs((wk[0][2] - l0) - (r1 - (by[0][2] + Stones.WORDS.buy.length * (cw(Type.SIZE.tag) + 0.12 * Type.SIZE.tag) - 0.12 * Type.SIZE.tag))) <= 2, 'each action stands inside its figure, the same distance from it');
+    say(new Set([...figs, ...wk, ...by, ...hd].map(a => a[3])).size === 1, `one baseline for the row: y ${figs[0][3]}`);
+    const cy = [...R.seen].filter(([t]) => /^CURBS LIT/.test(t)).flatMap(([, r]) => [...r.y]);
+    say(cy.every(y => Math.abs(y - figs[0][3]) >= 36), `the row stands clear of the counter's baseline (${[...new Set(cy)]}), which the buy line's tag would otherwise run into`); }
+  const runs = s => R.seen.get(s)?.at.filter(a => a[1] === 'stoneTags').map(a => a[0]) || [];
+  for (const s of [String(BAR_PCT), Stones.WORDS.walk, Stones.WORDS.buy, 'ENOUGH TO ACT']) { const f = runs(s); say(f.length && Math.abs(Math.min(...f) - T07.f0) <= 1 && Math.abs(Math.max(...f) + 1 - T07.f1) <= 1, `"${s}" is set from frame ${Math.min(...f)} to ${Math.max(...f) + 1}: T07 has ${T07.f0} to ${T07.f1}`); }
+  // the verdict: the kit's one figure (truth's walk-away share, over the bar) with the two lines named at their feet; no figure but the bar is added
+  const v = [...R.seen].filter(([, r]) => r.at.some(a => a[1] === 'verdictTags')).map(([t]) => t).sort();
+  say(v.join('|') === [String(BAR_PCT), Stones.WORDS.buy, Stones.WORDS.walk].sort().join('|') && WALK_AWAY_PCT[3] >= BAR_PCT && Math.round(STAGE[3][0] * 100) < BAR_PCT, `at the verdict the lines are named ${v.join(', ')} beside the kit's ${WALK_AWAY_PCT[3]} (walk away ${WALK_AWAY_PCT[3]} of ${BAR_PCT}: reached; buy ${Math.round(STAGE[3][0] * 100)} of ${BAR_PCT}: not reached)`);
+  for (const s of [Stones.WORDS.walk, Stones.WORDS.buy]) { const f = R.seen.get(s).at.filter(a => a[1] === 'verdictTags').map(a => a[0]); say(Math.abs(Math.min(...f) - T18.f0) <= 1 && Math.abs(Math.max(...f) + 1 - T18.f1) <= 1, `"${s}" at the verdict is set from frame ${Math.min(...f)} to ${Math.max(...f) + 1}: T18 has ${T18.f0} to ${T18.f1}`); }
+  say(Stones.LABEL.includes('TWO LINES'), `the inset's label says two lines: ${Stones.LABEL}`); }
 console.log(bad ? `\n${bad} difference(s)` : '\nno differences'); process.exit(bad ? 1 : 0);

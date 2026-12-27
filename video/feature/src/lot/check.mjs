@@ -3,7 +3,8 @@
 //   node src/lot/check.mjs --no-render   the geometry only
 // 1. The marked row: on the frame the lift lands on and at every instant of the creeping hold the lot's near edge is
 //    level at y = 670 and the column boundaries cross it at x = 96 c, so the four groups are 1056, 384, 288 and 192 px
-//    wide on it (55, 20, 15, 10 of a hundred), and the stones stand at x 288. No camera of the unit has yaw or roll,
+//    wide on it (55, 20, 15, 10 of a hundred), and the two lines of stones stand at x 288 and x 1632 (the bar of
+//    truth/facts.mjs measured in from either side: the owner's note D3-5). No camera of the unit has yaw or roll,
 //    none looks straight down, the approach runs at one rate, the step back rests on headCam().
 // 2. In rendered frames, at each state (neutral; the four hues; after the strike; the pulse), every lamp's pool is
 //    read at its own place in the frame and classed by brightness (against the brightest pool of its own row: far
@@ -12,7 +13,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import * as G from './geom.js';
 import { LAMPS, LOT, LAMP_PICTURE } from '../../truth/lights.mjs';
-import { HYP, PRIOR_PCT } from '../../truth/facts.mjs';
+import { HYP, PRIOR_PCT, BAR_PCT, wholeCounts } from '../../truth/facts.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ev = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/events.json'), 'utf8'));
 let n = 0, bad = 0;
@@ -27,7 +28,9 @@ for (const T of holdTs) { const c = camAt(T); let worst = 0;
   ok(worst < 0.01, `at ${T === undefined ? 'the landing' : T.toFixed(2)} the 21 boundaries stand on the marked row at x = 96 c, y = ${G.MARK_Y} (worst ${worst.toFixed(4)} px)`);
   const widths = edges.slice(1).map((e, k) => c.project([G.NEAR_X, 0, G.zOfLotX(e * 96)])[0] - c.project([G.NEAR_X, 0, G.zOfLotX(edges[k] * 96)])[0]);
   ok(widths.every((w, k) => Math.abs(w - PRIOR_PCT[k] * 19.2) < 0.01), `at ${T === undefined ? 'the landing' : T.toFixed(2)} the groups are ${widths.map(w => w.toFixed(1)).join(', ')} px wide on the marked row`);
-  ok(Math.abs(c.project([G.NEAR_X, 0, G.stoneAt(0)[2]])[0] - 288) < 0.01, `at ${T === undefined ? 'the landing' : T.toFixed(2)} the stones stand at x 288 on the marked row`); }
+  ok(Math.abs(c.project([G.NEAR_X, 0, G.stoneAt(0)[2]])[0] - 288) < 0.01, `at ${T === undefined ? 'the landing' : T.toFixed(2)} the stones stand at x 288 on the marked row`);
+  const xw = c.project([G.NEAR_X, 0, G.stoneAt(0, 0)[2]])[0], xb = c.project([G.NEAR_X, 0, G.stoneAt(0, 1)[2]])[0];
+  ok(Math.abs(xw - (100 - BAR_PCT) * G.W / 100) < 0.01 && Math.abs(xb - BAR_PCT * G.W / 100) < 0.01 && Math.abs(xw + xb - G.W) < 0.01, `at ${T === undefined ? 'the landing' : T.toFixed(2)} the two lines stand on the marked row at ${xw.toFixed(1)} (walk away: ${100 - BAR_PCT} of a hundred from the blue side) and ${xb.toFixed(1)} (buy: ${BAR_PCT})`); }
 ok(Math.abs(G.tiltAt(tm.push[0], tm) - G.TILT - G.CREEP) < 1e-9 && G.tiltAt(tm.hold0, tm) === G.TILT, `the crane creeps from ${G.TILT} to ${G.TILT + G.CREEP} degrees`);
 // the held picture seen through a creeping camera: a lantern four metres up is out by less than a pixel at either end of the creep
 { const B = G.bakeCam(); let worst = 0;
@@ -57,6 +60,29 @@ ok(LAMPS.filter((L, l) => { const v = lamps.level(l, after); return v > 0.15 && 
 ok(lamps.litCount(lamps.times.strike[0]) === 100 && lamps.litCount(after) === 37, 'the counter runs from 100 to 37');
 ok(ev.picture.find(p => p.id === 'blue-pulse').lamps.length === 11, 'eleven lamps pulse');
 ok(Math.abs(G.STONE.lotX - 288) < 1e-9, 'the stones stand at lot x 288');
+// THE TWO LINES (D3-5): one bar, from truth, measured from either side; both on hedge lines; the blue edge between them
+{ const [w, b] = G.STONE_LINES.map(l => l.lotX), blue = PRIOR_PCT[0] * G.W / 100;
+  ok(w === (100 - BAR_PCT) * G.W / 100 && b === BAR_PCT * G.W / 100 && w + b === G.W, `the lines stand at lot x ${w} and ${b}: (100 - ${BAR_PCT}) and ${BAR_PCT} hundredths of the lot's width`);
+  ok(w % 96 === 0 && b % 96 === 0 && w / 96 === G.COLS - b / 96, `each stands on a hedge line, ${w / 96} streets in from its own side`);
+  ok(blue > w && blue < b, `the blue group's edge (${blue}) stands between them: ${blue - w} px from the walk-away line, ${b - blue} px from the buy line`);
+  const a0 = G.stoneAt(0, 0), a1 = G.stoneAt(0, 1), z19 = G.stoneAt(19, 0);
+  ok(G.STONE_LINES.every((_, L) => Array.from({ length: G.STONE.n }, (_, i) => G.stoneAt(i, L)).every((p, i) => p[0] === G.stoneAt(i, 0)[0] && p[2] === G.stoneAt(0, L)[2])) && a0[0] === a1[0] && z19[0] > a0[0], 'the two lines are laid stone for stone: the same twenty places along the streets, far row to near'); }
+// "ONE OF THESE CURBS" (D3-4): the frame hops over all four kinds in the lot's proportion and settles on none
+{ const hop = G.makeHop(tm), [y0, y1] = tm.you, kinds = hop.stops.map(l => LAMPS[l].kind), n = hop.stops.length;
+  const by = HYP.map((_, k) => kinds.filter(x => x === k).length), land = HYP.map((_, k) => kinds.slice(0, -1).filter(x => x === k).length);
+  ok(hop.stops[0] === ev.picture.find(p => p.id === 'your-kerb').lamp && new Set(hop.stops).size === n, `the frame comes in on the curb the lift rose from and visits ${n - 1} different curbs, bound for a ${n}th`);
+  ok(by.join() === wholeCounts(PRIOR_PCT.map(p => p * n / 100), n).join(), `its curbs by kind are ${by.join(', ')}: truth's priors over ${n}, by truth's rule for whole numbers`);
+  ok(land.every(c => c >= 1), `it lands on every kind (${land.join(', ')} landings)`);
+  ok(hop.rate <= 4 && hop.rate >= 3, `it hops ${hop.rate.toFixed(2)} times a second`);
+  // every frame of the event: on a curb or in the air; a dwell is at least four frames; the kit's fade out is its last eight frames
+  let dwell = 0, least = 99, air = 0, settled = 0, seen = new Set();
+  for (let f = Math.round(y0 * 24); f < Math.round(y1 * 24); f++) { const a = hop.at(f / 24), out = f >= Math.round(y1 * 24) - 8;
+    if (a.u === 0) { dwell++; seen.add(a.from); } else { if (dwell) least = Math.min(least, dwell); dwell = 0; air++; }
+    if (out && !(a.u > 0.04 && a.u < 0.96 && LAMPS[a.from].kind !== LAMPS[a.to].kind)) settled++; }
+  ok(least >= 4 && seen.size === n - 1, `each landing is held at least ${least} frames; ${air} frames of the ${Math.round((y1 - y0) * 24)} are in the air`);
+  ok(settled === 0, `on every frame of its fade out the frame is in the air between two curbs of different kinds (${HYP[LAMPS[hop.stops[n - 2]].kind].hue} and ${HYP[LAMPS[hop.stops[n - 1]].kind].hue}); ${settled} frames settled`);
+  const e = hop.at(y1 - 1 / 24), col = LAMPS[e.from].col + (LAMPS[e.to].col - LAMPS[e.from].col) * e.u;
+  console.log(`   the frame goes out ${(e.u * 100).toFixed(0)} hundredths of the way from a ${HYP[LAMPS[e.from].kind].hue} curb to a ${HYP[LAMPS[e.to].kind].hue} one, over street ${col.toFixed(1)} (the blue group ends after street 10)`); }
 
 // ---- 2, 3. rendered frames
 function readPNG(file) {
@@ -84,7 +110,7 @@ if (!process.argv.includes('--no-render')) {
   const g = tm.groups, dir = path.join(ROOT, 'out/tmp/lot/check'), name = 'chk', q = LAMPS.findIndex(L => L.quarter);
   // after the strike, at an instant when the lamp at a quarter is steady (it gutters); the pulse against the frame before it
   let tS = after + 4; while (Math.abs(lamps.gutter(tS)) > 0.02 || Math.abs(lamps.gutter(tS - 0.2)) > 0.02) tS += 1 / 24;
-  const at = { neutral: tm.hold0 - 0.5, hues: tm.you[0], struck: tS, before: tm.pulse - 1 / 24, pulse: tm.pulse + 0.125 };
+  const at = { neutral: tm.hold0 - 0.5, hues: tm.you[0], struck: tS, before: tm.pulse - 1 / 24, pulse: tm.pulse + 0.125, unlaid: tm.stones[0] - 0.3, laid: tm.stones.at(-1) + 0.5 };
   fs.mkdirSync(dir, { recursive: true });
   execFileSync('node', ['tools/still.cjs', '--scene', 'lot_hundred', '--t', Object.values(at).join(','), '--half', '--out', dir, '--name', name,
     '--opts', JSON.stringify({ type: false, samples: { bake: 8, air: 6 }, look: { exposure: -1.3, bloom: 0.14 } })], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
@@ -114,6 +140,16 @@ if (!process.argv.includes('--no-render')) {
     const k = 960 / (cS.project([G.poolAt(80)[0], 0, G.zOfLotX(1920)])[0] - 960), col = Math.floor(((X - 960) * k + 960) / 96);
     nread++; if (LOT.kindOfCol[Math.max(0, Math.min(19, col))] !== p.kind) wrong++; }
   ok(nread > 60 && wrong <= 2, `across the near row of pools ${nread} coloured pixels were read and ${wrong} stand in another group's columns`);
+  // 4. THE TWO LINES IN THE PICTURE (D3-5): the frame after the last stone against the frame before the first. Where each
+  // stone's top is seen, the picture has changed; the two lines change it alike (neither is the fainter by half).
+  { const A = frame(at.unlaid), B = frame(at.laid), cam2 = camAt(at.laid), s2 = B.w / G.W, Y = (img, x, y) => { const i = (y * img.w + x) * img.bpp; return 0.2126 * img.px[i] + 0.7152 * img.px[i + 1] + 0.0722 * img.px[i + 2]; };
+    const change = G.STONE_LINES.map((_, L) => { let d = 0, hit = 0; for (let i = 0; i < G.STONE.n; i++) { const w = G.stoneAt(i, L), p = cam2.project([w[0], G.STONE.h * 0.8, w[2]]), X = Math.round(p[0] * s2), Yp = Math.round(p[1] * s2); let m = 0;
+      for (let y = Yp - 1; y <= Yp + 1; y++) for (let x = X - 1; x <= X + 1; x++) m += Math.abs(Y(B, x, y) - Y(A, x, y)) / 9; d += m; if (m > 6) hit++; } return { mean: d / G.STONE.n, hit }; });
+    const off = G.STONE_LINES.map((_, L) => { let d = 0; for (let i = 0; i < G.STONE.n; i++) { const w = G.stoneAt(i, L), p = cam2.project([w[0], 0, w[2] + (L ? 4.2 : -4.2)]), X = Math.round(p[0] * s2), Yp = Math.round(p[1] * s2); d += Math.abs(Y(B, X, Yp) - Y(A, X, Yp)); } return d / G.STONE.n; });
+    console.log(`   the stones in the picture: walk-away line ${change[0].mean.toFixed(1)} codes of change over its stones (${change[0].hit} of ${G.STONE.n} seen), buy line ${change[1].mean.toFixed(1)} (${change[1].hit}); half a street beside them ${off.map(x => x.toFixed(1)).join(', ')}`);
+    ok(change.every(c => c.hit >= 0.8 * G.STONE.n), `both lines are in the frame after the last click: ${change.map(c => c.hit).join(' and ')} of ${G.STONE.n} stones seen`);
+    ok(Math.min(change[0].mean, change[1].mean) > 0.5 * Math.max(change[0].mean, change[1].mean), `the two lines have like weight in the picture: ${change[0].mean.toFixed(1)} and ${change[1].mean.toFixed(1)} codes`);
+    ok(change.every((c, L) => c.mean > 2.5 * off[L]), 'each line stands out from the road half a street beside it'); }
   const b4 = read(at.before), pu = read(at.pulse), pl = ev.picture.find(p => p.id === 'blue-pulse').lamps, up = LAMPS.map((_, l) => pu[l].lum - b4[l].lum);
   const least = Math.min(...pl.map(l => up[l])), most = Math.max(...LAMPS.map((L, l) => pl.includes(l) ? -99 : up[l]));
   ok(least > 8 && most < least / 3, `the pulse: the eleven blue pools are brighter than on the frame before (least +${least.toFixed(0)} codes); no other pool rises by a third of that (most +${most.toFixed(0)}: a dead kerb beside a pulsing lamp, by the light it borrows)`);

@@ -18,7 +18,7 @@
 //     goes to an ember over 8 frames. A light that passes is funnelled to gateX() from the truth module.
 //   * Levelling moves every lit light from its arriving place to levelX() by one eased parameter, so the
 //     strands stay evenly filled while their boundaries walk. The same parameter moves the boundaries.
-import { HYP, ENTROPY } from '../../truth/facts.mjs';
+import { HYP, ENTROPY, BAR } from '../../truth/facts.mjs';
 import { FRAME, LOT, LAMPS, LIGHTS, LIT, COUNT, STRAND_X, STRAND_PX, GATES, STONES, EXPOSURE, levelX, gateX, lotXY, u as seeded, QUARTER_LAMP, YOU_LAMP, counterText } from '../../truth/lights.mjs';
 import { span, settle, strike, glide, release } from '../engine/ease.js';
 
@@ -139,9 +139,14 @@ export function makeRiver(events) {
     return mix(mix(at, Nw, c), S, w);
   }
   const bedAt = Y => [0, 1, 2, 3, 4].map(j => edge(Y, j));
-  /** How pinched the bed is at Y: 0 the whole valley, 1 - share at a narrows. And the bar's place: 15 hundredths of the bed. */
+  /** How pinched the bed is at Y: 0 the whole valley, 1 - share at a narrows. And the bar's two places (the owner's note
+   *  D3-5: the bar is one number and two lines). Each is where the blue edge (the sound share of the bed's width, from
+   *  the blue bank) must stand for an action to pass the bar: barX, to WALK AWAY, 1 - BAR of the bed in from the blue
+   *  bank (15 hundredths; truth's STONES.x on the whole valley); barX2, to BUY, BAR of the bed in from the blue bank
+   *  (85 hundredths: the same measure from the amber bank). Between the two: keep looking. */
   const pinch = Y => 1 - (edge(Y, 4) - edge(Y, 0)) / FRAME.W;
   const barX = Y => { const a = edge(Y, 0); return a + (edge(Y, 4) - a) * STONES.x / FRAME.W; };
+  const barX2 = Y => { const a = edge(Y, 0); return a + (edge(Y, 4) - a) * BAR; };
   /** The marked row's place along the valley: just beyond the pack's near end (its head while the lens looks upstream, its tail after). */
   const markY = t => t < r.t0 ? 0 : t < T_FLIP ? packTop(t) + mix(FRAME.H, LP, runY(t)) + 10 : packTop(t) - 10;
 
@@ -486,5 +491,5 @@ export function makeRiver(events) {
   const scratch = new Float32Array(N * 8);
   function lightAt(i, t) { lights(t, scratch); const o = i * 8; return { index: i, kind: kind[i], x: scratch[o], y: scratch[o + 1], level: scratch[o + 2], tint: scratch[o + 3], white: scratch[o + 4], stopped: scratch[o + 7] === 1 }; }
 
-  return { BLUE_SLIT, state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, GATE_DEEP, N, LP, lot: { x: lx, y: ly }, edge, bedAt, pinch, barX, markY, flare, NARROWS, FLARE, MOUTH1, T_FLIP, timeAt };
+  return { BLUE_SLIT, state, lights, lightAt, packTop, camera, count, liftFrame, ev, txt, GATE_Y, GATE_DEEP, N, LP, lot: { x: lx, y: ly }, edge, bedAt, pinch, barX, barX2, markY, flare, NARROWS, FLARE, MOUTH1, T_FLIP, timeAt };
 }

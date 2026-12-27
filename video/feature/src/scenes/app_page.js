@@ -29,6 +29,7 @@
 //                narrator says at each stop, counted by the page's own arithmetic, between the page and the story.
 // opts: none in the film.
 import * as Type from '../type/type.js';
+import { insetStones } from '../type/stones.js';
 import { chain, drawBase, drawSpecks, seedSpecks } from '../app/river.js';
 import { unlookTable, UNLOOK, FLOOR } from '../app/unlook.js';
 import { T, X, INSETS, riverTime, poolTime, LEFT, framings, viewAt, animAt, lampAt } from '../app/plan.js';
@@ -237,7 +238,7 @@ export function type(ctx, g, t, opts = {}) {
   Type.pageCaption(ctx, g, t, { ...CAPTION, ...o });
   if (t < Type.CUE.address.grow) Type.address(ctx, g, t, { ...CAPTION, ...o });
   const s = t < X.out[1] ? Type.insetAt(t) : null, iy = s ? insetY(s.id) : 0;
-  if (s) Type.inset(ctx, g, t, { y: iy, ...o });
+  if (s) (s.id === 'inset-stones' ? insetStones : Type.inset)(ctx, g, t, { y: iy, ...o });      // (the stones' label says two lines: D3-5)
   const figs = figuresAt(t);
   for (const f of figs) {
     const m = Type.mono(g, f.text, FIGURE_X, Math.round(f.y + 26), Type.SIZE.line, { colour: f.colour, alpha: f.alpha, track: -0.02, weight: 500, halo: 1, haloSpread: 8, ...o });

@@ -47,6 +47,7 @@ const CELLS_GLSL = `
 const float HBk = ${G.HB.toFixed(2)}, HFk = ${G.HF.toFixed(2)}, HTk = 1.25, TALL = 4.75;
 uniform vec4 uStone, uStoneBox;           // uStone: first landing, seconds between landings, now, how many. uStoneBox: far x, pitch along x, z, drop height
 uniform vec3 uStoneSize, uStoneCol;       // half length (x), half height, half width (z)
+uniform float uStoneZ2;                   // the z of the second line (the bar to buy; uStoneBox.z is the bar to walk away). A stone's id is i + 64 L: L the line, 0 or 1
 uniform vec2 uBorrow;                     // how much of a neighbour's skirt reaches a place; the skirt's strength on the stones
 vec3 cellOff(vec2 cr){ return vec3((cr.y - uLot.y) * uCell.w, 0.0, -(cr.x - uLot.x) * uCell.z); }
 bool inLot(vec2 cr){ return cr.x >= 0.0 && cr.x < uLot.z && cr.y >= 0.0 && cr.y < uLot.w; }
@@ -73,32 +74,37 @@ float boxN(vec3 ro, vec3 rd, vec3 c, vec3 h, out vec3 n){ vec3 m = 1.0 / (rd + v
   float tN = max(max(t1.x, t1.y), t1.z), tF = min(min(t2.x, t2.y), t2.z); n = -sign(rd) * step(t1.yzx, t1.xyz) * step(t1.zxy, t1.xyz);
   return tN < tF && tN > 0.0 ? tN : 1e9; }
 vec3 stoneSize(float i){ return uStoneSize * vec3(0.82 + 0.36 * hash11(i * 3.0 + 1.0), 0.86 + 0.28 * hash11(i * 5.0 + 2.0), 0.90 + 0.2 * hash11(i * 7.0 + 4.0)); }   // no two cut alike
-vec3 stoneCen(float i, out float u){ float land = uStone.x + i * uStone.y; u = (uStone.z - (land - 0.25)) / 0.25;
-  float drop = uStoneBox.w * (1.0 - min(u, 1.0) * min(u, 1.0)); vec3 sz = stoneSize(i);
-  return vec3(uStoneBox.x + (i + 0.5) * uStoneBox.y, sz.y + drop, uStoneBox.z); }
+float stoneZ(float L){ return L < 0.5 ? uStoneBox.z : uStoneZ2; }
+// stone i of line L: the two lines are laid together, stone for stone, on the same clicks
+vec3 stoneCen(float i, float L, out float u){ float land = uStone.x + i * uStone.y; u = (uStone.z - (land - 0.25)) / 0.25;
+  float drop = uStoneBox.w * (1.0 - min(u, 1.0) * min(u, 1.0)); vec3 sz = stoneSize(i + 64.0 * L);
+  return vec3(uStoneBox.x + (i + 0.5) * uStoneBox.y, sz.y + drop, stoneZ(L)); }
 // the nearest stone a ray meets (each stone is let fall on its click and stands from then on)
 float stoneHit(vec3 ro, vec3 rd, out vec3 n, out float bi){
   float best = 1e9; n = vec3(0.0); bi = 0.0;
   if (uStone.w < 0.5) return best;
-  { vec3 nb; float len = uStone.w * uStoneBox.y;                                // the whole line of them, with room to fall: most rays miss it
-    vec3 c = vec3(uStoneBox.x + 0.5 * len, 2.6, uStoneBox.z), h = vec3(0.5 * len + 1.5, 2.8, 1.4);
-    vec3 dq = abs(ro - c) - h; if (max(max(dq.x, dq.y), dq.z) > 0.0 && boxN(ro, rd, c, h, nb) > 1e8) return best; }
-  for (float i = 0.0; i < uStone.w; i += 1.0) { float u; vec3 cen = stoneCen(i, u); if (u <= 0.0) continue;
-    vec3 nn; float t = boxN(ro, rd, cen, stoneSize(i), nn); if (t < best) { best = t; n = nn; bi = i; } }
+  for (float L = 0.0; L < 2.0; L += 1.0) {
+    { vec3 nb; float len = uStone.w * uStoneBox.y;                              // the whole line of them, with room to fall: most rays miss it
+      vec3 c = vec3(uStoneBox.x + 0.5 * len, 2.6, stoneZ(L)), h = vec3(0.5 * len + 1.5, 2.8, 1.4);
+      vec3 dq = abs(ro - c) - h; if (max(max(dq.x, dq.y), dq.z) > 0.0 && boxN(ro, rd, c, h, nb) > 1e8) continue; }
+    for (float i = 0.0; i < uStone.w; i += 1.0) { float u; vec3 cen = stoneCen(i, L, u); if (u <= 0.0) continue;
+      vec3 nn; float t = boxN(ro, rd, cen, stoneSize(i + 64.0 * L), nn); if (t < best) { best = t; n = nn; bi = i + 64.0 * L; } } }
   return best; }
 // what the stones take from the ground beside them: a close, soft shadow (wider while a stone is still in the air)
 float stoneShade(vec3 pg){
   float shade = 1.0;
-  if (uStone.w < 0.5 || abs(pg.z - uStoneBox.z) > 5.0) return shade;
-  for (float i = 0.0; i < uStone.w; i += 1.0) { float u; vec3 cen = stoneCen(i, u); if (u <= 0.0) continue;
-    vec3 sz = stoneSize(i); vec2 d = abs(pg.xz - cen.xz) - sz.xz; float e = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0), drop = cen.y - sz.y;
-    shade *= 1.0 - 0.78 * smoothstep(0.75 + drop, -0.05, e) * min(u, 1.0); }
+  if (uStone.w < 0.5) return shade;
+  for (float L = 0.0; L < 2.0; L += 1.0) { if (abs(pg.z - stoneZ(L)) > 5.0) continue;
+    for (float i = 0.0; i < uStone.w; i += 1.0) { float u; vec3 cen = stoneCen(i, L, u); if (u <= 0.0) continue;
+      vec3 sz = stoneSize(i + 64.0 * L); vec2 d = abs(pg.xz - cen.xz) - sz.xz; float e = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0), drop = cen.y - sz.y;
+      shade *= 1.0 - 0.78 * smoothstep(0.75 + drop, -0.05, e) * min(u, 1.0); } }
   return shade; }
 // a stone's surface: rough pale stone in the light of the lamps round it and the last of the dusk; wet and dark at the foot
 vec3 stoneLit(vec3 p, vec3 n, float bi, vec3 amb){
-  float land = uStone.x + bi * uStone.y, hit = smoothstep(0.12, 0.0, uStone.z - land) * step(land, uStone.z);      // the knock: a breath brighter on the frame it lands
+  float L = step(63.5, bi), si = bi - 64.0 * L;                                                                     // which line, and which stone of it
+  float land = uStone.x + si * uStone.y, hit = smoothstep(0.12, 0.0, uStone.z - land) * step(land, uStone.z);      // the knock: a breath brighter on the frame it lands
   float grain = 0.70 + 0.6 * fbm(vec2(p.x + p.y * 0.7, p.z + p.y * 0.7) * 2.6 + bi * 7.0), pit = smoothstep(0.62, 0.78, vnoise(vec2(p.x * 9.0 + bi, (p.z + p.y) * 9.0)));
-  vec3 q = abs(p - vec3(uStoneBox.x + (bi + 0.5) * uStoneBox.y, p.y, uStoneBox.z)), sz = stoneSize(bi);
+  vec3 q = abs(p - vec3(uStoneBox.x + (si + 0.5) * uStoneBox.y, p.y, stoneZ(L))), sz = stoneSize(bi);
   float arris = n.y > 0.5 ? smoothstep(0.22, 0.02, min(sz.x - q.x, sz.z - q.z)) : smoothstep(0.25, 0.0, 2.0 * sz.y - p.y);
   float foot = smoothstep(0.0, 0.55, p.y);                                                                           // the foot stands in the wet
   vec3 alb = uStoneCol * 0.55 * grain * (1.0 - 0.35 * pit) * (1.0 + 0.30 * arris) * (0.45 + 0.55 * foot);
@@ -317,10 +323,10 @@ export async function createLot(ctx) {
     lampHead: 0.012, streak: 0.55, glow: 1.6, haze: 0.0085, carFlag: 0.16, wet: 1, pool: 1,
     borrow: 0.32, stoneSkirt: 0.8 };
   const FAR = 0.0062, HAZE_COL = k3(D.skyHor, 11.0);         // the far haze of the crane position: per metre beyond G.hazeFrom(cam), and its colour
-  const NOFIG = [0, 0, 0, 0], NOSTONE = { uStone: [0, 1, 0, 0], uStoneBox: [0, 1, 0, 0], uStoneSize: [1, 1, 1], uStoneCol: [0, 0, 0] };
+  const NOFIG = [0, 0, 0, 0], NOSTONE = { uStone: [0, 1, 0, 0], uStoneBox: [0, 1, 0, 0], uStoneSize: [1, 1, 1], uStoneCol: [0, 0, 0], uStoneZ2: 0 };
   const ambUp = rig => [0, 1, 2].map(i => rig.skyZen[i] * 0.5 + rig.skyHor[i] * 0.42 + rig.skyGlow[i] * 0.10);
   const stoneU = (st, T) => { if (!st) return NOSTONE; const S = G.STONE, s0 = G.stoneAt(0), s1 = G.stoneAt(1);
-    return { uStone: [st.t0, st.dt, T, st.n], uStoneBox: [s0[0], s1[0] - s0[0], s0[2], 2.6], uStoneSize: [S.l / 2, S.h / 2, S.w / 2], uStoneCol: ctx.sceneFor(tokens.stones.value) }; };
+    return { uStone: [st.t0, st.dt, T, st.n], uStoneBox: [s0[0], s1[0] - s0[0], s0[2], 2.6], uStoneZ2: G.stoneAt(0, 1)[2], uStoneSize: [S.l / 2, S.h / 2, S.w / 2], uStoneCol: ctx.sceneFor(tokens.stones.value) }; };
   const uniforms = (cam, rig, t, seed, samples, more) => ({
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uFocus: cam.focus ?? 200, uAperture: cam.aperture ?? 0,
     uT: t, uSeed: seed, uSteps: Q.steps, uShadowSteps: Q.shadow, uHazeSteps: Q.haze, uReflSteps: Q.refl, uInvSamples: 1 / samples,
