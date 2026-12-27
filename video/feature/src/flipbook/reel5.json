@@ -1,12 +1,12 @@
 {
  "reel": 5,
  "label": "FLIPBOOK reel 5 (rough)",
- "start": 501.292,
- "end": 556.292,
+ "start": 522.792,
+ "end": 577.792,
  "about": "(Shifted 63 s earlier to follow reel 3, which ends at 352.0.) 8:47 to 9:42 of the film: Whatever remains (30 s) and Credits (25 s, no voice). Starts where reel 4 ends (3 s before the script's clock plus 5). Script: out/proof/voice_buyer/script_buyer.md. If reel 4's length changes, shift every time here by the same amount.",
  "panels": [
   {
-   "start": 501.292,
+   "start": 522.792,
    "frame": [
     "out/what-remains-draft3.mp4",
     542.0
@@ -16,7 +16,7 @@
    "push": 0.03
   },
   {
-   "start": 504.792,
+   "start": 526.292,
    "frame": [
     "out/what-remains-draft3.mp4",
     547.0
@@ -25,7 +25,7 @@
    "caption": "[the sentence is struck to: whatever remains]"
   },
   {
-   "start": 508.792,
+   "start": 530.292,
    "frame": [
     "out/what-remains-draft3.mp4",
     556.8
@@ -33,7 +33,7 @@
    "note": "whatever remains, alone"
   },
   {
-   "start": 513.792,
+   "start": 535.292,
    "frame": [
     "out/what-remains-draft3.mp4",
     566.0
@@ -43,7 +43,7 @@
    "push": 0.03
   },
   {
-   "start": 518.792,
+   "start": 540.292,
    "frame": [
     "out/what-remains-draft3.mp4",
     568.0
@@ -58,7 +58,7 @@
    "push": 0.04
   },
   {
-   "start": 523.792,
+   "start": 545.292,
    "frame": [
     "out/what-remains-draft3.mp4",
     568.0
@@ -74,23 +74,23 @@
    "caption": "[the pool, held two seconds; then black]"
   },
   {
-   "start": 531.292,
+   "start": 552.792,
    "image": "out/flipbook/stills/r5_card_title.png",
    "note": "credits, type on black: the title",
    "dissolve": 1.0
   },
   {
-   "start": 536.792,
+   "start": 558.292,
    "image": "out/flipbook/stills/r5_card_invented.png",
    "note": "the story is invented (no personal name on any card)"
   },
   {
-   "start": 542.292,
+   "start": 563.792,
    "image": "out/flipbook/stills/r5_card_address.png",
    "note": "the page's address, as in reel 4"
   },
   {
-   "start": 547.792,
+   "start": 569.292,
    "image": "out/flipbook/stills/r5_card_story.png",
    "note": "the last card",
    "dur": 6.0
@@ -99,18 +99,18 @@
  "voice": [
   {
    "id": "Y1301",
-   "start": 505.292
+   "start": 526.792
   },
   {
    "id": "Y1302",
-   "start": 517.292
+   "start": 538.792
   }
  ],
  "music": [
   {
    "src": "out/music/stems/mix.wav",
    "in": 536.2,
-   "start": 501.292,
+   "start": 522.792,
    "dur": 25.5,
    "under": 12,
    "fade_in": 1.0,
@@ -120,7 +120,7 @@
   {
    "src": "out/music/stems/mix.wav",
    "in": 635.0,
-   "start": 531.292,
+   "start": 552.792,
    "dur": 25.0,
    "under": 12,
    "fade_in": 1.0,

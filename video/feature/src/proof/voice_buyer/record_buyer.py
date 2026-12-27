@@ -135,8 +135,9 @@ R4.HAND.update({
                "Thirty-seven are left; and only eleven of them have a good car. About thirty in a hundred… So much for luck.", "the reasoning carried; the joke dry")],
     "Y0403": [("A hundred is too few to keep counting with. So — make every lamp a hundred lights: ten thousand afternoons; and three thousand, seven hundred and twenty-five of them, still lit.",
                "so set off; still lit landed")],
-    "Y0501": [("Then the folder — and here, I was right. People with something to hide don't usually keep receipts. One thousand, six hundred and seventy left… and the good car climbs back, to forty-six.",
-               "pleased; the climb waited for")],
+    "Y0501": [("Then the folder — and here, I was right. A good car comes with a full folder seventy times in a hundred; one with something wrong, about a third of the time. "
+               "So… more lights go out. One thousand, six hundred and seventy left — and the good car climbs back to forty-six.", "pleased; so held; the climb set off")],
+    "Y0801": [("And then… the no. A seller with a good car minds a mechanic eight times in a hundred. One with something to hide — about half the time.", "the no waited for; the contrast set off")],
     "Y1203": [("And that no did most of the work: a seller with a good car minds a mechanic eight times in a hundred. Who says eight? … I guessed.", "the admission waited for")],
     "Y1205": [("It was never only about cars. Go on — ask it something.", "the invitation set off")],
     "Y1301": [("Holmes got the truth. I got something smaller — and it was enough to act on.", "the turn on a dash")],

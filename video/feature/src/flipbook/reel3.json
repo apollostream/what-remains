@@ -1,97 +1,87 @@
 {
  "reel": 3,
  "label": "FLIPBOOK reel 3 (rough)",
- "start": 263.2916666666667,
- "end": 389.2916666666667,
- "about": "The no, What remains, The hand lifted off the roof (script 4:25 to 6:50; here 3:46 to 5:52).",
+ "start": 274.0833333333333,
+ "end": 410.7916666666667,
+ "about": "The no in the one grammar of ruling 57, What remains, the keys not taken. Written by compose_reel3.py.",
  "panels": [
   {
-   "start": 263.2916666666667,
+   "start": 274.0833333333333,
    "image": "out/flipbook/stills/no_0.000.png",
-   "note": "THE NO. Daylight shadows frame, no child: the buyer and the hat by the car (a high, close framing of the pavement: the casters stand below the frame, as in the picture book's handshake panel)",
+   "note": "NO 1, the event, acted and wordless. Daylight pavement, close and high: the casters stand below the frame (as in the picture book's handshake)",
    "caption": "[no voice: the buyer asks]"
   },
   {
-   "start": 265.7916666666667,
+   "start": 276.5833333333333,
    "image": "out/flipbook/stills/no_1.400.png",
    "note": "the buyer holds out the mechanic's card"
   },
   {
-   "start": 268.2916666666667,
+   "start": 279.0833333333333,
    "image": "out/flipbook/stills/no_3.400.png",
    "note": "the hat does not move (five seconds over two panels; only a leaf moves)",
    "caption": "[the hat does not move: five seconds]"
   },
   {
-   "start": 270.7916666666667,
+   "start": 281.5833333333333,
    "image": "out/flipbook/stills/no_5.000.png",
    "note": "still it does not move; the arm tires and is put out again"
   },
   {
-   "start": 273.2916666666667,
+   "start": 284.0833333333333,
    "image": "out/flipbook/stills/no_6.750.png",
    "note": "the hat turns"
   },
   {
-   "start": 274.5,
+   "start": 285.2916666666667,
    "image": "out/flipbook/stills/no_7.250.png",
    "note": "and back: one shake",
    "caption": "[then it shakes, once]"
   },
   {
-   "start": 275.7083333333333,
+   "start": 286.5,
    "image": "out/flipbook/stills/no_7.900.png",
    "note": "the card comes down a little"
   },
   {
-   "start": 278.7916666666667,
-   "image": "out/flipbook/stills/table_46.png",
-   "dissolve": 0.6,
-   "note": "the sheet, as the folder left it"
-  },
-  {
-   "start": 280.7916666666667,
-   "image": "out/flipbook/stills/table_step12.png",
-   "note": "pulled down"
-  },
-  {
-   "start": 282.7916666666667,
-   "image": "out/flipbook/stills/table_step14.png",
-   "note": "pulled down",
-   "caption": "[the sheet is pulled down, pass by pass]"
-  },
-  {
-   "start": 284.7916666666667,
-   "image": "out/flipbook/stills/table_step16.png",
-   "note": "pulled down"
-  },
-  {
-   "start": 286.7916666666667,
-   "image": "out/flipbook/stills/table_11.png",
-   "push": 0.03,
-   "note": "the sheet at 11: the tow in the rain, and a lit window you have to look for"
-  },
-  {
-   "start": 291.7916666666667,
+   "start": 289.5833333333333,
    "frame": [
     "out/what-remains-draft3.mp4",
     338.1
    ],
-   "note": "the MECHANIC card (draft 3 at 5:38); the music is at digital zero here"
+   "note": "the MECHANIC card (draft 3 at 5:38); the voice comes in"
   },
   {
-   "start": 294.2916666666667,
+   "start": 291.6666666666667,
+   "image": "out/flipbook/stills/plate_mechanic.png",
+   "note": "NO 2, the rule: the plate over the river",
+   "caption": "the rule: how often each kind of seller minds a mechanic"
+  },
+  {
+   "start": 296.125,
+   "image": "out/flipbook/stills/plate_mechanic.png",
+   "crop": [
+    0.4,
+    0.3,
+    0.6,
+    0.6
+   ],
+   "note": "the plate, closer on the three kinds of wrong"
+  },
+  {
+   "start": 299.875,
    "frame": [
     "out/what-remains-draft3.mp4",
     358.9
    ],
-   "note": "it slides across the river"
+   "note": "NO 3: the river comes to the workshop door. Nothing sounds (the score's own five seconds of digital zero)",
+   "caption": "[no voice, no music]"
   },
   {
-   "start": 296.7916666666667,
+   "start": 304.375,
    "frame": [
     "out/what-remains-draft3.mp4",
-    365.2
+    363.0
    ],
    "crop": [
     0,
@@ -99,14 +89,13 @@
     1,
     0.79
    ],
-   "note": "the door: third narrows (counter cropped: it is mid-count)",
-   "caption": "[the card closes across the river and leaves a slit]"
+   "note": "the door: the lights that do not fit stop against it (counter cropped: mid-count)"
   },
   {
-   "start": 299.2916666666667,
+   "start": 306.375,
    "frame": [
     "out/what-remains-draft3.mp4",
-    367.3
+    366.0
    ],
    "crop": [
     0,
@@ -117,24 +106,61 @@
    "note": "through the slit"
   },
   {
-   "start": 301.7916666666667,
+   "start": 308.375,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    388.0
+   ],
+   "note": "the wordless hold on what is left"
+  },
+  {
+   "start": 312.0833333333333,
    "frame": [
     "out/what-remains-draft3.mp4",
     380.0
    ],
-   "note": "WHAT REMAINS. 546 lights; the voice after 1.5 s"
+   "note": "NO 4, the count: 546 lights",
+   "caption": "546 of 10,000 left"
   },
   {
-   "start": 305.2916666666667,
+   "start": 315.2083333333333,
    "frame": [
     "out/what-remains-draft3.mp4",
-    386.6
+    383.0
    ],
-   "note": "the lights, thin",
-   "caption": "546 of 10,000 left   \u00b7   a good car in 11 of 100"
+   "note": "in eleven of every hundred, a good car: the thin blue edge"
   },
   {
-   "start": 308.7916666666667,
+   "start": 318.6666666666667,
+   "image": "out/flipbook/stills/table_46.png",
+   "dissolve": 0.6,
+   "note": "NO 5: the table, as the folder left it, after the count"
+  },
+  {
+   "start": 320.6666666666667,
+   "image": "out/flipbook/stills/table_step12.png",
+   "note": "pulled down"
+  },
+  {
+   "start": 322.1666666666667,
+   "image": "out/flipbook/stills/table_step14.png",
+   "note": "pulled down",
+   "caption": "[the table is pulled down]"
+  },
+  {
+   "start": 323.6666666666667,
+   "image": "out/flipbook/stills/table_step16.png",
+   "note": "pulled down"
+  },
+  {
+   "start": 325.1666666666667,
+   "image": "out/flipbook/stills/table_11.png",
+   "push": 0.03,
+   "note": "the table at 11: the tow in the rain, and a lit window you have to look for",
+   "caption": "the good car: 11 in 100"
+  },
+  {
+   "start": 330.1666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     393.0
@@ -145,11 +171,12 @@
     1,
     0.79
    ],
+   "dissolve": 1.0,
    "note": "true dark begins: 14.5 s, a held texture",
    "caption": "[true dark: a held note, no voice]"
   },
   {
-   "start": 313.7916666666667,
+   "start": 335.1666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     399.0
@@ -163,7 +190,7 @@
    "note": "dark"
   },
   {
-   "start": 318.7916666666667,
+   "start": 340.1666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     403.5
@@ -177,7 +204,7 @@
    "note": "dark"
   },
   {
-   "start": 323.2916666666667,
+   "start": 344.6666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     405.9
@@ -186,7 +213,7 @@
    "caption": "[the street lamp comes on]"
   },
   {
-   "start": 325.2916666666667,
+   "start": 346.6666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     409.0
@@ -194,7 +221,7 @@
    "note": "the exposure opens"
   },
   {
-   "start": 327.2916666666667,
+   "start": 348.6666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     412.4
@@ -202,7 +229,7 @@
    "note": "opened; the voice comes in"
   },
   {
-   "start": 330.7916666666667,
+   "start": 352.1666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     420.0
@@ -211,7 +238,7 @@
    "note": "which of those afternoons was mine"
   },
   {
-   "start": 334.2916666666667,
+   "start": 355.6666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     432.0
@@ -219,31 +246,31 @@
    "note": "I only had to ask what I'd do in each one"
   },
   {
-   "start": 337.5833333333333,
+   "start": 359.0416666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     438.2
    ],
-   "note": "a known fault: the first strand turns white"
+   "note": "a known fault? Walk away: the first strand turns white"
   },
   {
-   "start": 340.5833333333333,
+   "start": 362.0416666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     441.5
    ],
-   "note": "hidden damage: the second"
+   "note": "hidden damage? Walk away: the second"
   },
   {
-   "start": 343.5,
+   "start": 364.9166666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     445.0
    ],
-   "note": "something else: the third; all three pass the line of stones"
+   "note": "something else? Walk away: the third; all three pass the line of stones"
   },
   {
-   "start": 346.7916666666667,
+   "start": 368.1666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     455.0
@@ -257,7 +284,7 @@
    "note": "the white river, close (the draft's readout cropped off)"
   },
   {
-   "start": 349.7916666666667,
+   "start": 371.1666666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     445.0
@@ -266,14 +293,14 @@
    "note": "by how much"
   },
   {
-   "start": 352.7916666666667,
+   "start": 374.125,
    "image": "out/flipbook/stills/table_11bars.png",
    "dissolve": 0.6,
-   "note": "the sheet at 11 with the bar on both rows: walking clears it",
+   "note": "the table at 11 with the bar on both rows: walking clears it",
    "caption": "walk away: 89 in 100   \u00b7   the bar: 85"
   },
   {
-   "start": 357.2916666666667,
+   "start": 378.6666666666667,
    "image": "out/flipbook/stills/table_11bars.png",
    "crop": [
     0,
@@ -284,14 +311,14 @@
    "note": "the walk row and its bar, close"
   },
   {
-   "start": 361.2916666666667,
-   "image": "out/flipbook/stills/curbC_hand.png",
+   "start": 382.7916666666667,
+   "image": "out/flipbook/stills/curbC_stand.png",
    "dissolve": 1.0,
-   "note": "THE HAND. Shot K at night. Figures as back-lit silhouettes with their shadows (owner's ruling: no shadows without casters in a wide shot). The buyer's hand is flat on the roof",
-   "caption": "[night. the buyer's hand is flat on the roof]"
+   "note": "THE KEYS. Shot K at night. Figures as back-lit silhouettes with their shadows. The buyer stands by the car, hands at their sides",
+   "caption": "[night, at the curb]"
   },
   {
-   "start": 364.7916666666667,
+   "start": 386.2916666666667,
    "image": "out/flipbook/stills/curbC_keys.png",
    "crop": [
     0.08,
@@ -303,7 +330,7 @@
    "caption": "[the keys are held out]"
   },
   {
-   "start": 368.2916666666667,
+   "start": 389.7916666666667,
    "frame": [
     "out/what-remains-draft3.mp4",
     463.9
@@ -311,7 +338,7 @@
    "note": "the keys, close (draft 3 at 7:44)"
   },
   {
-   "start": 371.2916666666667,
+   "start": 392.7916666666667,
    "image": "out/flipbook/stills/curbC_keys.png",
    "crop": [
     0.08,
@@ -324,29 +351,30 @@
    "caption": "[and not taken]"
   },
   {
-   "start": 375.2916666666667,
-   "image": "out/flipbook/stills/curbC_off.png",
+   "start": 396.7916666666667,
+   "image": "out/flipbook/stills/curbC_step.png",
    "crop": [
     0.08,
     0.24,
     0.6,
     0.6
    ],
-   "note": "the hand comes off the roof, last",
-   "caption": "[the hand comes off the roof last]"
+   "note": "the buyer takes a step back from the car",
+   "caption": "[a step back from the car]"
   },
   {
-   "start": 378.7916666666667,
+   "start": 400.2916666666667,
    "image": "out/flipbook/stills/curbC_walk.png",
-   "note": "the buyer walks away from the car"
+   "note": "turns, and walks"
   },
   {
-   "start": 381.7916666666667,
+   "start": 403.2916666666667,
    "image": "out/flipbook/stills/curbC_rim.png",
-   "note": "to the rim of the pool"
+   "note": "to the rim of the light",
+   "caption": "[to the rim of the light]"
   },
   {
-   "start": 385.2916666666667,
+   "start": 406.7916666666667,
    "image": "out/flipbook/stills/curbC_rim.png",
    "push": 0.04,
    "note": "held at the rim; no music",
@@ -355,43 +383,47 @@
  ],
  "voice": [
   {
+   "id": "Y0801",
+   "start": 290.0833333333333
+  },
+  {
    "id": "Y0901",
-   "start": 303.2916666666667
+   "start": 312.375
   },
   {
    "id": "Y0902",
-   "start": 327.7916666666667
+   "start": 349.1666666666667
   },
   {
    "id": "Y0903",
-   "start": 347.7916666666667
+   "start": 369.1666666666667
   }
  ],
  "music": [
   {
    "src": "out/music/stems/mix.wav",
-   "in": 329.0,
-   "start": 263.2916666666667,
-   "dur": 38.5,
+   "in": 332.208,
+   "start": 274.0833333333333,
+   "dur": 38.292,
    "under": 12,
    "fade_in": 0.5,
    "fade_out": 1.0,
-   "note": "draft 3's end of the folder and S08: its five seconds of digital zero (357.5 to 362.5 in the stem) fall on the MECHANIC card at 4:14.5, the door on the next frame at 4:19.5"
+   "note": "draft 3's S08, laid so its five seconds of digital zero end on the door (362.5 in the stem)"
   },
   {
    "src": "out/music/stems/mix.wav",
    "in": 372.0,
-   "start": 301.7916666666667,
-   "dur": 7.0,
+   "start": 312.375,
+   "dur": 17.792,
    "under": 12,
    "fade_in": 0.5,
    "fade_out": 1.5,
-   "note": "S08/S09: three players under the 546 line"
+   "note": "S08/S09: three players under the 546 line and the table"
   },
   {
    "src": "out/music/stems/mix.wav",
    "in": 388.0,
-   "start": 308.7916666666667,
+   "start": 330.1666666666667,
    "dur": 14.5,
    "under": 20,
    "fade_in": 1.5,
@@ -401,8 +433,8 @@
   {
    "src": "out/music/stems/mix.wav",
    "in": 405.5,
-   "start": 323.2916666666667,
-   "dur": 38.0,
+   "start": 344.6666666666667,
+   "dur": 38.125,
    "under": 12,
    "fade_in": 0.3,
    "fade_out": 2.0,
@@ -411,12 +443,12 @@
   {
    "src": "out/music/stems/mix.wav",
    "in": 462.5,
-   "start": 361.2916666666667,
+   "start": 382.7916666666667,
    "dur": 20.5,
    "under": 16,
    "fade_in": 1.0,
    "fade_out": 4.0,
-   "note": "S10's chord tail under the keys; nothing after 5:44.5, for the air brakes"
+   "note": "S10's chord tail under the keys; nothing for the last 7.5 s, for the air brakes"
   }
  ]
 }

@@ -70,6 +70,8 @@ def check_numbers():
     h1 = F["HUNDRED"][1]                                                        # the hundred curbs after the price
     assert (h1["left"], h1["struck"], h1["whole"][0]) == (37, 63, 11), h1
     fact |= {h1["left"], h1["struck"], h1["whole"][0]}
+    assert L[1][0] == 70 and 25 <= min(L[1][1:]) and max(L[1][1:]) <= 40 and 45 <= min(L[2][1:]) and max(L[2][1:]) <= 60   # seventy; about a third; about half
+    fact |= {L[1][0]}
     seen = {}
     for l in SD.lines_of():
         for n in numbers_in(l["text"]):

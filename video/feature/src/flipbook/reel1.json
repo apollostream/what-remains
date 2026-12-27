@@ -81,15 +81,15 @@
   },
   {
    "start": 39.0,
-   "image": "out/flipbook/stills/curb_t5.png",
-   "note": "and stands still, a hand toward the car; the voice comes in"
+   "image": "out/flipbook/stills/curb_t6.png",
+   "note": "the buyer stands beside the seller by the car, hands at the sides; the voice comes in"
   },
   {
    "start": 44.0,
-   "image": "out/flipbook/stills/curb_t5.png",
-   "note": "closer on the two figures, the hand on the roof",
+   "image": "out/flipbook/stills/curb_t6.png",
+   "note": "closer on the two figures by the car, hands at their sides",
    "crop": [
-    0.15,
+    0.08,
     0.3,
     0.55,
     0.6

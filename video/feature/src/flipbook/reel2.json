@@ -2,26 +2,19 @@
  "reel": 2,
  "label": "FLIPBOOK reel 2 (rough)",
  "start": 155.0,
- "end": 263.2916666666667,
- "about": "The hundred curbs, the price counted on them, the step back to ten thousand, the folder. Written by compose_reel2.py.",
+ "end": 274.0833333333333,
+ "about": "The hundred curbs; the price and the folder in the one grammar of ruling 57. Written by compose_reel2.py.",
  "panels": [
   {
    "start": 155.0,
-   "image": "out/flipbook/stills/table_all55.png",
-   "push": 0.03,
-   "note": "the table at 55, as reel 1 left it"
-  },
-  {
-   "start": 157.5,
    "frame": [
     "out/what-remains-draft3.mp4",
     150.0
    ],
-   "dissolve": 0.8,
    "note": "the lift from the one curb to the lot (draft 3 S04.2)"
   },
   {
-   "start": 160.0,
+   "start": 157.5,
    "frame": [
     "out/what-remains-draft3.mp4",
     152.0
@@ -30,7 +23,7 @@
    "caption": "[a hundred curbs]"
   },
   {
-   "start": 163.95833333333334,
+   "start": 161.45833333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     152.0
@@ -44,7 +37,7 @@
    "note": "closer: the same car under every lamp"
   },
   {
-   "start": 166.08333333333334,
+   "start": 163.58333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     157.0
@@ -52,7 +45,7 @@
    "note": "fifty-five take blue"
   },
   {
-   "start": 170.5,
+   "start": 168.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     160.5
@@ -60,15 +53,15 @@
    "note": "a known fault: orange"
   },
   {
-   "start": 172.625,
+   "start": 170.125,
    "frame": [
     "out/what-remains-draft3.mp4",
     162.5
    ],
-   "note": "hidden damage: green"
+   "note": "hidden damage: green (held 2 s at least, so it may trail the word)"
   },
   {
-   "start": 173.625,
+   "start": 172.125,
    "frame": [
     "out/what-remains-draft3.mp4",
     164.3
@@ -76,38 +69,40 @@
    "note": "something else: amber"
   },
   {
-   "start": 175.25,
-   "frame": [
-    "out/what-remains-draft3.mp4",
-    166.5
-   ],
+   "start": 174.125,
+   "image": "out/flipbook/stills/lot_white_framed.png",
    "crop": [
-    0.08,
-    0.3,
+    0.254,
+    0.283,
     0.5,
     0.5
    ],
-   "note": "one curb framed (draft 3 frames a blue one)"
+   "note": "one curb framed: a white lamp, no colour (the owner: not a blue one)"
   },
   {
-   "start": 180.75,
+   "start": 177.625,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    168.5
+   ],
+   "note": "the whole lot again, four colours, held"
+  },
+  {
+   "start": 179.625,
    "frame": [
     "out/what-remains-draft3.mp4",
     191.0
    ],
-   "note": "THE PRICE. The tag (draft 3 S05.1)"
+   "note": "PRICE 1, the event: the tag (draft 3 S05.1)"
   },
   {
-   "start": 186.04166666666666,
-   "frame": [
-    "out/what-remains-draft3.mp4",
-    196.0
-   ],
-   "note": "the lot with the rule plate: how often the price is this low, by kind",
-   "caption": "this cheap: 20 in 100 good cars; 60, 55, 60 in 100 with something wrong"
+   "start": 184.91666666666666,
+   "image": "out/flipbook/stills/plate_price.png",
+   "note": "PRICE 2, the rule: the plate over the lot",
+   "caption": "the rule: how often each kind of car is this cheap"
   },
   {
-   "start": 192.41666666666666,
+   "start": 191.29166666666666,
    "frame": [
     "out/what-remains-draft3.mp4",
     204.0
@@ -115,7 +110,7 @@
    "note": "the plate gone; the lot waits"
   },
   {
-   "start": 194.41666666666666,
+   "start": 192.79166666666666,
    "frame": [
     "out/what-remains-draft3.mp4",
     205.9
@@ -126,27 +121,27 @@
     1,
     0.79
    ],
-   "note": "the strike: the lamps go out (counter cropped: it is mid-count)"
+   "note": "PRICE 3: the lamps that do not fit go out (counter cropped: it is mid-count)"
   },
   {
-   "start": 195.41666666666666,
+   "start": 193.79166666666666,
    "frame": [
     "out/what-remains-draft3.mp4",
     208.5
    ],
-   "note": "nothing moves and nothing is said",
+   "note": "the wordless hold on what is left",
    "caption": "[no voice]"
   },
   {
-   "start": 198.91666666666666,
+   "start": 197.375,
    "frame": [
     "out/what-remains-draft3.mp4",
     214.0
    ],
-   "note": "sixty-three dark; thirty-seven lit"
+   "note": "PRICE 4, the count: sixty-three dark, thirty-seven lit"
   },
   {
-   "start": 201.95833333333334,
+   "start": 200.33333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     216.0
@@ -160,7 +155,7 @@
    "note": "closer on the dark curbs among the blue"
   },
   {
-   "start": 206.875,
+   "start": 205.25,
    "frame": [
     "out/what-remains-draft3.mp4",
     219.0
@@ -168,7 +163,7 @@
    "note": "thirty-seven are left"
   },
   {
-   "start": 208.45833333333334,
+   "start": 206.83333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     222.0
@@ -176,31 +171,24 @@
    "note": "the eleven blue lamps pulse"
   },
   {
-   "start": 210.58333333333334,
+   "start": 208.95833333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     225.5
    ],
-   "note": "the figure 30 sets"
+   "note": "the figure 30 sets on the lot"
   },
   {
-   "start": 213.95833333333334,
-   "image": "out/flipbook/stills/table_30.png",
-   "dissolve": 0.5,
-   "note": "the table at 30 (after \"So much for luck\")",
-   "caption": "the good car: about 30 in 100"
-  },
-  {
-   "start": 217.95833333333334,
+   "start": 213.5,
    "frame": [
     "out/what-remains-draft3.mp4",
     229.0
    ],
    "dissolve": 0.6,
-   "note": "THE STEP BACK. The camera goes in on one lamp"
+   "note": "the step back begins: in on one lamp"
   },
   {
-   "start": 220.45833333333334,
+   "start": 216.0,
    "frame": [
     "out/what-remains-draft3.mp4",
     240.0
@@ -208,7 +196,7 @@
    "note": "one lamp, close"
   },
   {
-   "start": 223.66666666666666,
+   "start": 219.20833333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     245.0
@@ -216,7 +204,7 @@
    "note": "every lamp becomes a hundred lights"
   },
   {
-   "start": 226.58333333333334,
+   "start": 222.125,
    "frame": [
     "out/what-remains-draft3.mp4",
     247.0
@@ -230,7 +218,7 @@
    "note": "ten thousand, from above (counter cropped: it is mid-count)"
   },
   {
-   "start": 227.79166666666666,
+   "start": 223.33333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     250.7
@@ -238,32 +226,40 @@
    "note": "they run downhill"
   },
   {
-   "start": 231.375,
+   "start": 226.91666666666666,
    "frame": [
     "out/what-remains-draft3.mp4",
     253.5
    ],
-   "note": "into the river: the first narrows, already passed"
+   "note": "into the river"
   },
   {
-   "start": 233.79166666666666,
+   "start": 229.33333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     262.0
    ],
-   "note": "the river",
+   "note": "the river, levelled",
    "caption": "3,725 of 10,000 still lit"
   },
   {
-   "start": 236.79166666666666,
+   "start": 232.33333333333334,
+   "image": "out/flipbook/stills/table_30.png",
+   "dissolve": 0.6,
+   "push": 0.03,
+   "note": "PRICE 5: the table moves to 30, after the count",
+   "caption": "the good car: about 30 in 100"
+  },
+  {
+   "start": 237.33333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     266.5
    ],
-   "note": "THE FOLDER. The folder shot, night print"
+   "note": "FOLDER 1, the event: the folder shot, night print"
   },
   {
-   "start": 239.79166666666666,
+   "start": 239.33333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     269.4
@@ -271,48 +267,80 @@
    "note": "it opens; the voice comes in"
   },
   {
-   "start": 242.79166666666666,
+   "start": 241.33333333333334,
    "frame": [
     "out/what-remains-draft3.mp4",
     71.0
    ],
-   "dissolve": 0.8,
+   "dissolve": 0.6,
    "note": "overprinted: the first telling's folder, every receipt, in its own colour"
   },
   {
-   "start": 246.29166666666666,
-   "frame": [
-    "out/what-remains-draft3.mp4",
-    275.0
-   ],
-   "note": "the river comes to the second narrows"
+   "start": 244.25,
+   "image": "out/flipbook/stills/plate_folder.png",
+   "note": "FOLDER 2, the rule: the plate over the river",
+   "caption": "the rule: how often each kind of car comes with a full folder"
   },
   {
-   "start": 248.29166666666666,
-   "frame": [
-    "out/what-remains-draft3.mp4",
-    292.7
+   "start": 248.16666666666666,
+   "image": "out/flipbook/stills/plate_folder.png",
+   "crop": [
+    0.4,
+    0.22,
+    0.6,
+    0.6
    ],
-   "note": "second narrows"
+   "note": "the plate, closer on the three kinds of wrong"
   },
   {
-   "start": 250.29166666666666,
+   "start": 251.58333333333334,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    290.0
+   ],
+   "crop": [
+    0,
+    0,
+    1,
+    0.79
+   ],
+   "note": "FOLDER 3: the river meets the paper gate; the lights that do not fit go out (counter cropped: mid-count)"
+  },
+  {
+   "start": 253.58333333333334,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    296.0
+   ],
+   "note": "below the gate: the wordless hold on what is left",
+   "caption": "[no voice]"
+  },
+  {
+   "start": 257.2916666666667,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    307.0
+   ],
+   "note": "FOLDER 4, the count"
+  },
+  {
+   "start": 260.25,
    "frame": [
     "out/what-remains-draft3.mp4",
     318.9
    ],
    "note": "wide for blue",
-   "caption": "1,670 left"
+   "caption": "1,670 of 10,000 left"
   },
   {
-   "start": 252.79166666666666,
+   "start": 263.5833333333333,
    "image": "out/flipbook/stills/table_46.png",
    "dissolve": 1.0,
    "push": 0.03,
-   "note": "the table at 46, warm; the ten-second hold begins: no voice, no figure"
+   "note": "FOLDER 5: the table moves to 46, warm; the ten-second hold begins: no voice, no figure"
   },
   {
-   "start": 257.7916666666667,
+   "start": 268.5833333333333,
    "image": "out/flipbook/stills/table_46.png",
    "crop": [
     0,
@@ -327,31 +355,39 @@
  "voice": [
   {
    "id": "Y0304",
-   "start": 161.0
+   "start": 158.5
   },
   {
    "id": "Y0401",
-   "start": 181.75
+   "start": 180.625
   },
   {
    "id": "Y0402",
-   "start": 199.41666666666666
+   "start": 197.79166666666666
   },
   {
    "id": "Y0403",
-   "start": 220.95833333333334
+   "start": 216.5
+  },
+  {
+   "id": "Y0501a",
+   "start": 241.625,
+   "wav": "out/flipbook/cache/Y0501_a.wav",
+   "note": "Y0501 up to \"So more lights go out.\""
   },
   {
    "id": "Y0501",
-   "start": 240.29166666666666
+   "start": 257.5833333333333,
+   "wav": "out/flipbook/cache/Y0501_b.wav",
+   "note": "Y0501 from \"One thousand, six hundred and seventy left\""
   }
  ],
  "music": [
   {
    "src": "out/music/stems/mix.wav",
-   "in": 147.5,
+   "in": 150.0,
    "start": 155.0,
-   "dur": 25.75,
+   "dur": 24.625,
    "under": 12,
    "fade_in": 1.0,
    "fade_out": 1.0,
@@ -359,9 +395,9 @@
   },
   {
    "src": "out/music/stems/mix.wav",
-   "in": 191.83333333333334,
-   "start": 180.75,
-   "dur": 37.20833333333334,
+   "in": 192.333,
+   "start": 179.625,
+   "dur": 33.875,
    "under": 12,
    "fade_in": 0.5,
    "fade_out": 1.0,
@@ -370,8 +406,8 @@
   {
    "src": "out/music/stems/mix.wav",
    "in": 229.0,
-   "start": 217.95833333333334,
-   "dur": 18.833333333333314,
+   "start": 213.5,
+   "dur": 23.833,
    "under": 12,
    "fade_in": 0.5,
    "fade_out": 1.0,
@@ -379,13 +415,13 @@
   },
   {
    "src": "out/music/stems/mix.wav",
-   "in": 268.0,
-   "start": 236.79166666666666,
-   "dur": 26.50000000000003,
+   "in": 272.73,
+   "start": 237.33333333333334,
+   "dur": 36.75,
    "under": 12,
    "fade_in": 0.8,
    "fade_out": 2.0,
-   "note": "draft 3's folder waltz, carried through the hold"
+   "note": "draft 3's folder waltz, laid so its gate (287.0 in the stem) is on the lights going out; carried through the hold"
   }
  ]
 }

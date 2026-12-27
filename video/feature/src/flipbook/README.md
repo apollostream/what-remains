@@ -68,3 +68,4 @@ The tool warns about panels held under 2 or over 6 seconds; these are warnings, 
 - `curb.js` with `"buyer":"trousers"` draws the buyer in a hip-length coat and trousers, no hat (to match reel 3's buyer).
   Reel 1 uses `out/flipbook/stills/curb_t{2,3,4,5}.png` (opts as for `curb_f*`, plus `"buyer":"trousers"`; `curb_t4` is `bx 8.6`,
   past the car's nose with the mist behind). `curb_f0` (seller alone) is unchanged.
+- `curb_t6.png` (`bx 0.55`, no `hand`): the buyer standing beside the seller, hands at the sides; reel 1 panels 12 and 13. `curb_t5` (arm out) is no longer used.

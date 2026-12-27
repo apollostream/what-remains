@@ -43,12 +43,12 @@ def make(src, dst, buyer, seller_arm=None, keys=False, SX=249):
         d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(215, 215, 215)); d.line([(x, y), (x + 1, y + 7)], fill=(190, 190, 190), width=1)
     im.save(D + dst); print(D + dst)
 
-# curbD_*: curb.js with the seller at hx 0.5 and the buyer beside the car (bx 1.9), so a hand can reach the roof.
+# curbD_*: curb.js with the seller at hx 0.5 and the buyer beside the car (bx 1.9). The buyer's hands are at their
+# sides throughout (the owner: the arm out to the roof was badly drawn; that staging is gone).
 B = dict(fx=322, fy=306, h=152)
-ROOF = (0.37, 0.75)                                           # the buyer's hand, flat on the roof
 OUT = (0.27, 0.62)                                            # the seller's hand, held out toward the buyer
-make('curbD_hand.png', 'curbC_hand.png', dict(B, armR=ROOF))
-make('curbD_hand.png', 'curbC_keys.png', dict(B, armR=ROOF), seller_arm=OUT, keys=True)
-make('curbD_off.png', 'curbC_off.png', dict(B), seller_arm=OUT, keys=True)
+make('curbD_off.png', 'curbC_stand.png', dict(B))
+make('curbD_off.png', 'curbC_keys.png', dict(B), seller_arm=OUT, keys=True)
+make('curbD_step.png', 'curbC_step.png', dict(fx=306, fy=306, h=152), seller_arm=(0.2, 0.5), keys=True)
 make('curbD_walk.png', 'curbC_walk.png', dict(fx=142, fy=306, h=152, stride=0.07), seller_arm=(0.2, 0.5), keys=True)
 make('curbD_rim.png', 'curbC_rim.png', dict(fx=26, fy=307, h=152))

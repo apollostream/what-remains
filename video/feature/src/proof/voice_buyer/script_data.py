@@ -67,10 +67,13 @@ BEATS = [
     ("folder", "3:25 to 4:25", "The folder, slowly, played for hope",
      "The folder shot overprinted; second narrows, wide for blue. The sheet at 46, warm. Then ten seconds with no voice and no figure.",
      [dict(id="Y0501", speed=0.92, pause_after=10.0,
-           text="Then the folder, and here I was right. People with something to hide don't usually keep receipts. "
+           text="Then the folder, and here I was right. A good car comes with a full folder seventy times in a hundred; "
+                "one with something wrong, about a third of the time. So more lights go out. "
                 "One thousand, six hundred and seventy left, and the good car climbs back to forty-six.")]),
     ("no", "4:25 to 5:25", "The no, in real time",
-     "Wordless. The buyer's shadow asks with a gesture. The hat does not move for five seconds; then it shakes. The sheet is pulled down to 11.", []),
+     "Wordless. The buyer's shadow asks with a gesture. The hat does not move for five seconds; then it shakes. The sheet is pulled down to 11.", [dict(id="Y0801", speed=0.92, pause_after=6.0,
+           text="And then, the no. A seller with a good car minds a mechanic eight times in a hundred. "
+                "One with something to hide: about half the time.")]),
     ("remains", "5:25 to 6:20", "What remains",
      "546 lights. Fifteen to twenty seconds of true dark between the first line and the second. The street lamp comes on and the "
      "exposure opens. Three strands turn white and pass the line of stones.",
