@@ -39,7 +39,7 @@ uniform vec3 uSunDir, uSunCol, uBounce; uniform float uSunSize;   // low sun (ir
 uniform vec3 uLampCol; uniform vec2 uLampCone; uniform float uLampSpill, uLampHead, uLampGlare, uGlow;   // radiant intensity; cos of the outer and inner edge of the beam; the lantern's wide skirt
 uniform float uFog, uHaze, uWet, uNear, uSkyline, uTrees, uDapple, uDappleShift, uAureole;                      // uNear: how high the dark houses on the camera's side stand (tan of elevation)
 uniform float uCarLamp, uCarFlag;
-uniform float uCarGlare, uPool, uStreak, uStreet, uWorn, uSheen;   // opt-in, all 0 (uCarGlare, uStreak: 1) in the rigs that do not name them: the lantern's line on the car; the lantern's pool taken up by the road; its streak; the far side of the street; a worn pavement; the car dressed for the first telling
+uniform float uCarGlare, uPool, uStreak, uStreet, uWorn, uSheen, uWisp;   // opt-in, all 0 (uCarGlare, uStreak: 1) in the rigs that do not name them: the lantern's line on the car; the lantern's pool taken up by the road; its streak; the far side of the street; a worn pavement; the car dressed for the first telling
 uniform vec4 uFigA0, uFigB0, uFigA1, uFigB1;                             // figures that only cast shadows: (x, z, heading, height; 0 = none), (arm raise, arm azimuth, lean, stride)
 uniform vec3 uPropC, uPropH;                                 // the prop's bounding box
 ${prop && prop.uniforms || ''} uniform int uDebug, uTop;            // uCarLamp: 1; 0 takes the car out of all light (NIGHT, a declared cheat). uTop 1: the plan view of the lot
@@ -439,7 +439,11 @@ float hedgeHit(vec3 ro, vec3 rd, out vec3 n, out float edge){
   if (uTop == 1) return tb;
   if (rd.z < -1e-6) {
     float t = (HZ - ro.z) / rd.z; vec3 p = ro + rd * t; float top = hedgeTop(p.x);
-    if (t > 0.0 && p.y < top) { tb = t; edge = smoothstep(0.0, 0.10, top - p.y); n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y), 1.0)); }
+    // From a lens low on the road the hedge's shoulder is turned up to the sky and the lamp (the clipped top catching
+    // light). From a crane (the lens over 3 m up: the lift, the lot) that same turned-up band, with dark ground behind
+    // it, was a pale drawn line along every street; there it is let go, evenly between 3 and 6 m. Under 3 m nothing changes.
+    float hi = smoothstep(3.0, 6.0, uEye.y);
+    if (t > 0.0 && p.y < top) { tb = t; edge = smoothstep(0.0, 0.10 + 0.25 * hi, top - p.y); n = normalize(vec3(0.0, 0.9 * smoothstep(0.45, 0.0, top - p.y) * (1.0 - hi), 1.0)); }
   }
   if (uStreet > 0.0 && rd.z > 1e-6) {                         // the hedge across the road, a little taller
     float t = (WZ - ro.z) / rd.z; vec3 p = ro + rd * t; float top = hedgeTop(p.x + 57.0) + 0.30;
@@ -810,6 +814,10 @@ vec3 lampHaze(vec3 ro, vec3 rd, float tmax, int steps, float xi){
     float t = t0 + (float(i) + xi) * dt; vec3 p = ro + rd * t;
     vec3 l; vec3 Li = lampAt(p, l);
     float drift = vnoise3(p * 0.55 + vec3(uT * 0.13, -uT * 0.05, uT * 0.07)) * 0.62 + vnoise3(p * 1.7 + vec3(-uT * 0.20, -uT * 0.10, 9.0 + uT * 0.06)) * 0.38;   // air at about a quarter of a metre a second
+    if (uWisp > 0.0) {                                           // opt-in (rig.wisp; the night close): the air in the beam is seen to move, in wisps a metre or two across at a walking child's pace
+      float w = vnoise3(p * vec3(0.9, 1.5, 0.9) + vec3(uT * 0.30, -uT * 0.07, uT * 0.12)) * 0.6 + vnoise3(p * vec3(2.3, 3.4, 2.3) + vec3(-uT * 0.42, -uT * 0.16, 4.0 + uT * 0.10)) * 0.4;
+      drift = max(mix(drift, drift + 1.3 * (smoothstep(0.30, 0.74, w) - 0.5), uWisp), -0.115);      // never less than a trace of air
+    }
     float dens = uHaze * (0.22 + 1.56 * drift) * exp(-max(p.y, 0.0) * 0.06) * smoothstep(R, 0.5 * R, length(p - vec3(LAMP.x, 2.4, LAMP.z)));
     float mu = dot(rd, -l), g = 0.55;
     float phase = (1.0 - g * g) / (4.0 * PI * pow(1.0 + g * g - 2.0 * g * mu, 1.5));

@@ -1,0 +1,1 @@
+Parked by the kerb lead, round 4 revision: scenes no shot uses any more (kA_black: black is the look's floor; kerbCell: the plan of the lot, replaced by src/lot under ruling 32; kA_shadows: S02.2c, cut). Their imports are relative to src/scenes/: move a file back to use it.

@@ -51,7 +51,7 @@ BEATS = [
      "The card slides apart into the long street, white lamps, the kinds only as colour in the wet road. The tag, eight curbs wide. "
      "The printed rule, once. The road becomes the river; first narrows. The sheet at 30.",
      [dict(id="Y0401", speed=0.92, pause_after=6.0,
-           text="Slowly, then. The price first. A good car turns up that cheap one time in five; "
+           text="The price works twice: it's less to lose, and it's a clue. A good car turns up that cheap one time in five; "
                 "one with something wrong, more than half."),
       dict(id="Y0402", speed=0.92, pause_after=4.0,
            text="Of my ten thousand afternoons, that leaves three thousand, seven hundred and twenty-five, "
@@ -59,7 +59,7 @@ BEATS = [
     ("folder", "3:25 to 4:25", "The folder, slowly, played for hope",
      "The folder shot overprinted; second narrows, wide for blue. The sheet at 46, warm. Then ten seconds with no voice and no figure.",
      [dict(id="Y0501", speed=0.92, pause_after=10.0,
-           text="Then the folder. Here, I was right to be pleased. People with something to hide don't usually keep receipts. "
+           text="Then the folder, and here I was right. People with something to hide don't usually keep receipts. "
                 "One thousand, six hundred and seventy left, and the good car climbs back to forty-six.")]),
     ("no", "4:25 to 5:25", "The no, in real time",
      "Wordless. The buyer's shadow asks with a gesture. The hat does not move for five seconds; then it shakes. The sheet is pulled down to 11.", []),

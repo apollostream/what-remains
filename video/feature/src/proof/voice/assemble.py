@@ -105,6 +105,26 @@ def telephone(x):
     return y * 10 ** ((LOUD - P.M.lufs(y)) / 20)
 
 
+def other_takes(new, d4, lid, whys):
+    """Takes of a line that were measured and not kept, said again from the booth's cache (synthesis is deterministic):
+    [(why, speed, clip samples, tune)] in the order of `whys`. For the one line the plan turns on."""
+    booth = R.Booth(cache=os.path.join(OUT, "cache"))
+    line = new[lid]["line"]
+    out = []
+    for why in whys:
+        t = next((t for t in new[lid]["takes"] if t["why"] == why and t["passed"] and t["context"] == "alone"), None)
+        if t is None:
+            continue
+        raw, ph = booth.raw(R4.to_say(booth, line, t["say"]), t["speed"])
+        y, _ = R.engineer(raw, ph)
+        lu = R4.lufs_of(y.astype(np.float64))
+        want = d4["target_dry_lufs"] + float(np.clip(lu - d4["model_lufs_median"], -R4.LEVEL_BAND, R4.LEVEL_BAND))
+        rec = {lid: dict(new[lid], y=y.astype(np.float64) * 10 ** ((want - lu) / 20), lufs=want)}
+        x, _ = clip(rec, [lid], d4)
+        out.append((why, t["speed"], x, t))
+    return out
+
+
 # ---------------------------------------------------------------- measures
 
 def units(rec):
@@ -221,10 +241,24 @@ def main():
             info["C_first_telephone"] = {"title": "C, as a message would be heard: the same take through a telephone's band", "ids": ids,
                                          "file": "clips/C_first_telephone.wav", "seconds": len(y) / SR, "seconds_of_voice": voice,
                                          "lufs": P.M.lufs(y), "peak_dbfs": float(20 * np.log10(np.abs(y).max())), "words": info[name]["words"]}
+    alts = []
+    for k, (why, sp, x, t) in enumerate(other_takes(new, d4, "A0101", ["as written", "the short one waited for", "a beat after I"])):
+        fn = f"A0101_way{k + 1}.wav"
+        sf.write(os.path.join(CLIPS, fn), x.astype(np.float32), SR, subtype="PCM_16")
+        alts.append({"file": "clips/" + fn, "why": why, "speed": sp, "kept": bool(t.get("kept")), "hold_wpm": (t.get("hold_wpm") or [None])[0],
+                     "landing_st": t["tune"]["landings"][1], "score": t["tune"]["score"], "lufs": P.M.lufs(x)})
+    if "A0101b" in new:      # the trial of other words: the two of them in one sentence
+        x, _ = clip(new, ["A0101b"], d4)
+        sf.write(os.path.join(CLIPS, "A0101_way4_joined.wav"), x.astype(np.float32), SR, subtype="PCM_16")
+        k = new["A0101b"]["kept"]
+        s0 = new["A0101b"]["lay"][0][0]
+        alts.append({"file": "clips/A0101_way4_joined.wav", "why": "other words: “The tall one is my mother, and I was the short one.”", "speed": k["speed"], "kept": False,
+                     "other_words": True, "hold_wpm": None, "landing_st": k["tune"]["landings"][0], "score": k["tune"]["score"], "lufs": P.M.lufs(x),
+                     "text": new["A0101b"]["text"], "sentence_wpm": round(11 / (s0["end"] - s0["start"]) * 60)})
     M = {"A_first": measure(new, a_first), "A_last": measure(new, a_last), "A": measure(new, a_first + a_last),
          "B_first": measure(rec, SD.RECORD_FIRST), "B_last": measure(rec, SD.RECORD_LAST), "B": measure(rec, SD.RECORD_FIRST + SD.RECORD_LAST),
          "C": measure(new, c_ids)}
-    json.dump({"clips": info, "failing_the_exact_words_check": failing, "measures": M}, open(os.path.join(OUT, "measures.json"), "w"), indent=1, default=float)
+    json.dump({"clips": info, "the_short_one_three_ways": alts, "failing_the_exact_words_check": failing, "measures": M}, open(os.path.join(OUT, "measures.json"), "w"), indent=1, default=float)
 
     # ------------------------------------------------------------ measures.md
     notes = open(os.path.join(HERE, "measures_notes.md")).read() if os.path.exists(os.path.join(HERE, "measures_notes.md")) else ""
@@ -298,6 +332,18 @@ def main():
          block("B_first", "B. The narration of record", "the voice you approved, over the same stretch of film: the prologue, the kerb, the start of the first telling.", rec, M["B_first"]),
          block("C_first", "C. A father's message", "“Hey, it's Dad.” If you wince there, this version is finished. If you don't, notice whether he is talking to her or to you.", new, M["C"],
                extra=f"<p class='sub'>The same take as a message would be heard, through a telephone's band (an effect, not another recording):</p><audio controls preload='metadata' src='{tel['file']}'></audio>"),
+         "<h2>The one sentence the plan turns on, four ways</h2>",
+         "<p class='lead'>“I was the short one.” The voice closes this sentence on a deep fall in every one of the nine takes that passed, and unless a "
+         "pause is put inside it, says it at about 250 words a minute. Which of these, if any, sounds like a man saying it about himself?</p>",
+         "<section><div class='l'>" + "".join(
+             f"<p class='sub'><b>{k + 1}. {e(a['why'])}</b>{' (the one used in A above)' if a['kept'] else ''}: "
+             + (f"the joined sentence lands {a['landing_st']:+.1f} semitones" if a.get("other_words") else f"“I was the short one” at {a['hold_wpm']} words a minute, landing {a['landing_st']:+.1f} semitones")
+             + f"</p><audio controls preload='metadata' src='{a['file']}'></audio>" for k, a in enumerate(alts))
+         + "</div><div class='r'><p class='t'><span>A0101</span>" + e(new["A0101"]["text"]) + "</p>"
+         "<p class='small'>The words are the same in the first three. Only the punctuation sent to the voice differs: as written; "
+         "“…my mother… I was the short one”; and “I… was the short one”. The fourth changes the words: the two of them in one sentence, "
+         "so that “the short one” is not a five-word sentence standing alone. “Landing” is how far below its own middle the sentence ends: "
+         "five semitones or more is the closed, recited sound.</p></div></section>",
          "<h2>The last minute</h2>",
          block("A_last", "A. The short one", "“She knew that without any of this”: is it said about a person? And does the last line land as a thought, or as a slogan?", new, M["A_last"]),
          block("B_last", "B. The narration of record", "the verdict and the last lines you approved. Which ending would you rather be left with?", rec, M["B_last"]),

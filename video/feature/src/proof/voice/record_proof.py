@@ -80,6 +80,23 @@ def heard_words(asr, y):
 
 R3.heard_words = heard_words
 
+# what the recognisers returned is written to the cache as it comes, so a run stopped by its time cap loses nothing
+_hear, _n = R.hear, [0]
+
+
+def hear(asr, y):
+    before = len(R._HEARD)
+    out = _hear(asr, y)
+    if len(R._HEARD) > before:
+        _n[0] += 1
+        if _n[0] % 6 == 0:
+            json.dump(R._HEARD, open(os.path.join(CACHE, "heard.json"), "w"))
+            json.dump(R3._WORDS, open(os.path.join(CACHE, "words3.json"), "w"))
+    return out
+
+
+R.hear = hear
+
 # sentences the plan turns on: line -> [(sentence number from 0, most words a minute before a take loses for it)]
 HOLD = {"A0101": [(1, 215)], "A0903": [(0, 215), (1, 215)], "A1302": [(1, 205)]}
 HOLD_PER_WPM = 0.05
@@ -111,6 +128,10 @@ R4.HAND.update({
                "a beat after I"),
               ("The tall one, is my mother. I, was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then, I've been back to that curb about ten thousand times.",
                "a comma after each of the two, so neither is run through")],
+    "A0101b": [("The tall one is my mother — and I was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then, I've been back to that curb about ten thousand times.",
+                "and on a dash"),
+               ("The tall one is my mother, and I… was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then, I've been back to that curb about ten thousand times.",
+                "a beat after I")],
     "A0201": [("Here's how it went: the car was clean, the man in the hat was nice, it cost less than all the others — which was lucky.",
                "a child's list in one breath, so the short sentences are not each closed with weight"),
               ("Here's how it went. The car was clean; the man in the hat was nice; it cost less than all the others — which was lucky.", "the list on semicolons")],
@@ -135,7 +156,7 @@ R4.HAND.update({
     "C0003": [("So — let me tell you about the first car I ever went to look at. I was twenty-three, and I'd already decided before I got off the bus. It was clean, the miles were low, and the price… "
                "well — you wouldn't believe the price.", "the price left in the air")],
 })
-R4.PACE.update({"A0101": (-0.01, "close, remembering"), "A0201": (0.02, "a child's eagerness"), "A0202": (0.01, "still eager"),
+R4.PACE.update({"A0101": (-0.01, "close, remembering"), "A0101b": (-0.01, "close, remembering"), "A0201": (0.02, "a child's eagerness"), "A0202": (0.01, "still eager"),
                 "A0901": (-0.02, "in the dark, quietly"), "A0903": (-0.01, "the concession, plainly"), "A1302": (-0.02, "the last line"),
                 })
 
@@ -211,6 +232,7 @@ def passages():
         if ls:
             out[key] = [dict(l, seq=key) for l in ls]
     out["father"] = [dict(l, seq="father") for l in SD.FATHER]
+    out["curb_b"] = [dict(SD.CURB_JOINED)]
     return out
 
 

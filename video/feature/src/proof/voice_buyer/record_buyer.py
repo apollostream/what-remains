@@ -69,7 +69,7 @@ _heard_words = R3.heard_words
 def heard_words(asr, y):
     out = []
     for w, a, b in _heard_words(asr, y):
-        if out and re.fullmatch(r"\s*\d{1,3},", out[-1][0]) and re.fullmatch(r"\s*\d{3}\W*", w):
+        if out and re.fullmatch(r"\s*\d[\d,]*", out[-1][0]) and re.fullmatch(r"\s*,?\d{3}\W*|\s*,", w):
             out[-1] = (out[-1][0].strip() + w.strip(), out[-1][1], b)
         else:
             out.append((w, a, b))

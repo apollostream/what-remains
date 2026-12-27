@@ -1,5 +1,5 @@
 {
- "_": "The river world's shots, round four, at the cuts of the final lock (src/events.json, 660 s). Ruling 32: the overhead lot shots are retired (the lot unit owns S04, S05 and S06.1 to S06.2); the river begins on the frame the lights let go (248.5) from the lot unit's head-of-the-valley frame (src/lot/geom.js headCam; src/river/state.js travel() takes it exactly), by a 1.5 s dissolve, so the lot unit's last shot must end at 248.5 and its scene must hold headCam past its end. One scene, one take per camera direction: every shot has offset = start. Sub-frames: the banks pass at 7 to 14 px a frame on the near row. Dissolves inside S09 change only the look (bloom, white), never the picture.",
+ "_": "The river world's shots, round five, at the cuts of the final lock (src/events.json, 660 s). Ruling 32: the overhead lot shots are retired (the lot unit owns S04, S05 and S06.1 to S06.2); the river begins on the frame the lights let go (248.5) from the lot unit's head-of-the-valley frame (src/lot/geom.js headCam; src/river/state.js travel() takes it exactly, every light at the lot unit's lightWorld(i), and the land held in the dark for the first three seconds so the frame is the lot unit's: lights on black ground), by a 1.5 s dissolve, so the lot unit's last shot must end at 248.5 and its scene must hold headCam past its end. The lot unit grades with exposure -1.3 and bloom 0.14; this scene's light is scaled to its count and is graded at exposure 0, bloom 0.1: measured at half size on 248.5 (lot_hundred at 248.458 against river at 248.5) the lit cells register (lit area x 163 to 828, y 66 to 235 against 152 to 829, 63 to 242), the lit pixels' mean code is 112 in both, and the dark ground is code 18 in the lot unit's frame and 13 in this one. One scene, one take per camera direction: every shot has offset = start. Round five (dailies): the lens is focused on the marked row (y 670) and the far lights are discs; mist over the water; the paper weir is sheets, the door a roller shutter with a lintel; the lens dives on each wall through its contact and goes over it (S07-weir, S08-door), so S07-narrows is low in the gorge until 304 and S08-dark is one slow descent to S09's place. Sub-frames: the banks pass at 7 to 14 px a frame on the near row; S07-weir is at 2 (compared with 4 on four consecutive frames at 290: no difference to the eye); the pan is one sample a frame (no pops). Dissolves inside S09 change only the look (bloom, white), never the picture.",
  "fps": 24,
  "shots": [
   {
@@ -56,7 +56,7 @@
      "bloom": 0.1
     }
    },
-   "subframes": 4
+   "subframes": 2
   },
   {
    "id": "S07-narrows",

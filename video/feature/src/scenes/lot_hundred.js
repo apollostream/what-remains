@@ -63,7 +63,7 @@ const rigOf = opts => opts.rig ? { ...lot.RIG, ...opts.rig } : lot.RIG;
 // CLOSE ON THE LAMP THE AIR IS SEEN (declared): from 25 m on a long lens the damp air round a lantern shows as a halo
 // at its glass and a beam under it, as it does in Shot K; from the crane the same air is the thin cones of the lot.
 // The step back lets it go in its first second and a half.
-const CLOSE_AIR = { haze: 2.2, glow: 3.0 };
+const CLOSE_AIR = { haze: 2.2, glow: 4.5 };
 const closeRig = (rig, k) => k <= 0 ? rig : { ...rig, haze: rig.haze * Math.pow(CLOSE_AIR.haze, k), glow: rig.glow * Math.pow(CLOSE_AIR.glow, k) };
 const eng = cam => M.camera({ eye: cam.eye, target: M.v3.add(cam.eye, cam.fwd), focal: cam.focal ?? G.FOCAL });
 const farOf = cam => { const from = G.hazeFrom(cam); return p => Math.exp(-lot.FAR * Math.max(Math.hypot(p[0] - cam.eye[0], p[1] - cam.eye[1], p[2] - cam.eye[2]) - from, 0)); };
@@ -79,7 +79,8 @@ export function draw(ctx, t, opts) {
     // the coals: each lamp that has gone out keeps one in its glass, in its hue
     let n = 0; const tr = farOf(cam);
     for (let l = 0; l < LAMPS.length; l++) { const v = lamps.level(l, T); if (LAMPS[l].lit === 1 || v > 0.5) continue;
-      const h = G.lampHead(l), c = hue[LAMPS[l].kind], k = rig.lampHead * COAL * (1 - v / 0.5) * (LAMPS[l].quarter ? 0 : 1) * dim * tr(h);
+      const h = G.lampHead(l), c = hue[LAMPS[l].kind], glim = 1 + 0.4 * Math.sin(2 * Math.PI * (0.19 * T + l * 0.6180339887)) * Math.sin(2 * Math.PI * (0.047 * T + l * 0.381966)),      // a coal is not steady either
+        k = rig.lampHead * COAL * glim * (1 - v / 0.5) * (LAMPS[l].quarter ? 0 : 1) * dim * tr(h);
       coals.data.set([h[0], h[1] - 0.05, h[2] - 0.03, 0.62, c[0], c[1], c[2], k * 2.2], n * 8); n++; }
     if (n) coals.draw(n, { cam: eng(cam), minPx: 3 });
     return;

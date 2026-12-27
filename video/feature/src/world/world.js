@@ -74,7 +74,7 @@ export async function createWorld(ctx, { prop = null } = {}) {
       uSunSize: rig.sunSize, uBounce: rig.bounce, uSkyline: rig.skyline, uTrees: rig.trees, uDapple: rig.dapple, uDappleShift: rig.dappleShift, uAureole: rig.aureole,
       uLampCol: rig.lampCol, uLampCone: rig.lampCone, uLampSpill: rig.lampSpill, uLampHead: rig.lampHead, uLampGlare: rig.lampGlare, uGlow: rig.glow,
       uFog: rig.fog, uHaze: rig.haze, uWet: rig.wet, uCarLamp: rig.carLamp, uCarFlag: rig.carFlag, uNear: rig.near, uDebug: debug, uTop: top, uProf: profTex,
-      uCarGlare: rig.carGlare ?? 1, uPool: rig.pool ?? 0, uStreak: rig.streak ?? 1, uStreet: rig.street ?? 0, uWorn: rig.worn ?? 0, uSheen: rig.sheen ?? 0,
+      uCarGlare: rig.carGlare ?? 1, uPool: rig.pool ?? 0, uStreak: rig.streak ?? 1, uStreet: rig.street ?? 0, uWorn: rig.worn ?? 0, uSheen: rig.sheen ?? 0, uWisp: rig.wisp ?? 0,
       uFigA0: figA(figures[0]), uFigB0: figB(figures[0]), uFigA1: figA(figures[1]), uFigB1: figB(figures[1]),
       uPropC: prop ? (propU.box || prop.box).c : [0, -9, 0], uPropH: prop ? (propU.box || prop.box).h : [0, 0, 0],
       ...propU,

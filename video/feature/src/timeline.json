@@ -31,7 +31,7 @@
   { "id": "S06-level", "scene": "river", "start": 255.5, "end": 265, "offset": 255.5, "opts": { "look": { "bloom": 0.1 } }, "subframes": 2 },
   { "id": "S07-folder", "scene": "bB_folder", "start": 265, "end": 271.5416666666667, "offset": 1.5, "opts": { "night": 1, "lamp": { "x": 950, "y": 600, "h": 400, "amb": 0.016, "level": 0.82 }, "look": { "grain": 0.6 } } },
   { "id": "S07-weir-ahead", "scene": "river", "start": 271.5416666666667, "end": 287, "offset": 271.5416666666667, "opts": { "look": { "bloom": 0.1 } }, "subframes": 2 },
-  { "id": "S07-weir", "scene": "river", "start": 287, "end": 292.5, "offset": 287, "opts": { "look": { "bloom": 0.1 } }, "subframes": 4 },
+  { "id": "S07-weir", "scene": "river", "start": 287, "end": 292.5, "offset": 287, "opts": { "look": { "bloom": 0.1 } }, "subframes": 2 },
   { "id": "S07-narrows", "scene": "river", "start": 292.5, "end": 307.5, "offset": 292.5, "opts": { "look": { "bloom": 0.1 } }, "subframes": 2 },
   { "id": "S07-opens", "scene": "river", "start": 307.5, "end": 318.5, "offset": 307.5, "opts": { "look": { "bloom": 0.1 } }, "subframes": 2 },
   { "id": "S07-below", "scene": "river", "start": 318.5, "end": 330, "offset": 318.5, "opts": { "look": { "bloom": 0.1 } }, "subframes": 2 },

@@ -274,7 +274,10 @@ void main(){
     }
   }
   // the far haze: the lot goes soft and pale with distance, and the air is paler toward the horizon
-  float banks = 0.62 + 0.76 * fbm(pg.xz * 0.011 + vec2(uT * 0.0061, -uT * 0.0043));                          // the haze lies in banks, and they move
+  // the haze lies in banks, and a light air moves them (a metre and a half a second): the far streets come and go
+  // (and, on the ground this side of 500 m, in wisps a few metres across that are seen to move)
+  float banks = 0.42 + 0.50 * fbm(pg.xz * 0.011 + vec2(uT * 0.016, -uT * 0.011)) + 0.30 * fbm(pg.xz * 0.034 + vec2(uT * 0.046, -uT * 0.021) + 17.0)
+    + mix(0.18, 0.36 * fbm(pg.xz * 0.12 + vec2(uT * 0.17, -uT * 0.09) + 5.0), smoothstep(700.0, 350.0, tg));
   float tr = exp(-uFar * banks * max(dist - uFrom, 0.0));
   // the lot lights the air beyond it: each group's colour stands in the haze over the streets behind its own columns
   vec4 gw = exp(-pow(max(abs(pg.z - uGz) - uGw, 0.0) / 9.0, vec4(2.0)));

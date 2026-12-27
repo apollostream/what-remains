@@ -22,7 +22,7 @@ export function makeRigs(tokens, hexLin) {
     fog: 0.024, haze: 0.0135, wet: 1, carLamp: 1, near: 0.32,
     carFlag: 0.12,                                               // the lantern's skirt is flagged off the paint, as a gaffer would: the car keeps the line of the glass, not a lit roof
     // opt-in fields; at these values nothing is drawn differently (world.js gives the same defaults to a rig without them)
-    carGlare: 1, streak: 1, pool: 0, street: 0, worn: 0, sheen: 0,
+    carGlare: 1, streak: 1, pool: 0, street: 0, worn: 0, sheen: 0, wisp: 0,
   };
   // S11: the sky closes; the lantern's skirt goes and its beam draws in a little, until only its pool on the kerb
   // is left. The car leaves all light (carLamp 0): a declared cheat, since a real lamp would still rim it.

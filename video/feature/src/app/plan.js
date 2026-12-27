@@ -39,7 +39,7 @@ export const INSETS = {
   'inset-tag':         { file: 'bookB', shot: 'S05-tag',     night: 0.5, crop: [0.13, 0.06, 0.5, 0.5], at: (T, s) => s.start + 1.0 + 0.5 * (T - I('inset-tag').t0) },
   'inset-folder':      { file: 'bookB', shot: 'S07-folder',  night: 0.5, crop: [0.36, 0.36, 0.62, 0.62], at: (T, s) => s.start + 3.6 + 0.5 * (T - I('inset-folder').t0) },      // open on the bonnet
   'inset-card':        { file: 'bookB', shot: 'S08-card',    night: 0.5, crop: [0.06, 0.2, 0.76, 0.76], at: T => slide.t0 + (T - (I('inset-card').t0 + 0.5)) },       // the slide begins half a second into the inset (the editor's 610.88)
-  'inset-stones':      { file: 'lot',   shot: 'S04-hundred', crop: [0.0, 0.14, 0.62, 0.62],       // the blue of the lot, where the line is laid: the fifteen to its left, the rest of the hundred to its right
+  'inset-stones':      { file: 'lot',   shot: 'S04-hundred', crop: [0.03, 0.36, 0.44, 0.44],       // the blue of the lot, where the line is laid: the fifteen to its left, the rest of the hundred to its right
                           at: T => stones.t0 + (T - I('inset-stones').t0) * (stones.t1 - stones.t0) / (I('inset-stones').t1 - I('inset-stones').t0 - 0.9) },   // laid whole 0.9 s before it goes
   'inset-white-river': { scene: 'river', warm: true, crop: [0.1, 0.22, 0.78, 0.78], at: T => n89.t0 - 1 + (T - I('inset-white-river').t0) },      // the river's local time is film time
 };
@@ -89,5 +89,5 @@ export const animAt = Tm => Tm < X.toTop[1] ? [1, 1, 1] : T.count.map(([a, b]) =
 // Which clue the light is on at T, as a place between them: 0, 1, 2 (it glides in the editor's second and third moves).
 export const lampAt = Tm => sm(sp(Tm, T.moves[1])) + sm(sp(Tm, T.moves[2]));
 // The thirteen arrive once the lamp is off the used-car page (dailies: they arrived on top of it), in the editor's order and
-// at half the editor's spacing, so that the delta stands whole when the first case is brought forward.
-export const caseIn = i => fr(X.out[1] + 0.05 + (T.cases[i] - T.cases[0]) * 0.5), CASE_FLOW = 0.7;
+// at four tenths of the editor's spacing, so that the delta stands whole when the first case is brought forward.
+export const caseIn = i => fr(X.out[1] + 0.05 + (T.cases[i] - T.cases[0]) * 0.4), CASE_FLOW = 0.7;

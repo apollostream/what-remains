@@ -130,3 +130,10 @@ def lines_of(which=None):
 def words(text):
     import re
     return len(re.findall(r"[A-Za-z]+(?:[-'][A-Za-z]+)*", text))
+
+
+# A trial of other words for the curb line (round 3 of the proof): the two of them in one sentence, so that
+# "the short one" is not a five-word sentence of its own. Not in the script; heard beside the three ways of A0101.
+CURB_JOINED = dict(id="A0101b", speed=0.90, pause_after=4.0, seq="curb_b",
+                   text="The tall one is my mother, and I was the short one. I was seven, and we'd taken two buses across town to see about a car. "
+                        "Since then, I've been back to that curb about ten thousand times.")

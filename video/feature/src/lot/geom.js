@@ -163,10 +163,10 @@ export function makeLamps(events) {
   function gutter(T) {
     let g = 0;
     for (let k = Math.floor(T / 0.8) - 1; k <= Math.floor(T / 0.8); k++) { if (h3(k * 3 + 1) > 0.62) continue;
-      const t0 = (k + 0.8 * h3(k * 3 + 2)) * 0.8, d = T - t0, deep = 0.32 + 0.2 * h3(k * 3 + 3), len = 0.10 + 0.22 * h3(k * 3 + 4);
+      const t0 = (k + 0.8 * h3(k * 3 + 2)) * 0.8, d = T - t0, deep = 0.45 + 0.25 * h3(k * 3 + 3), len = 0.10 + 0.22 * h3(k * 3 + 4);
       if (d < 0 || d > len + 0.5) continue;
-      g += d < 0.04 ? -deep * d / 0.04 : d < len ? -deep * (0.85 + 0.15 * Math.cos(40 * d)) : (-deep * Math.exp(-(d - len) / 0.05) + 0.22 * Math.exp(-(d - len) / 0.16) * (1 - Math.exp(-(d - len) / 0.03))); }
-    return Math.max(g, -0.6);
+      g += d < 0.04 ? -deep * d / 0.04 : d < len ? -deep * (0.85 + 0.15 * Math.cos(40 * d)) : (-deep * Math.exp(-(d - len) / 0.05) + 0.34 * Math.exp(-(d - len) / 0.16) * (1 - Math.exp(-(d - len) / 0.03))); }
+    return Math.max(g, -0.75);
   }
   function level(l, T) {
     const L = LAMPS[l], [p, q] = ph(l);
@@ -175,8 +175,8 @@ export function makeLamps(events) {
     if (pulse.lamps.includes(l)) { const d = T - times.pulse; if (d > 0 && d < 1.6) v *= 1 + 0.85 * (d < 0.125 ? smooth(d / 0.125) : Math.exp(-(d - 0.125) / 0.32)); }
     // breath: every lamp drifts by six to nine percent, each at its own slow pace (a living hold: ruling 32)
     let b = 0.055 * Math.sin(2 * Math.PI * (0.11 * T + p)) + 0.032 * Math.sin(2 * Math.PI * (0.37 * T + q));
-    // the lamp at a quarter is not steady: it gutters. Every 0.8 s it may sink by a third to a half for a few
-    // frames and catch again a little too bright, at moments of its own (seeded), with a fast small tremor between.
+    // the lamp at a quarter is not steady: it gutters. Every 0.8 s it may sink by a half to two thirds for a few
+    // frames (to nearly out) and catch again too bright, at moments of its own (seeded), with a fast small tremor between.
     if (L.quarter && T > times.strike[1]) b = gutter(T) + 0.035 * Math.sin(2 * Math.PI * (5.3 * T + p)) * Math.sin(2 * Math.PI * (0.61 * T + q));
     return v * (1 + b);
   }

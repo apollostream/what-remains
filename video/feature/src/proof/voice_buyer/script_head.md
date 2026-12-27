@@ -16,17 +16,23 @@ after the picture has started, and the long silences are the picture's.
 
 |  | **the car is good** | **the car is bad** |
 |---|---|---|
-| **I buy** | **The first telling.** The car in the drive, the lit window, *The End*. A gain, G. | **The tow in the rain.** Two years of saving gone and nothing left over for the repair. The large loss, L. |
+| **I buy** | **The first telling.** The car in the drive, the lit window, *The End*. Worth G, for the price C. | **The tow in the rain.** Two years of saving gone and nothing left over for the repair. The price C and the further loss L. |
 | **I walk** | **The bus stop, and the car gone from the curb behind it.** Costs S. A good car was left, and the buyer never knows. | **The bus stop, and the car still at the curb behind it.** Costs the same S. Spared the tow, and the buyer never knows that either. |
 
 - **Walking is not cheap, and it costs the same in both lower cells.** S has three parts, all named once at the stop:
   the inconvenience in the moment ("the bus home"), going on without a car ("months more of buses"), and the search
   itself ("every weekend at somebody else's curb": the listings, the trips, a mechanic paid to look at the next one).
   The two lower cells are one drawing. They differ only in which car was left, and that is the thing never learned.
-- **The bar comes from three sizes the buyer can feel.** Buy only if the chance of a good car is over
-  (L − S) / (L + G). The worse a bad car would be, the higher the bar; the more it costs to go on without a car, the
-  lower. A bar of 85 says L is far larger than S: the buyer says "A bad car would hurt me far more than all of that",
-  and nothing nearer to algebra. (At 85, L = 6.67 S + 5.67 G. No ratio is spoken, because none is a single figure.)
+- **The bar comes from four sizes the buyer can feel** (the owner's form). Buying is worth p·G − (1 − p)·L − C, where
+  C is what the car costs (the price, plus the ongoing cost of owning a normally reliable car), G is what a good car
+  is worth to this buyer, and L is the extra loss if it is bad. Walking costs S. So: **buy only if
+  p > (C + L − S) / (L + G).** The worse a bad car would be, the higher the bar; the dearer the car, the higher; the
+  more it costs to go on without one, the lower. If the right-hand side were over 1, no evidence could justify buying;
+  that does not happen with a fairly priced car that is really needed. A bar of 85 is this buyer's sizes: the buyer says
+  "A bad car would hurt me far more than all of that", and nothing nearer to algebra. No ratio is spoken, because 85
+  fixes one relation among four sizes (0.85 G − 0.15 L = C − S) and not a single figure.
+- **The low price works twice**, and the voice says so at the first clue ("it's less to lose, and it's a clue"): it
+  lowers C, which lowers the bar, and it is also the first evidence that something is wrong.
 - **Who the buyer is** is those sizes: two years of saving "on the bus to work" and "nothing left over for a repair"
   (L cannot be absorbed; S is already their life and can be borne a while longer). No family, no age.
 - **Before the clues**, all four cells are open and the card carries all four endings; the sheet at 55 is how often the

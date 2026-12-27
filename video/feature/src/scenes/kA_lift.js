@@ -5,9 +5,9 @@
 // Shot K's last, T1 the frame the lens has settled on. From T1 on the picture is the lot unit's own scene at that
 // instant (lot_hundred, every lamp neutral), so the cut into their first shot changes nothing.
 //
-//   The camera   src/world/liftPath.js (pure: the sound reads the same move): boom first, the swing over by 3 s, a
-//                slow draw-back from 36 to 64 m between 2.4 and 5 s, then out to the crane position. Focus and the
-//                pupil go with the distance.
+//   The camera   src/world/liftPath.js (pure: the sound reads the same move): the boom up, the swing over by 3 s, a
+//                slow draw-back from 36 to 64 m between 2.4 and 5 s at 16 to 18 degrees down, then out and up to
+//                the crane position. Focus and the pupil go with the distance.
 //   The place    is the lot unit's (src/lot/lot.js: this kerb world drawn once for the whole frame, each ray given
 //                to the kerb it meets first), found without a dissolve of the frame. Two pictures are drawn through
 //                the same lens: Shot K's world alone (A: this kerb, its hedge, the mist of the fields) and the lot
@@ -20,11 +20,12 @@
 //                                   thing is seen at 1/e doubles every 0.22 s from 0.55 s): the nearest hedge and
 //                                   post first and faint, the far lamps as glows before their posts are read.
 //                  the lens's side  Shot K's lens stands in the next street but one, behind that street's hedge; a
-//                                   lot seen from there would hide the car. Those streets are found (NEAR) once
-//                                   the lens is seven metres up and the post it swings past has left the frame;
-//                                   that post and its lamp enter again from the left edge by the move. What is
-//                                   found there in a third of a second is an unlit hedge on a dark road: this is
-//                                   the one place a thing still appears where it was not, and it is declared.
+//                                   lot seen from there would hide the car. Those streets clear by the same law
+//                                   from NEAR (1.7 s) in a third of a second, outward from this street: by then the lens is seven metres
+//                                   up and coming over this street, the hedge it has crossed is seen edge-on,
+//                                   and the post it swung past has left the frame (that post and its lamp enter
+//                                   again from the left edge at 4 s, by the move).
+//                Nothing is dissolved across the frame; what is seen to come is seen to come out of mist.
 //   The lamps    come on, as street lamps do at dusk: a wave leaving this kerb (liftPath.js lampOn), each warming
 //                over 1.3 s in stops; every one is at least half up by 3 s. This kerb's lamp is Shot K's throughout.
 //                Over the last seconds each takes the slow breath the lot unit's lamps have (geom.js level).
@@ -41,7 +42,7 @@
 //                are in register while the lens is still moving); from T1 it is their scene itself.
 // Motion blur: every pass is drawn through the camera of its own instant across a 180 degree shutter. No subframes.
 //   opts.quality: the tier of Shot K's world (for looking); without it Shot K's own, so T0 is Shot K going on.
-//   opts.samples: passes of the lot (default 12; 6 at half size).   opts.ride false: the light as it is, no iris.
+//   opts.samples: passes of the lot (default 12; 6 at half size).   opts.ride false: the light as it is, no iris; 'alone': the iris without the look's part (for measuring as a scene).
 //   opts.only: 'A' Shot K's world alone, 'B' the lot alone, 'held' the lot unit's layers through this lens, 'vis' the matte (for looking).
 import { createWorld } from '../world/world.js';
 import { makeLift } from '../world/liftPath.js';
@@ -52,8 +53,9 @@ export const id = 'kA_lift';
 export let T0 = 145, T1 = 152.5, duration = 8.1667;
 const LOT_IN = [0.25, 0.65];                             // seconds after T0: this street is given to the lot's picture (the same kerb in both)
 const CLEAR = { t0: 0.55, len: 1.5, rate: 3.2, all: [2.6, 3.3] };     // the mist beyond the hedge: seen at 1/e at len * (exp(rate * (x - t0)) - 1) metres; nothing is left of it by all[1]
-const NEAR = [1.8, 2.25];                                // the streets on the lens's side are found
-const A_FULL = 0.7;                                      // until here Shot K's world is drawn at Shot K's own quality; after it only its mist is seen
+const NEAR = { t0: 1.7, rate: 8 };                       // the streets on the lens's side clear by the same law, later and faster: in a third of a second
+const A_FULL = 0.7, A_MIST = { samples: 4, steps: 80, shadow: 20, haze: 8, refl: 32, scale: 1 };      // until A_FULL Shot K's world is drawn at Shot K's own quality; after it only its mist is seen
+const MORE = 3.6;                                        // until here the lot is drawn with twice the passes: lanterns warming up close to the lens
 const LAND = 14, LAND_OWN = 2;                           // frames over which the lot unit's held picture takes over; the last of them are theirs alone
 const BREATH = [4.5, 6.5];                               // the lamps take the lot's slow breath
 export let look = { t0: 1e9, dur: 1, exposure: 0 };      // the dissolve of the look, as kerbA.json has it, and the lot's exposure, as lot.json has it
@@ -89,7 +91,8 @@ export async function init(ctx) {
       vec3 rd = normalize(uFwd + uRight * (vUv.x * 2.0 - 1.0) * uTan.x + uUp * (vUv.y * 2.0 - 1.0) * uTan.y);
       float z = (uEye + rd * (texture(uD, vUv).a * 900.0)).z;
       float ell = max(max(uZ.x - z, z - uZ.y), 0.0);                    // metres outside this street, either side
-      float v = uVis.x * (ell <= 0.0 ? 1.0 : (uVis.y > 1e5 ? 1.0 : uVis.y <= 0.0 ? 0.0 : exp(-ell / uVis.y))) * (z > uZ.y ? uVis.z : 1.0);
+      float L = z > uZ.y ? uVis.z : uVis.y;
+      float v = uVis.x * (ell <= 0.0 || L > 1e5 ? 1.0 : L <= 0.0 ? 0.0 : exp(-ell / L));
       o = uShow == 1 ? vec4(vec3(v), 1.0) : vec4(mix(texture(uA, vUv).rgb, texture(uB, vUv).rgb, v), 1.0); }`);
 }
 // The camera at film time t. At T0 and before it is Shot K's, exactly; from T1 it is the crane position, exactly.
@@ -108,6 +111,8 @@ export function rigAt(t) {
   const g = rampAt(t), rig = world.mixRig(RIGA, RIGB, g);
   const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   for (const k of ['skyZen', 'skyHor', 'skyGlow']) { const m = lin(lum(RIGA[k]), lum(RIGB[k]), g); rig[k] = RIGA[k].map((x, i) => x + (RIGB[k][i] - x) * m); }
+  // what the lot's light has that Shot K's has no word for (the light a kerb borrows from the lamps round it) comes in on the same ramp
+  for (const k in RIGB) if (!(k in RIGA) && typeof RIGB[k] === 'number') rig[k] = RIGB[k] * g;
   rig.fog = RIGA.fog * (1 - ease.glide(ease.span(t, T0, CLEAR.all[1])));        // the mist is the dusk's: it thins as the lens leaves the ground
   // the lantern's sideways skirt is drawn in to the lot's before the next lamps along the street are in frame: in the
   // lot a lamp lights its own kerb and no other, and a skirt that reached the next would be cut off on the line between them
@@ -123,16 +128,16 @@ function stateAt(t) {
   for (let l = 0; l < G.LAMPS.length; l++) { const a = lampAt(l, t); state[l * 4] = white[0] * a; state[l * 4 + 1] = white[1] * a; state[l * 4 + 2] = white[2] * a; state[l * 4 + 3] = 1; }
   return state;
 }
-// The matte's three numbers at film time t: this street; the clearing length of the mist; the lens's side
+// The matte's three numbers at film time t: this street; the clearing length of the mist beyond the hedge; and on the lens's side
 function visAt(t) {
-  const x = t - T0, L = x <= CLEAR.t0 ? 0 : x >= CLEAR.all[1] ? 1e9 : CLEAR.len * (Math.exp(CLEAR.rate * (x - CLEAR.t0)) - 1) / (1 - M.smoothstep(CLEAR.all[0], CLEAR.all[1], x));
-  return [M.smoothstep(LOT_IN[0], LOT_IN[1], x), L, M.smoothstep(NEAR[0], NEAR[1], x)];
+  const x = t - T0, L = (x0, rate) => x <= x0 ? 0 : x >= CLEAR.all[1] ? 1e9 : Math.min(CLEAR.len * (Math.exp(rate * (x - x0)) - 1), 1e6) / (1 - M.smoothstep(CLEAR.all[0], CLEAR.all[1], x));
+  return [M.smoothstep(LOT_IN[0], LOT_IN[1], x), L(CLEAR.t0, CLEAR.rate), L(NEAR.t0, NEAR.rate)];
 }
 // The iris: stops under Shot K's exposure at film time t (0 at T0, the lot's grade from T1).
 // RIDE: stops, every half second from T0 to T1; the last is the lot's grade. Found by measurement on half-size stills
 // every half second (out/tmp/kerb4/iter.sh), each knot moved by the stops between the frame's mean code and a line
 // from Shot K's mean to the crane position's. If the lot's light, its look or the camera changes, measure again.
-export const RIDE = [0, 0, 0, -0.2, -0.6, -1.0, -1.3, -1.5, -1.6, -1.6, -1.6, -1.6, -1.5, -1.4, -1.3, -1.3];
+export const RIDE = [0, 0.044, 0.2, -0.105, -1.274, -2.152, -2.321, -2.416, -2.433, -2.374, -2.352, -2.262, -2.318, -1.925, -1.526, -1.3];
 export function ride(t) {                                // a smooth curve through the knots (Catmull-Rom), scaled so that it ends on the lot's own exposure
   const n = RIDE.length - 1, x = Math.min(Math.max((t - T0) / (T1 - T0), 0), 1) * n, i = Math.min(Math.floor(x), n - 1), u = x - i;
   const p = k => RIDE[Math.min(Math.max(k, 0), n)], a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2);
@@ -154,14 +159,14 @@ function held(ctx, t, cam, tg) {
 function picture(ctx, t, opts, tg) {
   const x = t - T0, cam = cameraAt(t), camS = s => cameraAt(t + s / 48), rig = rigAt(t), tw = 5 + x;
   const seed = x < 0.2 ? 0 : Math.round(t * 24), cL = opts.only ? (opts.only === 'held' ? 1 : 0) : landAt(t), vis = visAt(t);
-  const n = opts.samples ?? (ctx.scale < 1 ? 6 : 12), full = vis[0] >= 1 && vis[1] > 1e8 && vis[2] >= 1;
+  const n = opts.samples ?? (ctx.scale < 1 ? 6 : 12) * (x < MORE ? 2 : 1), full = vis[0] >= 1 && vis[1] > 1e8 && vis[2] > 1e8;
   const wantA = opts.only ? opts.only === 'A' : !full, wantB = opts.only ? opts.only === 'B' || opts.only === 'vis' : vis[0] > 0 && cL < 1;
   ctx.clear([0, 0, 0, 0], tg);
   if (t >= T1 && !opts.only) { ctx.blit(ctx.renderScene(lotScene, t, { type: false }).tex, { target: tg }); return; }
   let a = null, b = null, live = null;
   if (wantA) {                                              // Shot K's world, going on: its quality and its sample pattern until the lot has this street
     a = ctx.temp(); ctx.clear([0, 0, 0, 0], a);
-    ctx.into(a, () => world.draw(ctx, { cam, rig: { ...rig, streak: 1 }, t: tw, quality: opts.quality || (x < A_FULL ? QUALITY_K : 'standard'), seed, motion: camS }));
+    ctx.into(a, () => world.draw(ctx, { cam, rig: { ...rig, streak: 1 }, t: tw, quality: opts.quality || (x < A_FULL ? QUALITY_K : A_MIST), seed, motion: camS }));
   }
   if (wantB) {
     live = ctx.temp(); ctx.clear([0, 0, 0, 0], live);
@@ -186,7 +191,7 @@ export function draw(ctx, t, opts) {
   const key = [t, ctx.W, ctx.H, opts.quality, opts.samples, opts.only].join(' ');
   if (!keep || keep.w !== ctx.W) { keep = ctx.target(ctx.W, ctx.H); keep.w = ctx.W; kept = ''; }
   if (kept !== key) { picture(ctx, t, opts, keep); kept = key; }
-  const g = opts.ride === false ? 1 : Math.pow(2, ride(t) - lookAt(t));
+  const g = opts.ride === false ? 1 : Math.pow(2, ride(t) - (opts.ride === 'alone' ? 0 : lookAt(t)));       // 'alone': for measuring the ride as a scene, where no look is applied
   ctx.blit(keep.tex, { mul: [g, g, g, 1] });
 }
 // The type over the last frames is the lot unit's own (the counter fades in from T1, events.json T05): their hook, so

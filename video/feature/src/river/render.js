@@ -247,7 +247,7 @@ export async function init(ctx) {
   comp = ctx.shader(`
     uniform vec3 uEye, uRight, uUp, uFwd, uStone, uStoneAmb; uniform vec2 uTan, uStoneBR, uCen;
     uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uRoad; uniform vec2 uPoolC;
-    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax, uMistK, uPackY, uLintel, uLandK; uniform vec3 uPmAdd, uPackC;
+    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax, uMistK, uPackY, uLintel, uLandK; uniform vec3 uPmAdd, uPackC; uniform vec2 uBedIn;
     ${ctx.NOISE}
     ${GATES}
     // ROUND FOUR: the walls stand up. A face of paper or of steel at a place across the valley X and a height hy above the
@@ -296,6 +296,7 @@ export async function init(ctx) {
     }
     // MIST over the water (the travelling camera): the ray's last stretch, under MIST_H, in eight steps; at each the mist takes the
     // light lying on the water under it (the wide pools: every light's own), thick low down, in banks that drift.
+    float mnoise(vec2 p){ return 0.5 * vnoise(p) + 0.3 * vnoise(p * 2.3 + 11.0) + 0.2 * vnoise(p * 5.1 + 3.0); }   // (three octaves: the mist is soft, and this is asked eight times a pixel)
     vec3 mist(vec3 rd, float tEnd){
       if (uMistK <= 0.0) return vec3(0.0);
       float t0 = max((uEye.y - 240.0) / max(-rd.y, 1e-4), 0.0); if (t0 >= tEnd) return vec3(0.0);
@@ -303,7 +304,7 @@ export async function init(ctx) {
       for (int i = 0; i < 8; i++) { vec3 P = uEye + rd * (t0 + (float(i) + 0.5) * dt);
         vec2 uv = (vec2(-P.x, valleyY(P.z)) - uWin.xy) * uWin.zw; uv.y = 1.0 - uv.y;
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
-        float den = exp(-max(P.y, 0.0) / 120.0) * (0.25 + 1.5 * smoothstep(0.25, 0.8, fbm(vec2(-P.x, uYw0 - P.z) / vec2(360.0, 620.0) + vec2(0.005 * uT, -0.018 * uT) + P.y / 500.0)));
+        float den = exp(-max(P.y, 0.0) / 120.0) * (0.25 + 1.5 * smoothstep(0.25, 0.8, mnoise(vec2(-P.x, uYw0 - P.z) / vec2(360.0, 620.0) + vec2(0.005 * uT, -0.018 * uT) + P.y / 500.0)));
         acc += texture(uGw, uv).rgb * (den * dt); }
       return acc * uMistK;
     }
@@ -405,7 +406,9 @@ export async function init(ctx) {
       // open again. The last stretch of the ray, where it is lower than the highest shoulder, is walked in ten steps;
       // where it goes under the land, that is what is seen (so a shoulder hides the water behind it).
       float outside = -1.0, bTop = 0.0, sgB = 1.0, occ = 0.0; vec3 hpB = p;
-      if (uLow > 0.001) { float tG = uEye.y / max(-rd.y, 1e-5), f0 = 1.0 - min(1.0, uTerrMax / uEye.y), fa = f0, oo, tt, fH = -1.0;
+      float tG0 = uEye.y / max(-rd.y, 1e-5), f00 = 1.0 - min(1.0, uTerrMax / uEye.y), Xa = -(uEye.x + rd.x * tG0 * f00), Xb = -(uEye.x + rd.x * tG0);
+      bool overBed = min(Xa, Xb) > uBedIn.x && max(Xa, Xb) < uBedIn.y;      // the ray's low stretch lies wholly over water at every place along the valley: there is no land to look for (most of the frame, most of the time)
+      if (uLow > 0.001 && !overBed) { float tG = tG0, f0 = f00, fa = f0, oo, tt, fH = -1.0;
         float dF = (1.0 - f0) / 30.0, marg = 1.2 * tG * dF * length(rd.xz);        // a step's reach: land that near under a sample may stand above the ray between samples
         for (int i = 0; i < 30; i++) { float f = f0 + dF * (float(i) + 1.0), gv = gTerr(rd, tG * f);
           if (gv < -0.01 && gv > -marg) {                                           // a near miss: look for the highest the land stands against the ray on either side of this sample (the rim of a face seen edge on was a saw)
@@ -657,12 +660,13 @@ export function draw(ctx, t, opts) {
   for (let j = 0; j < BED_N; j++) { const Y = wy0 + (j + 0.5) / BED_N * (wy1 - wy0), o = j * 4;
     if (Y < -30) { bedData[o] = 960; bedData[o + 1] = 960; bedData[o + 2] = 0.35; bedData[o + 3] = 0; }      // above the lot the valley ends: land
     else { bedData[o] = river.edge(Y, 0); bedData[o + 1] = river.edge(Y, 4); bedData[o + 2] = river.pinch(Y) * (Y < river.FLARE[1][1] + 200 ? 0.42 : 1); /* round five: the first narrows, below the lot, has low shoulders: nothing may stand between the lens and the lot at the hand-over */ bedData[o + 3] = river.barX(Y); } }
+  const bedIn = [-1e9, 1e9]; for (let j = 0; j < BED_N; j++) { bedIn[0] = Math.max(bedIn[0], bedData[j * 4]); bedIn[1] = Math.min(bedIn[1], bedData[j * 4 + 1]); }   // the innermost banks in the window
   { const gl = ctx.gl; gl.bindTexture(gl.TEXTURE_2D, bedTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, BED_N, 1, 0, gl.RGBA, gl.FLOAT, bedData); gl.bindTexture(gl.TEXTURE_2D, null); }
   const amb = g => { const D = Math.abs(wallZ[g] - dm.wz(st.packTop + LP / 2)), k = WALL_AMB[g] / (D * D + (g ? 9e6 : 1.2e6)) / (L0 * N) * mix(g ? 0.16 : 0.05, 1, sstep(LP + 40, 0, st.packTop + LP - river.GATE_Y[g + 2])); return [aR * k, aG * k, aB * k]; };   // (the glow of the pack coming; none once it has gone by: the face we see is then the dark side)
   const U = { uPaper: paperC, uSteel: steelC, uKp: PAPER_K, uKs: STEEL_K, uGate2: [gates[0].y, gates[0].deep], uGate3: [gates[1].y, gates[1].deep], uPx: 0.7 * v.width / 1920,
     uG2x: gates[0].x0, uG2w: gates[0].px, uG3x: gates[1].x0, uG3w: gates[1].px, uLab: lab, uWin: [wx0, wy0, 1 / (wx1 - wx0), 1 / (wy1 - wy0)], uGm: Gm, uGw: Gw,
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uNearY: v.nearY, uZs: zs, uT: t, uFlat: opts.water === false ? 1 : 0, uCen: [v.cx, v.cy],
-    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav * sstep(river.ev.run.t0, river.ev.run.t0 + 2.5, t), uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uLintel: LINTEL, uLandK: mix(1, sstep(river.ev.run.t0 + 0.2, river.ev.run.t0 + 3.2, t), trav), uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
+    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav * sstep(river.ev.run.t0, river.ev.run.t0 + 2.5, t), uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uBedIn: bedIn, uLintel: LINTEL, uLandK: mix(1, sstep(river.ev.run.t0 + 0.2, river.ev.run.t0 + 3.2, t), trav), uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
     uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)) * (1 + 0.45 * trav), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
     uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low) * (1 + 1.6 * trav)), uStoneBR: [mix(mix(0.5, 0.10, whiteNow), 0.40, trav), mix(mix(1.1, 1.3, whiteNow), 1.6, trav)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,

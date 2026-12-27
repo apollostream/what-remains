@@ -63,9 +63,9 @@ const box = (c, x, y, w, h) => [fx(c, x), fy(c, y), fx(c, x + w), fy(c, y + h)];
 export const gateY = k => fy(F0.gates, app.strata.y + G.yw[k]);          // the frame row of clue k's gate while the three clues are in the frame
 // where each inset stands (the top of its box): level with the part of the page it is the story of
 export function insetY(id) {
-  const g = k => Math.round(Math.min(PH - 308, Math.max(40, gateY(k) - Type.INSET.h / 2)));      // (308: the box, and its label on the foot line)
+  const g = k => Math.round(Math.min(PH - 352, Math.max(40, gateY(k) - Type.INSET.h / 2)));      // (352: the box and its label, a line clear of the address in the corner)
   return { 'inset-lot': Math.round(fy(F0.top, app.now.y + 28)), 'inset-tag': g(0), 'inset-folder': g(1), 'inset-card': g(2),
-           'inset-stones': Math.round(rowY('bar') - Type.INSET.h / 2), 'inset-white-river': Math.round(rowY('walk') - Type.INSET.h / 2) }[id];
+           'inset-stones': Math.round(Math.max(40, rowY('bar') - Type.INSET.h / 2)), 'inset-white-river': Math.round(rowY('walk') - Type.INSET.h / 2) }[id];
 }
 // the decision box's two rows, as the capture measures the box: the slider's line (the bar) and Walk away's
 const rowY = r => fy(F0.foot, app.decide.y + app.decide.h * (r === 'bar' ? 0.13 : 0.49));
@@ -196,7 +196,7 @@ function lighting(c, kind, Tm) {
   if (kind === 'foot') {
     const d = app.decide, on85 = smooth(span(Tm, T.foot[0] + 1.9, T.foot[0] + 2.3)) * (1 - smooth(span(Tm, T.foot[0] + 4.6, T.foot[0] + 5.6))), on89 = smooth(span(Tm, T.foot[0] + 6.0, T.foot[0] + 6.4));
     L.uDim = 0.16; L.uS0 = box(c, d.x, d.y, d.w, d.h); L.uLv = [1, 0, 0, 0]; L.uLight = [470, 330, 780];
-    L.uWarm = Math.max(on85, on89) * 0.9; L.uWarmR = on89 > 0 ? box(c, d.x + 14, d.y + d.h * 0.425, d.w - 28, d.h * 0.13) : box(c, d.x + 14, d.y + d.h * 0.045, d.w - 28, d.h * 0.19);
+    L.uWarm = Math.max(on85, on89) * 0.4; L.uWarmR = on89 > 0 ? box(c, d.x + 14, d.y + d.h * 0.425, d.w - 28, d.h * 0.13) : box(c, d.x + 14, d.y + d.h * 0.045, d.w - 28, d.h * 0.19);
   }
   return L;
 }
@@ -242,6 +242,8 @@ export function type(ctx, g, t, opts = {}) {
   for (const f of figs) {
     const m = Type.mono(g, f.text, FIGURE_X, Math.round(f.y + 26), Type.SIZE.line, { colour: f.colour, alpha: f.alpha, track: -0.02, weight: 500, halo: 1, haloSpread: 8, ...o });
     // one thin rule in the figure's colour, from the figure to the story, while its inset is up
-    if (s && f.y >= iy - 2 && f.y <= iy + Type.INSET.h + 2) { g.save(); g.globalAlpha *= 0.7 * s.k * f.alpha; g.fillStyle = f.colour; g.fillRect(FIGURE_X + 112, Math.round(f.y) - 1, s.box[0] - 14 - (FIGURE_X + 112), 2); g.restore(); }
+    // (where the story's box cannot come down to the figure's row, the rule turns up to the box's corner)
+    if (s && f.y >= iy - 2 && f.y <= iy + Type.INSET.h + 50) { const x1 = s.box[0] - 8, y = Math.round(f.y) - 1, yb = iy + Type.INSET.h; g.save(); g.globalAlpha *= 0.7 * s.k * f.alpha; g.fillStyle = f.colour;
+      g.fillRect(FIGURE_X + 112, y, x1 - (FIGURE_X + 112), 2); if (y > yb) g.fillRect(x1 - 2, yb, 2, y - yb); g.restore(); }
   }
 }
