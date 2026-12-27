@@ -51,12 +51,19 @@ BEATS = [
     ("price", "2:30 to 3:25", "The price",
      "The card slides apart into the long street, white lamps, the kinds only as colour in the wet road. The tag, eight curbs wide. "
      "The printed rule, once. The road becomes the river; first narrows. The sheet at 30.",
-     [dict(id="Y0401", speed=0.92, pause_after=6.0,
+     [dict(id="Y0304", speed=0.92, pause_after=3.0,
+           text="Picture a hundred afternoons just like mine. Same car, same paint, same friendly seller. In fifty-five of them, "
+                "it's a good car at a fair price. In the rest, something's wrong: a fault he knows about, hidden damage, or something else. "
+                "And I'm standing at one of those curbs, with no way of knowing which."),
+      dict(id="Y0401", speed=0.92, pause_after=6.0,
            text="The price works twice: it's less to lose, and it's a clue. A good car turns up that cheap one time in five; "
                 "one with something wrong, more than half."),
       dict(id="Y0402", speed=0.92, pause_after=4.0,
-           text="Of my ten thousand afternoons, that leaves three thousand, seven hundred and twenty-five, "
-                "and the good car is down to about thirty in a hundred. So much for luck.")]),
+           text="Sixty-three curbs just went dark. Those are the afternoons where that price doesn't happen, so mine isn't one of them. "
+                "Thirty-seven are left, and only eleven of them have a good car. About thirty in a hundred. So much for luck."),
+      dict(id="Y0403", speed=0.92, pause_after=4.0,
+           text="A hundred is too few to keep counting with. So make every lamp a hundred lights: ten thousand afternoons, "
+                "and three thousand, seven hundred and twenty-five of them still lit.")]),
     ("folder", "3:25 to 4:25", "The folder, slowly, played for hope",
      "The folder shot overprinted; second narrows, wide for blue. The sheet at 46, warm. Then ten seconds with no voice and no figure.",
      [dict(id="Y0501", speed=0.92, pause_after=10.0,

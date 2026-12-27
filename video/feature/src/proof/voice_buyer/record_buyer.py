@@ -128,8 +128,13 @@ R4.HAND.update({
                "by how much set off; the two figures as one sentence"),
               ("My gut knew that, the moment he said no; what it couldn't tell me is by how much. Eighty-nine in a hundred… against a bar of eighty-five.",
                "the concession and its limit in one breath; the bar waited for")],
-    "Y0402": [("Of my ten thousand afternoons, that leaves three thousand, seven hundred and twenty-five — and the good car is down to about thirty in a hundred. So much, for luck.",
-               "the count, then what it does to the good car; the joke dry")],
+    "Y0304": [("Picture a hundred afternoons, just like mine. Same car; same paint; same friendly seller. In fifty-five of them, it's a good car at a fair price. "
+               "In the rest, something's wrong — a fault he knows about, hidden damage, or something else. And I'm standing at one of those curbs… with no way of knowing which.",
+               "the sames ticked off; the last waited for")],
+    "Y0402": [("Sixty-three curbs just went dark. Those are the afternoons where that price doesn't happen — so mine isn't one of them. "
+               "Thirty-seven are left; and only eleven of them have a good car. About thirty in a hundred… So much for luck.", "the reasoning carried; the joke dry")],
+    "Y0403": [("A hundred is too few to keep counting with. So — make every lamp a hundred lights: ten thousand afternoons; and three thousand, seven hundred and twenty-five of them, still lit.",
+               "so set off; still lit landed")],
     "Y0501": [("Then the folder — and here, I was right. People with something to hide don't usually keep receipts. One thousand, six hundred and seventy left… and the good car climbs back, to forty-six.",
                "pleased; the climb waited for")],
     "Y1203": [("And that no did most of the work: a seller with a good car minds a mechanic eight times in a hundred. Who says eight? … I guessed.", "the admission waited for")],

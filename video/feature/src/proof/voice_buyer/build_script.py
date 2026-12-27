@@ -67,6 +67,9 @@ def check_numbers():
     story = {1: "one (one of those days, each one, which one)", 2: "two years of saving: a story detail",
              5: "one time in five (CLUES[0].L_PCT[0] = 20)",
              4: "four ways to end: the four cells of the table", 90: "the bar dragged to ninety: the film's doubt, not a fact (88.7 is under it)"}
+    h1 = F["HUNDRED"][1]                                                        # the hundred curbs after the price
+    assert (h1["left"], h1["struck"], h1["whole"][0]) == (37, 63, 11), h1
+    fact |= {h1["left"], h1["struck"], h1["whole"][0]}
     seen = {}
     for l in SD.lines_of():
         for n in numbers_in(l["text"]):
