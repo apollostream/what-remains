@@ -33,7 +33,7 @@ BEATS = [
            text="There was a folder, with every receipt, so somebody had loved that car. I asked the seller if he'd let me have "
                 "my mechanic take a look. He said he'd rather not, and said it so pleasantly that I let it go."),
       dict(id="Y0203", speed=0.92, pause_after=6.0, rec="first",
-           text="So I took the keys, and I drove it home, and it stood outside my door for years.")]),
+           text="So I bought it anyway, took the keys, and drove it home, and it stood outside my door for years.")]),
     ("stop", "1:45 to 2:30", "The stop, and the four endings",
      "The tune halts. The card divides in four, and an ending prints into each quarter as it is named: the car in the drive; the tow "
      "in the rain; then the bus stop, twice, the same drawing in both lower quarters, with the car still at the curb behind it in one "

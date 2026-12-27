@@ -1,0 +1,235 @@
+{
+ "reel": 2,
+ "label": "FLIPBOOK reel 2 (rough)",
+ "start": 155.0,
+ "end": 226.0,
+ "about": "The price and the folder (script 2:30 to 4:25; here 2:35 to 3:46). Starts 5 s late because reel 1 ran over; runs 71 s against the script's 115 because the voice and its pauses need no more at stills.",
+ "panels": [
+  {
+   "start": 155.0,
+   "image": "out/flipbook/stills/table_all55.png",
+   "push": 0.04,
+   "note": "the card at 55, as reel 1 left it"
+  },
+  {
+   "start": 158.0,
+   "image": "out/proof/lamps/C_street_still.png",
+   "dissolve": 1.2,
+   "note": "the card slides apart into the long street: white lamps, the kinds only as colour in the wet road",
+   "caption": "[the card slides apart into one long street]"
+  },
+  {
+   "start": 163.0,
+   "image": "out/proof/lamps/C_street_still.png",
+   "crop": [
+    0.0,
+    0.5,
+    0.75,
+    0.5
+   ],
+   "note": "closer on the wet road: the kinds live only in the reflections"
+  },
+  {
+   "start": 166.5,
+   "image": "out/proof/lamps/c/tag1_t0000.250_s0.5.png",
+   "note": "the tag, eight curbs wide; the voice comes in"
+  },
+  {
+   "start": 169.5,
+   "image": "out/proof/lamps/c/tag1_t0002.250_s0.5.png",
+   "note": "at three curbs the hand marks the price down",
+   "caption": "[at three curbs the hand marks the price down]"
+  },
+  {
+   "start": 172.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    196.0
+   ],
+   "crop": [
+    0,
+    0,
+    1,
+    0.79
+   ],
+   "note": "the printed rule, once (draft 3 at 3:16; its \"curbs lit\" counter cropped off)",
+   "caption": "the printed rule: this cheap in 20 of 100 good cars; 60, 55, 60 of 100 with something wrong"
+  },
+  {
+   "start": 177.5,
+   "image": "out/proof/lamps/c/tag1_t0003.750_s0.5.png",
+   "note": "at the others it does not, and those lamps tick out",
+   "caption": "[the lamps whose price was not cut tick out]"
+  },
+  {
+   "start": 180.0,
+   "image": "out/proof/lamps/c/tag1_t0005.250_s0.5.png",
+   "note": "more tick out"
+  },
+  {
+   "start": 182.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    246.7
+   ],
+   "crop": [
+    0,
+    0,
+    1,
+    0.79
+   ],
+   "dissolve": 0.8,
+   "note": "tilt into the road: the reflections run downhill",
+   "caption": "[the reflections run downhill and become the river]"
+  },
+  {
+   "start": 184.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    250.7
+   ],
+   "note": "the river"
+  },
+  {
+   "start": 187.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    253.5
+   ],
+   "note": "first narrows"
+  },
+  {
+   "start": 189.3,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    262.0
+   ],
+   "note": "after the first narrows",
+   "caption": "3,725 of 10,000 left"
+  },
+  {
+   "start": 191.7,
+   "image": "out/flipbook/stills/table_30.png",
+   "dissolve": 0.6,
+   "note": "the sheet at 30",
+   "caption": "the good car: about 30 in 100"
+  },
+  {
+   "start": 196.0,
+   "image": "out/flipbook/stills/table_30.png",
+   "crop": [
+    0,
+    0,
+    1,
+    0.5
+   ],
+   "push": 0.03,
+   "note": "the buy row: the lit house squeezed to 30"
+  },
+  {
+   "start": 199.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    266.5
+   ],
+   "note": "THE FOLDER. The folder shot, night print"
+  },
+  {
+   "start": 202.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    269.4
+   ],
+   "note": "it opens; the voice comes in"
+  },
+  {
+   "start": 205.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    71.0
+   ],
+   "dissolve": 0.8,
+   "note": "overprinted: the first telling's folder, every receipt, in its own colour"
+  },
+  {
+   "start": 209.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    275.0
+   ],
+   "note": "the river comes to the second narrows"
+  },
+  {
+   "start": 211.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    292.7
+   ],
+   "note": "second narrows"
+  },
+  {
+   "start": 213.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    318.9
+   ],
+   "note": "wide for blue",
+   "caption": "1,670 left"
+  },
+  {
+   "start": 215.5,
+   "image": "out/flipbook/stills/table_46.png",
+   "dissolve": 1.0,
+   "push": 0.03,
+   "note": "the sheet at 46, warm; the ten-second hold begins: no voice, no figure"
+  },
+  {
+   "start": 220.5,
+   "image": "out/flipbook/stills/table_46.png",
+   "crop": [
+    0,
+    0,
+    0.56,
+    0.5
+   ],
+   "push": 0.05,
+   "note": "the lit house, close: the window warming. Still the hold"
+  }
+ ],
+ "voice": [
+  {
+   "id": "Y0401",
+   "start": 167.0
+  },
+  {
+   "id": "Y0402",
+   "start": 184.0
+  },
+  {
+   "id": "Y0501",
+   "start": 203.0
+  }
+ ],
+ "music": [
+  {
+   "src": "out/music/stems/mix.wav",
+   "in": 191.0,
+   "start": 155.0,
+   "dur": 44.5,
+   "under": 12,
+   "fade_in": 1.0,
+   "fade_out": 1.2,
+   "note": "draft 3's price cue (S05/S06); its strike (205.5 in the stem) lands at 2:49.5, on the hand marking the tag"
+  },
+  {
+   "src": "out/music/stems/mix.wav",
+   "in": 268.0,
+   "start": 199.5,
+   "dur": 26.5,
+   "under": 12,
+   "fade_in": 0.8,
+   "fade_out": 2.0,
+   "note": "draft 3's folder waltz (S07), carried through the ten-second hold"
+  }
+ ]
+}

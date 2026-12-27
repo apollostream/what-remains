@@ -98,7 +98,8 @@ R4.HAND.update({
                "He said he'd rather not… and said it so pleasantly, that I let it go.", "the refusal waited for"),
               ("There was a folder, with every receipt; so somebody had loved that car. I asked the seller if he'd let me have my mechanic take a look; "
                "he said he'd rather not — and said it so pleasantly that I let it go.", "question and refusal in one breath")],
-    "Y0203": [("So I took the keys — and I drove it home — and it stood outside my door, for years.", "and, and, and")],
+    "Y0203": [("So — I bought it anyway; took the keys, and drove it home — and it stood outside my door, for years.", "anyway owned up to; then and, and"),
+              ("So I bought it anyway. Took the keys, and drove it home; and it stood outside my door for years.", "the admission as its own sentence")],
     "Y0301": [("That's how I'd already told it to myself — before I got off the bus.", "the admission, then when")],
     "Y0302": [("But that afternoon could end four ways. I buy it, and it's good — that's my story. I buy it, and it's bad — two years of saving, gone. "
                "Or, I walk away; and that costs the same whichever car it was: the bus home, months more of buses, and every weekend at somebody else's curb. I just never know… which one I left.",

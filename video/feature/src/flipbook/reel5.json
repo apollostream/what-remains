@@ -1,0 +1,129 @@
+{
+ "reel": 5,
+ "label": "FLIPBOOK reel 5 (rough)",
+ "start": 527.0,
+ "end": 582.0,
+ "about": "8:47 to 9:42 of the film: Whatever remains (30 s) and Credits (25 s, no voice). Starts where reel 4 ends (3 s before the script's clock plus 5). Script: out/proof/voice_buyer/script_buyer.md. If reel 4's length changes, shift every time here by the same amount.",
+ "panels": [
+  {
+   "start": 527.0,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    542.0
+   ],
+   "note": "the Holmes sentence, whole again",
+   "dissolve": 1.0,
+   "push": 0.03
+  },
+  {
+   "start": 530.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    547.0
+   ],
+   "note": "the sentence struck to whatever remains",
+   "caption": "[the sentence is struck to: whatever remains]"
+  },
+  {
+   "start": 534.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    556.8
+   ],
+   "note": "whatever remains, alone"
+  },
+  {
+   "start": 539.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    566.0
+   ],
+   "note": "Shot K at night: the lamp, the car nobody bought",
+   "dissolve": 1.5,
+   "push": 0.03
+  },
+  {
+   "start": 544.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    568.0
+   ],
+   "crop": [
+    0.12,
+    0.3,
+    0.6,
+    0.6
+   ],
+   "note": "the car nobody bought, close",
+   "push": 0.04
+  },
+  {
+   "start": 549.5,
+   "frame": [
+    "out/what-remains-draft3.mp4",
+    568.0
+   ],
+   "crop": [
+    0.0,
+    0.45,
+    0.5,
+    0.5
+   ],
+   "dur": 3.0,
+   "note": "the pool of light, held; then black",
+   "caption": "[the pool, held two seconds; then black]"
+  },
+  {
+   "start": 557.0,
+   "card": "Credits (roll, no voice)",
+   "note": "credits: none of draft 3's credit frames are used, since its roll is not this film's"
+  },
+  {
+   "start": 562.5,
+   "card": "Credits (roll, no voice)",
+   "note": "the roll goes on"
+  },
+  {
+   "start": 568.0,
+   "card": "Credits (roll, no voice)",
+   "note": "the roll goes on"
+  },
+  {
+   "start": 573.5,
+   "card": "A story.",
+   "note": "the last card",
+   "dur": 6.0
+  }
+ ],
+ "voice": [
+  {
+   "id": "Y1301",
+   "start": 531.0
+  },
+  {
+   "id": "Y1302",
+   "start": 543.0
+  }
+ ],
+ "music": [
+  {
+   "src": "out/music/stems/mix.wav",
+   "in": 536.2,
+   "start": 527.0,
+   "dur": 25.5,
+   "under": 12,
+   "fade_in": 1.0,
+   "fade_out": 2.5,
+   "note": "draft 3's horn and the one violin line (S11), out with the picture; then nothing over the black"
+  },
+  {
+   "src": "out/music/stems/mix.wav",
+   "in": 635.0,
+   "start": 557.0,
+   "dur": 25.0,
+   "under": 12,
+   "fade_in": 1.0,
+   "note": "draft 3's last 25 s: the end of the page music into the credits' tune (its last chord ends the film)"
+  }
+ ]
+}
