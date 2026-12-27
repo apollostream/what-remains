@@ -279,3 +279,4 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
 - D3-6. "You know more than you did, and you're less sure." should end "…and you're less sure about the true outcome."
 - D3-7. ~8:30 "You were right to walk, and you may have walked away from a good car": stress the "AND" joining the two true things.
 - D3-8. ~10:45 "Go on, ask it something.": stress and pause as "GO on, (pause) ASK it something!"
+- D3-3 (method, owner's suggestion, accepted): do not shorten the span. Music halts at 115.0 and the next line starts at 120.5 over a static held frame; put a short sound of about 2 s at about 4 s into the silence, and let the cadence ring out for its first 2 s as the silences list always intended. Sound-only change: no picture or lock moves.
