@@ -266,3 +266,13 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
 56. **Running time may reach 11 minutes (owner, 2026-12-27).** This replaces the ~9:40 and ~600-word targets of ruling 48: length follows what the story and the count need, up to 660 s. Wordless holds and the restored lot are not to be squeezed to hit a shorter clock.
 
 57. **One grammar for all three clues (owner's observation, 2026-12-27).** Each clue plays the same five beats in the same order: the event in the story; the rule as the four-number plate, spoken (price 20/60/55/60, folder 70/35/40/25, mechanic 8/60/50/45); the lights that do not fit go out, then a wordless hold; the count spoken; the table moves, always after the count. The price is counted on the lot and the step back; the folder and the refusal on the river. Also: no extended arms on the silhouettes (hands at sides); the keys beat is a step back, a turn and a walk.
+
+58. **The short version is dropped; draft 3 becomes the film (owner, 2026-12-27).** After the flipbook (out/flipbook/flipbook.mp4, 9:38) the owner judged that the film it implies would not beat draft 3 by enough to justify the build. No more work on the flipbook. Draft 3 gets a targeted pass on the owner's notes, then the full-size render at full settings.
+
+### Owner's notes on draft 3 (list still open; do not start until the owner says it is complete)
+
+- D3-1. ~0:42 "Go on. Look at it.": stress should fall as "GO on. LOOK at it."
+- D3-2. "You've already decided, if you're honest." is heard as "you decided you are an honest person". Owner's wording: "Honestly, you've already decided."
+- D3-3. ~1:54, the silence after "The End" of the opening story is too long (about 6 s).
+- D3-4. "And you're at one of these curbs…": the white rectangle sits on one blue curb. It should bounce to curbs of the other colours too, to show the uncertainty of which curb is yours.
+- D3-5. The 85 bar is shown only as one line of stones for walking away, which foreshadows the outcome. Show the bar for both decisions, buying and walking away, as the flipbook did.
