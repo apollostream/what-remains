@@ -74,6 +74,11 @@ export function depthMap(v) {
                   : { wz: Y => sg * (v.nearY - Y) * v.zs, stretch: () => v.zs };
 }
 
+/** How much of the BUY line of stones is there, from state.white (the director's ruling on D3-5): whole until the first
+ *  Walk away; it goes by a third as each of the three strands gives up its hue, so that when the walk-away kinds are one
+ *  white current only the walk-away line stands, and the white cannot be read as having passed both. */
+export const buyLineAt = white => 1 - (white[1] + white[2] + white[3]) / 3;
+
 export function makeRiver(events) {
   const pic = Object.fromEntries(events.picture.map(e => [e.id, e])), txt = Object.fromEntries(events.text.map(e => [e.id, e]));
   const N = LIGHTS.n, { kind, lamp, gates, rank } = LIGHTS;

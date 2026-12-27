@@ -37,7 +37,7 @@
 // frame before it is scaled to its count (to see how far the scaling has to reach: tools/meter.cjs gives its mean).
 import { HYP, BAR } from '../../truth/facts.mjs';
 import { LIGHTS, LAMPS, LOT, STONES, GATES as TRUTH_GATES, u as seeded } from '../../truth/lights.mjs';
-import { makeRiver, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW, MARK_Y, WALL_H, LINTEL } from './state.js';
+import { makeRiver, buyLineAt, depthMap, H0, LP, HORIZON_Y, DECISION_GAIN, THETA_LOW, MARK_Y, WALL_H, LINTEL } from './state.js';
 import { createBokeh } from './bokeh.js';
 import { createWorld } from '../world/world.js';
 import * as Type from '../type/type.js';
@@ -248,7 +248,7 @@ export async function init(ctx) {
       o = vec4(s / n, 1.0); }`);
   comp = ctx.shader(`
     uniform vec3 uEye, uRight, uUp, uFwd, uStone, uStoneAmb; uniform vec2 uTan, uStoneBR, uCen;
-    uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uRoad; uniform vec2 uPoolC;
+    uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uBuyLine, uRoad; uniform vec2 uPoolC;
     uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax, uMistK, uPackY, uLintel, uLandK; uniform vec3 uPmAdd, uPackC; uniform vec2 uBedIn;
     ${ctx.NOISE}
     ${GATES}
@@ -464,7 +464,7 @@ export async function init(ctx) {
           float caus = pow(1.0 - abs(2.0 * vnoise(qb / vec2(23.0, 31.0) + vec2(0.07 * uT, -0.33 * uT) + 0.35 * h0) - 1.0), 2.5);   // the bed, deeper: light gathered by the ripples lies on it in a net that slides against the lights
           float Lg = dot(pool, LUMA), thickN = Lg / (Lg + ${THIN.toFixed(2)} * uPoolRef + 1e-9), sg = mix(0.15, 0.075, thickN);   // where the light is thick FEWER facets answer, each brighter (dailies, round three: the densest strand had closed into a slab of embers): the dashes stay apart and the water between them stays black
           float gl = exp(-s2 / (sg * sg)) * (0.13 / sg) * mix(1.0, 0.35, smoothstep(2.0, 5.0, fw)) + 0.10 * smoothstep(2.0, 5.0, fw);
-          float riffle = (exp(-(X - ${STONES.x.toFixed(1)}) * (X - ${STONES.x.toFixed(1)}) / 90.0) + exp(-(X - ${STONE_X2.toFixed(1)}) * (X - ${STONE_X2.toFixed(1)}) / 90.0)) * uStoneOn;        // the water breaks over the stones: a seam of broken light down the bed, at each of the two lines
+          float riffle = (exp(-(X - ${STONES.x.toFixed(1)}) * (X - ${STONES.x.toFixed(1)}) / 90.0) + uBuyLine * exp(-(X - ${STONE_X2.toFixed(1)}) * (X - ${STONE_X2.toFixed(1)}) / 90.0)) * uStoneOn;        // the water breaks over the stones: a seam of broken light down the bed, at each of the two lines
           A = (0.30 + 1.25 * smoothstep(0.30, 0.70, cur)) * ((0.035 + 0.16 * caus) * (1.0 - 0.9 * thickN * inX * (1.0 - lot)) + ${GLINT.toFixed(1)} * gl * (1.0 + 1.5 * riffle)) * mix(1.0, 0.80 + 0.30 * thickN, inX * (1.0 - lot));
           hl *= 1.0 - 0.85 * thickN * inX * (1.0 - lot) * (1.0 - uLow); dir = texture(uC, vUv).rgb + hl;   // and the halos do not close over thick water either
           A = mix(A, 0.7 + 0.6 * fbm(q / 37.0), lot);                      // the lot is tarmac, not water
@@ -540,11 +540,12 @@ export async function init(ctx) {
 // Drawn as masks: alpha the stone and its shadow, green the shadow alone (from above: where it keeps the light off
 // the water; seen low: its dark reflection toward the camera), red and blue the slope of the stone's surface.
 function drawStones(ctx, st, v, cam, low, dm, hidden) {
+  const buyA = buyLineAt(st.white);                    // the buy line goes as the walk-away strands turn white
   const g = stoneLayer.g, laid = st.stonesLaid, { hash2 } = ctx.math; stoneLayer.clear();
   if (laid > 0) {
     const y0 = Math.max(0, v.top - 8), y1 = v.bottom + 8, sin = Math.sin(v.theta), list = [];
     for (let ln = 0; ln < 2; ln++) for (let gi = Math.floor(y0 / 40.2); gi <= Math.floor(y1 / 40.2); gi++) {
-      const a = gi < STONES.groups ? Math.min(1, Math.max(0, laid - gi)) : laid >= STONES.groups ? 1 : 0; if (a <= 0) continue;
+      const a = (gi < STONES.groups ? Math.min(1, Math.max(0, laid - gi)) : laid >= STONES.groups ? 1 : 0) * (ln ? buyA : 1); if (a <= 0) continue;
       for (let j = 0; j < 3; j++) { const sd = 7000 + 100 * ln;                 // each line has stones of its own
         const hs = hash2(gi, j, sd + 3), Y = (gi + 0.2 + 0.3 * j + (hash2(gi, j, sd + 2) - 0.5) * mix(0.26, 0.12, low)) * 40.2, X = (low > 0 ? (ln ? river.barX2(Y) : river.barX(Y)) : ln ? STONE_X2 : STONES.x) + (hash2(gi, j, sd + 1) - 0.5) * mix(13, 9, low), tr = low * (1 - v.descent), rad = mix(3.0 + 5.2 * hs * hs, 2.6 + 2.0 * hs, low) * (1 + mix(1.6, 2.6, v.descent) * low) * mix(1, [0.9, 0.0, 0.38][j], tr);   // travelling: one stone of each three is the one that is counted
         const p = cam.project([-X, 0, dm.wz(Y)]); if (!(p[2] > 1) || hidden(X, 0, dm.wz(Y))) continue;
@@ -674,7 +675,7 @@ export function draw(ctx, t, opts) {
     uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)) * (1 + 0.45 * trav), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
     uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low) * (1 + 1.6 * trav)), uStoneBR: [mix(mix(0.5, 0.10, whiteNow), 0.40, trav), mix(mix(1.1, 1.3, whiteNow), 1.6, trav)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,
-    uLotK: 1 - R, uSpillK: cell.spillK, uRoad: cell.road, uPoolC: [cell.px, cell.py], uPoolRef: M0 * st.lightSum * ex * (sPool + sWide), uRefl: refl, uStoneOn: st.stonesLaid >= STONES.groups ? 1 : 0,
+    uLotK: 1 - R, uSpillK: cell.spillK, uRoad: cell.road, uPoolC: [cell.px, cell.py], uPoolRef: M0 * st.lightSum * ex * (sPool + sWide), uRefl: refl, uStoneOn: st.stonesLaid >= STONES.groups ? 1 : 0, uBuyLine: buyLineAt(st.white),
     uFig: Type.fade(t, Type.CUE.openings.in, Type.CUE.openings.out).a, uGateK: farK, uLamp: lampU, uDusk: dusk.map(c => c / (1 - R || 1) * M0 * DUSK_SHARE / cell.duskMean), uBakeL: bake.lamp, uBakeD: bake.sky };
   // Rule 4, by measurement: once the lights run the frame is the whole valley, and its mean light is the count.
   // (On the lot the light is the lamps' by construction; after the strike the embers and their grey pools are in the frame too, so the whole lot, seen whole, is measured the same way.)
@@ -735,7 +736,7 @@ export function type(ctx, g, t, opts) {
     Type.oneHalf(ctx, g, t, { y0: Math.round(HORIZON_Y + 60) });
     const xV = Math.round(960 + (STONES.x - 960) * sAt(Type.GRID.foot)) + 22;
     Type.verdict(ctx, g, t, { x: xV });
-    StoneType.verdictTags(ctx, g, t, { x: [xV, Math.round(960 + (STONE_X2 - 960) * sAt(Type.GRID.foot)) - 6] });      // the two lines named at their feet (D3-5)
+    StoneType.verdictTags(ctx, g, t, { x: [xV] });      // the action beside the one figure (D3-5; nothing at the buy line: the director's ruling)
     if (Type.strandCaptions) { const yc = Type.GRID.foot - 72, k = sAt(yc - 10), E = st.edges;                   // the three kinds of wrong, named again on their strands as each walk-away is said (ruling 33a)
       Type.strandCaptions(ctx, g, t, { x: [1, 2, 3].map(j => Math.round(960 + ((E[j] + E[j + 1]) / 2 - 960) * k)), y: yc }); }
   }

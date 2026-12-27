@@ -5,7 +5,7 @@
 //      tools/still.cjs --scene river --t ... --opts '{"type":false}') and compares it with state(t).blueEdge.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { makeRiver, depthMap, LP, DECISION_GAIN, FUNNEL, MARK_Y, WALL_H, LINTEL, WANDER_X } from './state.js';
+import { makeRiver, buyLineAt, depthMap, LP, DECISION_GAIN, FUNNEL, MARK_Y, WALL_H, LINTEL, WANDER_X } from './state.js';
 import { LIGHTS, LAMPS, YOU_LAMP, COUNT, LIT, STRAND_X, BLUE_EDGE_X, EXPOSURE, COUNTERS, GATES, STONES, levelX } from '../../truth/lights.mjs';
 import { BAR, BAR_PCT, STAGE, WALK_AWAY } from '../../truth/facts.mjs';
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
@@ -148,6 +148,11 @@ for (const [dt, want] of [[0.1, 'LIGHTS LIT 149 OF 400'], [0.7, 'LIGHTS LIT 2,38
   ok(side.join() === truth.join() && side.join() === 'between,between,between,walk', `the blue edge against the two lines, stage by stage: ${side.join(', ')} (truth: ${truth.join(', ')})`);
   ok(R.barX(0) - BLUE_EDGE_X[3] === events.picture.find(p => p.id === 'level-3').past_stones_px && R.barX2(0) - BLUE_EDGE_X[3] > 0.7 * W, `at the verdict the blue edge is ${R.barX(0) - BLUE_EDGE_X[3]} px past the walk-away line and ${R.barX2(0) - BLUE_EDGE_X[3]} px short of the buy line`);
   ok(BLUE_EDGE_X[0] > R.barX(0) + 0.25 * W && BLUE_EDGE_X[0] < R.barX2(0) - 0.25 * W, `at the start the blue edge (${BLUE_EDGE_X[0]}) stands well inside both lines: ${BLUE_EDGE_X[0] - R.barX(0)} px from one, ${R.barX2(0) - BLUE_EDGE_X[0]} px from the other`);
+  // the buy line stands whole until the first Walk away, goes by thirds as the three strands turn, and is gone before the white current and the 89
+  { const wk = ['orange', 'green', 'amber'].map(h => PIC['walk-away-' + h]), B = t => buyLineAt(R.state(t).white);
+    ok([PIC['stones-laid'].t1, PIC['level-1'].t1, PIC['level-3'].t1, PIC['exposure-opens'].t1, wk[0].t0].every(t => B(t) === 1), 'the buy line is whole from the lot to the first Walk away');
+    ok(Math.abs(B(wk[0].t1) - 2 / 3) < 1e-9 && Math.abs(B(wk[1].t1) - 1 / 3) < 1e-9 && Math.abs(B(wk[2].t1)) < 1e-9, `the buy line goes by a third with each strand that turns white: ${[0, 1, 2].map(k => B(wk[k].t1).toFixed(2)).join(', ')}`);
+    ok([PIC['white-current'].t0, PIC['eighty-nine'].t0, PIC['eighty-nine'].t1].every(t => Math.abs(B(t)) < 1e-9), 'only the walk-away line stands under the white current and the 89'); }
   ok(R.state(PIC['stones-laid'].t0).stonesLaid === 0 && R.state(PIC['stones-laid'].t1).stonesLaid === STONES.groups, 'the stones of both lines are laid by the one clock of stones-laid'); }
 console.log(fails.length ? `river check FAILED ${fails.length} of ${n}\n  ` + fails.join('\n  ') : `river check: ${n} checks passed`);
 

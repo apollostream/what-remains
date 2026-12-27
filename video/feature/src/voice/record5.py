@@ -163,6 +163,52 @@ FIXES["and2"] = dict(FIXES["and"], speeds=[0.88, 0.90, 0.92],
 FIXES["stones2"] = dict(FIXES["stones"], speeds=[0.89, 0.90, 0.92],
                         says=lambda b: [FIXES["stones"]["says"](b)[0], FIXES["stones"]["says"](b)[2]])
 
+# Third round, after the owner listened (2026-12-27): fix 1 as first made (Go and Look both leaned on) was not approved.
+#   goflow   "GO on, look at it." in the manner of the kept N1207: the weight on Go only, a short break, the rest light and flowing
+#   gwan     "G'wan. Look at it.": Go on run together into one stressed syllable (record5.gwan below: the recognisers have no
+#            such word, so a take is kept when they return go on, or a spelling of g'wan, and not another word)
+FIXES["goflow"] = dict(id="N0102", text="Go on, look at it.", part=None, speeds=[0.85, 0.87, 0.89, 0.83],
+                       says=lambda b: [("ph:ɡˈoʊ ɔn, lʊk æɾɪt.", "Go carries it; look at it unstressed, after a comma"),
+                                       ("ph:ɡˈoʊ ɔn. lʊk æɾɪt.", "the same, a full stop after on"),
+                                       ("ph:ɡˈoʊ ɔn… lʊk æɾɪt.", "the same, a beat after on"),
+                                       ("ph:ɡˈoʊ ɔn, lˌʊk æɾɪt.", "Go carries it; look with the lesser stress mark"),
+                                       ("ph:ɡˈoʊ ɔn. lˌʊk æɾɪt.", "the same, a full stop after on"),
+                                       ("ph:ɡˈoːʊ ɔn, lʊk æɾɪt.", "Go held; look at it unstressed")])
+
+GWAN_SAYS = [("ph:ɡwˈɑːn. lʊk æɾɪt.", "g'wan with the vowel of father"), ("ph:ɡwˈɑːn… lʊk æɾɪt.", "the same, a beat after"),
+             ("ph:ɡwˈɔːn. lʊk æɾɪt.", "g'wan with the vowel of on"), ("ph:ɡwˈɔːn… lʊk æɾɪt.", "the same, a beat after"),
+             ("ph:ɡəwˈɑːn. lʊk æɾɪt.", "g'wan with a trace of the first vowel"), ("ph:ɡwˈɑːn. lˌʊk æɾɪt.", "g'wan; look with the lesser stress mark"),
+             ("G'wan. Look at it.", "spelt g'wan, the model's own reading"), ("Gwahn. Look at it.", "spelt gwahn, the model's own reading")]
+GWAN_OK = {"go on", "gwan", "g'wan", "gwon", "g'won", "gwaan", "gwahn", "gwarn", "gowan", "guan", "goan", "go 'on", "g'on"}
+
+
+def gwan(booth, two):
+    """Candidates for "G'wan. Look at it.": kept when both recognisers return look at it after one of GWAN_OK."""
+    out = []
+    for say, why in GWAN_SAYS:
+        for sp in (0.85, 0.87, 0.89):
+            y, ph, eng = V.say(booth, say, sp)
+            hs = [R.hear(a, y) for a in two]
+            first, tail_ok = [], []
+            for h in hs:
+                n = " ".join(R.norm_words(h)) if not isinstance(R.norm_words(h), str) else R.norm_words(h)
+                tail_ok.append(n.endswith("look at it"))
+                first.append(n[:-len("look at it")].strip() if tail_ok[-1] else n)
+            key = f"gwan_{len(out):02d}"
+            c = {"fix": "gwan", "key": key, "say": say, "why": why, "speed": sp, "phonemes": ph, "heard": hs, "first_heard_as": first,
+                 "call_seconds": round(len(y) / SR, 3), "fails": []}
+            if not all(tail_ok):
+                c["fails"].append("look at it was not heard by both recognisers")
+            elif not all(f.replace("’", "'") in GWAN_OK for f in first):
+                c["fails"].append(f"the first word was heard as another word: {first}")
+            on, off = onset_end(y)
+            c.update({"sound_from": round(on, 3), "sound_to": round(off, 3), "pauses": [[round(a, 3), round(b, 3)] for a, b in R3.pauses_in(y)]})
+            np.save(os.path.join(TAKES, key + ".npy"), y)
+            out.append(c)
+            print(f"{key} @{sp} {len(y) / SR:.2f}s heard {hs} fails {c['fails']} | {why} | {ph}", flush=True)
+        V.save_caches()
+    json.dump(out, open(os.path.join(TAKES, "gwan.json"), "w"), indent=1, ensure_ascii=False, default=float)
+
 
 def candidates(name, booth, two):
     fx = FIXES[name]
@@ -266,7 +312,7 @@ if __name__ == "__main__":
     if cmd == "cands":
         booth, two = R.Booth(cache=V.CACHE), R.ears()
         for n in names:
-            candidates(n, booth, two)
+            gwan(booth, two) if n == "gwan" else candidates(n, booth, two)
     elif cmd == "table":
         table(names)
     elif cmd == "build":

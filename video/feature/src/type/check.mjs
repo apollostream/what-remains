@@ -44,7 +44,7 @@ function film(Type, ev, frames, Stones) {
     const T = frame / FPS; alpha = 1; g.k = 1; g.s = [];
     const s = Type.counterAt(T); if (s) call('counter', { lit: s.lit ?? 0 });
     call('prologue'); call('endCard'); call('creditLine'); call('groupLabels'); call('stoneTags'); call('rule'); call('listed'); call('plate'); call('thirty', { edgeX: 500 });
-    call('openingFigures', { x: [0, 1, 2, 3], y: 0 }); call('readout', { edgeX: 500, share: 0.3 }); call('oneHalf'); call('strandCaptions', { x: [500, 900, 1300] }); call('verdict'); call('verdictTags', { x: [Type.GRID.stones + 16, 1920 - Type.GRID.stones] }); call('holmes');
+    call('openingFigures', { x: [0, 1, 2, 3], y: 0 }); call('readout', { edgeX: 500, share: 0.3 }); call('oneHalf'); call('strandCaptions', { x: [500, 900, 1300] }); call('verdict'); call('verdictTags', { x: [Type.GRID.stones + 16] }); call('holmes');
     call('pageCaption'); call('address'); call('inset'); for (let n = 1; n <= 13; n++) call('caseLabel', { n, x: 130 * n, y: 600 }); call('caseForward'); call('attributions');
   }
   return { seen, comps, fonts };
@@ -66,7 +66,7 @@ function shown(Type, ev, R, t) {
   if (t.id === 'T12') { const run = ev.picture.find(p => p.id === 'counter-runs'), r = range(within(runs(t.string))); return r && Math.abs(r[0] - (run.f1 - 1)) <= 1 ? [run.f0, r[1], r[2]] : r; }   // it runs to this figure in the frames of counter-runs
   const direct = range(within(runs(t.string))); if (direct) return direct;
   const figs = t.string.split(/\s{2,}/); if (figs.length > 1) return all(...new Set(figs));  // four figures set apart on four axes
-  if (t.id === 'T07') return all('ENOUGH TO ACT', '85');                                     // the figure is set apart from its words, in ink
+  if (t.id === 'T07') return all(String(BAR_PCT), Stones.WORDS.walk, Stones.WORDS.keep, Stones.WORDS.buy);   // T07's cue now carries the two lines' row (src/type/stones.js; the director's ruling on D3-5): the bar on each line and the three zones. The lock's words ENOUGH TO ACT are not set on the lot any more (section 7 says so)
   return null;
 }
 const note = new Set();
@@ -154,22 +154,29 @@ console.log('7. the two lines of stones (src/type/stones.js)');
 { const W = 1920, walkX = (100 - BAR_PCT) * W / 100, buyX = BAR_PCT * W / 100, T07 = EV.text.find(t => t.id === 'T07'), T18 = EV.text.find(t => t.id === 'T18');
   const act = sound => [...new Set(HYP.filter((h, i) => (i === 0) === sound).map(h => h.action.toUpperCase()))];
   say(Stones.LINES.walk === walkX && Stones.LINES.buy === buyX && walkX + buyX === W, `the lines stand at ${walkX} and ${buyX}: ${100 - BAR_PCT} and ${BAR_PCT} hundredths of the width, the same distance in from either side (stones.js has ${Stones.LINES.walk} and ${Stones.LINES.buy})`);
-  say(act(false).length === 1 && act(true).length === 1 && Stones.WORDS.walk === act(false)[0] && Stones.WORDS.buy === act(true)[0] && Stones.WORDS.figure === String(BAR_PCT), `the words are truth's actions: ${Stones.WORDS.walk}, ${Stones.WORDS.buy}; the figure is the bar, ${Stones.WORDS.figure}`);
+  say(act(false).length === 1 && act(true).length === 1 && Stones.WORDS.walk === act(false)[0] && Stones.WORDS.buy === act(true)[0] && Stones.WORDS.figure === String(BAR_PCT), `the outer zones are truth's actions: ${Stones.WORDS.walk}, ${Stones.WORDS.buy}; the figure is the bar, ${Stones.WORDS.figure}`);
+  const facts = fs.readFileSync(path.join(FEATURE, 'truth/facts.mjs'), 'utf8'), pill = facts.match(/pill:\s*passes\(p\)\s*\?\s*"([^"]+)"\s*:\s*"([^"]+)"/);
+  say(!!pill && Stones.WORDS.keep === pill[2].toUpperCase(), `the middle zone is the page's word for a bar not passed, as truth/facts.mjs has it: ${pill?.[2]} (passed: ${pill?.[1]})`);
+  console.log(`     note  T07: the lock's string is "${T07.string}"; the film sets "${Stones.WORDS.walk}  ${BAR_PCT}   ${Stones.WORDS.keep}   ${BAR_PCT}  ${Stones.WORDS.buy}" on its cue (zones, by the director's ruling on D3-5)`);
   const mid = Math.round((T07.f0 + T07.f1) / 2), on = (s, comp) => (R.seen.get(s)?.at || []).filter(a => a[0] === mid && a[1] === comp);
-  const figs = on(String(BAR_PCT), 'stoneTags').sort((a, b) => a[2] - b[2]), wk = on(Stones.WORDS.walk, 'stoneTags'), by = on(Stones.WORDS.buy, 'stoneTags'), hd = on('ENOUGH TO ACT', 'stoneTags'), cw = px => px * 0.6;   // the stand-in canvas: a glyph is 0.6 em wide
-  say(figs.length === 2 && wk.length === 1 && by.length === 1 && hd.length === 1, `at ${(mid / FPS).toFixed(2)} s the bar is set twice (${figs.length}), each action once (${wk.length}, ${by.length}), ENOUGH TO ACT once (${hd.length})`);
-  if (figs.length === 2 && wk.length && by.length && hd.length) {
-    const wFig = figs.map(() => 2 * (cw(Type.SIZE.lead) - 0.02 * Type.SIZE.lead) + 0.02 * Type.SIZE.lead), l0 = figs[0][2], r1 = figs[1][2] + wFig[1];      // the figure's ink: two glyphs, tracked -0.02 em, less the tracking after the last
-    say(Math.abs(l0 - (walkX + Stones.GAP)) <= 1 && Math.abs(r1 - (buyX - Stones.GAP)) <= 1, `the walk-away figure begins ${(l0 - walkX).toFixed(1)} px inside its line (x ${walkX}) and the buy figure ends ${(buyX - r1).toFixed(1)} px inside its own (x ${buyX})`);
-    say(wk[0][2] > figs[0][2] && by[0][2] < figs[1][2] && Math.abs((wk[0][2] - l0) - (r1 - (by[0][2] + Stones.WORDS.buy.length * (cw(Type.SIZE.tag) + 0.12 * Type.SIZE.tag) - 0.12 * Type.SIZE.tag))) <= 2, 'each action stands inside its figure, the same distance from it');
-    say(new Set([...figs, ...wk, ...by, ...hd].map(a => a[3])).size === 1, `one baseline for the row: y ${figs[0][3]}`);
+  const figs = on(String(BAR_PCT), 'stoneTags').sort((a, b) => a[2] - b[2]), wk = on(Stones.WORDS.walk, 'stoneTags'), by = on(Stones.WORDS.buy, 'stoneTags'), kp = on(Stones.WORDS.keep, 'stoneTags');
+  const wOf = (t, px, tr) => t.length * (px * 0.6 + tr * px) - tr * px;      // the stand-in canvas: a glyph is 0.6 em wide; the tracking after the last glyph is not ink
+  say(figs.length === 2 && wk.length === 1 && by.length === 1 && kp.length === 1 && !R.seen.has('ENOUGH TO ACT'), `at ${(mid / FPS).toFixed(2)} s the bar is set twice (${figs.length}), each zone once (${wk.length}, ${kp.length}, ${by.length}); ENOUGH TO ACT is not set by the film's type`);
+  if (figs.length === 2 && wk.length && by.length && kp.length) {
+    const wf = wOf(String(BAR_PCT), Type.SIZE.lead, -0.02), cx = figs.map(a => a[2] + wf / 2), T = Type.SIZE.tag;
+    say(Math.abs(cx[0] - walkX) <= 1 && Math.abs(cx[1] - buyX) <= 1, `the bar's figure stands centred on each line: x ${cx.map(x => x.toFixed(1)).join(' and ')} (the lines: ${walkX} and ${buyX})`);
+    const wkR = wk[0][2] + wOf(Stones.WORDS.walk, T, 0.12), byL = by[0][2], kpC = kp[0][2] + wOf(Stones.WORDS.keep, T, 0.12) / 2;
+    say(wkR < walkX - wf / 2 && byL > buyX + wf / 2 && Math.abs((walkX - wkR) - (byL - buyX)) <= 1.5, `${Stones.WORDS.walk} ends ${(walkX - wkR).toFixed(1)} px outside its line and ${Stones.WORDS.buy} begins ${(byL - buyX).toFixed(1)} px outside its own`);
+    say(Math.abs(kpC - (walkX + buyX) / 2) <= 1 && kp[0][2] > walkX + wf && kpC + (kpC - kp[0][2]) < buyX - wf, `${Stones.WORDS.keep} stands midway between the lines (centre x ${kpC.toFixed(1)})`);
+    say(wk[0][2] >= 40 && byL + wOf(Stones.WORDS.buy, T, 0.12) <= 1920 - 40, `the row keeps 40 px from the frame's sides: x ${wk[0][2]} to ${(byL + wOf(Stones.WORDS.buy, T, 0.12)).toFixed(0)}`);
+    say(new Set([...figs, ...wk, ...by, ...kp].map(a => a[3])).size === 1, `one baseline for the row: y ${figs[0][3]}`);
     const cy = [...R.seen].filter(([t]) => /^CURBS LIT/.test(t)).flatMap(([, r]) => [...r.y]);
-    say(cy.every(y => Math.abs(y - figs[0][3]) >= 36), `the row stands clear of the counter's baseline (${[...new Set(cy)]}), which the buy line's tag would otherwise run into`); }
+    say(cy.every(y => Math.abs(y - figs[0][3]) >= 36), `the row stands clear of the counter's baseline (${[...new Set(cy)]}), which stands under ${Stones.WORDS.buy}`); }
   const runs = s => R.seen.get(s)?.at.filter(a => a[1] === 'stoneTags').map(a => a[0]) || [];
-  for (const s of [String(BAR_PCT), Stones.WORDS.walk, Stones.WORDS.buy, 'ENOUGH TO ACT']) { const f = runs(s); say(f.length && Math.abs(Math.min(...f) - T07.f0) <= 1 && Math.abs(Math.max(...f) + 1 - T07.f1) <= 1, `"${s}" is set from frame ${Math.min(...f)} to ${Math.max(...f) + 1}: T07 has ${T07.f0} to ${T07.f1}`); }
+  for (const s of [String(BAR_PCT), Stones.WORDS.walk, Stones.WORDS.keep, Stones.WORDS.buy]) { const f = runs(s); say(f.length && Math.abs(Math.min(...f) - T07.f0) <= 1 && Math.abs(Math.max(...f) + 1 - T07.f1) <= 1, `"${s}" is set from frame ${Math.min(...f)} to ${Math.max(...f) + 1}: T07 has ${T07.f0} to ${T07.f1}`); }
   // the verdict: the kit's one figure (truth's walk-away share, over the bar) with the two lines named at their feet; no figure but the bar is added
   const v = [...R.seen].filter(([, r]) => r.at.some(a => a[1] === 'verdictTags')).map(([t]) => t).sort();
-  say(v.join('|') === [String(BAR_PCT), Stones.WORDS.buy, Stones.WORDS.walk].sort().join('|') && WALK_AWAY_PCT[3] >= BAR_PCT && Math.round(STAGE[3][0] * 100) < BAR_PCT, `at the verdict the lines are named ${v.join(', ')} beside the kit's ${WALK_AWAY_PCT[3]} (walk away ${WALK_AWAY_PCT[3]} of ${BAR_PCT}: reached; buy ${Math.round(STAGE[3][0] * 100)} of ${BAR_PCT}: not reached)`);
-  for (const s of [Stones.WORDS.walk, Stones.WORDS.buy]) { const f = R.seen.get(s).at.filter(a => a[1] === 'verdictTags').map(a => a[0]); say(Math.abs(Math.min(...f) - T18.f0) <= 1 && Math.abs(Math.max(...f) + 1 - T18.f1) <= 1, `"${s}" at the verdict is set from frame ${Math.min(...f)} to ${Math.max(...f) + 1}: T18 has ${T18.f0} to ${T18.f1}`); }
+  say(v.join('|') === Stones.WORDS.walk && WALK_AWAY_PCT[3] >= BAR_PCT && Math.round(STAGE[3][0] * 100) < BAR_PCT, `at the verdict only ${v.join(', ')} is set beside the kit's one figure, ${WALK_AWAY_PCT[3]} (walk away ${WALK_AWAY_PCT[3]} of ${BAR_PCT}: reached; buy ${Math.round(STAGE[3][0] * 100)} of ${BAR_PCT}: not reached)`);
+  for (const s of [Stones.WORDS.walk]) { const f = R.seen.get(s).at.filter(a => a[1] === 'verdictTags').map(a => a[0]); say(Math.abs(Math.min(...f) - T18.f0) <= 1 && Math.abs(Math.max(...f) + 1 - T18.f1) <= 1, `"${s}" at the verdict is set from frame ${Math.min(...f)} to ${Math.max(...f) + 1}: T18 has ${T18.f0} to ${T18.f1}`); }
   say(Stones.LABEL.includes('TWO LINES'), `the inset's label says two lines: ${Stones.LABEL}`); }
 console.log(bad ? `\n${bad} difference(s)` : '\nno differences'); process.exit(bad ? 1 : 0);
