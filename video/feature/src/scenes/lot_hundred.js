@@ -8,8 +8,8 @@
 //                          degrees in seventy seconds; the widths on the marked row are exact on every frame), the
 //                          lamps breathe, banks of air cross the cones, the wet road stirs. Its layers are drawn
 //                          once; each frame is those layers times the lamps of that instant, seen through the
-//                          camera of that instant, with the light each kerb borrows from its neighbours, the stones,
-//                          the far haze and the few lights of the streets beyond.
+//                          camera of that instant, with the light each kerb borrows from its neighbours, the stones
+//                          and the far haze.
 //   move-in-quarter        the approach to the quarter lamp: a straight line at one rate, the head only lifting,
 //                          drawn through the camera of every instant of the open shutter. It arrives at speed.
 //   to pull-back           BY A CUT on the sequence line: close on the quarter lamp, a longer lens, low over the road.
@@ -31,8 +31,7 @@ export const id = 'lot_hundred';
 export const duration = 660;
 export const LAMP_Y = 300;                    // the luminance of every lamp, neutral or in its hue: Shot K's lantern (rigs.js DUSK)
 const COAL = 0.09;                             // a coal: this much of a lit lamp's glass
-const TOWN = 16;                               // lights of the streets beyond the lot (not lamps of the hundred: small, far, without colour)
-let coals, tenK, town, lot, lamps, events, white, hue, M, ease, Kit = null, Standin = null;
+let coals, tenK, lot, lamps, events, white, hue, M, ease, Kit = null, Standin = null;
 const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 export async function init(ctx) {
   lot = await createLot(ctx);
@@ -43,12 +42,8 @@ export async function init(ctx) {
   try { Kit = await import('../type/type.js'); } catch (e) { console.warn('lot_hundred: the type kit did not load (' + e.message + '): no type is set over the lot'); }
   Standin = makeStandin(events);
   const unit = c => c.map(x => x * LAMP_Y / lum(c));
-  coals = ctx.sprites(LAMPS.length); tenK = ctx.sprites(LIGHTS.n); town = ctx.sprites(TOWN);
+  coals = ctx.sprites(LAMPS.length); tenK = ctx.sprites(LIGHTS.n);
   white = unit(lot.rigs.DUSK.lampCol); hue = HYP.map(h => unit(ctx.sceneFor(h.colour)));
-  // the streets beyond: a few windows and far lanterns, 30 to 190 m beyond the far row and out to the sides, seeded
-  const rnd = M.mulberry32(3207), w = G.COLS * G.CELL.w;
-  for (let i = 0; i < TOWN; i++) { const d = 24 + 80 * Math.pow(rnd(), 0.9), z = G.Z_LEFT + 0.25 * w - 1.5 * w * rnd(), y = 3 + 4 * rnd(), k = 0.4 + rnd();
-    town.data.set([G.FAR_X - d, y, z, 1.6, white[0], white[1] * 0.93, white[2] * 0.80, k], i * 8); }
 }
 // the hundred lamp colours at T. sel: l => multiplier (to draw some lamps only); fixed: l => level (instead of the level at T); glass: how much of the lantern's glass stays when its light is taken down (the step back)
 function stateAt(T, sel = null, fixed = null, glass = null) {
@@ -60,7 +55,7 @@ function stateAt(T, sel = null, fixed = null, glass = null) {
   }
   return d;
 }
-const samplesOf = (ctx, opts) => ({ ...(ctx.scale < 1 ? { bake: 12, air: 8, close: 32, live: 8 } : { bake: 24, air: 12, close: 64, live: 16 }), ...(opts.samples || {}) });
+const samplesOf = (ctx, opts) => ({ ...(ctx.scale < 1 ? { bake: 12, air: 8, close: 32, live: 8 } : { bake: 16, air: 8, close: 48, live: 12 }), ...(opts.samples || {}) });
 const stonesOf = () => ({ t0: lamps.times.stones[0], dt: (lamps.times.stones.at(-1) - lamps.times.stones[0]) / (lamps.times.stones.length - 1), n: lamps.times.stones.length });
 // the lot falls back under the rule (script S04 item 5), by the rule's own fade
 const dimAt = T => { const [a, b] = lamps.times.rule; return T < a - 1 || T >= b ? 1 : 1 - 0.45 * M.smoothstep(a - 1, a + 0.5, T); };
@@ -72,9 +67,7 @@ const CLOSE_AIR = { haze: 2.2, glow: 3.0 };
 const closeRig = (rig, k) => k <= 0 ? rig : { ...rig, haze: rig.haze * Math.pow(CLOSE_AIR.haze, k), glow: rig.glow * Math.pow(CLOSE_AIR.glow, k) };
 const eng = cam => M.camera({ eye: cam.eye, target: M.v3.add(cam.eye, cam.fwd), focal: cam.focal ?? G.FOCAL });
 const farOf = cam => { const from = G.hazeFrom(cam); return p => Math.exp(-lot.FAR * Math.max(Math.hypot(p[0] - cam.eye[0], p[1] - cam.eye[1], p[2] - cam.eye[2]) - from, 0)); };
-// the lights of the streets beyond, through the haze
-function drawTown(cam, mul) { return;   // (tried, round 4: against the pale air they read as stars over a horizon; the streets beyond stay dark)
-  if (mul <= 0) return; town.draw(TOWN, { cam: eng(cam), minPx: 5, brightMul: 0.0011 * mul }); }
+// (Lights of the streets beyond the lot were tried in round 4 and taken out: against the pale air they read as stars over a horizon.)
 
 export function draw(ctx, t, opts) {
   const T = t, tm = lamps.times, N = samplesOf(ctx, opts), cam = G.cameraAt(T, tm), [p0, p1] = tm.push, [b0, b1] = tm.back, rig = rigOf(opts), rk = opts.rig ? JSON.stringify(opts.rig) : '';
@@ -89,7 +82,6 @@ export function draw(ctx, t, opts) {
       const h = G.lampHead(l), c = hue[LAMPS[l].kind], k = rig.lampHead * COAL * (1 - v / 0.5) * (LAMPS[l].quarter ? 0 : 1) * dim * tr(h);
       coals.data.set([h[0], h[1] - 0.05, h[2] - 0.03, 0.62, c[0], c[1], c[2], k * 2.2], n * 8); n++; }
     if (n) coals.draw(n, { cam: eng(cam), minPx: 3 });
-    drawTown(cam, dim);
     return;
   }
   if (T >= p1 - 1e-6 && T <= b0 + 1e-6) {                                     // close on the quarter lamp
@@ -106,7 +98,6 @@ export function draw(ctx, t, opts) {
     ctx.blit(A.tex, { target: tmp, src }); const q = lamps.level(QUARTER_LAMP, T);
     ctx.blit(B.tex, { target: tmp, src, mul: [q, q, q, 0], blend: 'add' });
     lot.comp(ctx, tmp, { cam, T, life: 0 });
-    drawTown(cam, 1);
     return;
   }
   // a moving lens: the picture through the camera of every instant of the shutter
@@ -116,7 +107,6 @@ export function draw(ctx, t, opts) {
   const tmp = ctx.temp(); ctx.clear([0, 0, 0, 0], tmp);
   ctx.into(tmp, () => lot.live(ctx, { cam, rig: T > b0 ? closeRig(rig, 1 - M.smoothstep(b0, b0 + 1.5, T)) : rig, motion, t: 5, samples: N.live, seed: Math.round(T * 24), stones: stonesOf(), T, spread: res > 0 ? 0.075 * res / (1 - 0.94 * res) : 0 }));
   lot.comp(ctx, tmp, { cam, T, life: 0 });
-  drawTown(cam, 1);
   if (res > 0) {
     // the ten thousand, where truth/lights.mjs puts each in its curb: 3,725 lit in their hues, the rest coals. Each
     // lit one has its point and, under it, its own small pool on the wet road; all through the shutter (three instants).

@@ -253,3 +253,8 @@ The plan is `reinvention/PLAN.md`. The owner has decided:
     higher cost of waiting lowers the bar. The cost of being right is paid for certain; only which car was left stays unknown.
     (Owner, added: S has three parts: the inconvenience in the moment; the ongoing cost of being without a car; and the
     ongoing cost of the search itself: time, travel, listings, a mechanic for the next one.)
+53. **The owner's final form of the bar.** Buying: p·G - (1 - p)·L - C, where C is what the car costs (the price plus the
+    ongoing cost of owning a normally reliable car), G the gross worth of a great car to this buyer, L the extra loss if it is
+    a lemon. Walking: -S. Buy if p > (C + L - S) / (L + G). If that exceeds 1 (C - S > G) no evidence could justify buying:
+    it should not happen for a decently priced car that is genuinely needed. This replaces the formula in ruling 52. Note for
+    the script: the low price acts twice: it lowers C (and so the bar) and it is also the first clue against the car.

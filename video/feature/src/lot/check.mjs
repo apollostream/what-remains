@@ -1,10 +1,13 @@
 // check.mjs : the lot's truth, by projection and in rendered pixels (ruling 32; the keeper's rule 6).
 //   node src/lot/check.mjs            draws four frames at half size (about two minutes) and counts
 //   node src/lot/check.mjs --no-render   the geometry only
-// 1. The marked row: from the crane position the lot's near edge is level at y = 670 and the column boundaries cross
-//    it at x = 96 c, so the four groups are 1056, 384, 288 and 192 px wide on it (55, 20, 15, 10 of a hundred).
+// 1. The marked row: on the frame the lift lands on and at every instant of the creeping hold the lot's near edge is
+//    level at y = 670 and the column boundaries cross it at x = 96 c, so the four groups are 1056, 384, 288 and 192 px
+//    wide on it (55, 20, 15, 10 of a hundred), and the stones stand at x 288. No camera of the unit has yaw or roll,
+//    none looks straight down, the approach runs at one rate, the step back rests on headCam().
 // 2. In rendered frames, at each state (neutral; the four hues; after the strike; the pulse), every lamp's pool is
-//    read at its own place in the frame and classed by brightness and hue; the counts per hue must be truth's.
+//    read at its own place in the frame and classed by brightness (against the brightest pool of its own row: far
+//    rows stand in more air) and hue; the counts per hue must be truth's.
 // 3. In the frame after the strike, a row of pixels across the near row of pools changes hue only at the boundaries.
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import * as G from './geom.js';

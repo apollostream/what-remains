@@ -247,7 +247,7 @@ export async function init(ctx) {
   comp = ctx.shader(`
     uniform vec3 uEye, uRight, uUp, uFwd, uStone, uStoneAmb; uniform vec2 uTan, uStoneBR, uCen;
     uniform float uNearY, uZs, uT, uHaze, uShareK, uOnly, uLow, uStoneK, uLotK, uKap, uSpan, uLen, uFlat, uSkyK, uAir, uBankK, uWs, uWhite, uPoolRef, uSpillK, uRefl, uStoneOn, uRoad; uniform vec2 uPoolC;
-    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax, uMistK, uPackY, uLintel; uniform vec3 uPmAdd, uPackC;
+    uniform vec4 uLamp[100]; uniform sampler2D uC, uH, uS, uStones, uBakeL, uBakeD, uProf, uBed; uniform vec3 uDusk, uGAmb2, uGAmb3; uniform vec2 uGz, uGh; uniform float uSig, uYw0, uTrav, uTerrMax, uMistK, uPackY, uLintel, uLandK; uniform vec3 uPmAdd, uPackC;
     ${ctx.NOISE}
     ${GATES}
     // ROUND FOUR: the walls stand up. A face of paper or of steel at a place across the valley X and a height hy above the
@@ -438,7 +438,8 @@ export async function init(ctx) {
         col += Lr * 0.9 * wet * smoothstep(0.62, 0.92, vnoise(bq / vec2(4.0, 30.0))) * mix(1.0, keep, uTrav);
         col *= mix(1.0, 0.62, uTrav);                // the wet edge catches points of the water's light
         col += alb * Pm * (2.2 * uSkyK) * (0.25 + 0.75 * top) * (0.4 + 1.2 * n3);   // the sky's glow on the land
-        { float dY = Yb - uPackY; col += alb * uPackC * (0.22 * uTrav) * (0.30 + 0.9 * wet + 0.5 * (1.0 - top)) / (1.0 + dY * dY / 810000.0); }   // round five: the valley's sides, ahead and behind, are found by the glow of the pack itself
+        { float dY = Yb - uPackY; col += alb * uPackC * (0.22 * uTrav) * (0.08 + 0.9 * wet + 0.6 * (1.0 - top)) / (1.0 + dY * dY / 810000.0); }   // round five: the valley's sides, ahead and behind, are found by the glow of the pack itself
+        col *= uLandK;                                                    // (round five: at the hand-over the land is not yet seen: the lot unit's frame is lights on black ground, and the valley comes up out of the dark as the lens starts down it)
         dist = length(hp - uEye);
       } else {
         float A = 1.0;
@@ -655,13 +656,13 @@ export function draw(ctx, t, opts) {
   // the bed along the valley, for the shader: left bank, right bank, how pinched it is, the bar's place (512 places down the map's window)
   for (let j = 0; j < BED_N; j++) { const Y = wy0 + (j + 0.5) / BED_N * (wy1 - wy0), o = j * 4;
     if (Y < -30) { bedData[o] = 960; bedData[o + 1] = 960; bedData[o + 2] = 0.35; bedData[o + 3] = 0; }      // above the lot the valley ends: land
-    else { bedData[o] = river.edge(Y, 0); bedData[o + 1] = river.edge(Y, 4); bedData[o + 2] = river.pinch(Y); bedData[o + 3] = river.barX(Y); } }
+    else { bedData[o] = river.edge(Y, 0); bedData[o + 1] = river.edge(Y, 4); bedData[o + 2] = river.pinch(Y) * (Y < river.FLARE[1][1] + 200 ? 0.42 : 1); /* round five: the first narrows, below the lot, has low shoulders: nothing may stand between the lens and the lot at the hand-over */ bedData[o + 3] = river.barX(Y); } }
   { const gl = ctx.gl; gl.bindTexture(gl.TEXTURE_2D, bedTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, BED_N, 1, 0, gl.RGBA, gl.FLOAT, bedData); gl.bindTexture(gl.TEXTURE_2D, null); }
   const amb = g => { const D = Math.abs(wallZ[g] - dm.wz(st.packTop + LP / 2)), k = WALL_AMB[g] / (D * D + (g ? 9e6 : 1.2e6)) / (L0 * N) * mix(g ? 0.16 : 0.05, 1, sstep(LP + 40, 0, st.packTop + LP - river.GATE_Y[g + 2])); return [aR * k, aG * k, aB * k]; };   // (the glow of the pack coming; none once it has gone by: the face we see is then the dark side)
   const U = { uPaper: paperC, uSteel: steelC, uKp: PAPER_K, uKs: STEEL_K, uGate2: [gates[0].y, gates[0].deep], uGate3: [gates[1].y, gates[1].deep], uPx: 0.7 * v.width / 1920,
     uG2x: gates[0].x0, uG2w: gates[0].px, uG3x: gates[1].x0, uG3w: gates[1].px, uLab: lab, uWin: [wx0, wy0, 1 / (wx1 - wx0), 1 / (wy1 - wy0)], uGm: Gm, uGw: Gw,
     uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uNearY: v.nearY, uZs: zs, uT: t, uFlat: opts.water === false ? 1 : 0, uCen: [v.cx, v.cy],
-    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav * sstep(river.ev.run.t0, river.ev.run.t0 + 2.5, t), uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uLintel: LINTEL, uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
+    uHaze: opts.haze === false ? 0 : st.haze * (1 - low), uShareK: HAZE_K * (SHARE.core + SHARE.skirt + SHARE.halo) / SHARE.wide, uOnly: part >= 0 ? part + 2 : only ? 1 : 0, uLow: low, uFlatG: low ? 0 : 1, uTerrMax: bedData.some((x, j) => j % 4 === 2 && x > 0.02) ? 720 : 165, uTrav: low * (1 - desc), uPmAdd: [aR, aG, aB].map(c => c * HAZE_AMB * (1 - desc) / (L0 * N)), uMistK: MIST_K * trav * sstep(river.ev.run.t0, river.ev.run.t0 + 2.5, t), uPackY: st.packTop + LP / 2, uPackC: [aR, aG, aB].map(c => c / (L0 * N)), uLintel: LINTEL, uLandK: mix(1, sstep(river.ev.run.t0 + 0.2, river.ev.run.t0 + 3.2, t), trav), uSig: sig, uYw0: low ? sig * zs * (v.nearY - v.yref) : v.nearY, uBed: bedTex, uGz: wallZ, uGh: WALL_H.map((h, g) => wallOn[g] ? h : 0), uGAmb2: amb(0), uGAmb3: amb(1),
     uSkyK: SKY_K, uAir: mix(low ? 6500 : AIR, AIR, desc), uBankK: BANK_K * mix(0.3, 1, sstep(0.45, 1, low)) * (1 + 0.45 * trav), uWs: mix(1, 2.2, low ? desc : 0), uWhite: whiteNow, uProf: Pf,
     uStone: stoneC.map((c, j) => c * (1 + (WARM_STONE[j] - 1) * st.warm)), uStoneK: STONE_K, uStoneAmb: dusk.map(c => 5 * M0 * c + STONE_FLOOR * mix(2.2, 1, low) * (1 + 1.6 * trav)), uStoneBR: [mix(mix(0.5, 0.10, whiteNow), 0.40, trav), mix(mix(1.1, 1.3, whiteNow), 1.6, trav)],
     uC: C, uH: Hq, uS: Sh, uStones: stoneLayer.tex, uKap: v.kap, uSpan: v.zspan, uLen: v.nearY - v.farY,

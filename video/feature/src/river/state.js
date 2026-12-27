@@ -355,7 +355,7 @@ export function makeRiver(events) {
     const farVis = nearY - sig * mix(Math.min((gt - gb) / zs, 2400), len + 30, w);          // how far down the valley anything is drawn
     // Looking downstream the lens keeps the middle of the BED on the marked row in the middle of the frame, so a narrows
     // is a gorge with a wall on either hand; it leads the water by up to 3.5 s, so the turn into a narrows is a slow one.
-    let cx = 960; if (fwdLook && fit < 1) { let a = 0; for (let j = -1; j <= 7; j++) { const Y = markY(Math.min(t + 0.5 * j, ev.stop)); a += (edge(Y, 0) + edge(Y, 4)) / 18; } cx = mix(a, 960, fit);
+    let cx = 960; if (fwdLook && fit < 1) { let a = 0; for (let j = -12; j <= 84; j++) { const Y = markY(Math.min(t + j / 24, ev.stop)); a += (edge(Y, 0) + edge(Y, 4)) / 194; } cx = mix(a, 960, fit);   // (one sample a frame: the bed's middle jumps at a wall, and nine samples half a second apart made nine small pops of the pan at each: dailies, round five)
       cx = mix(cx, BLUE_SLIT, 0.72 * sstep(ev.view[3].t0 + 3, c3.t0 - 0.5, t) * (1 - sstep(c3.t1 - 1.2, ev.level[3].t0, t))); }   // round five: through the dive the lens pans to the BLUE opening, so blue's loss is the frame's subject
     const eye = [-cx, h, -gb], fwd = [0, -Math.sin(th), Math.cos(th)];
     return { cx, cy: (nearY + farVis) / 2, zoom: 1, width, theta: th, descent: w, low: 1, sig, fit, yref: !fwdLook ? FRAME.H : t >= (ev.view[3].t0 + ev.level[2].t1 + 9) / 2 ? packTop(ev.stop) : GATE_Y[2], top: Math.min(nearY, farVis), bottom: Math.max(nearY, farVis), nearY, farY, farVis,

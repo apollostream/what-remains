@@ -14,6 +14,13 @@ What differs from record4.py, and why:
   * LONGEST CALLS. record4 tried a line with one or two neighbours. Here every run of neighbouring lines of a
     passage that fits the model's 480 phoneme tokens is said in one call (the whole passage first), and each line is
     cut from it at the pause the voice left. The take kept for a line is still the best-scoring one that passes.
+    As in record4, lines go in one call only if they are directed at the same speed and none is cut to cues.
+    (Round 1 of this proof let any neighbours share a call; the walk-aways were then kept at the dark's slow speed
+    and the concession at the walk-aways' quicker one. See out/proof/voice/round1/.)
+  * HOLD. record4's score has no term for pace, and the liveliest take of a short sentence is often its quickest
+    (the recording of record has "But you do know what to do about it" at 293 words a minute). For the few
+    sentences the plan turns on (HOLD below) a take loses 0.05 for every word a minute over the limit.
+  * A recogniser that writes "10,000" sometimes gives its word times as "10" and ",000"; the two are joined.
   * NUMBERS. The checker's number normaliser knew numbers to a hundred and round thousands. This script says 3,725,
     1,670 and 546, which a recogniser writes as digits; num_words is extended (in memory) so that 546 compares as
     "five hundred and forty six". Without it every such take would fail the exact-words check for a spelling reason.
@@ -58,6 +65,38 @@ def num_words(n):
 
 measure.num_words = num_words
 
+_heard_words = R3.heard_words
+
+
+def heard_words(asr, y):
+    out = []
+    for w, a, b in _heard_words(asr, y):
+        if out and w[:1] == "," and w[1:].isdigit() and out[-1][0][-1:].isdigit():
+            out[-1] = [out[-1][0] + w, out[-1][1], b]
+        else:
+            out.append([w, a, b])
+    return out
+
+
+R3.heard_words = heard_words
+
+# sentences the plan turns on: line -> [(sentence number from 0, most words a minute before a take loses for it)]
+HOLD = {"A0101": [(1, 215)], "A0903": [(0, 215), (1, 215)], "A1302": [(1, 205)]}
+HOLD_PER_WPM = 0.05
+
+
+def hold_penalty(line, c):
+    if line["id"] not in HOLD or c.get("_lay") is None:
+        return 0.0, []
+    sents = c["_lay"][0]
+    pen, said = 0.0, []
+    for k, limit in HOLD[line["id"]]:
+        s = sents[k]
+        wpm = (s["words"][1] - s["words"][0]) / max(0.2, s["end"] - s["start"]) * 60
+        said.append(round(wpm))
+        pen += HOLD_PER_WPM * max(0.0, wpm - limit)
+    return round(pen, 2), said
+
 # ---- direction: hand punctuations of the same words, and pace, per line (record4.HAND and PACE, for these lines)
 R4.HAND.update({
     "A0001": [("Sherlock Holmes never had to buy a used car. He could rule things out, until only one was left. Most days — you and I can't rule anything out. Not completely. "
@@ -65,7 +104,13 @@ R4.HAND.update({
     "A0101": [("The tall one is my mother — I was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then… I've been back to that curb about ten thousand times.",
                "the two of them in one breath; since then held"),
               ("The tall one is my mother. I was the short one. I was seven; and we'd taken two buses across town, to see about a car. Since then, I've been back to that curb — about ten thousand times.",
-               "seven set down, then carried on; the count set off")],
+               "seven set down, then carried on; the count set off"),
+              ("The tall one is my mother… I was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then, I've been back to that curb about ten thousand times.",
+               "the short one waited for"),
+              ("The tall one is my mother. I… was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then, I've been back to that curb about ten thousand times.",
+               "a beat after I"),
+              ("The tall one, is my mother. I, was the short one. I was seven, and we'd taken two buses across town to see about a car. Since then, I've been back to that curb about ten thousand times.",
+               "a comma after each of the two, so neither is run through")],
     "A0201": [("Here's how it went: the car was clean, the man in the hat was nice, it cost less than all the others — which was lucky.",
                "a child's list in one breath, so the short sentences are not each closed with weight"),
               ("Here's how it went. The car was clean; the man in the hat was nice; it cost less than all the others — which was lucky.", "the list on semicolons")],
@@ -77,7 +122,8 @@ R4.HAND.update({
                "a beat between every name and its answer (the punctuation kept for N0904)"),
               ("Don't ask which afternoon it was — ask what you'd do. A known fault? — Walk away. — Hidden damage? — Walk away. — Something else? — Walk away.", "dashes: three pairs"),
               ("Don't ask which afternoon it was; ask what you'd do. A known fault…? Walk away. Hidden damage…? Walk away. Something else…? Walk away.", "each name held open, then answered")],
-    "A0903": [("She knew that, without any of this. What she couldn't have told you — is by how much. Eighty-nine in a hundred; against a bar of eighty-five.",
+    "A0903": [("She knew that… without any of this. What she couldn't have told you, is by how much. Eighty-nine in a hundred, against a bar of eighty-five.", "knew that, held"),
+              ("She knew that, without any of this. What she couldn't have told you — is by how much. Eighty-nine in a hundred; against a bar of eighty-five.",
                "by how much set off; the two figures as one sentence")],
     "A1301": [("Holmes got the truth. We got something smaller — and it was enough to act on.", "the turn on a dash")],
     "A1302": [("The count told us what to do… It couldn't ride the bus home with us.", "one thought, the second half waited for"),
@@ -91,13 +137,14 @@ R4.HAND.update({
 })
 R4.PACE.update({"A0101": (-0.01, "close, remembering"), "A0201": (0.02, "a child's eagerness"), "A0202": (0.01, "still eager"),
                 "A0901": (-0.02, "in the dark, quietly"), "A0903": (-0.01, "the concession, plainly"), "A1302": (-0.02, "the last line"),
-                "C0001": (0.02, "offhand, into a phone")})
+                })
 
 
 def runs(lines):
-    """Every run of two or more neighbouring lines, longest first."""
+    """Every run of two or more neighbouring lines directed at one speed and not cut to cues, longest first."""
     n = len(lines)
-    return [lines[i:i + k] for k in range(n, 1, -1) for i in range(0, n - k + 1)]
+    ok = lambda g: len({R4.model_speed(l) for l in g}) == 1 and not any(k in l for l in g for k in ("cues", "breaks"))
+    return [lines[i:i + k] for k in range(n, 1, -1) for i in range(0, n - k + 1) if ok(lines[i:i + k])]
 
 
 def save_caches():
@@ -130,8 +177,10 @@ def record_passage(key, lines, booth, two):
         ok = [c for c in cs if c["passed"] and c.get("tune")]
         if ok:
             for c in ok:
+                pen, said = hold_penalty(l, c)
+                c["hold_wpm"], c["hold_penalty"] = said, pen
                 c["tune"]["score_in_place"] = round(c["tune"]["score"] - (R4.AGAIN if before_deep and ends_deep(c) else 0)
-                                                    - (R4.ONE_EAR if c.get("recogniser") != "base.en" else 0), 2)
+                                                    - (R4.ONE_EAR if c.get("recogniser") != "base.en" else 0) - pen, 2)
             keep = max(ok, key=lambda c: c["tune"]["score_in_place"])
         else:
             keep = min([c for c in cs if c["_lay"] is not None] or cs, key=lambda c: len(c["fails"]))
@@ -146,7 +195,7 @@ def record_passage(key, lines, booth, two):
             continue
         sents, pieces, cuts, words = keep["_lay"]
         doc[l["id"]] = {"line": l, "kept": R4.public(keep), "words": words, "sentences": sents, "pieces": pieces, "cuts": cuts,
-                        "takes": [{k: c.get(k) for k in ("say", "why", "speed", "context", "passed", "fails", "tune", "dur", "heard", "heard_small", "recogniser", "kept")}
+                        "takes": [{k: c.get(k) for k in ("say", "why", "speed", "context", "passed", "fails", "tune", "dur", "heard", "heard_small", "recogniser", "kept", "hold_wpm", "hold_penalty")}
                                   for c in cs]}
         t = keep.get("tune", {})
         print(f"{l['id']} {'ok  ' if keep['passed'] else 'FAIL'} {len(ok)}/{len(cs)} pass | kept {keep['speed']:.2f} {keep['context']:<24} move {t.get('movement_st')} "
@@ -174,7 +223,7 @@ def table():
             for c in t["takes"]:
                 tu = c.get("tune") or {}
                 print(f"  {'*' if c.get('kept') else ' '} {'ok ' if c['passed'] else 'no '} {c['speed']:.2f} {c['context']:<24} move {tu.get('movement_st')} range {tu.get('range_st')} "
-                      f"deep {tu.get('deep_falls')}/{tu.get('units')} land {tu.get('landings')} q {tu.get('questions_rising')}/{tu.get('questions')} score {tu.get('score')} | "
+                      f"deep {tu.get('deep_falls')}/{tu.get('units')} land {tu.get('landings')} q {tu.get('questions_rising')}/{tu.get('questions')} score {tu.get('score')} in place {tu.get('score_in_place')} hold {c.get('hold_wpm')} | "
                       f"{c['why']}" + ("" if c["passed"] else " << " + "; ".join(c["fails"])[:200]))
 
 

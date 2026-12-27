@@ -1,61 +1,70 @@
 // kA_lift.js : the lift (rulings 30 and 32; cut list S04.2). From Shot K's own frame, one crane move: the lens rises
-// off the road, pulls back and up, and comes to rest in the lot unit's crane position (src/lot/geom.js craneCam),
-// the hundred curbs receding into haze. It never looks straight down.
+// off the road, comes round over the kerb's own street, draws back and comes to rest in the lot unit's crane position
+// (src/lot/geom.js craneCam), the hundred curbs receding into haze. It never looks straight down.
 // Local time IS film time (register with offset = start). T0 and T1 are events.json's `lift`: T0 is the frame after
 // Shot K's last, T1 the frame the lens has settled on. From T1 on the picture is the lot unit's own scene at that
 // instant (lot_hundred, every lamp neutral), so the cut into their first shot changes nothing.
 //
-//   The camera   an arm about a point: distance, elevation, bearing; no roll. Its first frame is Shot K's lens and
-//                its last is craneCam(), exactly. The way along (U) is eased in over the first second and out over
-//                the last, and even between. Distance goes out evenly in stops (the place shrinks at one rate, a
-//                quarter of its size every 2.6 s); the point the arm turns about leaves the car for the middle of
-//                the lot in step with the distance, so the car drifts once, from where Shot K has it to its own
-//                kerb in the fourth street; the boom goes up first (the lens is over the hedges by the end of the
-//                first second, looking down at the car it has just left) and the head comes round to look up the
-//                streets. Tilt never passes 20 degrees a second. Focus and the pupil go with the distance.
+//   The camera   src/world/liftPath.js (pure: the sound reads the same move): boom first, the swing over by 3 s, a
+//                slow draw-back from 36 to 64 m between 2.4 and 5 s, then out to the crane position. Focus and the
+//                pupil go with the distance.
 //   The place    is the lot unit's (src/lot/lot.js: this kerb world drawn once for the whole frame, each ray given
-//                to the kerb it meets first). For the first second and a half the kerb is Shot K's world alone,
-//                as shotK.js draws it; the lot is found under it between LOT_IN (the lens then stands 4 m up, over
-//                the next street's hedge, and nothing of the lot stands between it and the car) and LOT_ALL. What
-//                comes in there is dark on dark: unlit hedges, cars and posts at dusk.
-//   The lamps    come on, as street lamps do at dusk: each of the other ninety-nine at its own moment between 0.8
-//                and 3.3 s (the near ones a little sooner), warming up over 1.3 s in stops; the last is full at 4.6 s.
-//                This kerb's lamp is Shot K's throughout.
+//                to the kerb it meets first), found without a dissolve of the frame. Two pictures are drawn through
+//                the same lens: Shot K's world alone (A: this kerb, its hedge, the mist of the fields) and the lot
+//                (B). Which one a pixel shows is decided by WHERE IN THE WORLD the lot's ray landed (vis, below):
+//                  this street      (between its own hedge and the next street's): the lot from the first half
+//                                   second. It is the same kerb in both, so nothing is seen to change; the next
+//                                   lamps along the street stand outside Shot K's frame and enter by the move.
+//                  beyond the hedge the streets on the far side stand in Shot K's mist, and the mist clears from
+//                                   this kerb outward as the lens rises out of it (CLEAR: the distance at which a
+//                                   thing is seen at 1/e doubles every 0.22 s from 0.55 s): the nearest hedge and
+//                                   post first and faint, the far lamps as glows before their posts are read.
+//                  the lens's side  Shot K's lens stands in the next street but one, behind that street's hedge; a
+//                                   lot seen from there would hide the car. Those streets are found (NEAR) once
+//                                   the lens is seven metres up and the post it swings past has left the frame;
+//                                   that post and its lamp enter again from the left edge by the move. What is
+//                                   found there in a third of a second is an unlit hedge on a dark road: this is
+//                                   the one place a thing still appears where it was not, and it is declared.
+//   The lamps    come on, as street lamps do at dusk: a wave leaving this kerb (liftPath.js lampOn), each warming
+//                over 1.3 s in stops; every one is at least half up by 3 s. This kerb's lamp is Shot K's throughout.
+//                Over the last seconds each takes the slow breath the lot unit's lamps have (geom.js level).
 //   The light    goes from Shot K's dusk to the lot unit's light of the same dusk (lot.RIG) on one ramp: the dome
-//                evenly in stops, the rest evenly; the mist of the fields thins as the lens leaves the ground and
-//                the lot's far haze comes in behind it.
-//   The iris     is ridden, declared: the lot is graded 1.3 stops under Shot K (lot.json, read here), because a
-//                hundred lamps on a wet road put that much more light in the frame. The pull (RIDE) is measured on
-//                stills so that the frame's mean stays within about four codes of Shot K's all the way.
+//                evenly in stops, the rest evenly; the far haze comes in to the lot's own (lot.FAR, lot.HAZE_COL).
+//   The iris     is ridden, declared: the lot is graded under Shot K (lot.json, read here), because a hundred lamps
+//                on a wet road put that much more light in the frame. RIDE is measured on stills (below).
 //                The look changes by a dissolve between two shots of this scene that draw the same picture
 //                (kerbA.json: S04-lift, S04-land; bloom 0.04 to the lot's, exposure 0 to the lot's); this scene
 //                reads that dissolve from kerbA.json and takes the look's own exposure back out, frame by frame,
-//                so what reaches the display is the ride and nothing else. Each frame is drawn once and kept for
-//                its second layer.
-//   The landing  over the last frames before T1 the live picture gives way to the lot unit's own (the lens is then
-//                within a pixel or two of rest); from T1 it is theirs.
+//                so what reaches the display is the ride and nothing else. Each frame is drawn once and kept.
+//   The landing  over LAND frames before T1 the live picture gives way to the lot unit's held picture (their
+//                layers, drawn here with their own bake and comp, through the lens of each instant, so the two
+//                are in register while the lens is still moving); from T1 it is their scene itself.
 // Motion blur: every pass is drawn through the camera of its own instant across a 180 degree shutter. No subframes.
-//   opts.quality: the tier of the first second's kerb (for looking); without it Shot K's own, so T0 is Shot K going on.
+//   opts.quality: the tier of Shot K's world (for looking); without it Shot K's own, so T0 is Shot K going on.
 //   opts.samples: passes of the lot (default 12; 6 at half size).   opts.ride false: the light as it is, no iris.
+//   opts.only: 'A' Shot K's world alone, 'B' the lot alone, 'held' the lot unit's layers through this lens, 'vis' the matte (for looking).
 import { createWorld } from '../world/world.js';
+import { makeLift } from '../world/liftPath.js';
 import { QUALITY_K } from './shotK.js';
 import { createLot } from '../lot/lot.js';
 import * as G from '../lot/geom.js';
 export const id = 'kA_lift';
 export let T0 = 145, T1 = 152.5, duration = 8.1667;
-const EASE_IN = 1.0, EASE_OUT = 1.5;                     // seconds of ease at each end of the move
-export const LOT_IN = 1.10, LOT_ALL = 1.50;              // seconds after T0: the lot is found under Shot K's kerb
-const LAMPS_ON = [0.8, 3.3], WARM = 1.3, STOPS = 7;      // the other lamps: first and last to start, seconds to warm up, from how many stops under
-const BOOM = 3.2, HEAD = 2.8;                            // how early the boom goes up and the head comes round (1: evenly along the way)
-const LAND = 5;                                          // frames over which the lot unit's own picture takes over, ending on T1
+const LOT_IN = [0.25, 0.65];                             // seconds after T0: this street is given to the lot's picture (the same kerb in both)
+const CLEAR = { t0: 0.55, len: 1.5, rate: 3.2, all: [2.6, 3.3] };     // the mist beyond the hedge: seen at 1/e at len * (exp(rate * (x - t0)) - 1) metres; nothing is left of it by all[1]
+const NEAR = [1.8, 2.25];                                // the streets on the lens's side are found
+const A_FULL = 0.7;                                      // until here Shot K's world is drawn at Shot K's own quality; after it only its mist is seen
+const LAND = 14, LAND_OWN = 2;                           // frames over which the lot unit's held picture takes over; the last of them are theirs alone
+const BREATH = [4.5, 6.5];                               // the lamps take the lot's slow breath
 export let look = { t0: 1e9, dur: 1, exposure: 0 };      // the dissolve of the look, as kerbA.json has it, and the lot's exposure, as lot.json has it
 
-let world, lot, lotScene, K, CR, D, RIGA, RIGB, M, ease, d0, d1, phi0, phi1, th0, P1, white, state, keep = null, kept = '', mixProg;
+let world, lot, lotScene, lamps, path, K, CR, D, RIGA, RIGB, M, ease, white, state, keep = null, kept = '', mixProg, visProg;
 export async function init(ctx) {
   M = ctx.math; ease = ctx.ease;
   world = await createWorld(ctx); lot = await createLot(ctx); lotScene = await ctx.use('lot_hundred');
   const events = await (await fetch(new URL('../events.json', import.meta.url))).json();
   const ev = events.picture.find(p => p.id === 'lift'); T0 = ev.f0 / 24; T1 = ev.f1 / 24;
+  lamps = G.makeLamps(events);
   const mine = await (await fetch(new URL('../timeline.d/kerbA.json', import.meta.url))).json(), theirs = await (await fetch(new URL('../timeline.d/lot.json', import.meta.url))).json();
   const land = mine.shots.find(s => s.id === 'S04-land'), first = theirs.shots[0];
   look = { t0: land.start, dur: land.transition.duration, exposure: first.opts.look.exposure };
@@ -63,76 +72,67 @@ export async function init(ctx) {
   for (const k of ['exposure', 'bloom']) if (land.opts.look[k] !== first.opts.look[k]) throw new Error('kA_lift: kerbA.json S04-land must carry the look of lot.json (' + k + ')');
   if (Math.abs(first.start - land.end) > 1e-6) throw new Error('kA_lift: kerbA.json S04-land must end where lot.json begins');
   K = world.cameras.shotK(); D = world.rigs.DUSK;
-  const c = G.craneCam(), s = c.eye[1] / -c.fwd[1];
-  P1 = M.v3.add(c.eye, M.v3.scale(c.fwd, s)); d1 = s; phi1 = G.TILT * Math.PI / 180;      // the crane as an arm about the point its axis meets the ground
-  CR = { ...arm(P1, d1, phi1, 0, c.tan), focus: c.focus, aperture: c.aperture };
+  path = makeLift({ K, T0, T1 });
+  const c = G.craneCam(), a = path.armAt(T1);
+  CR = { ...a, tan: c.tan, focal: 35, focus: c.focus, aperture: c.aperture };
   for (const k of ['eye', 'fwd', 'right', 'up']) for (let i = 0; i < 3; i++) if (Math.abs(CR[k][i] - c[k][i]) > 1e-6 * (k === 'eye' ? 300 : 1)) throw new Error('kA_lift: the crane position is not an arm with no roll (' + k + ')');
-  const o = M.v3.sub(K.eye, K.target);                     // Shot K as an arm about its target
-  d0 = M.v3.len(o); phi0 = Math.asin(o[1] / d0); th0 = Math.atan2(o[2], o[0]);
+  { const b = path.armAt(T0); for (let i = 0; i < 3; i++) if (Math.abs(b.eye[i] - K.eye[i]) > 1e-6) throw new Error('kA_lift: the arm does not start on Shot K\'s lens'); }
   RIGA = { ...D, streak: 0 };                              // Shot K's dusk as the lot draws it: the lantern's image in the road is the world's own (lampGlare), not the lot's
   RIGB = lot.RIG;
   white = D.lampCol;                                       // Shot K's lantern: the lot's neutral lamp (lot_hundred LAMP_Y)
   state = new Float32Array(G.COLS * G.ROWS * 4);
   mixProg = ctx.shader(`uniform sampler2D uA, uB; uniform float uU, uG;
     void main(){ o = vec4(mix(texture(uA, vUv).rgb * uG, texture(uB, vUv).rgb, uU), 1.0); }`);
+  // which picture a pixel shows: by where in the world the lot's ray landed (uD.a: how far, as lot.live leaves it)
+  visProg = ctx.shader(`uniform sampler2D uA, uB, uD; uniform vec3 uEye, uRight, uUp, uFwd; uniform vec2 uTan, uZ; uniform vec3 uVis; uniform int uShow;
+    void main(){
+      vec3 rd = normalize(uFwd + uRight * (vUv.x * 2.0 - 1.0) * uTan.x + uUp * (vUv.y * 2.0 - 1.0) * uTan.y);
+      float z = (uEye + rd * (texture(uD, vUv).a * 900.0)).z;
+      float ell = max(max(uZ.x - z, z - uZ.y), 0.0);                    // metres outside this street, either side
+      float v = uVis.x * (ell <= 0.0 ? 1.0 : (uVis.y > 1e5 ? 1.0 : uVis.y <= 0.0 ? 0.0 : exp(-ell / uVis.y))) * (z > uZ.y ? uVis.z : 1.0);
+      o = uShow == 1 ? vec4(vec3(v), 1.0) : vec4(mix(texture(uA, vUv).rgb, texture(uB, vUv).rgb, v), 1.0); }`);
 }
-function arm(target, d, phi, th, tan) {                    // a camera on an arm: distance, elevation, bearing. No roll at any elevation.
-  const cp = Math.cos(phi), sp = Math.sin(phi), ct = Math.cos(th), st = Math.sin(th), fwd = [-cp * ct, -sp, -cp * st], up = [-sp * ct, cp, -sp * st];
-  return { eye: M.v3.add(target, [d * cp * ct, d * sp, d * cp * st]), fwd, up, right: M.v3.cross(fwd, up), tan, focal: 35 };
-}
-// How far along the way at film time t: eased in over EASE_IN seconds, even, eased out over EASE_OUT. 0 at T0, 1 at T1.
-export function progress(t) {
-  const Dn = T1 - T0, x = Math.min(Math.max(t - T0, 0), Dn), v = 1 / (Dn - (EASE_IN + EASE_OUT) / 2);
-  return x < EASE_IN ? v * x * x / (2 * EASE_IN) : x > Dn - EASE_OUT ? 1 - v * (Dn - x) * (Dn - x) / (2 * EASE_OUT) : v * (x - EASE_IN / 2);
-}
-const early = (U, k) => 1 - Math.pow(1 - U, k);
 // The camera at film time t. At T0 and before it is Shot K's, exactly; from T1 it is the crane position, exactly.
 export function cameraAt(t) {
   if (t <= T0) return K;
   if (t >= T1) return CR;
-  const U = progress(t), d = d0 * Math.pow(d1 / d0, U), w = (d - d0) / (d1 - d0);
-  const phi = phi0 + (phi1 - phi0) * early(U, BOOM), th = th0 * (1 - early(U, HEAD));
-  const c = arm(M.v3.mix(K.target, P1, w), d, phi, th, K.tan);
+  const a = path.armAt(t), U = a.u, d = a.d;
   // focus stays on the car until the lot is the subject; the pupil opens with the distance (the lot unit's declared cheat, reached evenly in stops)
-  const fk = K.focus / d0, fc = CR.focus / d1, f = d * (fk + (fc - fk) * ease.glide(U, 0.8));
-  return { ...c, focus: f, aperture: f * (K.aperture / K.focus) * Math.pow((CR.aperture / CR.focus) / (K.aperture / K.focus), ease.glide(ease.span(U, 0.3, 0.7))), fstop: K.fstop };
+  const fk = K.focus / path.d0, fc = CR.focus / path.d1, f = d * (fk + (fc - fk) * ease.glide(U, 0.8));
+  return { ...a, tan: K.tan, focal: 35, focus: f, aperture: f * (K.aperture / K.focus) * Math.pow((CR.aperture / CR.focus) / (K.aperture / K.focus), ease.glide(ease.span(U, 0.3, 0.7))), fstop: K.fstop };
 }
-// The light at film time t: Shot K's dusk at T0, the lot's at T1. The dome goes evenly in stops.
+// The light at film time t: Shot K's dusk at T0, the lot's well before T1. The dome goes evenly in stops.
 const lin = (a, b, U) => { const r = Math.log2(b / a); return Math.abs(r) < 1e-6 ? U : (Math.pow(2, r * U) - 1) / (Math.pow(2, r) - 1); };
+const rampAt = t => ease.glide(ease.span(t, T0 + 0.2, 6.3));
 export function rigAt(t) {
-  const U = progress(t), g = ease.glide(ease.span(U, 0.02, 0.9)), rig = world.mixRig(RIGA, RIGB, g);
+  const g = rampAt(t), rig = world.mixRig(RIGA, RIGB, g);
   const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   for (const k of ['skyZen', 'skyHor', 'skyGlow']) { const m = lin(lum(RIGA[k]), lum(RIGB[k]), g); rig[k] = RIGA[k].map((x, i) => x + (RIGB[k][i] - x) * m); }
-  rig.fog = RIGA.fog * (1 - ease.glide(ease.span(U, 0, 0.5)));        // the mist is the dusk's: it thins as the lens leaves the ground
-  // the lantern's sideways skirt is drawn in to the lot's before the lot is found: in the lot a lamp lights its own
-  // kerb and no other, and a skirt that reached the next street would be cut off on the line between them
-  const sk = ease.glide(ease.span(t, T0 + 0.15, 1.6));
+  rig.fog = RIGA.fog * (1 - ease.glide(ease.span(t, T0, CLEAR.all[1])));        // the mist is the dusk's: it thins as the lens leaves the ground
+  // the lantern's sideways skirt is drawn in to the lot's before the next lamps along the street are in frame: in the
+  // lot a lamp lights its own kerb and no other, and a skirt that reached the next would be cut off on the line between them
+  const sk = ease.glide(ease.span(t, T0 + 0.15, 1.2));
   rig.lampSpill = RIGA.lampSpill + (RIGB.lampSpill - RIGA.lampSpill) * sk; rig.lampCone = RIGA.lampCone.map((x, i) => x + (RIGB.lampCone[i] - x) * sk);
   return rig;
 }
-// The lot's far haze (lot.comp), coming in behind the mist: how thick, and its colour (the dome's, as the lot has it)
-const farAt = t => { const U = progress(t), g = ease.glide(ease.span(U, 0.02, 0.9)); return { far: 0.0075 * ease.glide(ease.span(U, 0.1, 0.7)), hazeCol: D.skyHor.map(x => x * 9 * lin(1 / 60, 1, g)) }; };
-// A lamp's level at film time t: this kerb's is Shot K's; each of the others starts at its own moment and warms up in stops.
-const h1 = l => ((Math.imul(l + 17, 2654435761) >>> 0) / 4294967296);
-export function lampAt(l, t) {
-  if (l === G.YOU_LAMP) return 1;
-  const h = G.lampHead(l), when = 0.6 * h1(l) + 0.4 * Math.min(Math.hypot(h[0], h[2]) / 90, 1);      // its own moment, the near ones a little sooner: the lens passes over them first
-  const u = (t - T0 - (LAMPS_ON[0] + (LAMPS_ON[1] - LAMPS_ON[0]) * when)) / WARM;
-  return u <= 0 ? 0 : u >= 1 ? 1 : Math.pow(2, -STOPS * (1 - u) * (1 - u)) * M.smoothstep(0, 0.12, u);
-}
+// The lot's far haze (lot.comp), coming in behind the mist: how thick, and its colour (the lot's own by the end)
+const farAt = t => { const g = rampAt(t); return { far: lot.FAR * ease.glide(ease.span(t, T0 + 0.8, 4.4)), hazeCol: lot.HAZE_COL.map(x => x * lin(1 / 60, 1, g)) }; };
+// A lamp's level at film time t: its own strike (liftPath.js), then the lot unit's slow breath (geom.js level)
+export function lampAt(l, t) { return path.lampAt(l, t) * (1 + (lamps.level(l, t) - 1) * M.smoothstep(T0 + BREATH[0], T0 + BREATH[1], t)); }
 function stateAt(t) {
   for (let l = 0; l < G.LAMPS.length; l++) { const a = lampAt(l, t); state[l * 4] = white[0] * a; state[l * 4 + 1] = white[1] * a; state[l * 4 + 2] = white[2] * a; state[l * 4 + 3] = 1; }
   return state;
 }
-// The iris: stops under Shot K's exposure at film time t (0 at T0, the lot's grade from T1)
-// RIDE: stops, every half second from T0 to T1; the last is the lot's grade. Found by measurement, six rounds of half-size
-// stills every half second, each knot moved by the stops between the frame's mean code and a straight line from Shot K's
-// mean (42.7) to the crane position's (44.3). The knot at 1.5 s is held to +0.7: there the lot has just been found, the
-// lantern's skirt is in and few lamps are up, so the frame really is darker (its mean dips about four codes), and
-// opening further would lift this kerb's own pool above what it was a half second before (its 99th percentile falls
-// evenly through the move: 237, 227, about 213, 203, 162 ... as measured at Shot K's quality).
-// If the lot's light, its look or the camera changes, measure again.
-export const RIDE = [0, 0.019, 0.18, 0.7, 0.116, -0.769, -1.567, -1.901, -1.956, -1.912, -2.005, -1.954, -1.721, -1.505, -1.365, -1.3];
+// The matte's three numbers at film time t: this street; the clearing length of the mist; the lens's side
+function visAt(t) {
+  const x = t - T0, L = x <= CLEAR.t0 ? 0 : x >= CLEAR.all[1] ? 1e9 : CLEAR.len * (Math.exp(CLEAR.rate * (x - CLEAR.t0)) - 1) / (1 - M.smoothstep(CLEAR.all[0], CLEAR.all[1], x));
+  return [M.smoothstep(LOT_IN[0], LOT_IN[1], x), L, M.smoothstep(NEAR[0], NEAR[1], x)];
+}
+// The iris: stops under Shot K's exposure at film time t (0 at T0, the lot's grade from T1).
+// RIDE: stops, every half second from T0 to T1; the last is the lot's grade. Found by measurement on half-size stills
+// every half second (out/tmp/kerb4/iter.sh), each knot moved by the stops between the frame's mean code and a line
+// from Shot K's mean to the crane position's. If the lot's light, its look or the camera changes, measure again.
+export const RIDE = [0, 0, 0, -0.2, -0.6, -1.0, -1.3, -1.5, -1.6, -1.6, -1.6, -1.6, -1.5, -1.4, -1.3, -1.3];
 export function ride(t) {                                // a smooth curve through the knots (Catmull-Rom), scaled so that it ends on the lot's own exposure
   const n = RIDE.length - 1, x = Math.min(Math.max((t - T0) / (T1 - T0), 0), 1) * n, i = Math.min(Math.floor(x), n - 1), u = x - i;
   const p = k => RIDE[Math.min(Math.max(k, 0), n)], a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2);
@@ -140,34 +140,50 @@ export function ride(t) {                                // a smooth curve throu
 }
 // The look's own exposure on the frame at t, as the engine will apply it (kerbA.json's dissolve into S04-land)
 const lookAt = t => look.exposure * Math.min(1, Math.max(0, ((t - look.t0) * 24 + 0.5) / (look.dur * 24)));
-const landAt = t => M.smoothstep(T1 - (LAND + 0.5) / 24, T1 - 0.5 / 24, t);
-
+const landAt = t => M.smoothstep(T1 - (LAND + 0.5) / 24, T1 - (LAND_OWN + 0.5) / 24, t);
+// The lot unit's held picture through the lens of this instant: their layers (lot.bake of the crane position, with
+// the passes lot_hundred gives it), their comp, their lamps at t. On T1 this is their scene's own frame.
+function held(ctx, t, cam, tg) {
+  const N = ctx.scale < 1 ? { bake: 12, air: 8 } : { bake: 24, air: 12 };                // lot_hundred samplesOf
+  const L = lot.bake(ctx, 'crane', G.bakeCam(), { samples: N.bake, air: N.air, rig: lot.RIG });
+  for (let l = 0; l < G.LAMPS.length; l++) { const v = lamps.level(l, t); state[l * 4] = white[0] * v; state[l * 4 + 1] = white[1] * v; state[l * 4 + 2] = white[2] * v; state[l * 4 + 3] = 1; }
+  lot.setState(state);
+  ctx.into(tg, () => lot.comp(ctx, L, { cam, T: t, life: 1, dim: 1, stones: null }));
+}
 // the picture before the iris: scene-linear, in a target
 function picture(ctx, t, opts, tg) {
-  const cam = cameraAt(t), camS = s => cameraAt(t + s / 48), rig = rigAt(t), tw = 5 + (t - T0);
-  const seed = t < T0 + 0.2 ? 0 : Math.round(t * 24), cK = 1 - M.smoothstep(T0 + LOT_IN, T0 + LOT_ALL, t), cL = landAt(t);
-  const n = opts.samples ?? (ctx.scale < 1 ? 6 : 12);
+  const x = t - T0, cam = cameraAt(t), camS = s => cameraAt(t + s / 48), rig = rigAt(t), tw = 5 + x;
+  const seed = x < 0.2 ? 0 : Math.round(t * 24), cL = opts.only ? (opts.only === 'held' ? 1 : 0) : landAt(t), vis = visAt(t);
+  const n = opts.samples ?? (ctx.scale < 1 ? 6 : 12), full = vis[0] >= 1 && vis[1] > 1e8 && vis[2] >= 1;
+  const wantA = opts.only ? opts.only === 'A' : !full, wantB = opts.only ? opts.only === 'B' || opts.only === 'vis' : vis[0] > 0 && cL < 1;
   ctx.clear([0, 0, 0, 0], tg);
-  if (cL >= 1) { ctx.blit(ctx.renderScene(lotScene, t, { type: false }).tex, { target: tg }); return; }
-  if (cK < 1) {
-    const live = ctx.temp(); ctx.clear([0, 0, 0, 0], live);
+  if (t >= T1 && !opts.only) { ctx.blit(ctx.renderScene(lotScene, t, { type: false }).tex, { target: tg }); return; }
+  let a = null, b = null, live = null;
+  if (wantA) {                                              // Shot K's world, going on: its quality and its sample pattern until the lot has this street
+    a = ctx.temp(); ctx.clear([0, 0, 0, 0], a);
+    ctx.into(a, () => world.draw(ctx, { cam, rig: { ...rig, streak: 1 }, t: tw, quality: opts.quality || (x < A_FULL ? QUALITY_K : 'standard'), seed, motion: camS }));
+  }
+  if (wantB) {
+    live = ctx.temp(); ctx.clear([0, 0, 0, 0], live);
     lot.setState(stateAt(t));
     ctx.into(live, () => lot.live(ctx, { cam, rig, motion: camS, t: tw, samples: n, seed }));
     const f = farAt(t);
-    ctx.into(tg, () => lot.comp(ctx, live, { cam, T: t, life: 0, stones: null, far: f.far, hazeCol: f.hazeCol }));
+    b = ctx.temp(); ctx.clear([0, 0, 0, 0], b);
+    ctx.into(b, () => lot.comp(ctx, live, { cam, T: t, life: 0, stones: null, far: f.far, hazeCol: f.hazeCol }));
   }
-  if (cK > 0) {                                           // Shot K's kerb, going on: its world alone, its quality, its sample pattern until the frame has moved
-    const k = ctx.temp(); ctx.clear([0, 0, 0, 0], k);
-    ctx.into(k, () => world.draw(ctx, { cam, rig: { ...rig, streak: 1 }, t: tw, quality: opts.quality || QUALITY_K, seed, motion: camS }));
-    if (cK >= 1) ctx.blit(k.tex, { target: tg });
-    else { const a = ctx.temp(); ctx.blit(tg.tex, { target: a }); ctx.pass(mixProg, { uA: a, uB: k, uU: cK, uG: 1 }, { target: tg }); }
+  if (a && b || opts.only === 'vis') ctx.pass(visProg, { uA: a || b, uB: b, uD: live, uEye: cam.eye, uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uZ: [G.HB, NEAR_Z], uVis: vis, uShow: opts.only === 'vis' ? 1 : 0 }, { target: tg });
+  else if (a || b) ctx.blit((a || b).tex, { target: tg });
+  if (cL > 0) {
+    const h = ctx.temp(); ctx.clear([0, 0, 0, 0], h); held(ctx, t, cam, h);
+    if (cL >= 1) ctx.blit(h.tex, { target: tg });
+    else { const c = ctx.temp(); ctx.blit(tg.tex, { target: c }); ctx.pass(mixProg, { uA: c, uB: h, uU: cL, uG: 1 }, { target: tg }); }
   }
-  if (cL > 0) { const a = ctx.temp(); ctx.blit(tg.tex, { target: a }); ctx.pass(mixProg, { uA: a, uB: ctx.renderScene(lotScene, t, { type: false }), uU: cL, uG: 1 }, { target: tg }); }
 }
+const NEAR_Z = G.HB + G.CELL.w;                            // the front of the next street's hedge, on the lens's side (3.3)
 export function draw(ctx, t, opts) {
   if (t <= T0) { world.draw(ctx, { cam: K, rig: D, t: 5 + (t - T0), quality: opts.quality || QUALITY_K, seed: 0 }); return; }
   // a frame is drawn once: the second layer of the look's dissolve asks for the same picture again
-  const key = [t, ctx.W, ctx.H, opts.quality, opts.samples].join(' ');
+  const key = [t, ctx.W, ctx.H, opts.quality, opts.samples, opts.only].join(' ');
   if (!keep || keep.w !== ctx.W) { keep = ctx.target(ctx.W, ctx.H); keep.w = ctx.W; kept = ''; }
   if (kept !== key) { picture(ctx, t, opts, keep); kept = key; }
   const g = opts.ride === false ? 1 : Math.pow(2, ride(t) - lookAt(t));

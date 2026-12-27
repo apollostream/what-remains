@@ -21,7 +21,7 @@ BEATS = [
      "Shot K. The lamp comes on in shot. The seller's shadow, in its hat, is already there beside the car. One more shadow walks "
      "into the pool from the bus-stop side, stops short, and then goes once all the way round the car. The voice waits for it to stop.",
      [dict(id="Y0101", speed=0.90, pause_after=4.0, rec="first",
-           text="I was the one at the curb, and I wanted that car. I'd saved two years for it, and there was nothing left over "
+           text="I was the one at the curb, and I wanted that car. I'd saved two years for it, on the bus to work, and there was nothing left over "
                 "for a repair. Since then, I've been back to that curb about ten thousand times.")]),
     ("telling", "0:55 to 1:45", "The first telling, as the buyer had it",
      "The picture book, sincere, the tune whole. One shadow and the man in the hat. The card: The End (on the card, not spoken).",
@@ -35,17 +35,18 @@ BEATS = [
            text="So I took the keys, and I drove it home, and it stood outside my door for years.")]),
     ("stop", "1:45 to 2:30", "The stop, and the four endings",
      "The tune halts. The card divides in four, and an ending prints into each quarter as it is named: the car in the drive; the tow "
-     "in the rain; the bus, pulling out; the car in somebody else's drive. Then the four are overprinted onto the one card: the sheet at 55.",
+     "in the rain; then the bus stop, twice, the same drawing in both lower quarters, with the car still at the curb behind it in one "
+     "and gone in the other. Then the four are overprinted onto the one card: the sheet at 55.",
      [dict(id="Y0301", speed=0.88, pause_after=2.5, rec="stop",
            text="That's how I'd already told it to myself, before I got off the bus."),
       dict(id="Y0302", speed=0.92, pause_after=2.0, rec="stop",
            text="But that afternoon could end four ways. I buy it, and it's good: that's my story. I buy it, and it's bad: "
-                "two years of saving, gone. I walk away from a bad one, and I'm out a bus fare. "
-                "Or I walk away from a good one, and never know."),
+                "two years of saving, gone. Or I walk away, and that costs the same whichever car it was: the bus home, "
+                "months more of buses, and every weekend at somebody else's curb. I just never know which one I left."),
       dict(id="Y0303", speed=0.92, pause_after=1.0, rec="stop",
-           text="A bad one would hurt me five or six times as much as a good one missed. So I set a bar: to buy, I'd want it good "
+           text="A bad car would hurt me far more than all of that. So I set a bar: to buy, I'd want it good "
                 "in eighty-five of every hundred afternoons like that one. My story comes true in fifty-five. "
-                "And I'd want to be just as sure before I walked, because one more question costs next to nothing.")]),
+                "And walking isn't free either, so I'd want to be just as sure before I left.")]),
     ("price", "2:30 to 3:25", "The price",
      "The card slides apart into the long street, white lamps, the kinds only as colour in the wet road. The tag, eight curbs wide. "
      "The printed rule, once. The road becomes the river; first narrows. The sheet at 30.",
@@ -78,13 +79,13 @@ BEATS = [
      "The hand comes off the roof last, and the shadow walks to the rim of the pool. Air brakes.", []),
     ("home", "6:50 to 7:30", "Home",
      "The bus window, one reflection in it: drives pass, each with a car in it. They settle into the sheet one last time, now only its "
-     "two right-hand endings: the buyer's own empty drive, eighty-nine parts spared, eleven parts a good car left behind. "
-     "One shadow walks up the drive, and slows where the car would stand.",
+     "two lower endings, which are one drawing: the bus stop and the buyer's own empty drive. The only thing that differs is the car "
+     "left behind, eleven parts good. One shadow walks up the drive, and slows where the car would stand.",
      [dict(id="Y1001", speed=0.90, pause_after=12.0, rec="last",
            text="So I took the bus home, with two years of saving still in my coat."),
       dict(id="Y1002", speed=0.88, pause_after=4.0, rec="last",
-           text="Either I'd been spared, or I'd left a good car at that curb. Eighty-nine to eleven says spared. "
-                "I never did find out.")]),
+           text="The walking I paid for, in full. Which car I'd left at that curb, I never found out. "
+                "Eighty-nine to eleven says a bad one.")]),
     ("instrument", "7:30 to 8:45", "The instrument",
      "The river tilts up and is the page's river; the sheet beside it. Each clue held. The page's bar dragged from 85 to 90 and back: "
      "at 90 the white strands stop short of it and the page says keep looking. Then the mechanic's row, its 8 ringed. "
@@ -92,16 +93,16 @@ BEATS = [
      [dict(id="Y1201", speed=0.92, pause_after=10.0,
            text="Years later I did the counting properly. It's a page, called What Remains, and this is my afternoon on it."),
       dict(id="Y1202", speed=0.92, pause_after=3.0,
-           text="Now, the bar on it is mine, not the car's: eighty-five is what a mistake would cost me. "
-                "If it would cost you more, slide it up. At ninety, I shouldn't have walked, not yet; the answer is keep looking."),
+           text="Now, the bar is mine, not the car's: a bad car, weighed against what walking costs. "
+                "Slide it to ninety, and I shouldn't have walked yet; the answer is keep looking, and that's another weekend."),
       dict(id="Y1203", speed=0.92, pause_after=3.0,
-           text="And one thing still bothers me. That no did most of the work, because a seller with a good car "
-                "hardly ever minds a mechanic: eight in a hundred. And who says eight? I guessed."),
+           text="And that no did most of the work: a seller with a good car minds a mechanic eight times in a hundred. "
+                "Who says eight? I guessed."),
       dict(id="Y1204", speed=0.92, pause_after=3.0,
            text="So I can't promise the count was right. I can show you what it hangs on, "
                 "which is more than my gut ever did."),
       dict(id="Y1205", speed=0.94, pause_after=8.0,
-           text="And it was never only about cars. Go on, ask it something.")]),
+           text="It was never only about cars. Go on, ask it something.")]),
     ("whatever", "8:45 to 9:15", "Whatever remains",
      "The sentence struck to whatever remains. Shot K at night: the lamp, the car nobody bought. The pool held two seconds. Black.",
      [dict(id="Y1301", speed=0.90, pause_after=5.0, rec="last",

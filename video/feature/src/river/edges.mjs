@@ -14,7 +14,8 @@ import { createRequire } from 'node:module';
 import { makeRiver, MARK_Y } from './state.js';
 const { readPNG } = createRequire(import.meta.url)('../../tools/lib.cjs');
 const events = JSON.parse(fs.readFileSync(new URL('../events.json', import.meta.url)));
-const R = makeRiver(events), dir = process.argv[2], WIN = +(process.argv[3] || 110), LIFT = 16, TX = 24.89 / 70, TV = TX * 804 / 1920;
+const R = makeRiver(events), dir = process.argv[2], WIN = +(process.argv[3] || 110), CORE = +(process.argv[4] || 0.75),   // CORE: of a kind's bright pixels in the window, only those above this quantile of brightness count: the hot middle of a light (its skirt and bloom reach several px beyond it, into the next strand)
+   LIFT = 16, TX = 24.89 / 70, TV = TX * 804 / 1920;
 const kindOf = (r, g, b) => { const m = Math.max(r, g, b); if (m < 120) return -1;
   if (b > 1.45 * r && b >= g) return 0; if (g > 1.22 * r && g > 1.1 * b) return 2;
   if (r > 1.6 * b && g < 0.57 * r) return 1; if (r > 1.6 * b && g >= 0.60 * r && g < 0.9 * r) return 3; return -1; };
@@ -27,7 +28,8 @@ for (const f of fs.readdirSync(dir).filter(f => /_t[\d.]+\.png$/.test(f)).sort()
     const z = (LIFT - v.eye[1]) / den, wz = v.eye[2] + z * (v.fwd[2] + b * v.up[2]), Y = v.nearY - wz / (v.sig * v.zs), dY = v.sig < 0 ? Y - st.markY : st.markY - Y;
     if (dY < 0 || dY > WIN) continue;
     for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, kd = kindOf(rgba[o], rgba[o + 1], rgba[o + 2]); if (kd < 0) continue;
-      cores[kd].push(-(v.eye[0] + z * (1 - (x + 0.5) * k / 960) * TX)); } }
+      cores[kd].push([-(v.eye[0] + z * (1 - (x + 0.5) * k / 960) * TX), Math.max(rgba[o], rgba[o + 1], rgba[o + 2])]); } }
+  for (let kd = 0; kd < 4; kd++) { const ms = cores[kd].map(c => c[1]).sort((a, b) => a - b), cut = ms.length ? ms[Math.floor(CORE * (ms.length - 1))] : 0; cores[kd] = cores[kd].filter(c => c[1] >= cut).map(c => c[0]); }
   const E = st.edges, out = [];
   for (let j = 1; j <= 3; j++) { const L = cores[j - 1].filter(x => Math.abs(x - E[j]) < 160), Rr = cores[j].filter(x => Math.abs(x - E[j]) < 160);
     if (!L.length || !Rr.length) { out.push(`${['blue|orange', 'orange|green', 'green|amber'][j - 1]} not found`); continue; }

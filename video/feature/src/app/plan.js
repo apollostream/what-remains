@@ -24,6 +24,7 @@ export const T = {
   forward: ['case-forward-01', 'case-forward-03', 'case-forward-09'].map(id => ({ n: pic(id).case, t0: fr(pic(id).t0), t1: fr(pic(id).t1) })),
   cases: Array.from({ length: 13 }, (_, i) => fr(pic('case-' + String(i + 1).padStart(2, '0')).t0)),
   headings: ['heading-1', 'heading-2', 'heading-3'].map(iv),
+  headingText: ['heading-1', 'heading-2', 'heading-3'].map(id => pic(id).heading),
   address: iv('address-grows'), fall: iv('delta-falls-back'),
 };
 // crop: [u, v, w, h] of the story's frame (default: all of it). gain: the app unit's lift for a frame shown small.
@@ -31,14 +32,16 @@ export const T = {
 // src/timeline.d (the scene, its clock and its night grade are read from there, so the inset is the film's frame);
 // at(T): the FILM time of the story shown at film time T of the inset.
 const I = id => pic(id), amber = pic('group-lights-amber'), stones = pic('stones-laid'), slide = pic('card-slides-again'), n89 = pic('eighty-nine');
+// night: the book's objects are shown between their two tellings: the first telling's paint, most of the way to the lamp's night
+// (at the full night of S05 to S08 they are grey on grey at this size and could not be told apart: dailies). The app unit's choice.
 export const INSETS = {
   'inset-lot':         { file: 'lot',   shot: 'S04-hundred', at: T => amber.t1 + 0.25 + (T - I('inset-lot').t0) },
-  'inset-tag':         { file: 'bookB', shot: 'S05-tag',     at: (T, s) => s.start + (T - I('inset-tag').t0) },
-  'inset-folder':      { file: 'bookB', shot: 'S07-folder',  at: (T, s) => s.start + (T - I('inset-folder').t0) },
-  'inset-card':        { file: 'bookB', shot: 'S08-card',    at: T => slide.t0 + (T - (I('inset-card').t0 + 0.5)) },       // the slide begins half a second into the inset (the editor's 610.88)
-  'inset-stones':      { file: 'lot',   shot: 'S04-hundred', crop: [0.0, 0.3, 0.5, 0.5], gain: 1.4,      // the left half of the lot, where the stones are, twice as large
-                          at: T => stones.t0 + (T - I('inset-stones').t0) * (stones.t1 - stones.t0) / (I('inset-stones').t1 - I('inset-stones').t0 - 0.75) },   // laid whole 0.75 s before it goes
-  'inset-white-river': { scene: 'river', warm: true,         at: T => n89.t0 - 1 + (T - I('inset-white-river').t0) },      // the river's local time is film time
+  'inset-tag':         { file: 'bookB', shot: 'S05-tag',     night: 0.5, crop: [0.13, 0.06, 0.5, 0.5], at: (T, s) => s.start + 1.0 + 0.5 * (T - I('inset-tag').t0) },
+  'inset-folder':      { file: 'bookB', shot: 'S07-folder',  night: 0.5, crop: [0.36, 0.36, 0.62, 0.62], at: (T, s) => s.start + 3.6 + 0.5 * (T - I('inset-folder').t0) },      // open on the bonnet
+  'inset-card':        { file: 'bookB', shot: 'S08-card',    night: 0.5, crop: [0.06, 0.2, 0.76, 0.76], at: T => slide.t0 + (T - (I('inset-card').t0 + 0.5)) },       // the slide begins half a second into the inset (the editor's 610.88)
+  'inset-stones':      { file: 'lot',   shot: 'S04-hundred', crop: [0.0, 0.14, 0.62, 0.62],       // the blue of the lot, where the line is laid: the fifteen to its left, the rest of the hundred to its right
+                          at: T => stones.t0 + (T - I('inset-stones').t0) * (stones.t1 - stones.t0) / (I('inset-stones').t1 - I('inset-stones').t0 - 0.9) },   // laid whole 0.9 s before it goes
+  'inset-white-river': { scene: 'river', warm: true, crop: [0.1, 0.22, 0.78, 0.78], at: T => n89.t0 - 1 + (T - I('inset-white-river').t0) },      // the river's local time is film time
 };
 // The river that comes out of the pool: S09's hold, white water and the blue thread (the river's local time is film time).
 const hold = EV.shots.find(s => s.id === 'S09.6'); if (!hold) throw new Error('app/plan: src/events.json has no shot S09.6');
@@ -60,7 +63,7 @@ export function framings(app) {
   const gates = { K: KC, y0: Math.round(app.cards[1].y) };                           // from the first clue's card to under the third gate
   if ((s + g.yw[2] + g.z[2] - gates.y0) * KC > 802 || (s + g.yw[0] - g.z[0] - gates.y0) * KC < 2) throw new Error('app/plan: the three gates of the page no longer fit one frame');
   const top = { K: KC, y0: Math.round(app.ask.y + 22) };                             // the question, the bar, its key, the head of the river
-  const foot = { K: 2.0, y0: Math.round(app.decide.y + app.decide.h / 2 - 201) };    // the decision box, centred
+  const foot = { K: 2.0, y0: Math.round(app.decide.y - 17) };    // the decision box, its head just under the frame's top (the paragraph over it is out of the frame)
   return { gates, top, foot };
 }
 // The app unit's own cuts inside the editor's windows: each is a dissolve of one second (nothing has to be read in it).
@@ -85,3 +88,6 @@ export function viewAt(F, Tm) {
 export const animAt = Tm => Tm < X.toTop[1] ? [1, 1, 1] : T.count.map(([a, b]) => Math.min(1, Math.max(0, (Tm - a) / (b - a))));
 // Which clue the light is on at T, as a place between them: 0, 1, 2 (it glides in the editor's second and third moves).
 export const lampAt = Tm => sm(sp(Tm, T.moves[1])) + sm(sp(Tm, T.moves[2]));
+// The thirteen arrive once the lamp is off the used-car page (dailies: they arrived on top of it), in the editor's order and
+// at half the editor's spacing, so that the delta stands whole when the first case is brought forward.
+export const caseIn = i => fr(X.out[1] + 0.05 + (T.cases[i] - T.cases[0]) * 0.5), CASE_FLOW = 0.7;

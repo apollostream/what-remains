@@ -14,12 +14,14 @@ What differs from record4.py, and why:
   * LONGEST CALLS. record4 tried a line with one or two neighbours. Here every run of neighbouring lines of a
     passage that fits the model's 480 phoneme tokens is said in one call (the whole passage first), and each line is
     cut from it at the pause the voice left. The take kept for a line is still the best-scoring one that passes.
+  * WORD TIMES of 10,000: see heard_words below.
   * NUMBERS. The checker's number normaliser knew numbers to a hundred and round thousands. This script says 3,725,
     1,670 and 546, which a recogniser writes as digits; num_words is extended (in memory) so that 546 compares as
     "five hundred and forty six". Without it every such take would fail the exact-words check for a spelling reason.
 """
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -58,16 +60,34 @@ def num_words(n):
 
 measure.num_words = num_words
 
+# ---- word times: a recogniser writes "ten thousand" as 10,000 and gives its word times as two tokens, "10," and "000",
+# which the per-word normaliser reads as "ten zero". The two tokens are joined into one word here (in memory), so a
+# take that was heard exactly as the script is not failed for a spelling reason.
+_heard_words = R3.heard_words
+
+
+def heard_words(asr, y):
+    out = []
+    for w, a, b in _heard_words(asr, y):
+        if out and re.fullmatch(r"\s*\d{1,3},", out[-1][0]) and re.fullmatch(r"\s*\d{3}\W*", w):
+            out[-1] = (out[-1][0].strip() + w.strip(), out[-1][1], b)
+        else:
+            out.append((w, a, b))
+    return out
+
+
+R3.heard_words = heard_words
+
 # ---- direction: hand punctuations of the same words, and pace, per line (record4.HAND and PACE, for these lines)
 R4.HAND.update({
     "Y0001": [("Sherlock Holmes never had to buy a used car. He got to rule things out — one by one — until only the truth was left. You and I don't get that. "
                "We get a few guesses, a few clues… and a bus to catch.", "one by one set off; the bus waited for"),
               ("Sherlock Holmes never had to buy a used car. He got to rule things out, one by one, until only the truth was left; you and I don't get that. "
                "We get a few guesses, a few clues, and a bus to catch.", "Holmes and us in one breath")],
-    "Y0101": [("I was the one at the curb — and I wanted that car. I'd saved two years for it; and there was nothing left over for a repair. "
+    "Y0101": [("I was the one at the curb — and I wanted that car. I'd saved two years for it, on the bus to work; and there was nothing left over for a repair. "
                "Since then… I've been back to that curb about ten thousand times.", "wanting set off; since then held"),
-              ("I was the one at the curb, and I wanted that car. I'd saved two years for it, and there was nothing left over — for a repair. "
-               "Since then, I've been back to that curb — about ten thousand times.", "the repair and the count set off")],
+              ("I was the one at the curb, and I wanted that car. I'd saved two years for it — on the bus to work — and there was nothing left over for a repair. "
+               "Since then, I've been back to that curb — about ten thousand times.", "the bus as an aside; the count set off")],
     "Y0201": [("And it went beautifully. The car was clean; the seller couldn't have been nicer; the price was well under anything else I'd seen — and I thought: finally, a bit of luck.",
                "the list on semicolons, so the short sentences are not each closed with weight"),
               ("And it went beautifully: the car was clean, the seller couldn't have been nicer, the price was well under anything else I'd seen… and I thought, finally! A bit of luck.",
@@ -76,23 +96,23 @@ R4.HAND.update({
                "the but waited for")],
     "Y0301": [("That's how I'd already told it to myself — before I got off the bus.", "the admission, then when")],
     "Y0302": [("But that afternoon could end four ways. I buy it, and it's good — that's my story. I buy it, and it's bad — two years of saving, gone. "
-               "I walk away from a bad one… and I'm out a bus fare. Or, I walk away from a good one; and never know.",
-               "each ending turned on a dash; the bus fare thrown away; the last one slowed"),
+               "Or, I walk away; and that costs the same whichever car it was: the bus home, months more of buses, and every weekend at somebody else's curb. I just never know… which one I left.",
+               "each ending turned on a dash; the walk slowed; which one waited for"),
               ("But that afternoon could end four ways. I buy it, and it's good: that's my story. I buy it, and it's bad: two years of saving… gone. "
-               "I walk away from a bad one, and I'm out a bus fare! Or I walk away from a good one — and never know.",
-               "gone waited for; the bus fare light; never know set off")],
-    "Y0303": [("A bad one would hurt me five or six times as much as a good one missed. So — I set a bar: to buy, I'd want it good in eighty-five of every hundred afternoons like that one. "
-               "My story comes true in fifty-five. And I'd want to be just as sure before I walked; because one more question costs next to nothing.",
+               "Or I walk away — and that costs the same, whichever car it was — the bus home; months more of buses; and every weekend at somebody else's curb. I just never know which one I left.",
+               "gone waited for; the three costs counted off on semicolons")],
+    "Y0303": [("A bad car would hurt me far more than all of that. So — I set a bar: to buy, I'd want it good in eighty-five of every hundred afternoons like that one. "
+               "My story comes true in fifty-five. And walking isn't free either; so I'd want to be just as sure before I left.",
                "so set off; the reason carried on"),
-              ("A bad one would hurt me five or six times as much as a good one missed; so I set a bar. To buy, I'd want it good in eighty-five of every hundred afternoons like that one. "
-               "My story… comes true in fifty-five. And I'd want to be just as sure before I walked — because one more question costs next to nothing.",
-               "the sum and the bar in one breath; fifty-five waited for")],
+              ("A bad car would hurt me far more than all of that; so I set a bar. To buy, I'd want it good in eighty-five of every hundred afternoons like that one. "
+               "My story… comes true in fifty-five. And walking isn't free, either — so I'd want to be just as sure before I left.",
+               "the weighing and the bar in one breath; fifty-five waited for")],
     "Y1001": [("So I took the bus home — with two years of saving still in my coat.", "the coat set off"),
               ("So, I took the bus home… with two years of saving, still in my coat.", "rueful, in three pieces")],
-    "Y1002": [("Either I'd been spared — or I'd left a good car at that curb. Eighty-nine to eleven says spared… I never did find out.",
-               "the two cells weighed; the last sentence waited for"),
-              ("Either I'd been spared, or I'd left a good car at that curb; eighty-nine to eleven says spared. I never did find out.", "the odds as an aside")],
-    "Y0203": [("So I took the keys — and I drove it home — and it stood outside my door, for years.", "and, and, and")],
+    "Y1002": [("The walking I paid for — in full. Which car I'd left at that curb… I never found out. Eighty-nine to eleven says a bad one.",
+               "in full set off; the unknown waited for"),
+              ("The walking, I paid for, in full. Which car I'd left at that curb, I never found out; eighty-nine to eleven says a bad one.",
+               "the odds as an afterthought")],
     "Y0901": [("Five hundred and forty-six, left. In eleven of every hundred… a good car.", "the good car waited for")],
     "Y0902": [("Which afternoon was mine? Wrong question. Ask what I'd do. A known fault? … Walk away. … Hidden damage? … Walk away. … Something else? … Walk away.",
                "a beat between every name and its answer (the punctuation kept for N0904)"),

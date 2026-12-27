@@ -60,8 +60,12 @@ BEATS = [
      [dict(id="A0901", speed=0.88, pause_after=17.0, rec="last",
            text="Five hundred and forty-six left. In eleven of every hundred, a good car."),
       dict(id="A0902", speed=0.92, pause_after=3.0, rec="last",
-           text="Don't ask which afternoon it was. Ask what you'd do. A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away."),
-      dict(id="A0903", speed=0.90, pause_after=4.0, rec="last",
+           text="Don't ask which afternoon it was. Ask what you'd do. A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away.",
+           # cut to picture cues like N0904 of record (three strands turn white, one at a time): seconds from the line's start
+           cues=[dict(text="Don't ask which afternoon it was. Ask what you'd do.", at=0.0, speed=0.92), dict(text="A known fault?", at=4.0, speed=0.92),
+                 dict(text="Walk away.", at=5.3, speed=0.92), dict(text="Hidden damage?", at=6.5, speed=0.92), dict(text="Walk away.", at=7.8, speed=0.92),
+                 dict(text="Something else?", at=9.0, speed=0.92), dict(text="Walk away.", at=10.3, speed=0.92)]),
+      dict(id="A0903", speed=0.88, pause_after=4.0, rec="last",
            text="She knew that without any of this. What she couldn't have told you is by how much. "
                 "Eighty-nine in a hundred, against a bar of eighty-five.")]),
     ("hand", "6:20 to 6:50", "The hand let go", "Wordless. The keys held out and not taken. The small shadow lets go. Air brakes.", []),
@@ -97,7 +101,7 @@ BEATS = [
 # C: the alternative two of the masters argued for. The first minute, spoken by a father leaving a voice message for
 # a grown daughter who is about to buy her first car. (The pitch's letter and illness were cut by the plan, tier C 9.)
 FATHER = [
-    dict(id="C0001", speed=0.94, pause_after=0.8,
+    dict(id="C0001", speed=0.92, pause_after=0.8,
          text="Hey, it's Dad. Nothing's wrong, don't call back. You said you're going to see that car on Saturday, "
               "and I've been thinking about it all day, so you're getting a message."),
     dict(id="C0002", speed=0.92, pause_after=0.9,

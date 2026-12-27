@@ -64,11 +64,9 @@ def check_numbers():
     assert walk20 < F["BAR_PCT"], walk20
     fact = set(sound) | set(left) | {F["BAR_PCT"], round(walk), L[2][0], 100}
     assert walk < 90 and sound[3] == 11 and round(walk) + sound[3] == 100       # the bar dragged to ninety: keep looking; "eighty-nine to eleven"
-    ratio = F["BAR_PCT"] / (100 - F["BAR_PCT"])                                 # (X - Y) / (V - U) at a bar of 85: 5.67
-    assert 5 < ratio < 6, ratio                                                 # "five or six times as much"
-    story = {1: "one (one by one, one more question, one of two things)", 2: "two years of saving (a story detail)",
-             4: "four ways to end: the four cells of the table", 5: "five or six times: 85/15 = 5.67, between five and six",
-             6: "five or six times: 85/15 = 5.67", 90: "the bar dragged to ninety: the film's doubt, not a fact (88.7 is under it)"}
+    story = {1: "one (one by one, one thing, which one)", 2: "two years of saving: a story detail",
+             5: "one time in five (CLUES[0].L_PCT[0] = 20)",
+             4: "four ways to end: the four cells of the table", 90: "the bar dragged to ninety: the film's doubt, not a fact (88.7 is under it)"}
     seen = {}
     for l in SD.lines_of():
         for n in numbers_in(l["text"]):
@@ -85,7 +83,6 @@ def main():
     per = [(key, when, title, picture, ls, sum(W(l["text"]) for l in ls)) for key, when, title, picture, ls in SD.BEATS]
     total = sum(p[5] for p in per)
     centre = sum(p[5] for p in per if p[0] in ("price", "folder", "no", "remains"))
-    ratio = 85 / 15
     L = open(os.path.join(HERE, "script_head.md")).read().format(total=total, centre=centre).splitlines()
     L += ["", "| Time | Beat | Words |", "|---|---|---|"]
     for key, when, title, picture, ls, n in per:

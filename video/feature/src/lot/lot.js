@@ -79,12 +79,17 @@ vec3 stoneCen(float i, out float u){ float land = uStone.x + i * uStone.y; u = (
 // the nearest stone a ray meets (each stone is let fall on its click and stands from then on)
 float stoneHit(vec3 ro, vec3 rd, out vec3 n, out float bi){
   float best = 1e9; n = vec3(0.0); bi = 0.0;
+  if (uStone.w < 0.5) return best;
+  { vec3 nb; float len = uStone.w * uStoneBox.y;                                // the whole line of them, with room to fall: most rays miss it
+    vec3 c = vec3(uStoneBox.x + 0.5 * len, 2.6, uStoneBox.z), h = vec3(0.5 * len + 1.5, 2.8, 1.4);
+    vec3 dq = abs(ro - c) - h; if (max(max(dq.x, dq.y), dq.z) > 0.0 && boxN(ro, rd, c, h, nb) > 1e8) return best; }
   for (float i = 0.0; i < uStone.w; i += 1.0) { float u; vec3 cen = stoneCen(i, u); if (u <= 0.0) continue;
     vec3 nn; float t = boxN(ro, rd, cen, stoneSize(i), nn); if (t < best) { best = t; n = nn; bi = i; } }
   return best; }
 // what the stones take from the ground beside them: a close, soft shadow (wider while a stone is still in the air)
 float stoneShade(vec3 pg){
   float shade = 1.0;
+  if (uStone.w < 0.5 || abs(pg.z - uStoneBox.z) > 5.0) return shade;
   for (float i = 0.0; i < uStone.w; i += 1.0) { float u; vec3 cen = stoneCen(i, u); if (u <= 0.0) continue;
     vec3 sz = stoneSize(i); vec2 d = abs(pg.xz - cen.xz) - sz.xz; float e = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0), drop = cen.y - sz.y;
     shade *= 1.0 - 0.78 * smoothstep(0.75 + drop, -0.05, e) * min(u, 1.0); }
@@ -96,7 +101,7 @@ vec3 stoneLit(vec3 p, vec3 n, float bi, vec3 amb){
   vec3 q = abs(p - vec3(uStoneBox.x + (bi + 0.5) * uStoneBox.y, p.y, uStoneBox.z)), sz = stoneSize(bi);
   float arris = n.y > 0.5 ? smoothstep(0.22, 0.02, min(sz.x - q.x, sz.z - q.z)) : smoothstep(0.25, 0.0, 2.0 * sz.y - p.y);
   float foot = smoothstep(0.0, 0.55, p.y);                                                                           // the foot stands in the wet
-  vec3 alb = uStoneCol * 0.70 * grain * (1.0 - 0.35 * pit) * (1.0 + 0.30 * arris) * (0.45 + 0.55 * foot);
+  vec3 alb = uStoneCol * 0.55 * grain * (1.0 - 0.35 * pit) * (1.0 + 0.30 * arris) * (0.45 + 0.55 * foot);
   vec3 E = lampsAt(p + n * 0.02, n, -1.0, vec2(1.0, uBorrow.y));
   return alb * (E / 3.14159 * (1.0 + 0.6 * hit) + amb * (0.35 + 0.65 * max(n.y, 0.0))); }
 `;
@@ -201,7 +206,7 @@ void main(){
   if (uMode == 0 || uMode == 3 || ids) {
     float tEnd = min(seen, 700.0), tLow = rd.y < -1e-5 ? clamp((ro.y - 10.0) / -rd.y, 0.0, tEnd) : 0.0;
     if (ro.y > 10.0 && rd.y >= -1e-5) tLow = tEnd;
-    tEnd = min(tEnd, tLow + 160.0);
+    tEnd = min(tEnd, tLow + 110.0);
     vec2 a = gridOf(ro + rd * tLow), b = gridOf(ro + rd * tEnd), lo = floor(min(a, b)) - 1.0, hi = floor(max(a, b)) + 1.0;
     vec2 c0 = crOf(vec2(hi.x, lo.y)), c1 = crOf(vec2(lo.x, hi.y));               // columns run against a
     c0 = max(c0, vec2(0.0)); c1 = min(c1, uLot.zw - 1.0);
@@ -217,6 +222,7 @@ void main(){
       if (uMode == 0 && cr == who) continue;
       if (uMode == 3 && k != uClass) continue;
       uLampCol = uMode == 0 ? stateOf(cr) : vec3(1.0);
+      if (dot(uLampCol, vec3(1.0)) < 0.5) continue;                              // a lamp that is out lights no air
       c += lampHaze(o2, rd, seen, uMode == 0 ? int(uAir) : uHazeSteps, rnd2(4).x) + lampGlow(o2, rd, seen);
     }
     if (uMode == 4) { o = vec4(has ? who.x + who.y * uLot.z : -1.0, idk.x, idk.y, idk.z); return; }

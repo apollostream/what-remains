@@ -159,6 +159,7 @@ export function drawSpecks(ctx, C, D, G, colors, P, t, o = {}) {
       else a *= Math.min(1, Math.max(0, (yb - y) / 34));
     }
     if (a <= .02) continue;
+    if (o.emit) { o.emit(x, y, j, a * A); continue; }             // the film's use: the same specks, drawn by the caller (as lights, through a camera)
     ctx.globalAlpha = a * A; ctx.fillStyle = colors.s[j]; ctx.fillRect(x - sw / 2, y - sh / 2, sw, sh);
   }
   ctx.restore();
