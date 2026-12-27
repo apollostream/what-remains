@@ -80,3 +80,10 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - Narrator: the buyer as "I" (`out/proof/voice_buyer/script_buyer.md`), per-line files in `out/flipbook/voice/` with `lines.json`. Owner's line notes applied (prologue, mechanic line, three questions with redrawn upturns).
 - Tool: `src/flipbook/` (reel json to `out/flipbook/reel<N>.mp4`). After reel 1 lands, cut reels 2 to 5 with it as the voice lines arrive.
 - Then: owner watches flipbook against draft 3 and chooses: finish draft 3 with a targeted pass, or build the short version.
+
+## Draft 3 fix pass (started 2026-12-27 evening)
+
+- The owner dropped the short version after the flipbook (ruling 58). Draft 3 is the film. Owner's notes D3-1 to D3-8 are at the end of DIRECTOR.md; the owner said "go".
+- Voice fixes go to `out/vo5/` with `listen.html` for approval by ear (stress fixes, two rewordings, "Hold on…" at 119.0, the stones line "See the two lines of stones? Eighty-five, either way."). Nothing is placed or mixed until approved.
+- Picture fixes: the hopping rectangle in S04.3 and a second line of stones (bar for both buying and walking away) wherever the one line appears; stills in `out/dailies/d3fix/`. No film render by the picture agent.
+- After approval: place vo5 lines, sound fix at 115–120.5 (cadence rings 2 s, string pluck with "Hold on…"), re-render only invalidated chunks at half size by hand with `node tools/render.cjs --scale 0.5 --timeline out/render/draft3.timeline.json --out out/render/draft3 --workers 4`, remix (src/sound/mix3.py), assemble as draft 4 for the owner. Then the full-size render at full settings (estimate 10–14 h, resumable). Do NOT resume the round 3 workflow.
