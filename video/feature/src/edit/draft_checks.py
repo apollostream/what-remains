@@ -1,4 +1,4 @@
-# draft_checks.py : continuity of a rendered draft, measured on its lossless chunks (DRAFT=draft2 by default).
+# draft_checks.py : continuity of a rendered draft, measured on its lossless chunks (DRAFT=draft3 by default).
 #   python src/edit/draft_checks.py            Shot K's four uses, then every boundary of the timeline
 # For each boundary: mean code before and after, the jump, the mean difference, and the 99.9th percentile of the
 # difference after a 2 px blur (so grain does not count), set beside the same figure for the frame pair before and

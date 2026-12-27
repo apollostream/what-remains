@@ -54,6 +54,7 @@ export let T0 = 145, T1 = 152.5, duration = 8.1667;
 const LOT_IN = [0.25, 0.65];                             // seconds after T0: this street is given to the lot's picture (the same kerb in both)
 const CLEAR = { t0: 0.55, len: 1.5, rate: 3.2, all: [2.6, 3.3] };     // the mist beyond the hedge: seen at 1/e at len * (exp(rate * (x - t0)) - 1) metres; nothing is left of it by all[1]
 const NEAR = { t0: 1.7, rate: 8 };                       // the streets on the lens's side clear by the same law, later and faster: in a third of a second
+const FOG_GONE = 2.5;
 const A_FULL = 0.7, A_MIST = { samples: 4, steps: 80, shadow: 20, haze: 8, refl: 32, scale: 1 };      // until A_FULL Shot K's world is drawn at Shot K's own quality; after it only its mist is seen
 const MORE = 3.6;                                        // until here the lot is drawn with twice the passes: lanterns warming up close to the lens
 const LAND = 14, LAND_OWN = 2;                           // frames over which the lot unit's held picture takes over; the last of them are theirs alone
@@ -87,12 +88,17 @@ export async function init(ctx) {
     void main(){ o = vec4(mix(texture(uA, vUv).rgb * uG, texture(uB, vUv).rgb, uU), 1.0); }`);
   // which picture a pixel shows: by where in the world the lot's ray landed (uD.a: how far, as lot.live leaves it)
   visProg = ctx.shader(`uniform sampler2D uA, uB, uD; uniform vec3 uEye, uRight, uUp, uFwd; uniform vec2 uTan, uZ; uniform vec3 uVis; uniform int uShow;
-    void main(){
-      vec3 rd = normalize(uFwd + uRight * (vUv.x * 2.0 - 1.0) * uTan.x + uUp * (vUv.y * 2.0 - 1.0) * uTan.y);
-      float z = (uEye + rd * (texture(uD, vUv).a * 900.0)).z;
+    float visAt(vec2 uv){
+      vec3 rd = normalize(uFwd + uRight * (uv.x * 2.0 - 1.0) * uTan.x + uUp * (uv.y * 2.0 - 1.0) * uTan.y);
+      float z = (uEye + rd * (texture(uD, uv).a * 900.0)).z;
       float ell = max(max(uZ.x - z, z - uZ.y), 0.0);                    // metres outside this street, either side
       float L = z > uZ.y ? uVis.z : uVis.y;
-      float v = uVis.x * (ell <= 0.0 || L > 1e5 ? 1.0 : L <= 0.0 ? 0.0 : exp(-ell / L));
+      return uVis.x * (ell <= 0.0 || L > 1e5 ? 1.0 : L <= 0.0 ? 0.0 : exp(-ell / L)); }
+    void main(){
+      // the least of the matte over a small disc (24 design pixels): a thing not yet found is blurred by the lens and
+      // the shutter, and its soft edge must go with it (the post the lens swings past in the first second and a half)
+      float v = visAt(vUv); vec2 px = (uRes.y / 804.0) / uRes;
+      for (int k = 0; k < 24; k++) { int ring = k / 8; float a = 0.7854 * float(k - 8 * ring) + 0.3927 * float(ring), r = 8.0 * float(ring + 1); v = min(v, visAt(vUv + r * vec2(cos(a), sin(a)) * px)); }
       o = uShow == 1 ? vec4(vec3(v), 1.0) : vec4(mix(texture(uA, vUv).rgb, texture(uB, vUv).rgb, v), 1.0); }`);
 }
 // The camera at film time t. At T0 and before it is Shot K's, exactly; from T1 it is the crane position, exactly.
@@ -113,7 +119,10 @@ export function rigAt(t) {
   for (const k of ['skyZen', 'skyHor', 'skyGlow']) { const m = lin(lum(RIGA[k]), lum(RIGB[k]), g); rig[k] = RIGA[k].map((x, i) => x + (RIGB[k][i] - x) * m); }
   // what the lot's light has that Shot K's has no word for (the light a kerb borrows from the lamps round it) comes in on the same ramp
   for (const k in RIGB) if (!(k in RIGA) && typeof RIGB[k] === 'number') rig[k] = RIGB[k] * g;
-  rig.fog = RIGA.fog * (1 - ease.glide(ease.span(t, T0, CLEAR.all[1])));        // the mist is the dusk's: it thins as the lens leaves the ground
+  // the mist is the dusk's: it thins as the lens leaves the ground, and is gone (FOG_GONE) before the arm comes over this
+  // street's own hedge at 2.7 s: the world's mist lies beyond a kerb's hedge, and a lens beyond it would see this street
+  // through mist and the next one clear, with a line between them
+  rig.fog = RIGA.fog * (1 - ease.glide(ease.span(t, T0, FOG_GONE)));
   // the lantern's sideways skirt is drawn in to the lot's before the next lamps along the street are in frame: in the
   // lot a lamp lights its own kerb and no other, and a skirt that reached the next would be cut off on the line between them
   const sk = ease.glide(ease.span(t, T0 + 0.15, 1.2));
@@ -134,10 +143,14 @@ function visAt(t) {
   return [M.smoothstep(LOT_IN[0], LOT_IN[1], x), L(CLEAR.t0, CLEAR.rate), L(NEAR.t0, NEAR.rate)];
 }
 // The iris: stops under Shot K's exposure at film time t (0 at T0, the lot's grade from T1).
-// RIDE: stops, every half second from T0 to T1; the last is the lot's grade. Found by measurement on half-size stills
-// every half second (out/tmp/kerb4/iter.sh), each knot moved by the stops between the frame's mean code and a line
-// from Shot K's mean to the crane position's. If the lot's light, its look or the camera changes, measure again.
-export const RIDE = [0, 0.044, 0.2, -0.105, -1.274, -2.152, -2.321, -2.416, -2.433, -2.374, -2.352, -2.262, -2.318, -1.925, -1.526, -1.3];
+// RIDE: stops, every half second from T0 to T1; the last is the lot's grade. Measured on half-size stills every half
+// second (out/tmp/kerb4/r2/iter2.sh: each knot moved by the stops between the frame's mean code and a line from Shot
+// K's mean, 42.4, to the crane position's, 50.5), and then eased by hand between 146.5 and 148 so that the iris never
+// moves faster than 1.9 stops a second: an operator follows the lamps a beat late, so the frame swells by a few codes
+// while the ninety-nine strike (147 to 147.5) and is back on the line by 148.5. The first knots stay under +0.2: the
+// half second before the lamps is a little darker, as dusk is.
+// If the lot's light, its look or the camera changes, measure again.
+export const RIDE = [0, 0.04, 0.1, -0.2, -1.15, -1.95, -2.2, -2.36, -2.43, -2.37, -2.35, -2.27, -2.3, -1.92, -1.53, -1.3];
 export function ride(t) {                                // a smooth curve through the knots (Catmull-Rom), scaled so that it ends on the lot's own exposure
   const n = RIDE.length - 1, x = Math.min(Math.max((t - T0) / (T1 - T0), 0), 1) * n, i = Math.min(Math.floor(x), n - 1), u = x - i;
   const p = k => RIDE[Math.min(Math.max(k, 0), n)], a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2);

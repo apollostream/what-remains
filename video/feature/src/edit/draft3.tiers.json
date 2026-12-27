@@ -1,0 +1,3 @@
+{
+ "_": "Draft 3 (out/render/draft3.timeline.json) takes no lowered tier: it is the master cut, src/timeline.json, at half size. Measured at 960 by 402 on single frames with six jobs running: nothing settled above about 5.5 s a frame in page (kA_open 5.3, the photographed part of bA_kerb 2.3 to 5.7, kA_night 3.2 to 3.8, kA_lift 1.5 to 3.3, the rewind's drawn part 3.6 to about 20 with 32 samples, its return 7.6; the lot 0.1 to 1.8 with one frame of the close shot at 11; the river 0.35 to 2.0 with its sub-frames; the page under 2.4). Those few over 3 s were left at full tier so the matched frames (35.0, 40.0, 140.0, 145.0, 146.5, 153.167, 568.5, 581.0) can be checked to the pixel. Keys here are shot ids or scene ids; `node src/edit/merge.mjs --draft` applies them."
+}

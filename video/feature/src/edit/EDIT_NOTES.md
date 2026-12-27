@@ -522,3 +522,24 @@ the clock map). To be changed by their owners, each still holding 605, 242 or 14
 `truth/events.build.mjs`, `truth/check_events.py`, `truth/lights.mjs`, `truth/audit.mjs`, `src/river/check.mjs`;
 and, by running their own tools, `src/voice/timing3.json`, `out/vo4/narration.wav`, `out/vo4/narration_dry.wav`,
 `out/vo4/levels.json`, `out/truth/lights.json`. The round 3 versions of all of them are in `out/tmp/editor5/before/`.
+
+## The third assembly (draft 3)
+
+- `node src/edit/merge.mjs` writes `src/timeline.json` from `src/timeline.d/` (53 shots, 0 to 660 s). The film's length in
+  the file's head is now read from `src/events.json` (it still said 605). `--draft` writes `out/render/draft3.timeline.json`
+  through `src/edit/draft3.tiers.json` (empty: draft 3 took no lowered tier).
+- **The rewind** (`src/scenes/ed_rewind.js`, 132.0 to 140.0, every time read from `events.json`). Seven seconds of the drawn
+  telling run back, from the halted end card (source 115.0) to the first drawn frame (48.75): 9.46 times, 32 samples a frame
+  across the whole frame interval. Then one second of return, as `src/book/STYLE.md` gives it: the drawn kerb, grey, at the
+  home camera, with `bA_kerb`'s hand-over run back over it (`home`, `hand` 0 to 1) onto Shot K's own first frame, read from
+  its bake. The drawn kerb's push (zoom 1.109) is undone in that second by enlarging the home frame about its centre. The
+  take is split at 139.0 for the look (the drawn shots' grain before, the photograph's after).
+- **Ruling 41, tried and not adopted.** Stored frames of S02 exist only on the source's own frame grid. `opts.grid` snaps the
+  rewind's samples to that grid, which is the best a stored frame could do (before any loss from the look, the grain or the
+  type burned into a stored picture). Ten frames, redrawn against grid, same grain: still frames agree within 1 to 3 codes
+  (blurred 99.9th percentile); frames with motion do not (12 to 14 codes, a maximum of 41 to 71, up to 2.6% of pixels over
+  8 codes), and the difference is the row of ghosts the samples were raised to remove
+  (`out/stills/editor6/r41_redrawn_grid_diffx4.png`). The saving came instead from the return, which no longer draws the
+  pushed photograph (10 to 40 s a frame in draft 2) but reads Shot K's bake; it is spent on 32 samples in place of 24.
+- `DRAFT=draft3 out/venv/bin/python src/edit/draft_sheets.py seq|film|cuts|run ...` and `src/edit/draft_checks.py` read the
+  chunks of draft 3 by default; strips go to `out/stills/editor6/`. The continuity table is `out/dailies/draft3/continuity.txt`.

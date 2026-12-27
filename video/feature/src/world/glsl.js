@@ -816,9 +816,9 @@ vec3 lampHaze(vec3 ro, vec3 rd, float tmax, int steps, float xi){
     float t = t0 + (float(i) + xi) * dt; vec3 p = ro + rd * t;
     vec3 l; vec3 Li = lampAt(p, l);
     float drift = vnoise3(p * 0.55 + vec3(uT * 0.13, -uT * 0.05, uT * 0.07)) * 0.62 + vnoise3(p * 1.7 + vec3(-uT * 0.20, -uT * 0.10, 9.0 + uT * 0.06)) * 0.38;   // air at about a quarter of a metre a second
-    if (uWisp > 0.0) {                                           // opt-in (rig.wisp; the night close): the air in the beam is seen to move, in wisps a metre or two across at a walking child's pace
-      float w = vnoise3(p * vec3(0.9, 1.5, 0.9) + vec3(uT * 0.30, -uT * 0.07, uT * 0.12)) * 0.6 + vnoise3(p * vec3(2.3, 3.4, 2.3) + vec3(-uT * 0.42, -uT * 0.16, 4.0 + uT * 0.10)) * 0.4;
-      drift = max(mix(drift, drift + 1.3 * (smoothstep(0.30, 0.74, w) - 0.5), uWisp), -0.115);      // never less than a trace of air
+    if (uWisp > 0.0) {                                           // opt-in (rig.wisp; the night close): the air in the beam is seen to move, in wisps under a metre across at a walking child's pace
+      float w = vnoise3(p * vec3(1.6, 2.4, 1.6) + vec3(uT * 0.36, -uT * 0.08, uT * 0.14)) * 0.6 + vnoise3(p * vec3(3.4, 5.0, 3.4) + vec3(-uT * 0.50, -uT * 0.18, 4.0 + uT * 0.12)) * 0.4;
+      drift = max(mix(drift, drift + 0.55 * (smoothstep(0.25, 0.75, w) - 0.5), uWisp), -0.115);      // never less than a trace of air
     }
     float dens = uHaze * (0.22 + 1.56 * drift) * exp(-max(p.y, 0.0) * 0.06) * smoothstep(R, 0.5 * R, length(p - vec3(LAMP.x, 2.4, LAMP.z)));
     float mu = dot(rd, -l), g = 0.55;

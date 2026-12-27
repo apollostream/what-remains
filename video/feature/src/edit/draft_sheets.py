@@ -1,14 +1,14 @@
 # draft_sheets.py : contact sheets of a rendered draft, read from its lossless chunks (no re-render).
-#   DRAFT=draft2 (default) names out/render/<draft>/, out/render/<draft>.timeline.json and out/dailies/<draft>/.
+#   DRAFT=draft3 (default) names out/render/<draft>/, out/render/<draft>.timeline.json and out/dailies/<draft>/.
 #   python sheets.py seq      one sheet per sequence, 24 frames, timecoded      -> out/dailies/<draft>/S01.png ...
 #   python sheets.py film     the whole film in 60 frames                        -> out/dailies/<draft>/film60.png
 #   python sheets.py cuts     every cut as a pair: last frame before | first after -> out/dailies/<draft>/cuts_N.png
 #   python sheets.py frames 100,200 name   named frames at full draft size
-#   python sheets.py run 2568 2760 4 8 name    a strip of every 4th frame, 8 across -> out/stills/editor3/name.png
+#   python sheets.py run 2568 2760 4 8 name    a strip of every 4th frame, 8 across -> out/stills/editor6/name.png (STILLS=dir to change)
 import sys, os, json, subprocess, io
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-DRAFT = os.environ.get('DRAFT', 'draft2')
+DRAFT = os.environ.get('DRAFT', 'draft3')
 DIR = os.path.join(ROOT, 'out/render', DRAFT); OUT = os.path.join(ROOT, 'out/dailies', DRAFT); FPS = 24
 TL = json.load(open(os.path.join(ROOT, 'out/render/%s.timeline.json' % DRAFT))); EV = json.load(open(os.path.join(ROOT, 'src/events.json')))
 FONT = os.path.join(ROOT, 'src/type/fonts/SplineSansMono[wght].ttf')
@@ -69,4 +69,4 @@ elif mode == 'frames':
         if f in got: p = os.path.join(OUT, '%s_%06d.png' % (sys.argv[3] if len(sys.argv) > 3 else 'f', f)); got[f].save(p); print(p)
 elif mode == 'run':                                     # run FIRST LAST STEP COLS NAME [WIDTH]: a strip of frames, to out/stills/editor3/
     a, b, st, cols, name = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
-    sheet(list(range(a, b, st)), cols, int(sys.argv[7]) if len(sys.argv) > 7 else 1920 // cols, os.path.join(ROOT, 'out/stills/editor3', name + '.png'))
+    sheet(list(range(a, b, st)), cols, int(sys.argv[7]) if len(sys.argv) > 7 else 1920 // cols, os.path.join(ROOT, 'out/stills/' + os.environ.get('STILLS', 'editor6'), name + '.png'))
