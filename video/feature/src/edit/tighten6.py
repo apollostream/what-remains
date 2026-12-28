@@ -170,9 +170,22 @@ def picture():
 
     old, new = SPEC["source"]["chunks"], SPEC["out"]["render"]
     segs, at, i = [], 0.0, 0
+    rer = sorted((fr(a), fr(b)) for a, b in SPEC.get("rerendered", {}).get("new_clock", []))   # shots rendered again for this cut
+    n = 0
     for c0, c1 in PIC_CUTS + [(END, END)]:
-        segs.append(cut(old, fr(at), fr(c0), f"s{i:02d}_story")); i += 1
-        at = c1
+        o0, n0, n1 = fr(at), n, n + fr(c0) - fr(at)           # old frames o0.. sit at new frames n0..n1
+        cur = n0
+        for r0, r1 in rer:
+            r0, r1 = max(r0, n0), min(r1, n1)
+            if r0 >= r1:
+                continue
+            if r0 > cur:
+                segs.append(cut(old, o0 + cur - n0, o0 + r0 - n0, f"s{i:02d}_story")); i += 1
+            segs.append(cut(new, r0, r1, f"s{i:02d}_rerendered")); i += 1
+            cur = r1
+        if n1 > cur:
+            segs.append(cut(old, o0 + cur - n0, o0 + n1 - n0, f"s{i:02d}_story")); i += 1
+        n, at = n1, c1
     j = iter(JOINS)
     f0, n = next(j); segs.append(cut(new, f0, f0 + n, f"s{i:02d}_join_credits")); i += 1
     segs.append(cut(old, fr(CRED[0]) + n, fr(LAST[1]), f"s{i:02d}_credits_last")); i += 1

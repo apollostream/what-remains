@@ -11,6 +11,7 @@
  "voice_moves": [
   { "line": "N0102", "why": "Go on, look at it: 2.5 s later, so daylight comes 2.7 s after the line and not 5.2 s. No time is removed: the viola's first statement of Theme Q is whole.", "span": [41.2, 43.9], "by": 2.5 }
  ],
+ "rerendered": { "why": "D3-9: both Holmes attributions now read SHERLOCK HOLMES · IN ARTHUR CONAN DOYLE'S THE SIGN OF THE FOUR · 1890 (strings T45 and T20, changed in truth/events.build.mjs and src/events.json by hand; nothing else in the lock moved). The prologue and the closing Holmes shot are rendered again on the draft 6 clock.", "new_clock": [[0, 30], [520, 553.5]] },
  "story_end": 581,
  "order_after_story": [
   { "block": "credits", "old": [647.5, 655.5], "in": "dissolve 2 s from the lamp's pool (rendered new)" },
