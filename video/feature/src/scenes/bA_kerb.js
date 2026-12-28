@@ -21,7 +21,7 @@
 //                    and pushes in, so the far street, the car and a bough near the lens slide at three rates and
 //                    the car settles on the left third with the road open in front of it. You arrive: your shadow
 //                    comes in at the bottom left corner from 48.75 and walks up the road toward the car, two steps
-//                    a second, feet and knees in the frame, and stops as the camera stops (53.3, after "make
+//                    a second, the feet never in the frame (the edge cuts the legs), and stops as the camera stops (53.3, after "make
 //                    sure"); a beat, and the weight goes over onto one leg, the free hand to the hip, under "Well,
 //                    why wouldn't you?" (53.6 to 54.3). The sun comes along the bonnet's lip from 49.6; from
 //                    55.125, on "clean" (55.24), the sky slides once across the side glass, both panes, thirteen
@@ -187,7 +187,10 @@ function you(w, ph, sh, sh2) {
 }
 // Your walk up the road. The shadow is thrown from where you stand: you come in at the bottom left corner as the
 // drawing takes over, two steps a second, and stop short of the car as the camera stops. Frame pixels (depth 0).
-const YOU_H = 340, YOU_AT = [70, 776], YOU_DIR = [0.981, -0.196], YOU_V = 112;      // where you stop; the way you come; pixels a second
+// The standing rule (owner and director, draft 4): a shadow without its person is shown only while the person can
+// be outside the frame, so its feet are never in the frame. You stop 226 px back along your own way from where
+// round 3 stood you: the feet beyond the bottom left corner at every t, the frame's edge across the legs.
+const YOU_H = 340, YOU_AT = [-152, 820], YOU_DIR = [0.981, -0.196], YOU_V = 112;      // where you stop (off the frame); the way you come; pixels a second
 const WK = [[T_HAND1, YOU_V], [T_STOP - 0.55, YOU_V], [T_STOP, 0]], YOU_RUN = run(WK, T_STOP);
 
 // The drawn kerb. Shot K's framing at the home camera: the car, the kerb and the lamp post lie on the photographed
