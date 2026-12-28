@@ -199,40 +199,41 @@ export const STONE = { n: 20, lotX: (100 - BAR_PCT) * W / 100, buyX: BAR_PCT * W
 export const STONE_LINES = [{ act: 'walk', lotX: STONE.lotX }, { act: 'buy', lotX: STONE.buyX }];
 export const stoneAt = (i, line = 0) => [FAR_X + (i + 0.5) * (NEAR_X - FAR_X) / STONE.n, 0, zOfLotX(STONE_LINES[line].lotX)];
 
-// ---- "one of these curbs, with no way of knowing which" (S04.3, events.json your-kerb; the owner's note D3-4 on
-// draft 3: the frame sat on one blue curb, which says you are at a sound car). The frame HOPS. It comes in on the curb
-// the lift rose from, then lands on HOP.landings curbs in all, of the four kinds in the proportion of the lot (truth's
-// priors, by truth's own rule for whole numbers, counted over the landings and the curb it is last bound for), spread
-// so that the rare kinds come early and no kind comes in a run it need not; and it never settles: on its last frames
-// it has left its last curb for another and goes out in the air between them, on no curb at all.
-// Times in frames: the first curb is held for HOP.first (the kit's fade in), then one hop every HOP.every (3.4 a
-// second), HOP.flight of them in the air, eased; the last flight begins when the last landing has had its dwell and
-// has gone HOP.last of its way when the frame is gone.
-export const HOP = { landings: 8, first: 12, every: 7, flight: 3, last: 0.3 };
+// ---- "one of these curbs, with no way of knowing which" (S04.3, events.json your-kerb; the owner's notes D3-4 on
+// draft 3: the frame sat on one blue curb, which says you are at a sound car; and on draft 4: eight landings in three
+// seconds only flickered). The frame HOPS, slowly enough to be read: HOP.landings curbs, each held HOP.hold frames
+// (0.54 s), with HOP.air frame between two of them on which the one frame is seen half way across. There is never
+// more than one frame in the picture: no fade, no trail (it is cut on, and it leaves its last curb as it left the
+// others: one frame in the air, then gone; the last curb is held no longer than any other).
+// The kinds: every kind is landed on once, and the landings left over go by truth's priors (truth's rule for whole
+// numbers), which with five landings is one more blue: 2, 1, 1, 1. It comes in on the curb the lift rose from (blue);
+// the blues are spread evenly and the last landing is not blue.
+export const HOP = { landings: 5, hold: 13, air: 1 };
+export const HOP_STROKE = 2.75;                           // design px: the frame's line (it was 1.5 and did not register at half size)
 export function makeHop(times) {
-  const n = HOP.landings + 1, want = wholeCounts(PRIOR_PCT.map(p => p * n / 100), n), used = want.map(() => 0), stops = [YOU_LAMP];
-  const h = l => ((l * 2654435761) >>> 0) / 4294967296;
-  used[LAMPS[YOU_LAMP].kind]++;
-  for (let s = 1; s < n; s++) {
-    const prev = LAMPS[stops[s - 1]], d = want.map((w, k) => w * (s + 1) / n - used[k]), top = Math.max(...d);
-    // the kind most behind its share; of equals, not the kind just left, then the rarer
-    const kind = d.map((x, k) => k).filter(k => d[k] > top - 1e-9).sort((a, b) => (a === prev.kind) - (b === prev.kind) || want[a] - want[b])[0];
-    // a curb of that kind not yet visited, in another row and at least two streets off (a hop is seen), by a seeded order
-    const free = LAMPS.filter(L => L.kind === kind && !stops.includes(L.lamp)), far = free.filter(L => L.row !== prev.row && Math.abs(L.col - prev.col) >= 2);
-    stops.push((far.length ? far : free).sort((a, b) => h(b.lamp * 7 + s) - h(a.lamp * 7 + s))[0].lamp); used[kind]++;
-  }
-  const t0 = times.you[0], t1 = times.you[1], F = 1 / FPS, go = k => t0 + (HOP.first + (k - 1) * HOP.every) * F;      // when the hop to stop k leaves stop k - 1
-  const lastGo = go(HOP.landings);
-  /** The frame at T: { from, to: lamps; u: how far from one to the other (0: on `from`); off: the cell offset to draw it at (cellOff's) } */
+  const n = HOP.landings, K = HYP.length, extra = wholeCounts(PRIOR_PCT.map(p => p * (n - K) / 100), n - K), want = extra.map(x => x + 1);
+  const k0 = LAMPS[YOU_LAMP].kind, kinds = new Array(n).fill(-1), others = [];
+  for (let j = 0; j < want[k0]; j++) kinds[Math.floor(j * (n - 1) / want[k0])] = k0;                // the first kind: from the first landing, spread evenly, never the last
+  want.forEach((w, k) => { if (k !== k0) for (let j = 0; j < w; j++) others.push(k); });
+  for (let s = 0, j = 0; s < n; s++) if (kinds[s] < 0) kinds[s] = others[j++];
+  const h = l => ((l * 2654435761) >>> 0) / 4294967296, stops = [YOU_LAMP];
+  const pick = (kind, s) => { const prev = LAMPS[stops[s - 1]];      // a curb of that kind not yet visited, inside the picture's sides, in another row and at least two streets off (a hop is seen), by a seeded order
+    const free = LAMPS.filter(L => L.kind === kind && !stops.includes(L.lamp) && !(L.row === ROWS - 1 && (L.col === 0 || L.col === COLS - 1))), far =      // (not the two near corners of the lot: the frame's corner would touch the side of the picture)
+    free.filter(L => L.row !== prev.row && Math.abs(L.col - prev.col) >= 2);
+    return (far.length ? far : free).sort((a, b) => h(b.lamp * 7 + s) - h(a.lamp * 7 + s))[0].lamp; };
+  for (let s = 1; s < n; s++) stops.push(pick(kinds[s], s));
+  const bound = pick(k0, n);                                                                        // where it is bound when it leaves its last curb (it never lands there)
+  const f0 = Math.round(times.you[0] * FPS), per = HOP.hold + HOP.air, frames = n * per;
+  if (f0 + frames > Math.round(times.you[1] * FPS)) throw new Error('lot: the hop does not fit events.json your-kerb');
+  /** The one frame at T, or null when there is none: { from, to: lamps; u: 0 on the curb `from`, else how far across to `to`; off: the cell offset to draw it at (cellOff's) } */
   function at(T) {
-    let from = stops[HOP.landings - 1], to = stops[HOP.landings], u = 0;
-    if (T >= lastGo) u = HOP.last * clamp((T - lastGo) / (t1 - lastGo));
-    else { let k = 1; while (k < HOP.landings - 1 && T >= go(k + 1)) k++;
-      if (T < go(1)) { from = to = stops[0]; } else { from = stops[k - 1]; to = stops[k]; u = smooth((T - go(k)) / (HOP.flight * F)); if (u >= 1) { from = to; u = 0; } } }
+    const f = Math.floor(T * FPS + 1e-6) - f0; if (f < 0 || f >= frames) return null;
+    const k = Math.floor(f / per), r = f - k * per; if (k === n - 1 && r >= HOP.hold) return null;   // it goes out on its last curb: no frame in the air over another colour
+    const from = stops[k], to = k + 1 < n ? stops[k + 1] : bound, u = r < HOP.hold ? 0 : (r - HOP.hold + 1) / (HOP.air + 1);
     const a = cellOff(LAMPS[from].col, LAMPS[from].row), b = cellOff(LAMPS[to].col, LAMPS[to].row);
     return { from, to, u, off: mix(a, b, u) };
   }
-  return { stops, want, at, lastGo, rate: FPS / HOP.every };
+  return { stops, bound, want, kinds, at, f0, frames, rate: FPS / per };
 }
 
 // ---- the ten thousand on the lot (S06.2): light i lies on the ground of its own curb, where truth/lights.mjs lotXY(i)

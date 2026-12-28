@@ -155,13 +155,14 @@ export function type(ctx, g, T, opts) {
   if (kit) Stones.stoneTags(ctx, g, T, { x: G.STONE_LINES.map(l => l.lotX) }); else Type.stonesTag(ctx, g, T, { x: G.STONE.lotX, y: 748 });
   const R = at(tm.rule[0]);
   Type.rule(ctx, g, T, { y: [R.y - 158, R.y - 66], dim: 0, halo: 0.5 });
-  // your curb, which could be any of them (D3-4): a thin ink frame that comes in on the cell the lift rose from, hops
-  // from curb to curb of all four kinds and goes out between two (events.json your-kerb; src/lot/geom.js makeHop)
-  const f = Type.fade(T, tm.you[0], tm.you[1]);
-  if (f.a > 0) {
-    const o = hop.at(T).off, C = G.CELL, x0 = o[0] + C.cx - C.h / 2 + 0.5, x1 = o[0] + C.cx + C.h / 2 - 0.5, z0 = o[2] + C.cz - C.w / 2 + 0.75, z1 = o[2] + C.cz + C.w / 2 - 0.45;
+  // your curb, which could be any of them (D3-4): ONE ink frame, cut on, that stands on five curbs of all four kinds for
+  // half a second each and is seen once in the air between two of them; no fade and no trail, so there is never more
+  // than one in the picture (events.json your-kerb; src/lot/geom.js makeHop)
+  const hp = hop.at(T);
+  if (hp) {
+    const o = hp.off, C = G.CELL, x0 = o[0] + C.cx - C.h / 2 + 0.5, x1 = o[0] + C.cx + C.h / 2 - 0.5, z0 = o[2] + C.cz - C.w / 2 + 0.75, z1 = o[2] + C.cz + C.w / 2 - 0.45;
     const P4 = [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([px, pz]) => cam.project([px, 0, pz]));
-    g.save(); g.globalAlpha *= f.a; g.strokeStyle = Type.C.ink; g.lineWidth = 1.5; g.lineJoin = 'miter';
+    g.save(); g.strokeStyle = Type.C.ink; g.lineWidth = G.HOP_STROKE; g.lineJoin = 'miter';
     g.beginPath(); P4.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); g.restore();
   }
 }

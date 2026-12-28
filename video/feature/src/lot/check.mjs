@@ -67,23 +67,30 @@ ok(Math.abs(G.STONE.lotX - 288) < 1e-9, 'the stones stand at lot x 288');
   ok(blue > w && blue < b, `the blue group's edge (${blue}) stands between them: ${blue - w} px from the walk-away line, ${b - blue} px from the buy line`);
   const a0 = G.stoneAt(0, 0), a1 = G.stoneAt(0, 1), z19 = G.stoneAt(19, 0);
   ok(G.STONE_LINES.every((_, L) => Array.from({ length: G.STONE.n }, (_, i) => G.stoneAt(i, L)).every((p, i) => p[0] === G.stoneAt(i, 0)[0] && p[2] === G.stoneAt(0, L)[2])) && a0[0] === a1[0] && z19[0] > a0[0], 'the two lines are laid stone for stone: the same twenty places along the streets, far row to near'); }
-// "ONE OF THESE CURBS" (D3-4): the frame hops over all four kinds in the lot's proportion and settles on none
-{ const hop = G.makeHop(tm), [y0, y1] = tm.you, kinds = hop.stops.map(l => LAMPS[l].kind), n = hop.stops.length;
-  const by = HYP.map((_, k) => kinds.filter(x => x === k).length), land = HYP.map((_, k) => kinds.slice(0, -1).filter(x => x === k).length);
-  ok(hop.stops[0] === ev.picture.find(p => p.id === 'your-kerb').lamp && new Set(hop.stops).size === n, `the frame comes in on the curb the lift rose from and visits ${n - 1} different curbs, bound for a ${n}th`);
-  ok(by.join() === wholeCounts(PRIOR_PCT.map(p => p * n / 100), n).join(), `its curbs by kind are ${by.join(', ')}: truth's priors over ${n}, by truth's rule for whole numbers`);
-  ok(land.every(c => c >= 1), `it lands on every kind (${land.join(', ')} landings)`);
-  ok(hop.rate <= 4 && hop.rate >= 3, `it hops ${hop.rate.toFixed(2)} times a second`);
-  // every frame of the event: on a curb or in the air; a dwell is at least four frames; the kit's fade out is its last eight frames
-  let dwell = 0, least = 99, air = 0, settled = 0, seen = new Set();
-  for (let f = Math.round(y0 * 24); f < Math.round(y1 * 24); f++) { const a = hop.at(f / 24), out = f >= Math.round(y1 * 24) - 8;
-    if (a.u === 0) { dwell++; seen.add(a.from); } else { if (dwell) least = Math.min(least, dwell); dwell = 0; air++; }
-    if (out && !(a.u > 0.04 && a.u < 0.96 && LAMPS[a.from].kind !== LAMPS[a.to].kind)) settled++; }
-  ok(least >= 4 && seen.size === n - 1, `each landing is held at least ${least} frames; ${air} frames of the ${Math.round((y1 - y0) * 24)} are in the air`);
-  ok(settled === 0, `on every frame of its fade out the frame is in the air between two curbs of different kinds (${HYP[LAMPS[hop.stops[n - 2]].kind].hue} and ${HYP[LAMPS[hop.stops[n - 1]].kind].hue}); ${settled} frames settled`);
-  const e = hop.at(y1 - 1 / 24), col = LAMPS[e.from].col + (LAMPS[e.to].col - LAMPS[e.from].col) * e.u;
-  console.log(`   the frame goes out ${(e.u * 100).toFixed(0)} hundredths of the way from a ${HYP[LAMPS[e.from].kind].hue} curb to a ${HYP[LAMPS[e.to].kind].hue} one, over street ${col.toFixed(1)} (the blue group ends after street 10)`); }
-
+// "ONE OF THESE CURBS" (D3-4, and the owner's note on draft 4): one frame at a time, held half a second on each curb, every kind landed on
+{ const hop = G.makeHop(tm), [y0, y1] = tm.you, F0 = Math.round(y0 * 24), F1 = Math.round(y1 * 24), n = hop.stops.length, kinds = hop.stops.map(l => LAMPS[l].kind);
+  const land = HYP.map((_, k) => kinds.filter(x => x === k).length), extra = wholeCounts(PRIOR_PCT.map(p => p * (n - HYP.length) / 100), n - HYP.length);
+  ok(hop.stops[0] === ev.picture.find(p => p.id === 'your-kerb').lamp && new Set([...hop.stops, hop.bound]).size === n + 1, `the frame comes in on the curb the lift rose from and lands on ${n} different curbs`);
+  ok(land.every(c => c >= 1), `every colour is landed on: ${HYP.map((h, k) => land[k] + ' ' + h.hue).join(', ')}`);
+  ok(land.join() === extra.map(x => x + 1).join() && land[0] > 1, `one landing for each kind and the ${n - HYP.length} left over by truth's priors: ${land.join(', ')} (blue more than once)`);
+  ok(kinds[n - 1] !== 0 && kinds.every((k, i) => !i || k !== kinds[i - 1]), `the last landing is ${HYP[kinds[n - 1]].hue}, not blue, and no two landings in a row are of one kind (${kinds.map(k => HYP[k].hue).join(', ')})`);
+  { let lo = 1e9, hi = -1e9; for (const l of hop.stops) for (const T of [y0, y1]) { const c = camAt(T), o = G.cellOff(LAMPS[l].col, LAMPS[l].row), C = G.CELL;
+      for (const x of [o[0] + C.cx - C.h / 2, o[0] + C.cx + C.h / 2]) for (const z of [o[2] + C.cz - C.w / 2, o[2] + C.cz + C.w / 2]) { const p = c.project([x, 0, z]); lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); } }
+    ok(lo > 24 && hi < G.W - 24, `every landing's frame stands inside the picture's sides: x ${lo.toFixed(0)} to ${hi.toFixed(0)}`); }
+  // every frame of the film round the event: at most one frame in the picture (at() gives one place or none; the scene strokes that place once), none outside the event
+  let outside = 0, shown = 0, src = fs.readFileSync(path.join(ROOT, 'src/scenes/lot_hundred.js'), 'utf8');
+  const runs = []; let cur = null;
+  for (let f = F0 - 48; f < F1 + 48; f++) { const a = hop.at(f / 24); if (a && (f < F0 || f >= F1)) outside++; if (!a) { cur = null; continue; } shown++;
+    if (!(a.off.length === 3 && a.off.every(Number.isFinite))) outside++;
+    if (a.u === 0) { if (cur && cur.lamp === a.from) cur.n++; else runs.push(cur = { lamp: a.from, n: 1, f }); } else cur = null; }
+  ok(outside === 0 && shown === hop.frames - G.HOP.air && F1 - F0 - shown <= 2 && hop.at(F0 / 24) !== null, `the frame is in the picture on ${shown} of the event's ${F1 - F0} frames, from its first, and on none outside it`);
+  ok((src.match(/hop\.at\(/g) || []).length === 1 && !/hop\.at[\s\S]{0,900}globalAlpha/.test(src), 'the scene asks for the one frame once on each film frame and strokes it at full strength: no fade, no second frame, no trail');
+  const holds = runs.map(r => r.n), air = shown - holds.reduce((a, b) => a + b, 0);
+  ok(runs.length === n && runs.every((r, i) => r.lamp === hop.stops[i]) && Math.min(...holds) / 24 >= 0.45 && Math.max(...holds) / 24 <= 0.55, `each of the ${n} landings is held ${[...new Set(holds)].map(h => (h / 24).toFixed(3)).join(' or ')} s (0.45 to 0.55 asked)`);
+  ok(new Set(holds).size === 1, `every landing is held the same ${holds[0]} frames: the last no longer than the others`);
+  ok(air === (n - 1) * G.HOP.air && G.HOP.air === 1, `between two landings the frame is seen on ${G.HOP.air} film frame half way to the next curb (${air} frames in the air in all); it goes out on its last curb, with no frame over another colour`);
+  ok(G.HOP_STROKE >= 1.5 * 1.5 && G.HOP_STROKE <= 2 * 1.5, `the frame's line is ${G.HOP_STROKE} px: ${(G.HOP_STROKE / 1.5).toFixed(2)} times draft 4's 1.5`);
+  console.log(`   the hop: ${hop.stops.map(l => HYP[LAMPS[l].kind].hue + ' (street ' + LAMPS[l].col + ', row ' + LAMPS[l].row + ')').join(' > ')}; ${hop.rate.toFixed(2)} landings a second`); }
 // ---- 2, 3. rendered frames
 function readPNG(file) {
   const b = fs.readFileSync(file); let p = 8, w, h, ct, idat = [];

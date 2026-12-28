@@ -114,7 +114,11 @@ const yearOf = k => k < 0 ? yearOfHero : t => { const L = LIVES[k], s = (t - YEA
 // width kept. On the flank of the car it stands at its own size.
 const STEP_T = 0.5, STRIDE = 0.52, SLOW_IN = 0.8, V = STRIDE / STEP_T, GAIT = { T: 2 * STEP_T, duty: 0.61, thigh: 0.25, shin: 0.245 };
 const KX = -2.8, KY = -0.9, DOOR_Z = 1.12, WH = 1.75 * CAR_S * DOOR_Z * CLOSE_W / FRAME.W, VPX = V * WH;
-const FOOT_CLOSE = CLOSE_B + 17, FOOT_WIDE = FRAME.H + 12, X_GONE = -0.34 * WH, STEPS_OUT = 2 * (7.5 - 0.305);   // the steps from where it stood to the last heel
+// The standing rule (owner and director, draft 4): the feet of a shadow are never in the frame when its person is
+// not drawn. On the wall the foot line stands far enough below the frame for the far leg's shoe, lifted in its
+// swing, to stay below it too: the frame's edge cuts the legs at about the knee. (In the close view the line is
+// where it was: lower, and the head and shoulders on the car's door become a head alone.)
+const FOOT_CLOSE = CLOSE_B + 17, FOOT_WIDE = FRAME.H + 56, X_GONE = -0.34 * WH, STEPS_OUT = 2 * (7.5 - 0.305);   // the steps from where it stood to the last heel
 const X_STAND = X_GONE + STEPS_OUT * STRIDE * WH, X_IN = CLOSE_X + CLOSE_W - KX * 1.01 * WH;
 const T_DEC = 0.55, T_ACC = 0.5, T_GO = WALK1 - STEPS_OUT * STEP_T - T_ACC / 2, T_SLOW = WALK0 + (X_IN - X_STAND) / VPX / SLOW_IN - T_DEC / 2;
 const ramp = u => { u = c01(u); return u * u * u - u * u * u * u / 2; };          // the integral of an eased start
@@ -256,7 +260,9 @@ export function init(ctx) {
 // a picture and its halvings, in targets of the caller's
 function halve(ctx, t0, levels) { let src = t0; levels.forEach(dst => { ctx.pass(down, { uA: src }, { target: dst }); src = dst; }); }
 // the walker's foot line, and how far the shadow has come free of the one picture
-const footAt = (E, t) => lerp(FOOT_CLOSE, FOOT_WIDE, E.glide(E.span(t, PULL0, PULL1 - PULL0))), freeAt = t => sm((t - PULL0) / 1.1);
+// (the foot line goes down to the wide one in the first 0.9 s of the pull, ahead of the shadow's coming free of the
+// one picture, so that no shoe is seen on the wall beneath the picture's foot)
+const footAt = (E, t) => lerp(FOOT_CLOSE, FOOT_WIDE, sm((t - PULL0) / 0.9)), freeAt = t => sm((t - PULL0) / 1.1);
 // a point of the home picture (design pixels at the home camera), in the frame, when the view is `view`
 const homeToFrame = view => { const k = FRAME.W / view[2], tw = ENDINGS.tileW * k, th = ENDINGS.tileH * k, tx = (HERO.x - view[0]) * k, ty = (HERO.y - view[1]) * k;
   return p => [tx + ((p[0] - DOORC.x) * DOORC.zoom + 960) / 1920 * tw, ty + ((p[1] - DOORC.y) * DOORC.zoom + 402) / 804 * th]; };
