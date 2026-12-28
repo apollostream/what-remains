@@ -97,3 +97,9 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - Its sound is an edit of the married mix, not a mix: crossfades at four trims, the final chord used over the credits and again as the tail, one voice line lifted out and put back 2.5 s later. Nobody has heard it.
 - Next: the owner watches it. If approved, fold `tighten6.json` into the lock rebuild already planned for the full-size render (see the Draft 5 entry), recompose the score at the credits and app joins, then render full size at full settings.
 - Gemini notes: the owner shares them as Google Docs; the useful prompt is the harsh festival programmer one (timestamps where attention drifted, weakest 60 seconds, cuts early or late, no praise). Check every timestamp against the timeline and `src/voice/timing4.json`.
+
+## Narrator recast, method F (2026-12-28)
+
+- Ruling 60. Listening test: `out/vo6/listen.html` (`src/voice/listen6.py`, `listen6_chatterbox.py`, `listen6_convert.py`); own environment `out/venv_tts` (torch on the processor, chatterbox-tts 0.1.7).
+- Whole narration: `out/venv_tts/bin/python src/voice/record6.py speak` (61 lines, three takes, about 45 minutes a pass, resumable; log `out/vo6/speak.log`), then `... record6.py convert`. Then choose takes (transcription as a pass/fail gate only) and build the owner's page of all 61 lines.
+- After the owner approves the narration: place it, rebuild the lock on its timings with `src/edit/tighten6.json`, recompose the score joins, render full size.
