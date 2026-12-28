@@ -31,7 +31,9 @@ VERSIONS = [("A", "As in the film", "Kokoro, three voices blended, slowed to abo
             ("B", "Natural speed, same blend", "Kokoro, the same three-voice blend, at speed 1.0; the pauses are lengthened in the edit."),
             ("C", "Natural speed, one voice", "Kokoro, am_michael alone, at speed 1.0; the pauses are lengthened in the edit."),
             ("D", "Another model, its stock voice", "Chatterbox (open source, runs here), its own default voice, no reference."),
-            ("E", "Another model, our narrator as reference", "Chatterbox given ten seconds of the film's narrator to match: its delivery, our timbre.")]
+            ("E", "Another model, our narrator as reference", "Chatterbox given ten seconds of the film's narrator to match: its delivery, our timbre."),
+            ("F", "D's read in E's voice", "D's own performance, re-voiced: Chatterbox's voice converter keeps D's timing, stress and melody and changes the voice to the film's narrator. Made by src/voice/listen6_convert.py."),
+            ("G", "D's read, lowered", "D's own voice and performance, lowered two semitones with a slightly larger throat (Praat). Nothing else changed.")]
 
 
 def text_of():
@@ -92,6 +94,19 @@ def kokoro():
             print(f"{lid} {v}: {raw:.2f} s as spoken, {len(y) / SR:.2f} s with pauses {log}")
 
 
+def lower():
+    """G: D lowered two semitones, formants down 5%: deeper, the same performance."""
+    sys.path.append(os.path.join(ROOT, "out", "tmp", "voice_buyer", "pylib"))
+    import parselmouth
+    from parselmouth.praat import call
+    for lid in LINES:
+        snd = parselmouth.Sound(os.path.join(OUT, "raw", f"{lid}_D.wav"))
+        med = call(snd.to_pitch(pitch_floor=60, pitch_ceiling=400), "Get quantile", 0, 0, 0.5, "Hertz")
+        out = call(snd, "Change gender", 60, 400, 0.95, med * 2 ** (-2 / 12), 1.0, 1.0)
+        sf.write(os.path.join(OUT, "raw", f"{lid}_G.wav"), out.values[0], int(out.sampling_frequency), subtype="PCM_24")
+        print(f"{lid} G: median pitch {med:.0f} Hz to {med * 2 ** (-2 / 12):.0f} Hz")
+
+
 def active_rms(x):
     e = env(x); return 10 * np.log10(np.mean(10 ** (e[e > e.max() - 30] / 10)))
 
@@ -122,10 +137,10 @@ def page():
     head = "".join(f"<th>{v}. {html.escape(n)}</th>" for v, n, _ in VERSIONS)
     notes = "".join(f"<li><b>{v}. {html.escape(n)}.</b> {html.escape(d)}</li>" for v, n, d in VERSIONS)
     doc = f"""<!doctype html><meta charset=utf-8><title>What Remains: the narrator, five lines, five ways</title>
-<style>body{{font:16px/1.45 system-ui,sans-serif;background:#101317;color:#eef1ec;margin:2em auto;max-width:1500px;padding:0 1em}}
+<style>body{{font:16px/1.45 system-ui,sans-serif;background:#101317;color:#eef1ec;margin:2em auto;max-width:1900px;padding:0 1em}}
 table{{border-collapse:collapse;width:100%}}th,td{{border-top:1px solid #2c333b;padding:.7em .6em;vertical-align:top;text-align:left}}
-th{{font-weight:400}}tr>th:first-child{{width:24%}}.s{{color:#7d857f;font-size:13px}}.none{{color:#7d857f}}audio{{width:210px}}li{{margin:.3em 0}}</style>
-<h1>The narrator: five lines, five ways</h1>
+th{{font-weight:400}}tr>th:first-child{{width:24%}}.s{{color:#7d857f;font-size:13px}}.none{{color:#7d857f}}audio{{width:170px}}li{{margin:.3em 0}}</style>
+<h1>The narrator: five lines, seven ways</h1>
 <p>Every version is set to the same loudness and is dry: no music, no room. Listen across a row. Nothing here is in the film yet.</p>
 <ul>{notes}</ul>
 <table><tr><th>Line</th>{head}</tr>{''.join(rows)}</table>
@@ -137,4 +152,4 @@ th{{font-weight:400}}tr>th:first-child{{width:24%}}.s{{color:#7d857f;font-size:1
 
 
 if __name__ == "__main__":
-    {"kokoro": kokoro, "page": page}[sys.argv[1]]()
+    {"kokoro": kokoro, "lower": lower, "page": page}[sys.argv[1]]()
