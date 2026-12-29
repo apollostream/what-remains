@@ -1,7 +1,12 @@
 # How "What Remains" was made
 
 Notes for anyone curious about the process. The film's credits state the division of work: conceived and directed
-by Michael L. Thompson; designed, animated, scored and voiced by Claude. Nothing in the film was filmed or recorded
+by Michael L. Thompson; designed, animated, scored and voiced by Claude.
+
+**"The owner" throughout this document, and in the project's other documents (`DIRECTOR.md`, `PRODUCTION.md`), is
+Michael L. Thompson.** He conceived the film, prompted the work, watched and listened to every draft, and made
+the decisions; every quotation attributed to the owner below is his, as he typed it. Claude is Anthropic's AI
+model, working in Claude Code. Nothing in the film was filmed or recorded
 for it. The day-by-day log is `PRODUCTION.md`, and every creative decision is a numbered ruling in `DIRECTOR.md`.
 
 ## The music: original composition, sampled instruments
@@ -57,7 +62,7 @@ Eastern, December 2026. Agent counts and durations are those the workflow run re
 
 ### Recurring methods
 
-- **Roles.** The owner (Michael L. Thompson) prompted, watched, listened and decided. The main Claude Code session
+- **Roles.** The owner, Michael L. Thompson, prompted, watched, listened and decided. The main Claude Code session
   acted as director: it wrote the workflow scripts, briefed subagents, reviewed their output and recorded
   decisions. Subagents did the department work.
 - **Numbered rulings.** Every decision went into `DIRECTOR.md`: 64 rulings, plus the owner's notes on each draft.
