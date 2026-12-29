@@ -153,6 +153,10 @@ th{{font-weight:400}}tr>th:first-child{{width:24%}}.s{{color:#7d857f;font-size:1
 
 # ---------------------------------------------------------------- the whole narration (ruling 60; takes by src/voice/record6.py)
 
+VER = sys.argv[2] if len(sys.argv) > 2 else "F"        # which whole narration: F (converted) or E (spoken with the reference)
+SUF = "" if VER == "F" else "_" + VER
+
+
 def takes():
     """Gate and rank the takes of every line. Transcription is a pass/fail gate only (base.en, then small.en). Among the
     takes that pass and are not more than 20% off the line's median length, the one with the most melody (spread of
@@ -167,7 +171,7 @@ def takes():
     for l in lines:
         rows = []
         for k in (1, 2, 3):
-            fp = os.path.join(T, f"{l['id']}_t{k}_F.wav")
+            fp = os.path.join(T, f"{l['id']}_t{k}_{VER}.wav")
             if not os.path.exists(fp):
                 continue
             y, sr = sf.read(fp); y = trim(y)
@@ -185,15 +189,15 @@ def takes():
         pick = max(good, key=lambda r: r["melody_st"]) if good else (rows[0] if rows else None)
         out[l["id"]] = {"text": l["text"], "seconds_now": l["duration"], "takes": rows, "proposed": pick and pick["take"], "passes": bool(good)}
         print(l["id"], "take", pick and pick["take"], "" if good else "NO TAKE PASSES", [(r["take"], r["seconds"], r["heard_exactly"], r["melody_st"]) for r in rows], flush=True)
-    json.dump(out, open(os.path.join(OUT, "takes.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(OUT, f"takes{SUF}.json"), "w"), indent=1)
     bad = [k for k, v in out.items() if not v["passes"]]
     print(f"{len(out)} lines; no passing take: {bad or 'none'}")
 
 
 def page61():
-    tk = json.load(open(os.path.join(OUT, "takes.json")))
+    tk = json.load(open(os.path.join(OUT, f"takes{SUF}.json")))
     a, _ = sf.read(os.path.join(ROOT, "out", "vo5", "place", "lines", "N0002.wav")); ref = active_rms(trim(a))
-    T, W = os.path.join(OUT, "takes"), os.path.join(OUT, "narration"); os.makedirs(W, exist_ok=True)
+    T, W = os.path.join(OUT, "takes"), os.path.join(OUT, "narration" + SUF); os.makedirs(W, exist_ok=True)
     rows, reel, now, new = [], [], 0.0, 0.0
 
     def level(fp):
@@ -205,7 +209,7 @@ def page61():
             continue
         alts = []
         for r in v["takes"]:
-            y = level(os.path.join(T, f"{lid}_t{r['take']}_F.wav")); f = f"narration/{lid}_t{r['take']}.wav"
+            y = level(os.path.join(T, f"{lid}_t{r['take']}_{VER}.wav")); f = f"narration{SUF}/{lid}_t{r['take']}.wav"
             sf.write(os.path.join(OUT, f), y, SR, subtype="PCM_16")
             tag = "" if r["heard_exactly"] else f" <span class=bad>heard: {html.escape(r['heard'])}</span>"
             if r["take"] == v["proposed"]:
@@ -215,19 +219,19 @@ def page61():
                 alts.append(f"<div><audio controls preload=none src='{f}'></audio> <span class=s>take {r['take']}, {r['seconds']:.1f} s{tag}</span></div>")
         flag = "" if v["passes"] else " class=warn"
         rows.append(f"<tr{flag}><th><b>{html.escape(v['text'])}</b><div class=s>{lid}</div></th><td>{main}</td><td><details><summary class=s>other takes</summary>{''.join(alts)}</details></td></tr>")
-    sf.write(os.path.join(OUT, "narration_whole.wav"), np.concatenate(reel), SR, subtype="PCM_16")
-    doc = f"""<!doctype html><meta charset=utf-8><title>What Remains: the whole narration, method F</title>
+    sf.write(os.path.join(OUT, f"narration_whole{SUF}.wav"), np.concatenate(reel), SR, subtype="PCM_16")
+    doc = f"""<!doctype html><meta charset=utf-8><title>What Remains: the whole narration, method {VER}</title>
 <style>body{{font:16px/1.45 system-ui,sans-serif;background:#101317;color:#eef1ec;margin:2em auto;max-width:1300px;padding:0 1em}}
 table{{border-collapse:collapse;width:100%}}th,td{{border-top:1px solid #2c333b;padding:.7em .6em;vertical-align:top;text-align:left}}
 th{{font-weight:400;width:48%}}.s{{color:#7d857f;font-size:13px}}.bad{{color:#e76624}}tr.warn th{{border-left:3px solid #e76624}}audio{{width:300px}}</style>
-<h1>The whole narration, method F</h1>
-<p>Every line read by Chatterbox's stock voice, then given the film's narrator's voice. Dry: no music, no room. Nothing here is in the film yet.</p>
-<p><b>All of it in order</b>, the proposed takes with 0.7 s between lines: <audio controls preload=none src='narration_whole.wav'></audio></p>
+<h1>The whole narration, method {VER}</h1>
+<p>{'Every line read by Chatterbox with the film’s narrator as its reference' if VER == 'E' else 'Every line read by Chatterbox’s stock voice, then given the film’s narrator’s voice'}. Dry: no music, no room. Nothing here is in the film yet.</p>
+<p><b>All of it in order</b>, the proposed takes with 0.7 s between lines: <audio controls preload=none src='narration_whole{SUF}.wav'></audio></p>
 <p class=s>Speech now: {now:.0f} s. In this voice: {new:.0f} s. A line marked in orange has no take whose words a transcriber heard exactly; listen to it first. The proposed take is the one with the most melody among those that passed; the others are under "other takes".</p>
 <table><tr><th>Line</th><th>Proposed take</th><th></th></tr>{''.join(rows)}</table>
 """
-    open(os.path.join(OUT, "narration.html"), "w").write(doc)
-    print(os.path.join(OUT, "narration.html"), f"speech now {now:.0f} s, new {new:.0f} s")
+    open(os.path.join(OUT, f"narration{SUF}.html"), "w").write(doc)
+    print(os.path.join(OUT, f"narration{SUF}.html"), f"speech now {now:.0f} s, new {new:.0f} s")
 
 
 if __name__ == "__main__":

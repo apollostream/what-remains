@@ -40,6 +40,23 @@ def speak():
             print(f"{lid} take {k}: {len(wav) / 48000:.2f} s in {time.time() - t0:.0f} s", flush=True)
 
 
+def speak_e():
+    """Version E (the owner's corrected choice): Chatterbox speaks with ten seconds of the film's narrator as its
+    reference. One step, no converter. out/vo6/takes/<line>_t<k>_E.wav"""
+    from chatterbox.tts import ChatterboxTTS
+    model = ChatterboxTTS.from_pretrained(device="cpu")
+    for k, seed in enumerate(SEEDS, 1):
+        for lid, text in LINES:
+            fp = os.path.join(OUT, f"{lid}_t{k}_E.wav")
+            if os.path.exists(fp):
+                continue
+            torch.manual_seed(seed)
+            t0 = time.time()
+            wav = torchaudio.functional.resample(model.generate(text, audio_prompt_path=REF), model.sr, 48000).squeeze(0).numpy()
+            sf.write(fp + ".tmp.wav", wav, 48000, subtype="PCM_24"); os.replace(fp + ".tmp.wav", fp)
+            print(f"{lid} take {k}: {len(wav) / 48000:.2f} s in {time.time() - t0:.0f} s", flush=True)
+
+
 def convert():
     from chatterbox.vc import ChatterboxVC
     vc = ChatterboxVC.from_pretrained(device="cpu")
@@ -54,4 +71,4 @@ def convert():
 
 
 if __name__ == "__main__":
-    {"speak": speak, "convert": convert}[sys.argv[1]]()
+    {"speak": speak, "speak_e": speak_e, "convert": convert}[sys.argv[1]]()
