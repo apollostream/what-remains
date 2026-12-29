@@ -57,6 +57,27 @@ decision, with a preview of where belief would land if each turns out true or fa
 - **Optional Claude help**, when the page runs as a Claude artifact with the `sample` capability: framing a new
   question, estimating the dials of a clue or a check, and suggesting checks. Everything works by hand without it.
 
+## The mathematics underneath
+
+Nothing on the page is an invented scoring scheme. Every number it shows is a line of probability theory, the
+calculus that Cox, Ramsey, de Finetti and Jaynes showed to be the only consistent way to reason about what is
+uncertain. [MATH.md](MATH.md) states it in full, works the used-car example through it, and cites the sources.
+
+| What you see | What it is |
+|---|---|
+| The river narrowing at a clue | The probability of that clue, given everything seen before it, summed over the possibilities |
+| The river widening again | Bayes' rule |
+| The share of worlds still lit | The probability of all the evidence together |
+| Decibans for a clue | I. J. Good's and Alan Turing's weight of evidence: the logarithm of the likelihood ratio, the measure of support that Branden Fitelson argues for over its rivals |
+| "Did not" on a clue | Evidence in its own right, which does not weigh the opposite of the clue's presence (Eells and Fitelson) |
+| Checks ranked for what to look for next | Expected information gain, in Shannon's and Lindley's sense |
+| The threshold for acting | The point where one action's expected utility overtakes another's, set by what each mistake would cost |
+
+The emphasis is on reasoning and deciding under uncertainty as a matter of logic, information and rational
+action, not on fitting models to data: the numbers you supply are judgments, and the mathematics fixes what
+follows from them. [MATH.md](MATH.md) also covers the cognitive science of why people find this hard and why
+counting cases helps, and it sets out the assumptions the page makes and where they fail.
+
 ## Example cases
 
 "New question" has a list of thirteen ready-made cases, and each is also a file in [examples/](examples/) that
@@ -131,10 +152,6 @@ It tells the page's used-car example as a story: narrated, drawn and rendered by
 Conceived and directed by Michael L. Thompson; designed, animated, scored and voiced by Claude.
 [video/feature/MAKING.md](video/feature/MAKING.md) tells how it was made, from the first prompt to the final
 render; the source is in [video/feature/](video/feature/).
-
-[MATH.md](MATH.md) gives the formal mathematics behind the page and the film: the river as Bayes' rule, weight of
-evidence, information in bits, and the decision bar, with the philosophical, information-theoretic and
-cognitive-science sources it rests on.
 
 ### The earlier short film
 
