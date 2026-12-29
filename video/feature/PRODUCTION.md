@@ -1,5 +1,7 @@
 # Production log and resume notes
 
+For readers curious about how the film was made (the music, the voice, the sound, the picture), see `MAKING.md`.
+
 The state of the 10-minute film, kept so that an interrupted session can pick up where it stopped.
 Updated by the director (the main Claude session) at each checkpoint. Latest entry first.
 
