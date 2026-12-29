@@ -18,7 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 FPS, SR = 24, 48000
-SPEC = json.load(open(os.path.join(HERE, "tighten6.json")))
+SPEC = json.load(open(os.path.join(HERE, sys.argv[2] if len(sys.argv) > 2 else "tighten6.json")))   # tighten7.json: the same cut on mix 5
 P = lambda f: os.path.join(ROOT, f)
 fr = lambda t: int(round(t * FPS))
 

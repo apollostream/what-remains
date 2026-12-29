@@ -1,0 +1,113 @@
+{
+ "about": "Draft 7 preview: draft 6's cut (ruling 59) with the E narration (ruling 61). The same trims and order as src/edit/tighten6.json, applied to out/mix/mix5.wav, in which the new voice is already placed (N0102 2.5 s later by src/edit/placement6.json, so no line is moved here). The picture is draft 6's, unchanged.",
+ "source": {
+  "timeline": "out/render/draft4.timeline.json",
+  "chunks": "out/render/draft4",
+  "mix": "out/mix/mix5.wav",
+  "voice": "out/vo6/place/narration.wav"
+ },
+ "out": {
+  "timeline": "out/render/draft6.timeline.json",
+  "render": "out/render/draft6",
+  "work": "out/tmp/tighten6",
+  "mix": "out/mix/mix7_preview.wav",
+  "film": "out/what-remains-draft7-preview.mp4"
+ },
+ "trims": [
+  {
+   "id": "K1",
+   "why": "Shot K, first use: 5 s to 2.5 s (one bar). The viola holds one note.",
+   "picture": [
+    32.5,
+    35
+   ],
+   "sound": [
+    32.0,
+    34.5
+   ]
+  },
+  {
+   "id": "K2",
+   "why": "Shot K, second use, after the rewind: 5 s to 2.5 s. The viola's last D is held.",
+   "picture": [
+    142.5,
+    145
+   ],
+   "sound": [
+    141.8,
+    144.3
+   ]
+  },
+  {
+   "id": "K3",
+   "why": "Shot K, third use, before the mechanic: 5 s to 2.5 s. Held chord.",
+   "picture": [
+    332.5,
+    335
+   ],
+   "sound": [
+    332.3,
+    334.8
+   ]
+  },
+  {
+   "id": "FORTE",
+   "why": "One bar of the forte hold after the exposure opens, taken at the existing cut into the low view. The fourteen-second opening and its crescendo are untouched.",
+   "picture": [
+    414,
+    416.5
+   ],
+   "sound": [
+    415.3,
+    417.8
+   ]
+  }
+ ],
+ "voice_moves": [],
+ "rerendered": {
+  "why": "D3-9: both Holmes attributions now read SHERLOCK HOLMES · IN ARTHUR CONAN DOYLE'S THE SIGN OF THE FOUR · 1890 (strings T45 and T20, changed in truth/events.build.mjs and src/events.json by hand; nothing else in the lock moved). The prologue and the closing Holmes shot are rendered again on the draft 6 clock.",
+  "new_clock": [
+   [
+    0,
+    30
+   ],
+   [
+    520,
+    553.5
+   ]
+  ]
+ },
+ "story_end": 581,
+ "order_after_story": [
+  {
+   "block": "credits",
+   "old": [
+    647.5,
+    655.5
+   ],
+   "in": "dissolve 2 s from the lamp's pool (rendered new)"
+  },
+  {
+   "block": "last card",
+   "old": [
+    655.5,
+    660
+   ]
+  },
+  {
+   "block": "app",
+   "old": [
+    581,
+    647.5
+   ],
+   "in": "dissolve 1 s from the last card (rendered new)"
+  },
+  {
+   "block": "tail",
+   "seconds": 5,
+   "what": "the cases screen and the address held on the last chord, to black over the last 2 s (rendered new)"
+  }
+ ],
+ "seconds": 655,
+ "not_cut": "The silence after The End (D3-3), the wordless hold after each clue (ruling 57), the hundred afternoons (silence 486.9 to 509.5), the exposure opening (400 to 414, the crescendo) and the title hold (557 to 563.5, Theme Q complete) are left: the first three by the owner's rulings, the last two because the score's main statements fill them and would have to be recomposed. Shot K's fourth use stays 5 s: the last line begins on it and the glockenspiel rings through it."
+}

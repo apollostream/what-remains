@@ -103,3 +103,8 @@ Updated by the director (the main Claude session) at each checkpoint. Latest ent
 - Ruling 60. Listening test: `out/vo6/listen.html` (`src/voice/listen6.py`, `listen6_chatterbox.py`, `listen6_convert.py`); own environment `out/venv_tts` (torch on the processor, chatterbox-tts 0.1.7).
 - Whole narration: `out/venv_tts/bin/python src/voice/record6.py speak` (61 lines, three takes, about 45 minutes a pass, resumable; log `out/vo6/speak.log`), then `... record6.py convert`. Then choose takes (transcription as a pass/fail gate only) and build the owner's page of all 61 lines.
 - After the owner approves the narration: place it, rebuild the lock on its timings with `src/edit/tighten6.json`, recompose the score joins, render full size.
+
+## Draft 7 preview: the E narration in the tightened cut (2026-12-29)
+
+- Rulings 61 and 62. Chain: `record6.py speak_e` (takes) -> `listen6.py takes E`, `page61 E` (owner's page) -> `record6_lines.py` (recording `out/vo6/rec`, `src/edit/placement6.json`) -> `place.py --vo out/vo6/rec --out out/vo6/place --timing src/voice/timing5.json --placement src/edit/placement6.json` -> `src/sound/mix5_rides.py`, `src/sound/mix5.py mix` (`out/mix/mix5.wav`, 660 s, draft 5 clock) -> `src/edit/tighten6.py sound tighten7.json` (`out/mix/mix7_preview.wav`, 655 s) -> married to draft 6's picture without re-encoding it: `out/what-remains-draft7-preview.mp4`.
+- Not done: the lock (`src/events.json`) still holds the old voice's word times, so word-cued picture events are up to about half a second off the new words; the score joins at the credits and the app are still crossfades; the credit still names Kokoro. All three belong to the lock rebuild before the full-size render.
