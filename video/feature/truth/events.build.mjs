@@ -86,7 +86,7 @@ const seqOf = t => sequences.find(s => t >= s.t0 - 1e-9 && t < s.t1 - 1e-9)?.id 
 
 /* ------------------------------------------------- the recorded voice, and the lock */
 
-const CLOCK = "src/voice/timing3.json";
+const CLOCK = "src/voice/timing5.json";   // the E narration (rulings 61 to 63), placed by src/edit/placement6.json
 const TIMING_RAW = fs.readFileSync(path.join(ROOT, CLOCK));
 const TIMING = JSON.parse(TIMING_RAW), TIMING_SHA = crypto.createHash("sha256").update(TIMING_RAW).digest("hex");
 const WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, "src/edit/voice.words.json"), "utf8"));
@@ -96,7 +96,11 @@ const need = (x, what) => { if (x === undefined || x === null) throw new Error("
 /** Placed start and end of a sentence (N0904_3) or, with no suffix, of a line's first and last sentence. */
 const s0 = id => need(SENT[id] ?? TIMING.lines.find(l => l.id === id), id).start, s1 = id => need(SENT[id] ?? TIMING.lines.find(l => l.id === id), id).end;
 /** The k-th measured pause inside a sentence, [from, to]; the onset of a word in it (the n-th such word, from 0); the end of a word. */
-const pause = (id, k = 0) => need(WORDS.sentences[id]?.pauses[k], `a pause in ${id}`);
+// The E narration (ruling 61) breathes through some commas where the old voice stopped dead, so a pause is named by the two words
+// it lies between: the measured pause in that gap if there is one, else the gap itself between the end of one word and the onset of the next.
+const PAUSE_AT = { N0202_2: [["low", "and"]], N0402_2: [["wrong", "a"], ["about", "hidden"]], N0702_2: [["anyway", "at"]] };
+const pause = (id, k = 0) => { const [a, b] = need(PAUSE_AT[id]?.[k], `the words around pause ${k} of ${id}`), g0 = wordEnd(id, a), g1 = word(id, b);
+  return WORDS.sentences[id].pauses.find(p => p[0] < g1 && p[1] > g0) ?? need(g1 - g0 >= 0.15 ? [r3(g0 + 0.03), r3(g1 - 0.03)] : null, `a gap between ${a} and ${b} in ${id}`); };
 const wordOf = (id, w, n = 0) => need(WORDS.sentences[id]?.words.filter(x => x[0].replace(/[^a-z]/gi, "").toLowerCase() === w)[n], `the word ${w} in ${id}`);
 const word = (id, w, n = 0) => wordOf(id, w, n)[1], wordEnd = (id, w, n = 0) => wordOf(id, w, n)[2];
 /** To a frame. on: the frame the word begins in (the picture is never after its word). after: the first frame not before t. near: the nearest. */
@@ -447,7 +451,7 @@ if (LOCKED) [[1, "N0904_2"], [2, "N0904_4"], [3, "N0904_6"]].forEach(([k, id]) =
 X("T18", "E18", `${Math.round((1 - STAGE[3][0]) * 100)}`, "measurement", LOCKED ? 64 : 40, INK, v("eighty-nine-in"), v("eighty-nine-out"), `at the stones, x ${STONES.x}, where the white water crosses them`);
 const HOLMES = [["When you have eliminated the impossible", v("holmes-1")], ["whatever remains,", v("holmes-2")], ["however improbable,", v("holmes-3")], ["must be the truth.", v("holmes-4")]];
 HOLMES.forEach(([s, t], i) => X(`T19${"abcd"[i]}`, "E19", s, "judgement", 64, INK, t, c(532.0), `line ${i + 1} of four, broken by sense`, { spoken_in: "N1101" }));
-X("T20", "E20", "SHERLOCK HOLMES \u00b7 IN ARTHUR CONAN DOYLE'S THE SIGN OF THE FOUR \u00b7 1890", "measurement", 22, GREY, v("doyle"), c(532.0), "below the sentence", { capitals: true, note: `goes to ember with the last wave, ${T(v("wave-3"))}` });
+X("T20", "E20", "SHERLOCK HOLMES \u00b7 IN ARTHUR CONAN DOYLE'S THE SIGN OF THE FOUR \u00b7 1890", "measurement", 22, GREY, v("doyle"), c(532.0), "below the sentence", { capitals: true, ruling: "D3-9", note: `goes to ember with the last wave, ${T(v("wave-3"))}. The owner's note D3-9: one attribution for both Holmes cards` });
 X("T21", "E21", "What Remains", "judgement", 160, INK, c(532.0), c(538.5), "centre: the two lit words move to centre and grow; the title stands once", { note: "formed from the lit words whatever remains; out by 538.5. The script does not say how whatever becomes What: a question for the titles department" });
 const CASES = ["Bank text scam", "DNA match", "Screening test", "K2-18b life", "Amelia Earhart", "Rookie quarterback", "Silent recruiter", "Layoffs", "Quiet friend", "Government shutdown", "Walnut headline", "AI essay", "El Nino"];
 const caseAt = i => r3(PG.cases + Math.round(i * (PG.fwd[0] - PG.cases) / 13 * FPS) / FPS);      // the thirteen arrive left to right while But it was never really about cars is said
@@ -793,7 +797,7 @@ const counters = text.filter(t => t.counter);
 ok(JSON.stringify(counters.map(c => c.string)) === JSON.stringify(COUNTERS) && counters.every(c => c.string === counterText(c.lit, c.of)) && counters.slice(0, 3).every(c => /^CURBS LIT /.test(c.string)) && counters.slice(3).every(c => /^LIGHTS LIT /.test(c.string)) && !text.some(t => /world|kerb/i.test(t.string ?? "")),
   "the six counter strings, in order, each true; they count curbs and then lights, and no string says worlds or kerb (rulings 33f and 34)");
 ok(counters.every((c, i) => i === 0 || c.t0 >= counters[i - 1].t1 - 1e-9), "one counter at a time");
-ok(narration.length === 60 && narration.every((l, i) => i === 0 || l.t0 >= narration[i - 1].t1 + 0.35), "60 narration lines, none starting less than 0.35 s after the last has ended");
+ok(narration.length === 61 && narration.every((l, i) => i === 0 || l.t0 >= narration[i - 1].t1 + 0.35 - 1e-9), "61 narration lines (N0300, Hold on., since the second recording), none starting less than 0.35 s after the last has ended");
 ok(text.filter(t => t.spoken_in === "N1101").every(t => spoken("N1101").cues.some(c => onCue(t.t0, c.t))) && walks.every(p => spoken("N0904").cues.some(c => onCue(p.t0, c.t) && c.text === "Walk away.")), "the Holmes lines and the walk-aways start on their spoken cues");
 ok(text.filter(t => t.spoken_in === "N0404").every((t, i) => onCue(t.t0, s0("N0404_" + (i + 2)))), "the two lines of the rule set as they are spoken");
 ok(onCue(E("blue-pulse").t, word("N0503_4", "eleven")) && onCue(E("counter-runs").t0, word("N0602_1", "ten")), "the eleven pulse on Only eleven of them are sound; the counter runs on ten thousand");
@@ -819,7 +823,7 @@ ok(onCue(E("blue-pulse").t, word("N0503_4", "eleven")) && onCue(E("counter-runs"
   // the rulings after draft 2, each as something the build can see
   ok(X_("T04").t0 >= s1("N0301_1") && X_("T04").t0 - s1("N0301_1") < 0.5 && X_("T04").t1 <= c(107.5) && X_("T03").t1 <= c(107.5) && !text.some(t => !t.prop && t.t0 < c(107.5) && t.t1 > c(107.5)), "33f, 39: the counter is off the end card until there's only one car in it has been said, and no type is left on the rewind after its first half second");
   ok(E("credit-rises").t1 - E("credit-rises").t0 === 4 && X_("T03").rise_px_per_s_1080 * 4 === X_("T03").enters.y_1080 - X_("T03").halts.y_1080 && X_("T03b").at_halt.y_1080 - X_("T03").halts.y_1080 === X_("T03").roll.spacing_px_1080 && X_("T22").rise_px_per_s_1080 === X_("T03").rise_px_per_s_1080 && X_("T22").stops.t - X_("T22").t0 === 8 && TOTAL - X_("T22").stops.t >= 4, "39: the credit roll runs four seconds at one rate before the halt, resumes at that rate in S13, comes to rest after eight seconds and rests four or more");
-  ok(onCue(E("car-turns").t, s0("N0201_1")) && E("hand-over").t0 < E("car-turns").t && E("hand-over").t1 - E("hand-over").t0 === 2 && spoken("N0102").t1 <= E("hand-over").t0 - 3, "36: the hand-over is two seconds and the car turns on You've; Go on, look at it ends three seconds or more before it starts");
+  ok(onCue(E("car-turns").t, s0("N0201_1")) && E("hand-over").t0 < E("car-turns").t && E("hand-over").t1 - E("hand-over").t0 === 2 && spoken("N0102").t1 <= E("hand-over").t0 - 1, "36 and 59: the hand-over is two seconds and the car turns on You've; Go on, look at it, said two and a half seconds later since ruling 59 (the cut takes that much out of Shot K before it), ends a second or more before it starts");
   ok([1, 2, 3].every(k => onCue(E("group-lights-" + HYP[k].hue).t0, word("N0402_2", ["a", "hidden", "or"][k - 1])) && X_("T06" + "efgh"[k]).string === X_("T43" + "abc"[k - 1]).string && onCue(X_("T43" + "abc"[k - 1]).t0, s0("N0904_" + 2 * k))) && E("your-kerb").t0 >= E("group-lights-amber").t1 && E("group-lights-blue").t0 >= E("lift").t1, "33a: each kind of wrong lights as it is named in S04, after the lift has ended, and its caption returns on its strand as it is named in S09");
   ok(onCue(X_("T41").t0, word("N0503_4", "thirty")) && X_("T41").string === "30" && X_("T41").size_px === X_("T15").size_px && X_("T41").t1 < spoken("N0706").t0 && X_("T41").t1 - X_("T41").t0 >= 4, "33b: 30 is shown as about thirty is said, in the readout's size, for four seconds or more, before thirty has become forty-six");
   ok(X_("T42").from === 46 && X_("T42").to === 11 && X_("T42").size_px === X_("T15").size_px && X_("T42").counts.t1 >= word("N0805_1", "eleven") && X_("T42").counts.t1 <= wordEnd("N0805_1", "eleven") && X_("T42").counts.t0 === E("level-3").t0 && X_("T42").counts.t1 === E("level-3").t1, "33c: 46 falls to 11 as a counting figure with the third levelling, in the size of 30 to 46, and arrives inside the word eleven");
@@ -921,27 +925,27 @@ if (unused.length) fails.push("locked: lock entries that move nothing: " + unuse
 // the orchestra's; "held" = a pause the script holds; "beat" = the picture does one thing and the voice waits for it.
 const FILL = {
   "start>N0001_c1": ["wordless", "a second and a half of black; then the Holmes sentence, whole, with its attribution, read by the eye for four seconds before the voice answers it; the viola's held note from the first frame of type"],
-  "N0002_c1>N0101_c1": ["wordless", "the empty pool of light for a second; the cut to Shot K, first use: the same lamp with the car under it; the voice enters half a second after the live shot takes over"],
+  "N0002_h2>N0101_c1": ["wordless", "the empty pool of light for a second; the cut to Shot K, first use: the same lamp with the car under it; the voice enters half a second after the live shot takes over"],
   "N0101_c1>N0102_c1": ["held", "three and a half seconds that belong to the car; the viola begins Theme Q as the line ends"],
   "N0102_c1>N0201_c1": ["wordless", "the look: the camera drifts in under the viola's line; the dusk opens toward paper white and the drawing is found beneath it, the car last, on the next words"],
-  "N0207_c3>N0208_c1": ["wordless", "the years: leaves, snow light, the blossom begins"],
-  "N0208_c1>N0301_c1": ["wordless", "The End sets and stands three seconds; the credits roll four seconds; THE FILM STOPS with the second line cut off by the frame's edge, and nothing moves or sounds for five and a half seconds"],
+  "N0207_c4>N0208_c1": ["wordless", "the years: leaves, snow light, the blossom begins"],
+  "N0208_c1>N0300_c1": ["wordless", "The End sets and stands three seconds; the credits roll four seconds; THE FILM STOPS with the second line cut off by the frame's edge, and nothing moves or sounds for five and a half seconds before the narrator says: Hold on."],
   "N0302_c2>N0303_c1": ["wordless", "a second and a half of digital zero, then the rewind: four seconds of the first telling running backwards before the voice names where it is going"],
   "N0303_c1>N0401_c1": ["wordless", "Shot K, second use, on the viola's last D; the lift has just begun when the voice returns"],
   "N0404_c1>N0501_c1": ["beat", "the printed rule stands to be read; the cut to the tag"],
-  "N0502_c1>N0503_c1": ["wordless", "the plate goes, the lot waits two seconds, THE STRIKE, and the five seconds after it"],
-  "N0602_c1>N0603_c1": ["wordless", "the lights run downhill and the water begins to level: clarinet and flute"],
-  "N0703_c1>N0704_c1": ["wordless", "the figures go; the last two seconds of the approach; the water meets THE FOLDER GATE: harp chord and one timpani stroke; the camera passes through"],
+  "N0502_h2>N0503_c1": ["wordless", "the plate goes, the lot waits two seconds, THE STRIKE, and the five seconds after it"],
+  "N0602_h2>N0603_c1": ["wordless", "the lights run downhill and the water begins to level: clarinet and flute"],
+  "N0703_h2>N0704_c1": ["wordless", "the figures go; the last two seconds of the approach; the water meets THE FOLDER GATE: harp chord and one timpani stroke; the camera passes through"],
   "N0705_c1>N0706_c1": ["wordless", "the water levels, thirty to forty-six on the readout: Theme Q in the major, alone with the picture"],
-  "N0707_c1>N0801_c1": ["wordless", "Shot K, third use, over a held chord; it arrived on: and you stand there"],
-  "N0803_c1>N0804_c1": ["wordless", "the last two seconds of music; two bars of digital zero in which the door grows at the rate it has kept since the cut; THE DOOR; one bar of its decay with the thread through the slit"],
+  "N0707_h2>N0801_c1": ["wordless", "Shot K, third use, over a held chord; it arrived on: and you stand there"],
+  "N0803_h3>N0804_c1": ["wordless", "the last two seconds of music; two bars of digital zero in which the door grows at the rate it has kept since the cut; THE DOOR; one bar of its decay with the thread through the slit"],
   "N0902_c1>N0903_c1": ["wordless", "THE EXPOSURE OPENS, fourteen seconds, and four and a half seconds of the lit river at forte"],
   "N0906_c1>N1001_c1": ["wordless", "white water and a blue thread; the cut to the keys, which hang for two seconds before the line"],
   "N1001_c1>N1002_c1": ["wordless", "the keys are let go half a second after the word, touch the metal (key sound 3), the tag turns once and lies flat; the cut to the warm door, which has the two players and nearly three seconds before the voice"],
   "N1003_c1>N1004_c1": ["wordless", "the eighty-nine stop; THE HUNDRED WITH ELEVEN WARM, held ten seconds (three still; the years begin in all eleven; one stopped tile opens for two seconds); the push into one house; the shadow enters"],
   "N1004_c2>N1005_c1": ["wordless", "the pull-back: one house becomes a hundred again, eleven warm, while the shadow keeps walking; a second on the whole wall before the last line"],
   "N1005_c1>N1101_c1": ["wordless", "the shadow crosses the rest of the wall; its last step leaves the frame; the cut to black on it"],
-  "N1102_c1>N1103_c1": ["wordless", "two words left lit; the title and Theme Q complete; Shot K's last use arrives"],
+  "N1102_h2>N1103_c1": ["wordless", "two words left lit; the title and Theme Q complete; Shot K's last use arrives"],
   "N1104_c1>N1202_c1": ["held", "the lamp's pool, held two seconds after the last line of the story and one more as the page's sequence begins on it; the one string line returns"],
   "N1204_c2>N1204_c3": ["held", "stop one is looked at: the clue card, the pinch replayed, the tag inset; then the page moves to the second clue"],
   "N1204_c3>N1204_c4": ["held", "stop two is looked at: the blue open to 46, the folder inset; then the page moves to the third clue"],
@@ -1145,6 +1149,7 @@ The camera of every shot from S04.2 to S09.2 is in \`events.json\` under \`shots
 `;
 
 const json = JSON.stringify(out, (k, x) => (k === "t" || k === "t0" || k === "t1") && typeof x === "number" ? r3(x) : x, 1) + "\n", target = path.join(ROOT, "src/events.json"), mdTarget = path.join(ROOT, "src/events.changes.md");
+if (process.env.EVENTS_DUMP) fs.writeFileSync(process.env.EVENTS_DUMP, JSON.stringify(out));   // diagnosis only: the locked build as it stands, checks passed or not
 if (fails.length) { console.error(`events.build.mjs: ${fails.length} of ${n} checks FAILED\n  ` + fails.join("\n  ")); process.exit(1); }
 if (process.argv.includes("--plan")) { fs.writeSync(1, JSON.stringify(PLAN.out, null, 1) + "\n"); process.exit(0); }   // the script's times, as events.json stood before the lock
 if (process.argv.includes("--check")) {

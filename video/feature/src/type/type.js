@@ -160,14 +160,14 @@ export const ADDRESS = tx('T39').string, CAPTION = tx('T46').string;
 // The wording src/music/ATTRIBUTION.md says the film owes (src/type/check.mjs compares the two word for word). The
 // one clause a licence compels (Salamander, CC BY 3.0) stands first, with its licence address under it, set as the
 // film's own address is set (lower case, untracked) and hung in by two characters, so that an address reads as an
-// address. The last line names the synthetic voice (titles' ninth non-negotiable; src/voice/record4.py, kokoro-v1.0).
+// address. The last line names the synthetic voice (titles' ninth non-negotiable; src/voice/record6.py, Chatterbox 0.1.7 by Resemble AI, MIT licence; rulings 61 and 62).
 export const ATTRIBUTIONS = [
   ['SALAMANDER GRAND PIANO V3 BY ALEXANDER HOLM, CC BY 3.0, ADAPTED'],
   ['creativecommons.org/licenses/by/3.0'],
   ['ORCHESTRAL SAMPLES: VSCO-2 COMMUNITY EDITION AND VCSL,'],
   ['VERSILIAN STUDIOS, CC0'],
   ['UNIVERSITY OF IOWA MUSICAL INSTRUMENT SAMPLES, LAWRENCE FRITTS'],
-  ['THE VOICE IS SYNTHETIC: KOKORO V1.0'],
+  ['THE VOICE IS SYNTHETIC: CHATTERBOX, RESEMBLE AI'],
 ];
 export const HOLMES = ['T19a', 'T19b', 'T19c', 'T19d'].map(id => tx(id).string);
 export const ATTRIBUTION = tx('T20').string, PROLOGUE_ATTRIBUTION = tx('T45').string;

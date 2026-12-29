@@ -33,6 +33,35 @@ DRIFT, LEAD, MIN_PAUSE, CLEAR, GAP = 0.5, 0.2, 0.07, 0.15, 0.35
 MOVED = {"N0102": 44.0}                     # ruling 59: "Go on, look at it" 2.5 s later
 # the owner's choices on out/vo6/last_line.html and last_line_N1207.html (2026-12-29): the two last lines, said as last lines
 CHOSEN = {"N1104": "last/comma_cfg0.3_s7.wav", "N1207": "last_N1207/beat_cfg0.3_s11.wav"}
+# THE LOCK (ruling 64). Where the picture, a bar line or a sound waits for a sentence, the sentence is put there: the film time at
+# which its first word sounds. Each is a rule of truth/events.build.mjs, named beside it. src/edit/pin6.json holds the small
+# corrections that make the measured start (src/voice/timing5.json) equal the time asked for; src/voice/pin6.py writes it.
+# THE SCORE IS NOT RECOMPOSED (ruling 64): its stems were written to the lock before this one, so the few words the music answers
+# (the belief chord, the three kinds of wrong, the harmony that declines, the horn on whatever remains) are put where they were.
+MOVED.update({"N0401": 145.0,               # so that N0402 can start at 153.7: the belief chord (153.167) enters with the first group
+              "N0402": 153.7,
+              "N0706": 318.5, "N0707": 323.3,    # the harmony declines as But forty-six begins (323.292); the keys touch in the pause before it, 0.4 s clear of both lines
+              "N0805": 372.67,              # 46 arrives at 11 inside the word eleven (375.5)
+              "N0203": 59.95,               # And the price? ends where it ended: the cut to the tag (60.625) is in the breath after it
+              "N1001": 464.83,              # ends where it ended: the keys are let go, and the drawn hand is one piece of film
+              "N1205": 617.65})             # no silence of three seconds before: But it was never really about cars
+PIN = {"N0904_3": 437.512, "N0904_4": 439.0, "N0904_5": 440.012, "N0904_7": 442.512,   # each Walk away on its bar line
+       "N0207_3": 95.94, "N0207_4": 97.93,  # and you park it: after the cut to the door; and the years go by: ends on the cut to the years (99.0)
+       "N0205_2": 80.0, "N0205_3": 82.11,   # the card slides back (82.0) just after: would rather you didn't
+       "N0802_2": 342.52,                   # the same card, the same frames: the slide begins with the sentence
+       "N0602_2": 248.1,                    # the lights let go (248.5) on: let them run
+       "N0707_2": 328.35,                   # Shot K's third use (330.0) arrives in the comma before: and you stand there
+       "N0803_2": 347.12,                   # after the cut S08.2 (347.0)
+       "N1206_2": 629.54, "N1206_3": 632.0, "N1206_4": 634.3,   # each example has its case to itself, as it had
+       "N0202_2": 55.33,                    # the shadows' cut (57.125) stays in the comma before: and the seller couldn't be nicer
+       "N0203_2": 60.95,                    # the tag's answer, where it was
+       "N0702_2": 270.54,                   # the cut to the river (271.542) stays in the pause after: So ask anyway
+       "N0402_3": 164.85, "N0402_3:with": 166.65,   # the frame that hops from curb to curb needs 70 frames inside its sentence: the comma is held 0.4 s
+       "N0402_2": 158.53, "N0402_2:hidden": 162.03,   # orange on: a fault (160.0), green on: hidden damage (162.0); a word is named sentence:word
+       "N1101_3": 536.2,                    # the horn begins Theme Q on: whatever remains (536.167)
+       "N1204_4": 610.4}                    # the page has a second and a half to move to its third stop
+_pin = os.path.join(ROOT, "src", "edit", "pin6.json")
+PIN_CORR = json.load(open(_pin))["corrections"] if os.path.exists(_pin) else {}
 END_BY = {"N1207": 646.2}                   # the last words end where they ended: the final chord is taken from 646.5 on
 
 
@@ -123,13 +152,18 @@ def main():
             if n:
                 old_piece_at[n] = q["id"]
             n += c
-        bounds = sorted(set(s["words"][0] for s in o["sentences"][1:]) | set(old_piece_at))
+        word_pin = {}                                            # a pinned word inside a sentence: its index in the line
+        for key in PIN:
+            if ":" in key and key.split("_")[0] == lid:
+                q = next(q for q in o["sentences"] if q["id"] == key.split(":")[0])
+                word_pin[next(i for i in range(*q["words"]) if "".join(R.norm_words(words[i][0])) == key.split(":")[1])] = key
+        bounds = sorted(set(s["words"][0] for s in o["sentences"][1:]) | set(old_piece_at) | set(word_pin))
         start_off = MOVED.get(lid, place_old[lid]["start"])
         if start_off < prev_end + GAP:                           # the line before it now runs longer: start just clear of it
             notes.append((lid, "line", "", "pushed clear of the line before it", round(prev_end + GAP - start_off, 2)))
             start_off = round(prev_end + GAP, 3)
         given_old = place_old[lid].get("pieces") or {}
-        pieces = [{"id": f"{lid}_p1", "w0": 0, "from": 0.0, "onset": 0.0}]
+        pieces = [{"id": f"{lid}_c1", "w0": 0, "from": 0.0, "onset": 0.0}]   # ids as the lock knows them: _c<n> where the editor had a piece, _h<n> for a piece held for the picture
         cue = {}
         film0 = start_off                                        # film time of clip time 0 for the piece being built
         for j in bounds:
@@ -137,12 +171,21 @@ def main():
                 continue
             pz = pause_at(y, e, words[j - 1][2], words[j][1])
             if pz is None:
-                continue
+                if j not in word_pin and next((q["id"] for q in o["sentences"] if q["words"][0] == j), None) not in PIN:
+                    continue
+                # a pinned sentence the voice runs into without stopping: cut at the quietest 30 ms between the two words
+                i0, i1 = max(1, int((words[j - 1][2] - 0.1) * 100)), min(len(e) - 2, int((words[j][1] + 0.1) * 100))
+                k = i0 + int(np.argmin([e[i - 1:i + 2].mean() for i in range(i0, i1 + 1)]))
+                pz = ((k - 1) / 100, (k + 2) / 100)
+                notes.append((lid, "", words[j][0], "no pause here: cut at the quietest point, dB under the line's peak", round(float(e.max() - e[k - 1:k + 2].mean()), 1)))
             q0, q1 = pz
             natural = film0 + q1                                 # when this word would sound if nothing is moved
             opid = old_piece_at.get(j)
             want = None
-            if opid in given_old:
+            sid = word_pin.get(j) or next((q["id"] for q in o["sentences"] if q["words"][0] == j), None)
+            if sid in PIN:
+                want = PIN[sid] + PIN_CORR.get(sid, 0.0)
+            elif opid in given_old:
                 want = given_old[opid] + (MOVED.get(lid, place_old[lid]["start"]) - place_old[lid]["start"]) + 0.04
             elif owt[j] + (start_off - place_old[lid]["start"]) - natural > DRIFT:
                 want = owt[j] + (start_off - place_old[lid]["start"]) - LEAD
@@ -151,11 +194,11 @@ def main():
             want = max(want, film0 + q0 + CLEAR)                 # never before the piece before it has ended
             cut_out, cut_in = q0 + min(0.08, (q1 - q0) / 2), q1 - min(0.04, (q1 - q0) / 2)
             pieces[-1].update(to=round(cut_out, 3), offset=round(q0, 3), fade_out_ms=40.0)
-            pid = f"{lid}_p{len(pieces) + 1}"
+            pid = opid if opid else f"{lid}_h{len(pieces) + 1}"
             pieces.append({"id": pid, "w0": j, "from": round(cut_in, 3), "onset": round(q1, 3), "fade_in_ms": 10.0})
             cue[pid] = round(want - (q1 - cut_in), 3)            # film time at which the piece's samples begin
             film0 = cue[pid] - cut_in
-            notes.append((lid, pid, words[j][0], "editor's cue" if opid in given_old else "held for the picture", round(want - natural, 2)))
+            notes.append((lid, pid, words[j][0], "the lock's rule" if sid in PIN else "editor's cue" if opid in given_old else "held for the picture", round(want - natural, 2)))
         pieces[-1].update(to=round(dur, 3), offset=round(dur, 3), fade_out_ms=0)
         late = film0 + dur - END_BY.get(lid, 1e9)
         if late > 0:                                             # the whole line that much earlier, its pieces with it
@@ -187,7 +230,7 @@ def main():
         r["lufs_measured"] = r["lufs"]; r["lufs"] = round(float(np.clip(r["lufs"], med - 0.75, med + 0.75)), 2)
     doc = {"recording": "E (ruling 61): Chatterbox 0.1.7 on the processor, 10 s of the vo5 narrator's N0002 as reference, natural pace; src/voice/record6.py speak_e",
            "sample_rate": SR, "target_dry_lufs": round(med, 2), "level_rule": "a clip keeps its own level against the median clip, within 0.75 LU either side",
-           "how_to_read": "As out/vo5/place/lines.json. pieces: cut only at true pauses (see record6_lines.py); ids <line>_p<n>.", "lines": recs}
+           "how_to_read": "As out/vo5/place/lines.json. pieces: cut only at true pauses (see record6_lines.py); ids <line>_c<n> where the editor had that piece before, <line>_h<n> where a piece is held for the picture.", "lines": recs}
     json.dump(doc, open(os.path.join(REC, "lines.json"), "w"), indent=1, ensure_ascii=False)
     json.dump({"about": "Where each line of the E narration starts, on the draft 5 clock (660 s). Written by src/voice/record6_lines.py: line starts are those of out/vo5/place/placement.json (N0102 2.5 s later, ruling 59); pieces: film time at which a separately placed piece's samples begin.",
                "lines": placement}, open(os.path.join(ROOT, "src", "edit", "placement6.json"), "w"), indent=1)

@@ -29,8 +29,8 @@ import soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-TIMING = os.path.join(ROOT, "src", "voice", "timing3.json")
-WAV = os.path.join(ROOT, "out", "vo4", "narration_dry.wav")
+TIMING = os.path.join(ROOT, "src", "voice", "timing5.json")
+WAV = os.path.join(ROOT, "out", "vo6", "place", "narration_dry.wav")
 OUT = os.path.join(HERE, "voice.words.json")
 WIN, FLOOR_DB, MIN_PAUSE = 0.005, -52.0, 0.100
 

@@ -28,7 +28,7 @@ E = json.load(open(os.path.join(ROOT, "src", "events.json")))
 Lj = json.load(open(os.path.join(ROOT, "out", "truth", "lights.json")))
 N = json.load(open(os.path.join(ROOT, "script", "narration.json")))["lines"]
 SCRIPT = open(os.path.join(ROOT, "script", "shooting-script.md")).read()
-V = json.load(open(os.path.join(ROOT, "src", "voice", "timing3.json")))      # the voice as the editor placed it (src/edit/placement.json, ruling 28)
+V = json.load(open(os.path.join(ROOT, "src", "voice", "timing5.json")))      # the voice as the editor placed it (src/edit/placement.json, ruling 28)
 
 fails, n = [], 0
 def ok(cond, what):
@@ -77,7 +77,7 @@ for p, o in walk(E):
 ok(not bad, f"frames are round(t * 24) and bars are floor(t / 2.5) + 1 everywhere {bad[:3]}")
 
 # ---- narration
-ok([l["id"] for l in E["narration"]] == [x[0] for x in G["L"]] and len(E["narration"]) == 60, "60 lines, the generator's ids in order")
+ok([l["id"] for l in E["narration"]] == [x[0] for x in G["L"]] and len(E["narration"]) == 61, "61 lines, the generator's ids in order")
 ok(all(near(e["script"]["t0"], x[1]) and e["text"] == x[4] and near(e["script"]["t1"], x[1] + G["est"](x[0], x[1], x[4], x[5]), 0.006) and near(e["pause_after"], x[2]) for e, x in zip(E["narration"], G["L"])), "the script's line starts, texts, planned ends and pauses are the generator's")
 ok(all([(c["text"], c["script"]["t"], c["speed"]) for c in e.get("cues", [])] == [tuple(c) for c in x[5].get("cues", [])] for e, x in zip(E["narration"], G["L"])), "the script's cued pieces are the generator's")
 ok(E["narration"] and all(e["text"] == l["text"] and near(e["script"]["t0"], l["earliest_start"]) for e, l in zip(E["narration"], N)), "narration in events.json is narration.json")

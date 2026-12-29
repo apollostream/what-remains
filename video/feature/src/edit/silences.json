@@ -2,7 +2,7 @@
  "_": "Written by truth/events.build.mjs (the editor's lock); do not edit. Ruling 44: the score does not drop out. These, and only these, are the silences of the MUSIC; everywhere else music sounds, and under speech it may thin to a held texture but never to nothing. digital_zero: every sample of the whole mix is zero. dramatic: the orchestra is silent and something else is heard. thin: not silences; passages where the music is one held sound and must still be heard. The same list is src/edit/silences.json",
  "film_seconds": 660,
  "fps": 24,
- "voice": "src/voice/timing3.json",
+ "voice": "src/voice/timing5.json",
  "silences": [
   {
    "id": "head-black",
@@ -25,23 +25,23 @@
    "id": "the-film-stops",
    "kind": "dramatic",
    "t0": 115,
-   "t1": 130.458,
+   "t1": 130.208,
    "events": [
     "m-tacet-stop"
    ],
    "heard": "nothing from the orchestra: the cadence is cut off on its dominant, mid-bow, and its reverberation dies in the first two seconds; then the narrator, dry, over room tone",
    "why": "the first telling is stopped. The script's largest silence, and the one the film turns on",
-   "seconds": 15.458,
+   "seconds": 15.208,
    "seq": "S03",
    "f0": 2760,
-   "f1": 3131,
+   "f1": 3125,
    "sample0_48k": 5520000,
-   "sample1_48k": 6261984
+   "sample1_48k": 6249984
   },
   {
    "id": "digital-zero-1",
    "kind": "digital_zero",
-   "t0": 130.458,
+   "t0": 130.208,
    "t1": 132,
    "events": [
     "m-tacet-stop",
@@ -49,11 +49,11 @@
    ],
    "heard": "nothing at all: every sample of the mix is zero",
    "why": "the question and its answer are kept; the rewind begins on the next frame",
-   "seconds": 1.542,
+   "seconds": 1.792,
    "seq": "S03",
-   "f0": 3131,
+   "f0": 3125,
    "f1": 3168,
-   "sample0_48k": 6261984,
+   "sample0_48k": 6249984,
    "sample1_48k": 6336000
   },
   {

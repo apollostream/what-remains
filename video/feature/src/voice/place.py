@@ -136,10 +136,13 @@ def plan(placement, doc):
                           "cued": p["id"] in (placement[r["id"]].get("pieces") or {})})
         for s in r["sentences"]:
             o = off[s["piece"]]
+            # a piece may begin inside a sentence (a word the lock pins, ruling 64): each word stands with the piece that holds it
+            pof = lambda i: next((q["id"] for q in reversed(r["pieces"]) if "words" in q and q["words"][0] <= i < q["words"][1]), s["piece"])
+            o_end = off[pof(s["words"][1] - 1)]
             sents.append({"id": s["id"], "line": r["id"], "take": s["piece"], "text": s["text"],
-                          "start": round(o + s["start"], 3), "end": round(o + s["end"], 3)})
-            for w, a, b in r["words"][s["words"][0]:s["words"][1]]:
-                words.append({"line": r["id"], "take": s["piece"], "word": w, "start": round(o + a, 3), "end": round(o + b, 3),
+                          "start": round(o + s["start"], 3), "end": round(o_end + s["end"], 3)})
+            for i, (w, a, b) in enumerate(r["words"][s["words"][0]:s["words"][1]], s["words"][0]):
+                words.append({"line": r["id"], "take": pof(i), "word": w, "start": round(off[pof(i)] + a, 3), "end": round(off[pof(i)] + b, 3),
                               "exact": r["word_times_exact"]})
         start, end = spans[0][0], spans[-1][0] + spans[-1][2] - spans[-1][1]
         lines.append({"id": r["id"], "seq": r["seq"], "text": r["text"], "start": round(start, 3), "end": round(end, 3),
