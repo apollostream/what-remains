@@ -151,5 +151,84 @@ th{{font-weight:400}}tr>th:first-child{{width:24%}}.s{{color:#7d857f;font-size:1
     print(os.path.join(OUT, "listen.html"), len(table), "files")
 
 
+# ---------------------------------------------------------------- the whole narration (ruling 60; takes by src/voice/record6.py)
+
+def takes():
+    """Gate and rank the takes of every line. Transcription is a pass/fail gate only (base.en, then small.en). Among the
+    takes that pass and are not more than 20% off the line's median length, the one with the most melody (spread of
+    pitch in semitones) is proposed; the owner chooses by ear."""
+    sys.path.insert(0, HERE)
+    import record as R
+    sys.path.append(os.path.join(ROOT, "out", "tmp", "voice_buyer", "pylib"))
+    import parselmouth
+    ears = R.ears()
+    lines = json.load(open(os.path.join(ROOT, "src", "voice", "timing4.json")))["lines"]
+    T = os.path.join(OUT, "takes"); out = {}
+    for l in lines:
+        rows = []
+        for k in (1, 2, 3):
+            fp = os.path.join(T, f"{l['id']}_t{k}_F.wav")
+            if not os.path.exists(fp):
+                continue
+            y, sr = sf.read(fp); y = trim(y)
+            h = [R.hear(e, y.astype(np.float32)) for e in ears[:1]]
+            ok = R.norm_words(h[0]) == R.norm_words(l["text"])
+            if not ok:
+                h.append(R.hear(ears[1], y.astype(np.float32))); ok = R.norm_words(h[1]) == R.norm_words(l["text"])
+            f0 = parselmouth.Sound(y, SR).to_pitch(time_step=0.01, pitch_floor=60, pitch_ceiling=400).selected_array["frequency"]
+            v = f0[f0 > 0]
+            rows.append({"take": k, "seconds": round(len(y) / SR, 2), "heard_exactly": bool(ok), "heard": h[-1],
+                         "melody_st": round(float(np.std(12 * np.log2(v / np.median(v)))), 2) if len(v) > 10 else 0.0,
+                         "median_hz": round(float(np.median(v)), 1) if len(v) > 10 else None})
+        med = float(np.median([r["seconds"] for r in rows])) if rows else 0
+        good = [r for r in rows if r["heard_exactly"] and abs(r["seconds"] - med) <= 0.2 * med] or [r for r in rows if r["heard_exactly"]]
+        pick = max(good, key=lambda r: r["melody_st"]) if good else (rows[0] if rows else None)
+        out[l["id"]] = {"text": l["text"], "seconds_now": l["duration"], "takes": rows, "proposed": pick and pick["take"], "passes": bool(good)}
+        print(l["id"], "take", pick and pick["take"], "" if good else "NO TAKE PASSES", [(r["take"], r["seconds"], r["heard_exactly"], r["melody_st"]) for r in rows], flush=True)
+    json.dump(out, open(os.path.join(OUT, "takes.json"), "w"), indent=1)
+    bad = [k for k, v in out.items() if not v["passes"]]
+    print(f"{len(out)} lines; no passing take: {bad or 'none'}")
+
+
+def page61():
+    tk = json.load(open(os.path.join(OUT, "takes.json")))
+    a, _ = sf.read(os.path.join(ROOT, "out", "vo5", "place", "lines", "N0002.wav")); ref = active_rms(trim(a))
+    T, W = os.path.join(OUT, "takes"), os.path.join(OUT, "narration"); os.makedirs(W, exist_ok=True)
+    rows, reel, now, new = [], [], 0.0, 0.0
+
+    def level(fp):
+        y, _ = sf.read(fp); y = trim(y); y = y * 10 ** ((ref - active_rms(y)) / 20); pk = np.abs(y).max()
+        return y * min(1.0, 0.89 / pk)
+
+    for lid, v in tk.items():
+        if not v["takes"]:
+            continue
+        alts = []
+        for r in v["takes"]:
+            y = level(os.path.join(T, f"{lid}_t{r['take']}_F.wav")); f = f"narration/{lid}_t{r['take']}.wav"
+            sf.write(os.path.join(OUT, f), y, SR, subtype="PCM_16")
+            tag = "" if r["heard_exactly"] else f" <span class=bad>heard: {html.escape(r['heard'])}</span>"
+            if r["take"] == v["proposed"]:
+                main = f"<audio controls preload=none src='{f}'></audio><div class=s>take {r['take']}, {r['seconds']:.1f} s (now {v['seconds_now']:.1f} s){tag}</div>"
+                reel += [y, np.zeros(int(0.7 * SR))]; now += v["seconds_now"]; new += r["seconds"]
+            else:
+                alts.append(f"<div><audio controls preload=none src='{f}'></audio> <span class=s>take {r['take']}, {r['seconds']:.1f} s{tag}</span></div>")
+        flag = "" if v["passes"] else " class=warn"
+        rows.append(f"<tr{flag}><th><b>{html.escape(v['text'])}</b><div class=s>{lid}</div></th><td>{main}</td><td><details><summary class=s>other takes</summary>{''.join(alts)}</details></td></tr>")
+    sf.write(os.path.join(OUT, "narration_whole.wav"), np.concatenate(reel), SR, subtype="PCM_16")
+    doc = f"""<!doctype html><meta charset=utf-8><title>What Remains: the whole narration, method F</title>
+<style>body{{font:16px/1.45 system-ui,sans-serif;background:#101317;color:#eef1ec;margin:2em auto;max-width:1300px;padding:0 1em}}
+table{{border-collapse:collapse;width:100%}}th,td{{border-top:1px solid #2c333b;padding:.7em .6em;vertical-align:top;text-align:left}}
+th{{font-weight:400;width:48%}}.s{{color:#7d857f;font-size:13px}}.bad{{color:#e76624}}tr.warn th{{border-left:3px solid #e76624}}audio{{width:300px}}</style>
+<h1>The whole narration, method F</h1>
+<p>Every line read by Chatterbox's stock voice, then given the film's narrator's voice. Dry: no music, no room. Nothing here is in the film yet.</p>
+<p><b>All of it in order</b>, the proposed takes with 0.7 s between lines: <audio controls preload=none src='narration_whole.wav'></audio></p>
+<p class=s>Speech now: {now:.0f} s. In this voice: {new:.0f} s. A line marked in orange has no take whose words a transcriber heard exactly; listen to it first. The proposed take is the one with the most melody among those that passed; the others are under "other takes".</p>
+<table><tr><th>Line</th><th>Proposed take</th><th></th></tr>{''.join(rows)}</table>
+"""
+    open(os.path.join(OUT, "narration.html"), "w").write(doc)
+    print(os.path.join(OUT, "narration.html"), f"speech now {now:.0f} s, new {new:.0f} s")
+
+
 if __name__ == "__main__":
-    {"kokoro": kokoro, "lower": lower, "page": page}[sys.argv[1]]()
+    {"kokoro": kokoro, "lower": lower, "page": page, "takes": takes, "page61": page61}[sys.argv[1]]()
