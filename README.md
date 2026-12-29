@@ -132,6 +132,10 @@ Conceived and directed by Michael L. Thompson; designed, animated, scored and vo
 [video/feature/MAKING.md](video/feature/MAKING.md) tells how it was made, from the first prompt to the final
 render; the source is in [video/feature/](video/feature/).
 
+[MATH.md](MATH.md) gives the formal mathematics behind the page and the film: the river as Bayes' rule, weight of
+evidence, information in bits, and the decision bar, with the philosophical, information-theoretic and
+cognitive-science sources it rests on.
+
 ### The earlier short film
 
 **[Watch the short film](https://drive.google.com/file/d/18hkPOwJQTQieFCvUSYxtwDvAkXb6wAN0/view)** (2 minutes 37 seconds, with sound). It came first, and the longer film grew out of it.
