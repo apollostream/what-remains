@@ -73,6 +73,15 @@ uncertain. [MATH.md](MATH.md) states it in full, works the used-car example thro
 | Checks ranked for what to look for next | Expected information gain, in Shannon's and Lindley's sense |
 | The threshold for acting | The point where one action's expected utility overtakes another's, set by what each mistake would cost |
 
+The page reports two numbers for each possibility, and they answer different questions: how firmly it is now
+believed, and how far the evidence has moved it. They can disagree. A possibility can lead on its starting
+plausibility while the evidence counts against it, and a positive test for a rare disease can be strong evidence
+for something that is still unlikely. Neither is a fault. The figure draws the used-car example on the scale
+where evidence adds: each step is one clue's weight, and the decision is the moment "walk away" crosses the bar.
+[MATH.md](MATH.md#7-when-the-two-numbers-disagree) says which number to use for what.
+
+![Each possibility's path through the evidence, in decibans, with probability on the right-hand axis](screenshots/log-odds-paths.png)
+
 The emphasis is on reasoning and deciding under uncertainty as a matter of logic, information and rational
 action, not on fitting models to data: the numbers you supply are judgments, and the mathematics fixes what
 follows from them. [MATH.md](MATH.md) also covers the cognitive science of why people find this hard and why

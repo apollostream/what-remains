@@ -23,28 +23,35 @@ Numbers in the worked example are those of the film and of the page's built-in c
 4. [How strongly a clue speaks: weight of evidence](#4-how-strongly-a-clue-speaks-weight-of-evidence)
 5. [Why the log-likelihood ratio](#5-why-the-log-likelihood-ratio)
 6. [A clue seen and a clue not seen](#6-a-clue-seen-and-a-clue-not-seen)
-7. [The same quantities in bits](#7-the-same-quantities-in-bits)
-8. [From belief to action](#8-from-belief-to-action)
-9. [Why these rules and no others](#9-why-these-rules-and-no-others)
-10. [What minds do](#10-what-minds-do)
-11. [Assumptions and limits](#11-assumptions-and-limits)
-12. [References](#12-references)
+7. [When the two numbers disagree](#7-when-the-two-numbers-disagree)
+8. [The same quantities in bits](#8-the-same-quantities-in-bits)
+9. [From belief to action](#9-from-belief-to-action)
+10. [Why these rules and no others](#10-why-these-rules-and-no-others)
+11. [What minds do](#11-what-minds-do)
+12. [Assumptions and limits](#12-assumptions-and-limits)
+13. [References](#13-references)
+
+[Appendix. Diagnosis: where the two numbers have been worked hardest](#appendix-diagnosis-where-the-two-numbers-have-been-worked-hardest)
 
 ## 1. Setting and notation
 
-- $I$ is everything you take for granted before the first clue: your background information. Every probability
-  below is conditional on it. Jaynes insists on writing it, because a probability describes a state of
-  information and not a property of the world [Jaynes 2003].
-- $H_1, \dots, H_K$ are the possibilities (hypotheses). Given $I$ they are mutually exclusive and jointly
+- $K$ is your background knowledge: everything you bring to the question before the first clue. It is more than
+  a stock of facts. It includes how you understand the world to work, which possibilities you think worth
+  naming, and how you have framed the question. Every probability below is conditional on it. The letter is the
+  one used in the philosophy of confirmation. Jaynes, who writes it differently, insists that it always be
+  written, because a probability describes a state of knowledge and not a property of the world [Jaynes 2003].
+- $H_1, \dots, H_M$ are the possibilities (hypotheses). Given $K$ they are mutually exclusive and jointly
   exhaustive: exactly one is true.
 - $E_1, \dots, E_n$ are the clues (evidence), in the order they arrive.
-- $D_i = E_1 \wedge E_2 \wedge \dots \wedge E_i$ is everything seen up to and including clue $i$, and $D_0$ is
-  nothing at all.
+- $I_i = E_1 \wedge E_2 \wedge \dots \wedge E_i$ is the information gathered up to and including clue $i$, and
+  $I_0$ is none at all. Information is meant broadly: anything learned that bears on the question, whether a
+  measurement, a remark, a document, or something that failed to happen. It need not be data in the
+  statistician's sense.
 
 Two kinds of number are supplied by the person reasoning, and everything else is computed:
 
-- the **prior** $P(H_k \mid I)$, how plausible each possibility is before any clue;
-- the **likelihood** $P(E_i \mid H_k, D_{i-1}, I)$, how often you would see clue $i$ if possibility $k$ were true,
+- the **prior** $P(H_k \mid K)$, how plausible each possibility is before any clue;
+- the **likelihood** $P(E_i \mid H_k, I_{i-1}, K)$, how often you would see clue $i$ if possibility $k$ were true,
   given what has been seen already.
 
 ## 2. The river: one clue at a time
@@ -53,7 +60,7 @@ On the page and in the film, belief is a river. Just before clue $i$ the river h
 possibility $k$ has width equal to the current belief in it:
 
 ```math
-b_k^{(i-1)} = P(H_k \mid D_{i-1}, I)
+b_k^{(i-1)} = P(H_k \mid I_{i-1}, K)
 ```
 
 A clue cuts a gate in the river. Three things happen there, and each is one line of probability theory.
@@ -62,14 +69,14 @@ A clue cuts a gate in the river. Three things happen there, and each is one line
 produced the clue get through. By the product rule the band's width at the waist is
 
 ```math
-w_k^{(i)} = P(E_i \mid H_k, D_{i-1}, I)\; P(H_k \mid D_{i-1}, I) = P(E_i \wedge H_k \mid D_{i-1}, I)
+w_k^{(i)} = P(E_i \mid H_k, I_{i-1}, K)\; P(H_k \mid I_{i-1}, K) = P(E_i \wedge H_k \mid I_{i-1}, K)
 ```
 
 **The waist is the probability of the clue, given everything before it.** Because the possibilities are exclusive
 and exhaustive, the widths at the waist add up, by the sum rule, to
 
 ```math
-W_i = P(E_i \mid D_{i-1}, I) = \sum_{k=1}^{K} P(E_i \mid H_k, D_{i-1}, I)\; P(H_k \mid D_{i-1}, I)
+W_i = P(E_i \mid I_{i-1}, K) = \sum_{k=1}^{M} P(E_i \mid H_k, I_{i-1}, K)\; P(H_k \mid I_{i-1}, K)
 ```
 
 This is the *predictive probability* of the clue: how much you expected it, averaged over what might be true,
@@ -80,7 +87,7 @@ clue you were certain to see, which teaches nothing.
 waist gives the new belief:
 
 ```math
-b_k^{(i)} = P(H_k \mid D_i, I) = \frac{w_k^{(i)}}{W_i} = \frac{P(E_i \mid H_k, D_{i-1}, I)\; P(H_k \mid D_{i-1}, I)}{\sum_{j=1}^{K} P(E_i \mid H_j, D_{i-1}, I)\; P(H_j \mid D_{i-1}, I)}
+b_k^{(i)} = P(H_k \mid I_i, K) = \frac{w_k^{(i)}}{W_i} = \frac{P(E_i \mid H_k, I_{i-1}, K)\; P(H_k \mid I_{i-1}, K)}{\sum_{j=1}^{M} P(E_i \mid H_j, I_{i-1}, K)\; P(H_j \mid I_{i-1}, K)}
 ```
 
 The river widens by the factor $1 / W_i$. That is all Bayes' rule is: keep the worlds that agree with what you
@@ -91,25 +98,25 @@ causes [Laplace 1814].
 ### What the page and the film assume
 
 The page asks for one dial per clue per possibility: "if this were true, how often would you see this?" That is
-$P(E_i \mid H_k, I)$, with no mention of the earlier clues. Using it in place of
-$P(E_i \mid H_k, D_{i-1}, I)$ is the assumption that the clues are **conditionally independent given the
+$P(E_i \mid H_k, K)$, with no mention of the earlier clues. Using it in place of
+$P(E_i \mid H_k, I_{i-1}, K)$ is the assumption that the clues are **conditionally independent given the
 hypothesis** [Dawid 1979]:
 
 ```math
-P(E_i \mid H_k, D_{i-1}, I) = P(E_i \mid H_k, I)
+P(E_i \mid H_k, I_{i-1}, K) = P(E_i \mid H_k, K)
 ```
 
 In words: once you know which possibility is true, having seen the earlier clues tells you nothing more about
 whether you will see this one. Under it,
 
 ```math
-P(H_k \mid D_n, I) \;\propto\; P(H_k \mid I) \prod_{i=1}^{n} P(E_i \mid H_k, I)
+P(H_k \mid I_n, K) \;\propto\; P(H_k \mid K) \prod_{i=1}^{n} P(E_i \mid H_k, K)
 ```
 
 Note what the assumption does not say. The clues are not independent of each other outright: the waist of each
-gate still depends on all the earlier clues, through the beliefs $P(H_k \mid D_{i-1}, I)$ that weight the sum.
+gate still depends on all the earlier clues, through the beliefs $P(H_k \mid I_{i-1}, K)$ that weight the sum.
 Seeing one suspicious thing makes the next more expected, because it has shifted belief toward the possibilities
-that predict both. Section 11 says what goes wrong when the assumption fails.
+that predict both. Section 12 says what goes wrong when the assumption fails.
 
 ### What is left of the river
 
@@ -117,7 +124,7 @@ The share of the original worlds still lit after $n$ clues is the product of the
 is the probability of the whole body of evidence:
 
 ```math
-\prod_{i=1}^{n} W_i = \prod_{i=1}^{n} P(E_i \mid D_{i-1}, I) = P(D_n \mid I) = \sum_{k=1}^{K} P(H_k \mid I) \prod_{i=1}^{n} P(E_i \mid H_k, I)
+\prod_{i=1}^{n} W_i = \prod_{i=1}^{n} P(E_i \mid I_{i-1}, K) = P(I_n \mid K) = \sum_{k=1}^{M} P(H_k \mid K) \prod_{i=1}^{n} P(E_i \mid H_k, K)
 ```
 
 The last form holds under conditional independence. Two consequences follow. The final beliefs do not depend on
@@ -130,7 +137,7 @@ Four possibilities, three clues, as in the film. All figures are from `truth/fac
 
 | | Sound car | Known fault | Hidden damage | Something else |
 |---|--:|--:|--:|--:|
-| Prior $P(H_k \mid I)$ | 0.55 | 0.20 | 0.15 | 0.10 |
+| Prior $P(H_k \mid K)$ | 0.55 | 0.20 | 0.15 | 0.10 |
 | Clue 1, priced 15% under: $P(E_1 \mid H_k)$ | 0.20 | 0.60 | 0.55 | 0.60 |
 | Clue 2, a full folder of records: $P(E_2 \mid H_k)$ | 0.70 | 0.35 | 0.40 | 0.25 |
 | Clue 3, no outside mechanic: $P(E_3 \mid H_k)$ | 0.08 | 0.60 | 0.50 | 0.45 |
@@ -140,7 +147,7 @@ $0.15 \times 0.55 = 0.0825$ and $0.10 \times 0.60 = 0.06$. The waist is their su
 film's "sixty-three just went dark": of a hundred curbs, 37 remain. Dividing by the waist, belief in a sound car
 becomes $0.11 / 0.3725 = 0.295$, the film's "about thirty out of a hundred".
 
-| Gate | Waist $W_i = P(E_i \mid D_{i-1})$ | Sound | Known fault | Hidden damage | Something else | Worlds left $\prod W$ |
+| Gate | Waist $W_i = P(E_i \mid I_{i-1})$ | Sound | Known fault | Hidden damage | Something else | Worlds left $\prod W$ |
 |---|--:|--:|--:|--:|--:|--:|
 | before any clue | | 0.550 | 0.200 | 0.150 | 0.100 | 1 |
 | 1, the price | 0.3725 | 0.295 | 0.322 | 0.221 | 0.161 | 0.3725 |
@@ -151,27 +158,27 @@ The blue band runs 55, 30, 46, 11, as the film counts it. All three walk-away po
 0.887, the film's "eighty-nine out of a hundred". Of ten thousand lights, 546 are left.
 
 The film's closing point is in the last row. Nothing has been eliminated. Every possibility lost worlds at every
-gate, and none lost them all: "what remains isn't the truth". Section 9 returns to this.
+gate, and none lost them all: "what remains isn't the truth". Section 10 returns to this.
 
 ## 4. How strongly a clue speaks: weight of evidence
 
 Bayes' rule is simplest in odds. For a hypothesis $H$ against its negation,
 
 ```math
-\frac{P(H \mid E, I)}{P(\neg H \mid E, I)} = \frac{P(E \mid H, I)}{P(E \mid \neg H, I)} \times \frac{P(H \mid I)}{P(\neg H \mid I)}
+\frac{P(H \mid E, K)}{P(\neg H \mid E, K)} = \frac{P(E \mid H, K)}{P(E \mid \neg H, K)} \times \frac{P(H \mid K)}{P(\neg H \mid K)}
 ```
 
 The factor that multiplies the odds is the **likelihood ratio**. It is the only place the clue enters. Its
 logarithm is the **weight of evidence** that $E$ gives for $H$:
 
 ```math
-W(H : E) = 10 \log_{10} \frac{P(E \mid H, I)}{P(E \mid \neg H, I)} \quad \text{decibans}
+W(H : E) = 10 \log_{10} \frac{P(E \mid H, K)}{P(E \mid \neg H, K)} \quad \text{decibans}
 ```
 
 Taking logarithms turns the multiplication into addition, so evidence adds:
 
 ```math
-\underbrace{10 \log_{10} \frac{P(H \mid D_n)}{P(\neg H \mid D_n)}}_{\text{belief after, in decibans}} = \underbrace{10 \log_{10} \frac{P(H)}{P(\neg H)}}_{\text{belief before}} + \sum_{i=1}^{n} W(H : E_i \mid D_{i-1})
+\underbrace{10 \log_{10} \frac{P(H \mid I_n)}{P(\neg H \mid I_n)}}_{\text{belief after, in decibans}} = \underbrace{10 \log_{10} \frac{P(H)}{P(\neg H)}}_{\text{belief before}} + \sum_{i=1}^{n} W(H : E_i \mid I_{i-1})
 ```
 
 The idea that belief should be measured so that independent pieces of evidence add is C. S. Peirce's
@@ -197,7 +204,7 @@ When there are more than two possibilities, $\neg H_k$ is not one hypothesis but
 the probability of the clue under it is a weighted average:
 
 ```math
-P(E_i \mid \neg H_k, D_{i-1}, I) = \frac{\sum_{j \neq k} P(E_i \mid H_j, I)\; P(H_j \mid D_{i-1}, I)}{\sum_{j \neq k} P(H_j \mid D_{i-1}, I)}
+P(E_i \mid \neg H_k, I_{i-1}, K) = \frac{\sum_{j \neq k} P(E_i \mid H_j, K)\; P(H_j \mid I_{i-1}, K)}{\sum_{j \neq k} P(H_j \mid I_{i-1}, K)}
 ```
 
 The weights are your current beliefs in the alternatives. So the weight of a clue for one possibility *against
@@ -208,7 +215,7 @@ lost is the right to call a clue's weight a fixed property of the clue.
 Between two specific possibilities nothing is lost. The weight of evidence for $H_j$ against $H_k$,
 
 ```math
-W(H_j : H_k ; E) = 10 \log_{10} \frac{P(E \mid H_j, I)}{P(E \mid H_k, I)}
+W(H_j : H_k ; E) = 10 \log_{10} \frac{P(E \mid H_j, K)}{P(E \mid H_k, K)}
 ```
 
 depends on neither the prior nor the order nor any other possibility. In the example the mechanic clue is worth
@@ -296,7 +303,100 @@ Two consequences for anyone using the page:
 - **Decide what you will look for before you look.** A search that can only confirm, because its failure would
   have been explained away, has likelihoods near 1 under every possibility and weighs nothing either way.
 
-## 7. The same quantities in bits
+Students of single historical and political cases reach the same asymmetry by another road. *Process tracing*
+weighs rival explanations of one case by asking how likely each piece of evidence would be under each, usually
+in rough orders of magnitude, which is the spirit of the page's dials. Its literature names four kinds of test
+[Van Evera 1997]: a "hoop" test (failing it nearly rules the hypothesis out, passing it shows little), a
+"smoking gun" (finding it nearly settles the matter, not finding it shows little), a "straw in the wind" (weak
+either way) and a "doubly decisive" test (strong either way). These are the four corners of the table above: a
+large weight on absence only, on presence only, on neither, or on both. The names are worth knowing in order to
+read that literature, but they add nothing to the pair of weights and hide that there is a continuum between
+them. Fairfield and Charman, who put process tracing on an explicitly Bayesian footing, drop the classification
+for that reason: confirmation "is always a matter of degree, not type". They work instead in decibels of weight
+of evidence, and note that a textbook "smoking gun" with likelihoods of 0.2 and 0.05 weighs only 6 decibels
+[Fairfield and Charman 2017].
+
+## 7. When the two numbers disagree
+
+Use the page for long enough and you will meet a case that looks like a fault: the possibility you believe most
+is one the evidence has counted *against*, or the possibility the evidence most supports is one you still think
+unlikely. Nothing is broken, and it is not a new discovery. The page reports two different numbers, they answer
+two different questions, and the cases where they part are the ones where it matters to know which you are
+asking.
+
+**The two numbers.** For any possibility $H$:
+
+```math
+\underbrace{10 \log_{10} \frac{P(H \mid I)}{P(\neg H \mid I)}}_{\text{where you stand}} \;=\; \underbrace{10 \log_{10} \frac{P(H)}{P(\neg H)}}_{\text{where you started}} \;+\; \underbrace{W(H : I)}_{\text{what the evidence did}}
+```
+
+The posterior says how firmly $H$ is now believed. The total weight of evidence says how far, and in which
+direction, the evidence has moved it. Carnap called these *firmness* and *increase in firmness*, and observed
+that the word "confirmation" had been used for both [Carnap 1950, preface to the 1962 edition]; Popper pressed
+the same distinction against him [Popper 1954]. Fitelson argues that the strength of an argument is irreducibly
+two-dimensional, and that neither number can stand in for the pair [Fitelson 2026].
+
+**The film's own case.** After the folder, the sound car is still the most believed possibility, and the
+evidence so far has gone against it:
+
+| After two clues | Belief | Total weight of evidence so far |
+|---|--:|--:|
+| Sound car | 46% | −1.5 decibans |
+| Known fault | 25% | +1.3 |
+| Hidden damage | 20% | +1.4 |
+| Something else | 9% | −0.5 |
+
+It leads on its prior alone. This is the film's "uncomfortable place to stand".
+
+![Each possibility's path through the evidence, in decibans](screenshots/log-odds-paths.png)
+
+The figure draws the identity. Each line is one possibility; its height is belief in decibans; each step is the
+weight of one clue. On this scale equal steps are equal weights, wherever on the chart they fall, which is not
+true of the river's widths. The dotted line is the action "walk away", the three faults taken together, and the
+decision is the moment it crosses the bar. (With more than two possibilities each step is a weight against all
+the rest, and so depends on the other lines, as section 4 says.)
+
+**The rare disease.** A condition affects 1 person in 100. A test detects it 90% of the time and gives a false
+positive 9% of the time. Someone tests positive.
+
+- Where they started: odds of 1 to 99, or −20 decibans.
+- What the evidence did: a likelihood ratio of 10, or +10 decibans. That is strong evidence.
+- Where they stand: −10 decibans, about 9%. They probably do not have it.
+
+"The test strongly indicates the disease" and "this person probably does not have the disease" are both true.
+They are statements about different numbers.
+
+**Linda.** Tversky and Kahneman described a woman, Linda: 31, outspoken, a philosophy graduate, concerned as a
+student with discrimination and social justice. Asked which is more probable, that she is a bank teller, or a
+bank teller and active in the feminist movement, most people choose the second [Tversky and Kahneman 1983]. It
+cannot be: a conjunction is never more probable than one of its parts. But look at the other number. The
+description is, if anything, evidence against "bank teller", and it is evidence for "feminist" even supposing
+she is a bank teller. Those two facts entail that the description *supports* the conjunction more than it
+supports "bank teller" alone [Crupi, Fitelson and Tentori 2008]. People who choose the second option have
+ranked the answers correctly by weight of evidence, when they were asked for probability. Experiments designed
+to separate the two accounts found that it is the support for the added detail, not its probability, that
+produces the error [Tentori, Crupi and Russo 2013]. The neglect of base rates in the disease problem is the
+same substitution [Fitelson 2026].
+
+**Which number to use.**
+
+| If you are | Use | Because |
+|---|---|---|
+| Deciding what to do now | The posterior, with the costs (section 9) | Expected utility is computed from what you believe, not from how you came to believe it |
+| Reporting what a clue showed, or handing your reasoning to someone else | The weight of evidence | Between two possibilities it does not depend on the prior, so a reader who started elsewhere can use it |
+| Explaining what happened | The weight of evidence | "What does this point to?" asks what the evidence favours |
+| Deciding what to look at next | Both | See below |
+
+**Reading the pair.**
+
+| | The evidence has counted for it | The evidence has counted against it, or said little |
+|---|---|---|
+| **Believed** | Earned. | Resting on its prior. Ask how sure you are of the prior. |
+| **Not believed** | A lead. The evidence points here, but not yet far enough: look further. | Set aside. |
+
+The positive test is a lead. The sound car after the folder is resting on its prior.
+
+## 8. The same quantities in bits
 
 Information theory gives every quantity above a second reading, in which believing is forecasting and
 forecasting is coding [Shannon 1948; Cover and Thomas 2006; MacKay 2003].
@@ -306,7 +406,7 @@ shortest codeword a good code would give it. The surprisal of clue $i$ is the lo
 narrowing:
 
 ```math
-s_i = -\log_2 W_i = -\log_2 P(E_i \mid D_{i-1}, I)
+s_i = -\log_2 W_i = -\log_2 P(E_i \mid I_{i-1}, K)
 ```
 
 In the example the three clues carry 1.42, 1.16 and 1.61 bits.
@@ -314,7 +414,7 @@ In the example the three clues carry 1.42, 1.16 and 1.61 bits.
 **The whole afternoon has a length.** Surprisals add, because waists multiply:
 
 ```math
-\sum_{i=1}^{n} s_i = -\log_2 \prod_{i=1}^{n} W_i = -\log_2 P(D_n \mid I)
+\sum_{i=1}^{n} s_i = -\log_2 \prod_{i=1}^{n} W_i = -\log_2 P(I_n \mid K)
 ```
 
 Here it is 4.19 bits: $2^{-4.19} = 0.0546$, the share of worlds left. This is the number of bits a person
@@ -327,7 +427,7 @@ compressor a forecaster [Shannon 1948; Dawid 1984; Grünwald 2004].
 Kullback-Leibler divergence from the old to the new [Kullback and Leibler 1951]:
 
 ```math
-G_i = \sum_{k=1}^{K} P(H_k \mid D_i) \log_2 \frac{P(H_k \mid D_i)}{P(H_k \mid D_{i-1})} \;\ge\; 0
+G_i = \sum_{k=1}^{M} P(H_k \mid I_i) \log_2 \frac{P(H_k \mid I_i)}{P(H_k \mid I_{i-1})} \;\ge\; 0
 ```
 
 It is zero only if the clue changed nothing. In the example the three clues gain 0.19, 0.10 and 0.42 bits: the
@@ -359,7 +459,7 @@ possible outcomes, which equals the mutual information between the outcome and t
 [Lindley 1956]:
 
 ```math
-\mathrm{EIG}(Y) = \sum_{y} P(y \mid D) \sum_{k} P(H_k \mid y, D) \log_2 \frac{P(H_k \mid y, D)}{P(H_k \mid D)} = I(H ; Y \mid D)
+\mathrm{EIG}(Y) = \sum_{y} P(y \mid I) \sum_{k} P(H_k \mid y, I) \log_2 \frac{P(H_k \mid y, I)}{P(H_k \mid I)} = \mathrm{MI}(H ; Y \mid I)
 ```
 
 The page ranks candidate checks by this quantity. A check is worth making to the extent that its outcomes are
@@ -374,7 +474,7 @@ predicted differently by the possibilities still in play.
   $P(H_k)$ pays, on any evidence, at most $-\log_2 P(H_k)$ bits more than someone who knew $H_k$ from the start:
 
 ```math
--\log_2 P(D_n \mid I) \;\le\; -\log_2 P(D_n \mid H_k, I) \;-\; \log_2 P(H_k \mid I) \quad \text{for every } k
+-\log_2 P(I_n \mid K) \;\le\; -\log_2 P(I_n \mid H_k, K) \;-\; \log_2 P(H_k \mid K) \quad \text{for every } k
 ```
 
   A possibility given one chance in a thousand costs about ten bits to establish. One given no chance at all
@@ -383,7 +483,7 @@ predicted differently by the possibilities still in play.
   explained anything [MacKay 2003], and of Solomonoff's theory of induction, which takes it to its limit by
   weighting every computable hypothesis by the length of its shortest description [Solomonoff 1964].
 
-## 8. From belief to action
+## 9. From belief to action
 
 A belief is not a decision. Richard Royall separates three questions that are often run together: what does this
 evidence say, what should I now believe, and what should I do [Royall 1997]. Sections 4 to 6 answer the first,
@@ -394,7 +494,7 @@ to you.
 with the greatest expected utility under current belief:
 
 ```math
-a^{*} = \arg\max_{a} \sum_{k=1}^{K} P(H_k \mid D, I)\; U(a, H_k)
+a^{*} = \arg\max_{a} \sum_{k=1}^{M} P(H_k \mid I, K)\; U(a, H_k)
 ```
 
 That this is what a consistent agent must do is the result of Ramsey, of von Neumann and Morgenstern, and of
@@ -404,7 +504,7 @@ decision rule worth considering is a Bayes rule for some prior [Wald 1949]. Jeff
 version [Jeffrey 1965].
 
 **The bar is derived, not asserted.** Several possibilities may call for the same action. In the example three
-of the four call for walking away, so what matters is $p = P(\text{sound car} \mid D)$. The film's buyer faces a
+of the four call for walking away, so what matters is $p = P(\text{sound car} \mid I)$. The film's buyer faces a
 two-by-two table: buy or walk, great car or lemon. Let
 
 - $G$ be the worth of a great car to this buyer,
@@ -444,16 +544,16 @@ decision exceeds the cost of the clue. The expected improvement is the **value o
 [Howard 1966]:
 
 ```math
-\mathrm{VOI}(Y) = \sum_{y} P(y \mid D) \max_{a} \sum_{k} P(H_k \mid y, D)\, U(a, H_k) \;-\; \max_{a} \sum_{k} P(H_k \mid D)\, U(a, H_k) \;\ge\; 0
+\mathrm{VOI}(Y) = \sum_{y} P(y \mid I) \max_{a} \sum_{k} P(H_k \mid y, I)\, U(a, H_k) \;-\; \max_{a} \sum_{k} P(H_k \mid I)\, U(a, H_k) \;\ge\; 0
 ```
 
 It is never negative, and it is zero when no outcome of the check would change what you do. A clue can be very
-informative in the sense of section 7 and worth nothing to the decision. When the "utility" is the logarithmic
-score of your forecast, the value of information reduces to the expected information gain of section 7; Grünwald
+informative in the sense of section 8 and worth nothing to the decision. When the "utility" is the logarithmic
+score of your forecast, the value of information reduces to the expected information gain of section 8; Grünwald
 and Dawid show that entropy, divergence and information gain all generalise in this way to any loss function
 [Grünwald and Dawid 2004].
 
-## 9. Why these rules and no others
+## 10. Why these rules and no others
 
 The sum rule and the product rule were used above without argument. The argument is that nothing else will do,
 and it has been made in three independent ways.
@@ -493,7 +593,7 @@ reasoner gives probability zero to nothing that is merely implausible: the princ
 Cromwell's rule, after Cromwell's plea to "think it possible you may be mistaken" [Lindley 1985]. And in practice
 clues do not eliminate. A likelihood is rarely zero: the honest seller sometimes refuses the mechanic. So the
 bands narrow and none vanishes. What remains after the evidence is not the truth but a distribution, and the
-question is no longer what is true but whether what you now believe is enough to act on. That is section 8, and
+question is no longer what is true but whether what you now believe is enough to act on. That is section 9, and
 it is the film's last line: "enough to act on".
 
 Two more cautions belong here. The possibilities were assumed exhaustive, and the fourth one in the example,
@@ -501,7 +601,7 @@ Two more cautions belong here. The possibilities were assumed exhaustive, and th
 And Good's *principle of total evidence* says that all the evidence you have must be used, and that looking for
 more, when it is free, can never lower your expected utility [Good 1967].
 
-## 10. What minds do
+## 11. What minds do
 
 The mathematics says what a consistent reasoner would conclude. Whether people reason this way is an empirical
 question, and its answers are part of why the page and the film look the way they do.
@@ -531,7 +631,7 @@ described as approximately Bayesian inference over structured hypotheses, which 
 from so little [Tenenbaum et al. 2011]; that everyday predictions match the optimal ones closely
 [Griffiths and Tenenbaum 2006]; and that human reasoning, including its apparent logical errors, is better
 understood as probabilistic than as deductive [Oaksford and Chater 2007]. Chater and Vitányi connect this to
-section 7: the mind prefers the simplest account of what it sees, and simplicity, measured as description
+section 8: the mind prefers the simplest account of what it sees, and simplicity, measured as description
 length, is the same thing as probability [Chater and Vitányi 2003].
 
 **Bounded minds.** No one can carry out the ideal computation in general. Herbert Simon's answer was that
@@ -543,7 +643,7 @@ strongest criticism is that its models are too flexible to be tested [Bowers and
 The page takes no position on how minds work. It is a prosthesis for the part people do badly: holding several
 possibilities at once, asking of each how often the clue would be seen, and keeping the count.
 
-## 11. Assumptions and limits
+## 12. Assumptions and limits
 
 1. **Conditional independence.** If two clues are not independent given the hypothesis, counting both
    double-counts. The standard case is one source reported twice: two listings copied from the same advertisement
@@ -564,7 +664,7 @@ possibilities at once, asking of each how often the clue would be seen, and keep
 6. **Utilities are yours too.** The bar comes from what outcomes are worth to the person deciding. The
    mathematics will not tell you what to want.
 
-## 12. References
+## 13. References
 
 Every link below was loaded on 29 December 2026. Where a publisher's site refuses automated requests, the DOI was
 confirmed against the Crossref registry (title, authors, journal and pages), and the link will open in a browser.
@@ -707,3 +807,112 @@ Links to full texts are to an author's or institution's own copy, or to a librar
 - Lieder, F. and Griffiths, T. L. (2020). Resource-rational analysis: understanding human cognition as the
   optimal use of limited computational resources. *Behavioral and Brain Sciences* 43, e1.
   https://doi.org/10.1017/S0140525X1900061X
+
+**Belief and support, diagnosis and explanation**
+
+- Crupi, V., Fitelson, B. and Tentori, K. (2008). Probability, confirmation, and the conjunction fallacy.
+  *Thinking & Reasoning* 14(2), 182–199. https://doi.org/10.1080/13546780701643406
+- de Kleer, J. and Williams, B. C. (1987). Diagnosing multiple faults. *Artificial Intelligence* 32(1), 97–130.
+  https://doi.org/10.1016/0004-3702(87)90063-4
+- Deeks, J. J. and Altman, D. G. (2004). Diagnostic tests 4: likelihood ratios. *BMJ* 329(7458), 168–169.
+  https://doi.org/10.1136/bmj.329.7458.168
+- ENFSI (2015). *ENFSI Guideline for Evaluative Reporting in Forensic Science*. European Network of Forensic
+  Science Institutes. https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf
+- Fairfield, T. and Charman, A. E. (2017). Explicit Bayesian analysis for process tracing: guidelines,
+  opportunities, and caveats. *Political Analysis* 25(3), 363–380. https://doi.org/10.1017/pan.2017.14 ; the
+  authors' copy: https://researchonline.lse.ac.uk/id/eprint/69203/
+- Fitelson, B. (2026). A two-dimensional theory of argument strength, with applications. Pre-print.
+  https://fitelson.org/2-D_theory_preread.pdf
+- Good, I. J. (1977). Explicativity: a mathematical theory of explanation with statistical applications.
+  *Proceedings of the Royal Society of London A* 354(1678), 303–330. https://doi.org/10.1098/rspa.1977.0069
+- Kass, R. E. and Raftery, A. E. (1995). Bayes factors. *Journal of the American Statistical Association*
+  90(430), 773–795. https://doi.org/10.1080/01621459.1995.10476572
+- Popper, K. R. (1954). Degree of confirmation. *The British Journal for the Philosophy of Science* 5(18),
+  143–149. https://doi.org/10.1093/bjps/V.18.143
+- Schupbach, J. N. and Sprenger, J. (2011). The logic of explanatory power. *Philosophy of Science* 78(1),
+  105–127. https://doi.org/10.1086/658111
+- Tentori, K., Crupi, V. and Russo, S. (2013). On the determinants of the conjunction fallacy: probability
+  versus inductive confirmation. *Journal of Experimental Psychology: General* 142(1), 235–255.
+  https://doi.org/10.1037/a0028770
+- Thompson, W. C. and Schumann, E. L. (1987). Interpretation of statistical evidence in criminal trials: the
+  prosecutor's fallacy and the defense attorney's fallacy. *Law and Human Behavior* 11(3), 167–187.
+  https://doi.org/10.1007/BF01044641
+- Tversky, A. and Kahneman, D. (1983). Extensional versus intuitive reasoning: the conjunction fallacy in
+  probability judgment. *Psychological Review* 90(4), 293–315. https://doi.org/10.1037/0033-295X.90.4.293
+- Van Evera, S. (1997). *Guide to Methods for Students of Political Science*. Cornell University Press.
+  https://doi.org/10.7591/9780801454455
+- Venkatasubramanian, V., Rengaswamy, R., Yin, K. and Kavuri, S. N. (2003). A review of process fault detection
+  and diagnosis, part I: quantitative model-based methods. *Computers & Chemical Engineering* 27(3), 293–311.
+  https://doi.org/10.1016/S0098-1354(02)00160-6
+- Yuan, C., Lim, H. and Lu, T.-C. (2011). Most Relevant Explanation in Bayesian networks. *Journal of Artificial
+  Intelligence Research* 42, 309–352. https://arxiv.org/abs/1401.3893
+
+## Appendix. Diagnosis: where the two numbers have been worked hardest
+
+*Further reading. Nothing later in the document depends on it.*
+
+Diagnosis is reasoning from effects back to causes, for a decision. Every field that does it has had to keep the
+posterior and the weight of evidence apart, and each has settled the division of labour in its own way.
+
+**Medicine.** A test is characterised by its likelihood ratios, one for a positive result and one for a
+negative, which belong to the test and travel from one clinic to another. The patient is characterised by a
+pre-test probability, which belongs to the patient and the setting. The two are combined at the bedside
+[Deeks and Altman 2004], and the decision to treat, test further or do neither is made by comparing the result
+with thresholds set by the costs of each error [Pauker and Kassirer 1980]. The weight is what is published; the
+posterior is what is acted on.
+
+**Law and forensic science.** Here the division is a matter of role. The expert reports how much more probable
+the findings are under one side's account than under the other's, a likelihood ratio, and must not report the
+probability of guilt, because the prior belongs to the court [ENFSI 2015]. Running the two together is the
+*prosecutor's fallacy*: presenting "the chance of this match if he is innocent is one in a million" as "the
+chance he is innocent is one in a million". Its mirror, the *defence attorney's fallacy*, discards strong
+evidence because the posterior is still low [Thompson and Schumann 1987]. Fairfield and Charman recommend the
+same practice to scholars: report likelihood ratios, and let readers supply their own priors
+[Fairfield and Charman 2017].
+
+**Engineering.** In fault diagnosis of circuits and process plants the hypotheses are sets of failed
+components, there are many of them, and several can be true at once [de Kleer and Williams 1987;
+Venkatasubramanian et al. 2003]. Ranking by posterior alone then gives poor explanations. Yuan, Lim and Lu show
+it on a four-gate circuit: the single most probable full assignment states the condition of every gate,
+including two that are working and have nothing to do with the observed fault, and gives no sign of which part
+of the answer matters [Yuan, Lim and Lu 2011].
+
+**Most Relevant Explanation.** Their remedy is to choose the explanation that the information most supports.
+Let $H$ be a candidate explanation (in a network, a statement about some of the variables of interest, leaving
+the rest unsaid) and $I$ the information to be explained. Score $H$ by the likelihood ratio of section 4, taken
+against everything that is not $H$:
+
+```math
+\mathrm{LR}(H : I \mid K) = \frac{P(I \mid H, K)}{P(I \mid \neg H, K)}, \qquad P(I \mid \neg H, K) = \frac{\sum_{j \,:\, H_j \neq H} P(I \mid H_j, K)\; P(H_j \mid K)}{\sum_{j \,:\, H_j \neq H} P(H_j \mid K)}
+```
+
+Here $\neg H$ is what Fitelson calls the *catch-all*: every alternative to $H$ taken together, each weighted by
+its prior [Fitelson 2001]. Ten times the base-10 logarithm of this ratio is the weight of evidence
+$W(H : I)$ in decibans. The Most Relevant Explanation is the $H$ that maximises it
+[Yuan, Lim and Lu 2011]. Three properties make it work as an account of explanation:
+
+- **It leaves out what is irrelevant.** Adding to an explanation a statement that is independent of the
+  information lowers its score, so irrelevant detail is pruned without being told to.
+- **It does not reward the improbable.** Of two explanations whose probability the information multiplies by
+  the same factor, the one that was more probable to begin with scores higher. The measure therefore has a
+  built-in preference for simpler explanations, which a bare likelihood does not: the likelihood alone is
+  maximised by declaring every gate failed.
+- **It is a comparison against a mixture.** As in section 4, the score depends on the priors of the
+  alternatives, which $K$ must supply.
+
+*A note on the name.* Yuan, Lim and Lu call this ratio the *generalised Bayes factor*, and credit the catch-all
+form to Fitelson. The name has good ancestry: Turing and Good spoke of the "factor in favour of a hypothesis"
+for this quantity. This document avoids it all the same, because in statistics today "Bayes factor" usually
+means a tool for choosing between models with unknown parameters. There each side of the ratio is an average
+over a prior on those parameters, and the answer can swing widely with how that prior is set
+[Kass and Raftery 1995]. The ratio here is of another kind. It compares propositions inside one stated model of
+the world, $K$, which fixes every probability that enters it, the priors on the alternatives included. A
+Bayesian network is such a model written out in full. The price of that clarity is the second caution of
+section 12: the answer is only as good as the possibilities that were stated.
+
+What it does not do is tell you what to believe or do. The most relevant explanation need not be probable,
+which is the disagreement of section 7 again. An explanation is ranked by the weight of evidence; a decision is
+taken on the posterior; and a diagnosis is good when it says both. Good's *explicativity* and Schupbach and
+Sprenger's measure of explanatory power are attempts at the same question from the philosophy of science
+[Good 1977; Schupbach and Sprenger 2011].
+
