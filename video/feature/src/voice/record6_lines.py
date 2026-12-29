@@ -31,6 +31,9 @@ VO6 = os.path.join(ROOT, "out", "vo6")
 REC = os.path.join(VO6, "rec")
 DRIFT, LEAD, MIN_PAUSE, CLEAR, GAP = 0.5, 0.2, 0.07, 0.15, 0.35
 MOVED = {"N0102": 44.0}                     # ruling 59: "Go on, look at it" 2.5 s later
+# the owner's choices on out/vo6/last_line.html and last_line_N1207.html (2026-12-29): the two last lines, said as last lines
+CHOSEN = {"N1104": "last/comma_cfg0.3_s7.wav", "N1207": "last_N1207/beat_cfg0.3_s11.wav"}
+END_BY = {"N1207": 646.2}                   # the last words end where they ended: the final chord is taken from 646.5 on
 
 
 def env(x, hop=480):
@@ -104,7 +107,8 @@ def main():
     recs, placement, notes, prev_end = [], {}, [], 0.0
     for o in old["lines"]:
         lid = o["id"]; take = tk[lid]["proposed"]
-        y = clip_of(os.path.join(VO6, "takes", f"{lid}_t{take}_E.wav"))
+        src = os.path.join(VO6, CHOSEN[lid]) if lid in CHOSEN else os.path.join(VO6, "takes", f"{lid}_t{take}_E.wav")
+        y = clip_of(src)
         sf.write(os.path.join(REC, "lines", lid + ".wav"), y, SR, subtype="PCM_24")
         dur, e = len(y) / SR, env(y)
         words, exact = word_times(asr, y, [w for w, _, _ in o["words"]])
@@ -153,6 +157,11 @@ def main():
             film0 = cue[pid] - cut_in
             notes.append((lid, pid, words[j][0], "editor's cue" if opid in given_old else "held for the picture", round(want - natural, 2)))
         pieces[-1].update(to=round(dur, 3), offset=round(dur, 3), fade_out_ms=0)
+        late = film0 + dur - END_BY.get(lid, 1e9)
+        if late > 0:                                             # the whole line that much earlier, its pieces with it
+            assert start_off - late >= prev_end + GAP, (lid, "cannot end by", END_BY[lid])
+            start_off = round(start_off - late, 3); cue = {k: round(v - late, 3) for k, v in cue.items()}; film0 -= late
+            notes.append((lid, "line", "", "started earlier so that it ends where it ended", round(-late, 2)))
         prev_end = film0 + dur
         pieces[0]["fade_in_ms"] = 0
         w_end = [p["w0"] for p in pieces[1:]] + [len(words)]
@@ -166,8 +175,8 @@ def main():
             pc = next(p for p in reversed(out_p) if p["words"][0] <= i)
             sents.append({"id": s["id"], "piece": pc["id"], "text": s["text"], "start": words[i][1] if i else 0.0, "end": words[j - 1][2] if j < len(words) else round(dur, 3), "words": [i, j]})
         r = {k: o[k] for k in ("id", "seq", "text", "earliest_start", "pause_after") if k in o}
-        r.update(say=o["text"], context=f"out/vo6/takes/{lid}_t{take}_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take {take} of 3, kept by the owner",
-                 speed=1.0, passed=True, fails=[], heard=next(t["heard"] for t in tk[lid]["takes"] if t["take"] == take), recogniser="small.en",
+        r.update(say=o["text"], context=f"{os.path.relpath(src, ROOT)}: Chatterbox, the film's narrator (N0002, vo5) as reference; " + ("chosen by the owner by ear" if lid in CHOSEN else f"take {take} of 3, kept by the owner"),
+                 speed=1.0, passed=True, fails=[], heard=o["text"] if lid in CHOSEN else next(t["heard"] for t in tk[lid]["takes"] if t["take"] == take), recogniser="small.en",
                  word_times_from="small.en", word_times_exact=False, duration=round(dur, 3), words=words, sentences=sents, pieces=out_p,
                  file=f"lines/{lid}.wav", lufs=round(float(M.lufs(y)), 2), peak_dbfs=round(float(20 * np.log10(np.abs(y).max())), 2))
         recs.append(r)

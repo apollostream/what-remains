@@ -5,15 +5,15 @@
  "summary": {
   "words": 1187,
   "calls": 61,
-  "pieces": 90,
+  "pieces": 89,
   "sentences": 134,
   "lines": 61,
-  "voiced_seconds": 339.7,
-  "percent_of_film": 51.5,
-  "words_per_minute_while_speaking": 209.7,
-  "words_per_minute_inside_pieces": 197.4,
-  "words_per_minute_over_lines": 180.2,
-  "seconds_in_voice_free_blocks_of_8s_or_more": 140.3
+  "voiced_seconds": 341.51,
+  "percent_of_film": 51.7,
+  "words_per_minute_while_speaking": 208.5,
+  "words_per_minute_inside_pieces": 196.0,
+  "words_per_minute_over_lines": 179.4,
+  "seconds_in_voice_free_blocks_of_8s_or_more": 139.6
  },
  "voice_free_blocks": [
   {
@@ -67,9 +67,9 @@
    "seconds": 10.9
   },
   {
-   "from": 645.49,
+   "from": 646.2,
    "to": 660.0,
-   "seconds": 14.51
+   "seconds": 13.8
   }
  ],
  "misfits": [
@@ -1202,16 +1202,16 @@
    "seq": "S11",
    "text": "And about one time in nine, it's the car you hoped for.",
    "start": 574.0,
-   "end": 577.43,
-   "duration": 3.43,
+   "end": 577.89,
+   "duration": 3.89,
    "script_start": 576.0,
    "script_est_duration": 3.66,
    "pause_after": 2.0,
-   "clip_duration": 3.43,
+   "clip_duration": 3.89,
    "speed": 1.0,
    "was_start": 551.0,
    "was_end": 554.23,
-   "silence_after": 3.57
+   "silence_after": 3.11
   },
   {
    "id": "N1202",
@@ -1291,23 +1291,23 @@
    "speed": 1.0,
    "was_start": null,
    "was_end": null,
-   "silence_after": 3.24
+   "silence_after": 2.68
   },
   {
    "id": "N1207",
    "seq": "S12",
    "text": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
-   "start": 637.2,
-   "end": 645.485,
-   "duration": 8.285,
+   "start": 636.64,
+   "end": 646.2,
+   "duration": 9.56,
    "script_start": 635.5,
    "script_est_duration": 7.64,
    "pause_after": 2.0,
-   "clip_duration": 7.81,
+   "clip_duration": 9.56,
    "speed": 1.0,
    "was_start": null,
    "was_end": null,
-   "silence_after": 14.515
+   "silence_after": 13.8
   }
  ],
  "takes": [
@@ -2409,11 +2409,11 @@
    "text": "And about one time in nine it's the car you hoped for",
    "file": "lines/N1104.wav",
    "from": 0.0,
-   "to": 3.43,
+   "to": 3.89,
    "start": 574.0,
-   "end": 577.43,
+   "end": 577.89,
    "sound_start": 574.0,
-   "sound_end": 577.43,
+   "sound_end": 577.89,
    "speed": 1.0,
    "cued": false
   },
@@ -2546,30 +2546,16 @@
   {
    "id": "N1207_p1",
    "line": "N1207",
-   "text": "Whatever you're wondering about put in what could be true add the clues as they come and see what remains",
+   "text": "Whatever you're wondering about put in what could be true add the clues as they come and see what remains Go on ask it something",
    "file": "lines/N1207.wav",
    "from": 0.0,
-   "to": 5.94,
-   "start": 637.2,
-   "end": 643.14,
-   "sound_start": 637.2,
-   "sound_end": 643.06,
+   "to": 9.56,
+   "start": 636.64,
+   "end": 646.2,
+   "sound_start": 636.64,
+   "sound_end": 646.2,
    "speed": 1.0,
    "cued": false
-  },
-  {
-   "id": "N1207_p2",
-   "line": "N1207",
-   "text": "Go on ask it something",
-   "file": "lines/N1207.wav",
-   "from": 6.14,
-   "to": 7.81,
-   "start": 643.815,
-   "end": 645.485,
-   "sound_start": 643.855,
-   "sound_end": 645.485,
-   "speed": 1.0,
-   "cued": true
   }
  ],
  "sentences": [
@@ -3531,7 +3517,7 @@
    "take": "N1104_p1",
    "text": "And about one time in nine, it's the car you hoped for.",
    "start": 574.0,
-   "end": 577.43
+   "end": 577.89
   },
   {
    "id": "N1202_1",
@@ -3634,16 +3620,16 @@
    "line": "N1207",
    "take": "N1207_p1",
    "text": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains.",
-   "start": 637.2,
-   "end": 642.8
+   "start": 636.64,
+   "end": 643.34
   },
   {
    "id": "N1207_2",
    "line": "N1207",
-   "take": "N1207_p2",
+   "take": "N1207_p1",
    "text": "Go on, ask it something.",
-   "start": 643.895,
-   "end": 645.485
+   "start": 644.36,
+   "end": 646.2
   }
  ],
  "words": [
@@ -11964,95 +11950,95 @@
    "take": "N1104_p1",
    "word": "And",
    "start": 574.0,
-   "end": 574.28,
-   "exact": false
-  },
-  {
-   "line": "N1104",
-   "take": "N1104_p1",
-   "word": "about",
-   "start": 574.28,
    "end": 574.46,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
-   "word": "one",
+   "word": "about",
    "start": 574.46,
-   "end": 574.76,
+   "end": 574.66,
+   "exact": false
+  },
+  {
+   "line": "N1104",
+   "take": "N1104_p1",
+   "word": "one",
+   "start": 574.66,
+   "end": 574.96,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "time",
-   "start": 574.76,
-   "end": 575.06,
+   "start": 574.96,
+   "end": 575.22,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "in",
-   "start": 575.06,
-   "end": 575.32,
+   "start": 575.22,
+   "end": 575.38,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "nine",
-   "start": 575.32,
-   "end": 575.64,
+   "start": 575.38,
+   "end": 575.7,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "it's",
-   "start": 575.96,
-   "end": 576.06,
+   "start": 576.2,
+   "end": 576.34,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "the",
-   "start": 576.06,
-   "end": 576.18,
+   "start": 576.34,
+   "end": 576.5,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "car",
-   "start": 576.18,
-   "end": 576.42,
+   "start": 576.5,
+   "end": 576.8,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "you",
-   "start": 576.42,
-   "end": 576.62,
+   "start": 576.8,
+   "end": 577.08,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "hoped",
-   "start": 576.62,
-   "end": 576.9,
+   "start": 577.08,
+   "end": 577.34,
    "exact": false
   },
   {
    "line": "N1104",
    "take": "N1104_p1",
    "word": "for",
-   "start": 576.9,
-   "end": 577.24,
+   "start": 577.34,
+   "end": 577.68,
    "exact": false
   },
   {
@@ -12947,200 +12933,200 @@
    "line": "N1207",
    "take": "N1207_p1",
    "word": "Whatever",
-   "start": 637.2,
-   "end": 637.64,
+   "start": 636.64,
+   "end": 636.9,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "you're",
-   "start": 637.64,
-   "end": 637.94,
+   "start": 636.9,
+   "end": 637.24,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "wondering",
-   "start": 637.94,
-   "end": 638.26,
+   "start": 637.24,
+   "end": 637.58,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "about",
-   "start": 638.26,
-   "end": 638.6,
+   "start": 637.58,
+   "end": 637.94,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "put",
-   "start": 638.98,
-   "end": 639.06,
+   "start": 638.38,
+   "end": 638.48,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "in",
-   "start": 639.06,
-   "end": 639.24,
+   "start": 638.48,
+   "end": 638.68,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "what",
-   "start": 639.24,
-   "end": 639.48,
+   "start": 638.68,
+   "end": 638.92,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "could",
-   "start": 639.48,
-   "end": 639.7,
+   "start": 638.92,
+   "end": 639.16,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "be",
-   "start": 639.7,
-   "end": 639.9,
+   "start": 639.16,
+   "end": 639.34,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "true",
-   "start": 639.9,
-   "end": 640.18,
+   "start": 639.34,
+   "end": 639.68,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "add",
-   "start": 640.52,
-   "end": 640.62,
+   "start": 640.16,
+   "end": 640.32,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "the",
-   "start": 640.62,
-   "end": 640.76,
+   "start": 640.32,
+   "end": 640.48,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "clues",
-   "start": 640.76,
-   "end": 641.0,
+   "start": 640.48,
+   "end": 640.76,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "as",
-   "start": 641.0,
-   "end": 641.18,
+   "start": 640.76,
+   "end": 640.98,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "they",
-   "start": 641.18,
-   "end": 641.34,
+   "start": 640.98,
+   "end": 641.16,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "come",
-   "start": 641.34,
-   "end": 641.56,
+   "start": 641.16,
+   "end": 641.42,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "and",
-   "start": 641.86,
-   "end": 642.02,
+   "start": 641.42,
+   "end": 641.92,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "see",
-   "start": 642.02,
-   "end": 642.28,
+   "start": 641.92,
+   "end": 642.26,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "what",
-   "start": 642.28,
-   "end": 642.44,
+   "start": 642.88,
+   "end": 642.98,
    "exact": false
   },
   {
    "line": "N1207",
    "take": "N1207_p1",
    "word": "remains",
-   "start": 642.44,
-   "end": 642.8,
+   "start": 642.98,
+   "end": 643.34,
    "exact": false
   },
   {
    "line": "N1207",
-   "take": "N1207_p2",
+   "take": "N1207_p1",
    "word": "Go",
-   "start": 643.895,
-   "end": 644.015,
+   "start": 644.36,
+   "end": 644.44,
    "exact": false
   },
   {
    "line": "N1207",
-   "take": "N1207_p2",
+   "take": "N1207_p1",
    "word": "on",
-   "start": 644.015,
-   "end": 644.295,
+   "start": 644.44,
+   "end": 644.72,
    "exact": false
   },
   {
    "line": "N1207",
-   "take": "N1207_p2",
+   "take": "N1207_p1",
    "word": "ask",
-   "start": 644.615,
-   "end": 644.835,
+   "start": 645.34,
+   "end": 645.56,
    "exact": false
   },
   {
    "line": "N1207",
-   "take": "N1207_p2",
+   "take": "N1207_p1",
    "word": "it",
-   "start": 644.835,
-   "end": 644.975,
+   "start": 645.56,
+   "end": 645.72,
    "exact": false
   },
   {
    "line": "N1207",
-   "take": "N1207_p2",
+   "take": "N1207_p1",
    "word": "something",
-   "start": 644.975,
-   "end": 645.235,
+   "start": 645.72,
+   "end": 646.0,
    "exact": false
   }
  ],
