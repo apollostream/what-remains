@@ -202,6 +202,24 @@ Eastern, December 2026. Agent counts and durations are those the workflow run re
   where the music answers it instead, and the owner was told. Proof frames caught one animation that no longer
   fitted its sentence before the long render began.
 
+### 10. The film (29 December)
+
+- **The render.** The final cut was rendered whole at full size on the owner's laptop: 15,720 frames in 332
+  lossless chunks, in 5 hours 20 minutes, with no errors. The estimate had been 10 to 14 hours. A cloud render
+  was discussed and declined.
+- **A hardware interruption that did not interrupt.** Partway through, the laptop's touchscreen began registering
+  touches nobody made. Rather than reboot, which would have stopped the render, the owner disabled the
+  touchscreen in Windows and the render carried on.
+- **Checks on the finished file.** It decodes end to end; a contact sheet of frames taken from the finished file
+  shows every sequence in order; the soundtrack measures -16.0 LUFS; a transcription of it hears every line in
+  order. One fault was found this way: the audio coder overshot on a single consonant (the t of "isn't", at about
+  5:19), reaching +2.3 dB true peak where the mix stood at -3.5. Eight milliseconds around it were lowered by
+  5 dB and the sound was married to the picture again, the picture untouched. True peak: -1.9 dB.
+- **The result.** `out/what-remains.mp4`: 1920 by 1080, 24 frames a second, 10 minutes 55 seconds, about 1.5 GB.
+- **The owner's verdict.** Michael L. Thompson watched the finished film the same afternoon: "i've watched the
+  film, and i like it. well done!"
+- **This document** was written the same day, at the owner's request, from the transcripts of the work.
+
 ### What this chronology does not establish
 
 Why the first production run's session ended and why the machine hung are not in the record. Gemini's notes are
