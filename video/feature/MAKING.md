@@ -1,5 +1,9 @@
 # How "What Remains" was made
 
+**[Watch the film](https://drive.google.com/file/d/1sSQP-GzjakeuZFXfF0fCBpIBjJsIVI5z/view?usp=sharing)** (10 minutes 55 seconds). For full quality, download it with the button at the top
+right of the Google Drive page and play the file: Drive's in-browser player shows a re-compressed, softer copy of
+what is a 1920 by 1080 film of about 1.5 GB.
+
 Notes for anyone curious about the process. The film's credits state the division of work: conceived and directed
 by Michael L. Thompson; designed, animated, scored and voiced by Claude.
 

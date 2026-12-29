@@ -120,7 +120,21 @@ Built with [Claude Code](https://claude.com/claude-code).
 
 ## The film
 
-**[Watch the film](https://drive.google.com/file/d/18hkPOwJQTQieFCvUSYxtwDvAkXb6wAN0/view)** (2 minutes 37 seconds, with sound).
+**[Watch "What Remains", the eleven-minute film](https://drive.google.com/file/d/1sSQP-GzjakeuZFXfF0fCBpIBjJsIVI5z/view?usp=sharing)** (10 minutes 55 seconds, with narration and an
+orchestral score).
+
+For full quality, download it and play the file: use the download button at the top right of the Google Drive
+page. Drive's in-browser player shows a re-compressed copy that is softer than the film, which is 1920 by 1080
+and about 1.5 GB.
+
+It tells the page's used-car example as a story: narrated, drawn and rendered by code, with an original score.
+Conceived and directed by Michael L. Thompson; designed, animated, scored and voiced by Claude.
+[video/feature/MAKING.md](video/feature/MAKING.md) tells how it was made, from the first prompt to the final
+render; the source is in [video/feature/](video/feature/).
+
+### The earlier short film
+
+**[Watch the short film](https://drive.google.com/file/d/18hkPOwJQTQieFCvUSYxtwDvAkXb6wAN0/view)** (2 minutes 37 seconds, with sound). It came first, and the longer film grew out of it.
 
 [video/](video/) holds everything that builds a film of two and a half minutes about the used-car example: drawn
 animation of the idea (a hundred cars, a clue that strikes most of them out, the survivors becoming the river),
