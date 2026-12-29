@@ -43,6 +43,9 @@ decision, with a preview of where belief would land if each turns out true or fa
 - **Evidence** with one dial per possibility: "if this were true, how often would I see this?" Dials run on a
   log-odds scale, with tick marks at 1%, 10%, 50%, 90% and 99%. A clue can be marked "Happened" or "Did not".
 - **Weights of evidence** in decibans for every clue and possibility.
+- **A note when belief and evidence disagree**: if the leading possibility is one the evidence has counted against,
+  or the evidence points most strongly at a possibility that is still unlikely, the page says so in a sentence.
+  The weights for each possibility also show their total. [MATH.md](MATH.md#7-when-the-two-numbers-disagree) explains.
 - **A decision box**: possibilities that share an action are added together, and the page says "Enough to act" once
   an action passes your threshold. Separate thresholds per action are an option, off by default.
 - **What to look for next**: candidate checks ranked by expected information gain about the action (or about the

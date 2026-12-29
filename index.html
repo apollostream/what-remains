@@ -193,6 +193,9 @@ input[type="range"] { width: 100%; margin: 0; height: 22px; accent-color: var(--
 .rk .tr { grid-column: 2 / 4; height: 6px; background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 3px; overflow: hidden; }
 .rk .tr i { display: block; height: 100%; border-radius: 3px; transition: width .35s ease; }
 .say { font-size: 17px; max-width: 58ch; margin: 0; }
+.pairnote { max-width: 58ch; padding-left: 12px; border-left: 2px solid var(--ink-3); }
+.pairnote[hidden] { display: none; }
+.wr.sum { border-top: 1px solid var(--ink-3); padding-top: 6px; margin-top: 2px; }
 .decide { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; }
 .decide label { font-size: 13.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; font: 600 12.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 7px 11px; border-radius: 999px; border: 1.5px solid var(--ink); width: fit-content; }
@@ -840,7 +843,7 @@ function renderRows() {
 }
 
 function renderVerdict() {
-  const rank = el("div", { class: "rank" }), say = el("p", { class: "say" });
+  const rank = el("div", { class: "rank" }), say = el("p", { class: "say" }), pair = el("p", { class: "fact pairnote" });
   const pill = el("span", { class: "pill" }), advice = el("p", { class: "fact" }), thrOut = el("b", { class: "mono" });
   const wf = el("div", { class: "wf" }), tabs = el("div", { class: "tabs", role: "group", "aria-label": "Show the weights for" });
   if (!C.hyps.some(h => h.id === ui.tab)) ui.tab = null;
@@ -861,6 +864,13 @@ function renderVerdict() {
     say.textContent = C.ev.length === 0
       ? `No evidence yet, so this is only where you started. “${C.hyps[a].name}” leads on prior plausibility alone.`
       : `“${C.hyps[a].name}” is ${word}. It leads “${C.hyps[b].name}” by ${(10 * Math.log10(ratio)).toFixed(1)} decibans: a single clue ${ratio < 1.5 ? "only slightly" : ratio < 10 ? "about " + ratio.toFixed(ratio < 3 ? 1 : 0) + " times" : "about " + Math.round(ratio) + " times"} likelier under the runner-up would bring them level.`;
+    /* belief and total weight of evidence can disagree: say so when they do (MATH.md, section 7) */
+    const odds = x => Math.min(Math.max(x, 1e-9), 1 - 1e-9) / (1 - Math.min(Math.max(x, 1e-9), 1 - 1e-9));
+    const tw = M.p.map((x, i) => 10 * Math.log10(odds(x) / odds(M.stages[0][i])));
+    const top = tw.reduce((m, w, i) => w > tw[m] ? i : m, 0), notes = [];
+    if (C.ev.length && tw[a] <= -1) notes.push(`“${C.hyps[a].name}” is still in front, but the evidence so far has counted against it (${db(tw[a])} in all). It leads because of where it started, not because of what you have seen.`);
+    if (C.ev.length && top !== a && tw[top] >= 3) notes.push(`The evidence has spoken most strongly for “${C.hyps[top].name}” (${db(tw[top])} in all), yet it stands at only ${pct(M.p[top])}. Both are true: evidence can point strongly at something and still leave it less likely than not. That is a reason to look further, not yet a reason to act.`);
+    pair.textContent = notes.join(" "); pair.hidden = !notes.length;
     const T = C.act || 80; thrOut.textContent = T + "%";
     const gs = groups(), perOn = !!(gs && C.perAct);
     thrLabel.textContent = gs ? "I will act once one action passes" : "I will act once one possibility passes";
@@ -899,19 +909,20 @@ function renderVerdict() {
     /* weights of evidence */
     const sel = Math.max(0, C.hyps.findIndex(h => h.id === (ui.tab || C.hyps[a].id)));
     tabs.replaceChildren(...C.hyps.map((h, i) => el("button", { type: "button", "aria-pressed": String(i === sel), onclick: () => { ui.tab = h.id; refresh(); } }, sw(i), el("span", { text: h.name }))));
-    const ds = M.gates.map(g => g.woe[sel]), mx = Math.max(3, ...ds.map(Math.abs));
+    const ds = M.gates.map(g => g.woe[sel]), mx = Math.max(3, Math.abs(tw[sel]), ...ds.map(Math.abs));
     const row = (cls, label, d, val) => el("div", { class: "wr " + cls }, el("span", { class: "lb", text: label, title: label }),
       el("div", { class: "tk" }, d != null && el("i", { class: d < 0 ? "neg" : "", style: `background:var(--s${sel});width:${Math.abs(d) / mx * 50}%;${d < 0 ? "right:50%" : "left:50%"}` })),
       el("span", { class: "v", text: val }));
     wf.replaceChildren(
       row("start", "Where it started", null, pct(M.stages[0][sel])),
       ...C.ev.map((e, k) => row("", `${k + 1}. ${e.out === false ? "Did not happen: " : ""}${e.text}`, ds[k], db(ds[k]))),
+      ...(C.ev.length > 1 ? [row("sum", "All the evidence together", tw[sel], db(tw[sel]))] : []),
       row("end", "Where it stands", null, pct(M.p[sel])));
   });
   $("verdict").replaceChildren(
     el("div", null, el("p", { class: "eyebrow", text: "At the mouth of the river" }), el("h2", { text: "What remains" })),
     el("div", { class: "vgrid" },
-      el("div", { style: "display:grid;gap:20px" }, rank, say,
+      el("div", { style: "display:grid;gap:20px" }, rank, say, pair,
         el("div", { class: "decide" }, thrRow, thr, gbox, perWrap, pill, advice, actHint)),
       el("div", { class: "moved" }, el("p", { class: "eyebrow", text: "Which clue did the moving" }), tabs, wf,
         el("p", { class: "small", text: "Filled bars pushed toward this possibility, hollow bars away from it. Each is the clue’s weight of evidence in decibans: 10 dB multiplies the odds by ten." }))));
