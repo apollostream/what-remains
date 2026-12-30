@@ -687,6 +687,23 @@ technology is trained comes straight out of them. A large language model is a se
 section 8. Whether it also reasons as this document says a reasoner should is a separate question, and the
 evidence is mixed.
 
+**Two questions, often run together.**
+
+- *Is a language model Bayesian in how it works?* It is generative and probabilistic: whatever the task, a
+  standard model computes a probability for each possible next token given all the tokens so far, draws one, and
+  repeats. That is the chain rule. But nothing in it explicitly lists hypotheses, holds a prior over them, or
+  multiplies and renormalizes as section 2 does. The connection is through training. If texts come from hidden
+  sources, the forecaster with the least expected surprise is the one that averages over the sources, weighted by
+  their posterior probabilities, so training pushes a model toward behaving as if it were Bayesian.
+- *Can it reason in a Bayesian way about a problem it is given?* It can, though not reliably. It does better when
+  it works in writing, where hypotheses, priors and likelihoods can become explicit steps, and better still when
+  it can run code to do the arithmetic. The result still depends on the possibilities and likelihoods it chose.
+
+Neither answer settles the other. A model that generates tokens by probability can fluently write out a base-rate
+error, and a person can work through Bayes' rule on paper whatever their neurons are doing. Two probabilities are
+also in play: when a model writes "70% likely", that is a statement it has generated, and it need not agree with
+the probability the model gave to the words.
+
 **Training minimizes the surprise at the waist.** A language model reads a text one token (a word or piece of a
 word) at a time and gives a probability to each next token $x_t$. Pretraining lowers the total
 
