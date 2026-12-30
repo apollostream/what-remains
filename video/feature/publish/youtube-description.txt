@@ -1,0 +1,47 @@
+TITLE (pick one)
+What Remains: how to think when you can't be sure
+What Remains: Bayes' rule, told as a used-car story
+
+DESCRIPTION (paste everything below this line)
+
+When you can't rule anything out, how should you think? A story about a used car, a hundred curbs, and three clues, and the reasoning underneath it: Bayes' rule, drawn as a river.
+
+Try the page yourself (free, nothing to install):
+https://claude.ai/artifact/91jEfY6xRjKtgeFEbRt7Ez
+
+Source, the mathematics, and how the film was made:
+https://github.com/apollostream/what-remains
+
+This is a story. The buyer and the afternoon are invented.
+
+Chapters
+0:00 Sherlock Holmes makes it sound easy
+0:33 The afternoon, as you would tell it
+1:56 Hold on: would you have bought it?
+2:20 A hundred curbs
+3:05 First clue: the price
+3:50 You know more, and you're less sure
+4:18 Second clue: the folder
+5:28 Third clue: one polite little no
+6:17 What remains, and what to do
+7:34 What leaving costs
+8:40 Holmes, again
+9:31 Credits
+9:43 The page: ask it something
+
+Credits
+Conceived and directed by Michael L. Thompson.
+Designed, animated, scored and voiced with Claude (Anthropic).
+The picture is drawn by code. The score is an original composition played on sampled instruments.
+The narrator's voice is synthetic (Chatterbox, Resemble AI). No real person's voice was used.
+
+The mathematics, with sources:
+https://github.com/apollostream/what-remains/blob/main/MATH.md
+
+How it was made:
+https://github.com/apollostream/what-remains/blob/main/video/feature/MAKING.md
+
+Licence: MIT (code).
+
+TAGS
+Bayes, Bayesian reasoning, probability, decision making, uncertainty, critical thinking, weight of evidence, explainer, mathematics
