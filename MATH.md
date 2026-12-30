@@ -113,6 +113,9 @@ whether you will see this one. Under it,
 P(H_k \mid I_n, K) \;\propto\; P(H_k \mid K) \prod_{i=1}^{n} P(E_i \mid H_k, K)
 ```
 
+A model of this shape is known as **naive Bayes**, *naive* being the name for this assumption. Section 3 draws it as
+a network.
+
 Note what the assumption does not say. The clues are not independent of each other outright: the waist of each
 gate still depends on all the earlier clues, through the beliefs $P(H_k \mid I_{i-1}, K)$ that weight the sum.
 Seeing one suspicious thing makes the next more expected, because it has shifted belief toward the possibilities
@@ -159,6 +162,38 @@ The blue band runs 55, 30, 46, 11, as the film counts it. All three walk-away po
 
 The film's closing point is in the last row. Nothing has been eliminated. Every possibility lost worlds at every
 gate, and none lost them all: "what remains isn't the truth". Section 10 returns to this.
+
+### The same model as a network, and the story that order tells
+
+Readers who know Bayesian networks [Pearl 1988] will recognize the model. One node in the centre stands for the
+question, and its states are the possibilities. Each clue is a child of that node, and no arrow joins one clue to
+another: the missing arrows are the assumption of conditional independence. The dials fill in each clue's
+conditional probability table, and the starting plausibilities are the table of the central node. A clue marked
+"happened" or "did not happen" is an observed node. A check not yet made is an unobserved one, and it leaves
+belief alone until its outcome is known.
+
+![The used-car example as a network, and as three rivers with the clues in three orders](screenshots/network-and-rivers.png)
+
+The network has no order, and the river cannot be drawn without one. The three rivers in the figure pass through
+the same three clues with the same dials. They start alike and end alike, and each tells a different story.
+
+Order matters because each waist is $P(E_i \mid I_{i-1}, K)$, the probability of the clue *given the clues above
+it*. It is not $P(E_i \mid K)$, the probability of the clue on its own, which would be the same wherever the clue
+was placed. So the surprise of a clue, $-\log_2 W_i$, depends on what the reader has been led to expect:
+
+| Order | Surprise at each gate, in bits | Total | Belief in a sound car |
+|---|---|--:|---|
+| Price, folder, mechanic (the film) | 1.42, 1.16, **1.61** | 4.19 | 55, 30, 46, 11 |
+| Folder, mechanic, price | 0.89, **2.24**, 1.06 | 4.19 | 55, 71, 27, 11 |
+| Mechanic, folder, price | **1.82**, 1.32, 1.06 | 4.19 | 55, 16, 27, 11 |
+
+The mechanic clue is the largest surprise in all three, but its size changes. It is sharpest straight after the
+folder, when belief in a sound car stands at its highest and a refusal is least expected. The film gives up some
+of that sharpness to put the jolt at the end.
+
+What no order can change is the total. By the chain rule the waists always multiply to $P(I_n \mid K)$, so their
+surprises always add to $-\log_2 P(I_n \mid K)$, here 4.19 bits. The evidence fixes how much surprise there is to
+spend, and the order decides when it is spent. Section 8 develops this reading in bits.
 
 ## 4. How strongly a clue speaks: weight of evidence
 
@@ -754,6 +789,8 @@ Links to full texts are to an author's or institution's own copy, or to a librar
   https://doi.org/10.1109/TIT.1980.1056144
 - Dawid, A. P. (1984). Statistical theory: the prequential approach. *Journal of the Royal Statistical Society,
   Series A* 147(2), 278–292. https://doi.org/10.2307/2981683
+- Pearl, J. (1988). *Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference*. San Mateo:
+  Morgan Kaufmann. https://doi.org/10.1016/C2009-0-27609-4
 - Zellner, A. (1988). Optimal information processing and Bayes's theorem. *The American Statistician* 42(4),
   278–280. https://doi.org/10.1080/00031305.1988.10475585
 - MacKay, D. J. C. (2003). *Information Theory, Inference, and Learning Algorithms*. Cambridge University Press.
