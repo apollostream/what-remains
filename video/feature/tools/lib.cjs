@@ -1,8 +1,8 @@
 // lib.cjs : shared by the tools. Local file server and frame sink, Chromium launch, PNG in and out, pixel measures.
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http'), zlib = require('zlib');
-const { chromium } = require('/home/mlthomps/projects/car-sim/node_modules/playwright');
-const EXE = '/home/mlthomps/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
+const { chromium } = require(process.env.PLAYWRIGHT_DIR || 'playwright');
+const EXE = process.env.CHROMIUM_PATH;
 // llvmpipe through ANGLE. One backend for the whole film: SwiftShader gives different pixels.
 const GL_FLAGS = ['--enable-gpu', '--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--force-color-profile=srgb',
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'];                       // no network but this machine

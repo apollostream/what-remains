@@ -5,8 +5,8 @@
 const fs = require("fs"), path = require("path");
 const FEATURE = path.resolve(__dirname, "..", ".."), REPO = path.resolve(FEATURE, "..", "..");
 const OUT = path.join(FEATURE, "out", "flipbook", "stills", "page");
-const PLAYWRIGHT = process.env.PLAYWRIGHT_DIR || "/home/mlthomps/projects/car-sim/node_modules/playwright";
-const CHROMIUM = process.env.CHROMIUM_PATH || "/home/mlthomps/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell";
+const PLAYWRIGHT = process.env.PLAYWRIGHT_DIR || "playwright";
+const CHROMIUM = process.env.CHROMIUM_PATH;
 const FONTS = path.join(FEATURE, "src", "fonts"), INDEX = path.join(REPO, "index.html");
 const STEP = 1000 / 24, CSS = [800, 900], K = 1.2;
 const INIT = () => {

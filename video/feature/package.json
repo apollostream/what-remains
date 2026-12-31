@@ -1,0 +1,10 @@
+{
+  "name": "what-remains-film",
+  "private": true,
+  "description": "Drawing tools for the film: node tools/still.cjs, node tools/render.cjs, node src/page/capture.cjs",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "1.65.2"
+  },
+  "type": "module"
+}

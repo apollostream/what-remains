@@ -4,7 +4,7 @@
 right of the Google Drive page and play the file: Drive's in-browser player shows a re-compressed, softer copy of
 what is a 1920 by 1080 film of about 1.5 GB.
 
-Notes for anyone curious about the process. The film's credits state the division of work: conceived and directed
+To rebuild the film, see [kit/README.md](kit/README.md). Notes for anyone curious about the process. The film's credits state the division of work: conceived and directed
 by Michael L. Thompson; designed, animated, scored and voiced by Claude.
 
 **"The owner" throughout this document, and in the project's other documents (`DIRECTOR.md`, `PRODUCTION.md`), is

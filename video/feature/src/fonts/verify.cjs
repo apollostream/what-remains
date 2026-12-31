@@ -9,8 +9,8 @@
 // two drawings differ, a fallback drew it); (3) the weights differ from one another, so the weight axis is
 // live; (4) italic differs from roman. Run with --selftest to see the test catch a glyph the faces lack.
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const PLAYWRIGHT = process.env.PLAYWRIGHT_DIR || "/home/mlthomps/projects/car-sim/node_modules/playwright";
-const CHROMIUM = process.env.CHROMIUM_PATH || "/home/mlthomps/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell";
+const PLAYWRIGHT = process.env.PLAYWRIGHT_DIR || "playwright";
+const CHROMIUM = process.env.CHROMIUM_PATH;
 const SELFTEST = process.argv.includes("--selftest");
 const out = path.resolve(process.argv.slice(2).find(a => !a.startsWith("--")) || path.join(__dirname, "..", "..", "out", "tmp", "page", "fonts", "specimen.png"));
 

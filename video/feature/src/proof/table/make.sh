@@ -1,6 +1,6 @@
 #!/bin/sh
 # PROOF "table": every still of one iteration.  make.sh <v> <tag> '<extra opts json fragment, e.g. ,"slant":0.26>'
-cd /home/mlthomps/projects/visionary/video/feature
+cd "$(dirname "$0")/../../.."
 V=${1:-4}; TAG=${2:-v$V}; X=${3:-}; O=out/proof/table/$TAG; mkdir -p $O
 R="node tools/still.cjs --scene ../proof/table/table --half --out $O"
 $R --t 0 --name cells --opts "{\"v\":$V,\"mode\":\"cells\",\"look\":{\"grain\":0.6}}" | tail -1

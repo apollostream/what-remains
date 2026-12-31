@@ -27,8 +27,8 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i < 0 ? d : args[i + 1]; };
 const FEATURE = path.resolve(__dirname, "..", ".."), REPO = path.resolve(FEATURE, "..", "..");
 const OUT = path.resolve(opt("out", path.join(FEATURE, "out", "page")));
-const PLAYWRIGHT = opt("playwright", process.env.PLAYWRIGHT_DIR || "/home/mlthomps/projects/car-sim/node_modules/playwright");
-const CHROMIUM = opt("chromium", process.env.CHROMIUM_PATH || "/home/mlthomps/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell");
+const PLAYWRIGHT = opt("playwright", process.env.PLAYWRIGHT_DIR || "playwright");
+const CHROMIUM = opt("chromium", process.env.CHROMIUM_PATH);
 const FONTS = path.join(FEATURE, "src", "fonts");
 const INDEX = path.join(REPO, "index.html");
 const STILLS = args.includes("--stills");            // first, middle and last frame of each shot only (for looking)

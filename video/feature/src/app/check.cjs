@@ -5,8 +5,8 @@
 // compares. Exits non-zero if more than 0.1% of the pixels differ by more than 12 codes in any channel.
 const fs = require("fs"), path = require("path");
 const FEATURE = path.resolve(__dirname, "..", ".."), DIR = path.join(FEATURE, "out", "page", "app"), FONTS = path.join(FEATURE, "src", "fonts");
-const PLAYWRIGHT = process.env.PLAYWRIGHT_DIR || "/home/mlthomps/projects/car-sim/node_modules/playwright";
-const CHROMIUM = process.env.CHROMIUM_PATH || "/home/mlthomps/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell";
+const PLAYWRIGHT = process.env.PLAYWRIGHT_DIR || "playwright";
+const CHROMIUM = process.env.CHROMIUM_PATH;
 (async () => {
   const app = JSON.parse(fs.readFileSync(path.join(DIR, "app.json"), "utf8"));
   const src = fs.readFileSync(path.join(__dirname, "river.js"), "utf8").replace(/^export /gm, "");

@@ -1,8 +1,8 @@
 // A picture of out/proof/voice/listen.html as a stranger would open it (file://), so the page itself can be looked at.
 //   node src/proof/voice/shot.cjs            -> out/proof/voice/listen_page.png and listen_page_narrow.png
 const path = require('path');
-const { chromium } = require('/home/mlthomps/projects/car-sim/node_modules/playwright');
-const EXE = '/home/mlthomps/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
+const { chromium } = require(process.env.PLAYWRIGHT_DIR || 'playwright');
+const EXE = process.env.CHROMIUM_PATH;
 (async () => {
   const out = path.resolve(__dirname, '../../../out/proof/voice');
   const browser = await chromium.launch({ executablePath: EXE });

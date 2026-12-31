@@ -197,7 +197,7 @@ def _s00_s01(orch):
     assert abs(t_p - 1.5) < 1e-9 and abs(t_q - 38.5) < 1e-9 and abs(look - 41.5) < 1e-6 and t_s02 == 47.5, \
         "S00 and S01 are written to this lock"
     sp = [(0.0, t_p, "")] + [s for s in _T.spoken() if s[0] < t_q] + [(t_q, t_q, "")]
-    wpath = os.path.join(_T.FEATURE, "src", "edit", "voice.words.json")
+    wpath = os.path.join(_T.LOCK, "voice.words.json") if _T.LOCK else os.path.join(_T.FEATURE, "src", "edit", "voice.words.json")
     if os.path.exists(wpath):                                                 # no bow changes inside a word
         words = [w for v in json.load(open(wpath))["sentences"].values() for w in v["words"]]
         for b in BOWS:

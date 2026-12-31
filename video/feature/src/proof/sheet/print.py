@@ -6,9 +6,9 @@ An ending with share p is printed as passes of thin ink out of a fixed total, ea
   beer : transmittance R^(n/N)      (Beer-Lambert: n passes of an ink N of which make full strength)
   cover: 1 - (n/N)(1 - R)           (halftone coverage)
 Shares only from truth/facts.mjs (read through node)."""
-import sys, json, subprocess, numpy as np
+import os, sys, json, subprocess, numpy as np
 from PIL import Image, ImageDraw
-ROOT = '/home/mlthomps/projects/visionary/video/feature'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
 OUT = ROOT + '/out/proof/sheet'
 F = json.loads(subprocess.check_output(['node', '-e', "import('%s/truth/facts.mjs').then(f=>console.log(JSON.stringify({STAGE:f.STAGE,L:f.L,HYP:f.HYP.map(h=>h.key)})))" % ROOT]))
 STAGE, LK = np.array(F['STAGE']), np.array(F['L'])

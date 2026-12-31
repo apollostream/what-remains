@@ -164,6 +164,7 @@ It tells the page's used-car example as a story: narrated, drawn and rendered by
 Conceived and directed by Michael L. Thompson; designed, animated, scored and voiced by Claude.
 [video/feature/MAKING.md](video/feature/MAKING.md) tells how it was made, from the first prompt to the final
 render; the source is in [video/feature/](video/feature/).
+[video/feature/kit/](video/feature/kit/) has the recordings, package lists and scripts for rebuilding it.
 
 ### The earlier short film
 

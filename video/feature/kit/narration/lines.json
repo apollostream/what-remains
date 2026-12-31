@@ -1,0 +1,10640 @@
+{
+ "recording": "E (ruling 61): Chatterbox 0.1.7 on the processor, 10 s of the vo5 narrator's N0002 as reference, natural pace; src/voice/record6.py speak_e",
+ "sample_rate": 48000,
+ "target_dry_lufs": -23.84,
+ "level_rule": "a clip keeps its own level against the median clip, within 0.75 LU either side",
+ "how_to_read": "As out/vo5/place/lines.json. pieces: cut only at true pauses (see record6_lines.py); ids <line>_c<n> where the editor had that piece before, <line>_h<n> where a piece is held for the picture.",
+ "lines": [
+  {
+   "id": "N0001",
+   "seq": "S00",
+   "text": "That's Sherlock Holmes, and doesn't he make it sound easy? The trouble is, most days you can't rule anything out, not completely.",
+   "earliest_start": 6.0,
+   "pause_after": 0.5,
+   "say": "That's Sherlock Holmes, and doesn't he make it sound easy? The trouble is, most days you can't rule anything out, not completely.",
+   "context": "out/vo6/takes/N0001_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "That's Sherlock Holmes, and doesn't he make it sound easy?  The trouble is, most days you can't rule anything out, not completely.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 9.04,
+   "words": [
+    [
+     "That's",
+     0.0,
+     0.48
+    ],
+    [
+     "Sherlock",
+     0.48,
+     0.88
+    ],
+    [
+     "Holmes",
+     0.88,
+     1.26
+    ],
+    [
+     "and",
+     1.84,
+     2.04
+    ],
+    [
+     "doesn't",
+     2.04,
+     2.4
+    ],
+    [
+     "he",
+     2.4,
+     2.62
+    ],
+    [
+     "make",
+     2.62,
+     2.8
+    ],
+    [
+     "it",
+     2.8,
+     3.0
+    ],
+    [
+     "sound",
+     3.0,
+     3.14
+    ],
+    [
+     "easy",
+     3.14,
+     3.48
+    ],
+    [
+     "The",
+     4.32,
+     4.42
+    ],
+    [
+     "trouble",
+     4.42,
+     4.6
+    ],
+    [
+     "is",
+     4.6,
+     5.0
+    ],
+    [
+     "most",
+     5.42,
+     5.54
+    ],
+    [
+     "days",
+     5.54,
+     5.94
+    ],
+    [
+     "you",
+     5.94,
+     6.38
+    ],
+    [
+     "can't",
+     6.38,
+     6.74
+    ],
+    [
+     "rule",
+     6.74,
+     6.9
+    ],
+    [
+     "anything",
+     6.9,
+     7.32
+    ],
+    [
+     "out",
+     7.32,
+     7.76
+    ],
+    [
+     "not",
+     8.08,
+     8.18
+    ],
+    [
+     "completely",
+     8.18,
+     8.58
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0001_1",
+     "piece": "N0001_c1",
+     "text": "That's Sherlock Holmes, and doesn't he make it sound easy?",
+     "start": 0.0,
+     "end": 3.48,
+     "words": [
+      0,
+      10
+     ]
+    },
+    {
+     "id": "N0001_2",
+     "piece": "N0001_c1",
+     "text": "The trouble is, most days you can't rule anything out, not completely.",
+     "start": 4.32,
+     "end": 9.04,
+     "words": [
+      10,
+      22
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0001_c1",
+     "text": "That's Sherlock Holmes and doesn't he make it sound easy The trouble is most days you can't rule anything out not completely",
+     "from": 0.0,
+     "to": 9.04,
+     "onset": 0.0,
+     "offset": 9.04,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      22
+     ]
+    }
+   ],
+   "file": "lines/N0001.wav",
+   "lufs": -23.93,
+   "peak_dbfs": -3.11,
+   "lufs_measured": -23.93
+  },
+  {
+   "id": "N0002",
+   "seq": "S00",
+   "text": "What you've got instead is a handful of explanations, a few clues, and a decision to make before you can be sure. So how do you think then? That's what this film is about, and it starts, of all places, with a used car.",
+   "earliest_start": 13.4,
+   "pause_after": 2.5,
+   "say": "What you've got instead is a handful of explanations, a few clues, and a decision to make before you can be sure. So how do you think then? That's what this film is about, and it starts, of all places, with a used car.",
+   "context": "out/vo6/takes/N0002_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "What you've got instead is a handful of explanations, a few clues, and a decision to make before you can be sure.  So, how do you think then? That's what this film is about, and it starts of all places with a used car.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 12.4,
+   "words": [
+    [
+     "What",
+     0.0,
+     0.16
+    ],
+    [
+     "you've",
+     0.16,
+     0.38
+    ],
+    [
+     "got",
+     0.38,
+     0.52
+    ],
+    [
+     "instead",
+     0.52,
+     0.88
+    ],
+    [
+     "is",
+     0.88,
+     1.08
+    ],
+    [
+     "a",
+     1.08,
+     1.2
+    ],
+    [
+     "handful",
+     1.2,
+     1.5
+    ],
+    [
+     "of",
+     1.5,
+     1.76
+    ],
+    [
+     "explanations",
+     1.76,
+     2.34
+    ],
+    [
+     "a",
+     2.8,
+     2.8
+    ],
+    [
+     "few",
+     2.8,
+     2.96
+    ],
+    [
+     "clues",
+     2.96,
+     3.3
+    ],
+    [
+     "and",
+     3.68,
+     3.9
+    ],
+    [
+     "a",
+     3.9,
+     4.0
+    ],
+    [
+     "decision",
+     4.0,
+     4.28
+    ],
+    [
+     "to",
+     4.28,
+     4.54
+    ],
+    [
+     "make",
+     4.54,
+     4.7
+    ],
+    [
+     "before",
+     4.7,
+     5.0
+    ],
+    [
+     "you",
+     5.0,
+     5.18
+    ],
+    [
+     "can",
+     5.18,
+     5.28
+    ],
+    [
+     "be",
+     5.28,
+     5.44
+    ],
+    [
+     "sure",
+     5.44,
+     5.72
+    ],
+    [
+     "So",
+     6.38,
+     6.6
+    ],
+    [
+     "how",
+     6.72,
+     6.98
+    ],
+    [
+     "do",
+     6.98,
+     7.06
+    ],
+    [
+     "you",
+     7.06,
+     7.18
+    ],
+    [
+     "think",
+     7.18,
+     7.36
+    ],
+    [
+     "then",
+     7.36,
+     7.62
+    ],
+    [
+     "That's",
+     8.2,
+     8.48
+    ],
+    [
+     "what",
+     8.48,
+     8.58
+    ],
+    [
+     "this",
+     8.58,
+     8.76
+    ],
+    [
+     "film",
+     8.76,
+     9.0
+    ],
+    [
+     "is",
+     9.0,
+     9.16
+    ],
+    [
+     "about",
+     9.16,
+     9.48
+    ],
+    [
+     "and",
+     9.8,
+     9.86
+    ],
+    [
+     "it",
+     9.86,
+     10.06
+    ],
+    [
+     "starts",
+     10.06,
+     10.38
+    ],
+    [
+     "of",
+     10.42,
+     10.62
+    ],
+    [
+     "all",
+     10.62,
+     10.78
+    ],
+    [
+     "places",
+     10.78,
+     11.12
+    ],
+    [
+     "with",
+     11.3,
+     11.46
+    ],
+    [
+     "a",
+     11.46,
+     11.6
+    ],
+    [
+     "used",
+     11.6,
+     11.82
+    ],
+    [
+     "car",
+     11.82,
+     12.18
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0002_1",
+     "piece": "N0002_c1",
+     "text": "What you've got instead is a handful of explanations, a few clues, and a decision to make before you can be sure.",
+     "start": 0.0,
+     "end": 5.72,
+     "words": [
+      0,
+      22
+     ]
+    },
+    {
+     "id": "N0002_2",
+     "piece": "N0002_h2",
+     "text": "So how do you think then?",
+     "start": 6.38,
+     "end": 7.62,
+     "words": [
+      22,
+      28
+     ]
+    },
+    {
+     "id": "N0002_3",
+     "piece": "N0002_h2",
+     "text": "That's what this film is about, and it starts, of all places, with a used car.",
+     "start": 8.2,
+     "end": 12.4,
+     "words": [
+      28,
+      44
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0002_c1",
+     "text": "What you've got instead is a handful of explanations a few clues and a decision to make before you can be sure",
+     "from": 0.0,
+     "to": 5.92,
+     "onset": 0.0,
+     "offset": 5.84,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      22
+     ]
+    },
+    {
+     "id": "N0002_h2",
+     "text": "So how do you think then That's what this film is about and it starts of all places with a used car",
+     "from": 6.35,
+     "to": 12.4,
+     "onset": 6.39,
+     "offset": 12.4,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      22,
+      44
+     ]
+    }
+   ],
+   "file": "lines/N0002.wav",
+   "lufs": -24.39,
+   "peak_dbfs": -5.59,
+   "lufs_measured": -24.39
+  },
+  {
+   "id": "N0101",
+   "seq": "S01",
+   "text": "Here it is. You've found the car.",
+   "earliest_start": 35.5,
+   "pause_after": 5.0,
+   "say": "Here it is. You've found the car.",
+   "context": "out/vo6/takes/N0101_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Here it is. You've found the car.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.63,
+   "words": [
+    [
+     "Here",
+     0.0,
+     0.28
+    ],
+    [
+     "it",
+     0.28,
+     0.42
+    ],
+    [
+     "is",
+     0.42,
+     0.68
+    ],
+    [
+     "You've",
+     1.12,
+     1.52
+    ],
+    [
+     "found",
+     1.52,
+     1.86
+    ],
+    [
+     "the",
+     1.86,
+     2.14
+    ],
+    [
+     "car",
+     2.14,
+     2.4
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0101_1",
+     "piece": "N0101_c1",
+     "text": "Here it is.",
+     "start": 0.0,
+     "end": 0.68,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0101_2",
+     "piece": "N0101_c1",
+     "text": "You've found the car.",
+     "start": 1.12,
+     "end": 2.63,
+     "words": [
+      3,
+      7
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0101_c1",
+     "text": "Here it is You've found the car",
+     "from": 0.0,
+     "to": 2.63,
+     "onset": 0.0,
+     "offset": 2.63,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      7
+     ]
+    }
+   ],
+   "file": "lines/N0101.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -10.74,
+   "lufs_measured": -27.41
+  },
+  {
+   "id": "N0102",
+   "seq": "S01",
+   "text": "Go on, look at it.",
+   "earliest_start": 44.5,
+   "pause_after": 2.0,
+   "say": "Go on, look at it.",
+   "context": "out/vo6/takes/N0102_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Go on, look at it.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 1.31,
+   "words": [
+    [
+     "Go",
+     0.0,
+     0.32
+    ],
+    [
+     "on",
+     0.32,
+     0.5
+    ],
+    [
+     "look",
+     0.72,
+     0.84
+    ],
+    [
+     "at",
+     0.84,
+     1.02
+    ],
+    [
+     "it",
+     1.02,
+     1.22
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0102_1",
+     "piece": "N0102_c1",
+     "text": "Go on, look at it.",
+     "start": 0.0,
+     "end": 1.31,
+     "words": [
+      0,
+      5
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0102_c1",
+     "text": "Go on look at it",
+     "from": 0.0,
+     "to": 1.31,
+     "onset": 0.0,
+     "offset": 1.31,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      5
+     ]
+    }
+   ],
+   "file": "lines/N0102.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -5.6,
+   "lufs_measured": -24.62
+  },
+  {
+   "id": "N0201",
+   "seq": "S02",
+   "text": "Honestly, you've already decided. You only came to make sure.",
+   "earliest_start": 51.0,
+   "pause_after": 0.4,
+   "say": "Honestly, you've already decided. You only came to make sure.",
+   "context": "out/vo6/takes/N0201_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Honestly, you've already decided.  You only came to make sure.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 3.47,
+   "words": [
+    [
+     "Honestly",
+     0.0,
+     0.36
+    ],
+    [
+     "you've",
+     0.62,
+     0.76
+    ],
+    [
+     "already",
+     0.76,
+     1.02
+    ],
+    [
+     "decided",
+     1.02,
+     1.52
+    ],
+    [
+     "You",
+     2.06,
+     2.18
+    ],
+    [
+     "only",
+     2.18,
+     2.36
+    ],
+    [
+     "came",
+     2.36,
+     2.6
+    ],
+    [
+     "to",
+     2.6,
+     2.74
+    ],
+    [
+     "make",
+     2.74,
+     2.9
+    ],
+    [
+     "sure",
+     2.9,
+     3.22
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0201_1",
+     "piece": "N0201_c1",
+     "text": "Honestly, you've already decided.",
+     "start": 0.0,
+     "end": 1.52,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0201_2",
+     "piece": "N0201_h2",
+     "text": "You only came to make sure.",
+     "start": 2.06,
+     "end": 3.47,
+     "words": [
+      4,
+      10
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0201_c1",
+     "text": "Honestly you've already decided",
+     "from": 0.0,
+     "to": 1.77,
+     "onset": 0.0,
+     "offset": 1.69,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0201_h2",
+     "text": "You only came to make sure",
+     "from": 2.02,
+     "to": 3.47,
+     "onset": 2.06,
+     "offset": 3.47,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      4,
+      10
+     ]
+    }
+   ],
+   "file": "lines/N0201.wav",
+   "lufs": -24.32,
+   "peak_dbfs": -2.1,
+   "lufs_measured": -24.32
+  },
+  {
+   "id": "N0202",
+   "seq": "S02",
+   "text": "Well, why wouldn't you? It's clean, the miles are low, and the seller couldn't be nicer.",
+   "earliest_start": 56.0,
+   "pause_after": 0.8,
+   "say": "Well, why wouldn't you? It's clean, the miles are low, and the seller couldn't be nicer.",
+   "context": "out/vo6/takes/N0202_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Well, why wouldn't you?  It's clean, the miles are low and the seller couldn't be nicer.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 5.13,
+   "words": [
+    [
+     "Well",
+     0.0,
+     0.48
+    ],
+    [
+     "why",
+     0.56,
+     0.68
+    ],
+    [
+     "wouldn't",
+     0.68,
+     0.92
+    ],
+    [
+     "you",
+     0.92,
+     1.2
+    ],
+    [
+     "It's",
+     1.58,
+     1.78
+    ],
+    [
+     "clean",
+     1.78,
+     2.12
+    ],
+    [
+     "the",
+     2.42,
+     2.5
+    ],
+    [
+     "miles",
+     2.5,
+     2.8
+    ],
+    [
+     "are",
+     2.8,
+     3.04
+    ],
+    [
+     "low",
+     3.04,
+     3.3
+    ],
+    [
+     "and",
+     3.54,
+     3.64
+    ],
+    [
+     "the",
+     3.64,
+     3.76
+    ],
+    [
+     "seller",
+     3.76,
+     4.08
+    ],
+    [
+     "couldn't",
+     4.08,
+     4.46
+    ],
+    [
+     "be",
+     4.46,
+     4.58
+    ],
+    [
+     "nicer",
+     4.58,
+     4.86
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0202_1",
+     "piece": "N0202_c1",
+     "text": "Well, why wouldn't you?",
+     "start": 0.0,
+     "end": 1.2,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0202_2",
+     "piece": "N0202_h2",
+     "text": "It's clean, the miles are low, and the seller couldn't be nicer.",
+     "start": 1.58,
+     "end": 5.13,
+     "words": [
+      4,
+      16
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0202_c1",
+     "text": "Well why wouldn't you",
+     "from": 0.0,
+     "to": 1.31,
+     "onset": 0.0,
+     "offset": 1.23,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0202_h2",
+     "text": "It's clean the miles are low and the seller couldn't be nicer",
+     "from": 1.57,
+     "to": 5.13,
+     "onset": 1.61,
+     "offset": 5.13,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      4,
+      16
+     ]
+    }
+   ],
+   "file": "lines/N0202.wav",
+   "lufs": -23.53,
+   "peak_dbfs": -6.78,
+   "lufs_measured": -23.53
+  },
+  {
+   "id": "N0203",
+   "seq": "S02",
+   "text": "And the price? Fifteen percent under everything else you've seen. You can't believe your luck.",
+   "earliest_start": 63.5,
+   "pause_after": 1.0,
+   "say": "And the price? Fifteen percent under everything else you've seen. You can't believe your luck.",
+   "context": "out/vo6/takes/N0203_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And the price? 15% under everything else you've seen. You can't believe your luck.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 5.85,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.12
+    ],
+    [
+     "the",
+     0.12,
+     0.24
+    ],
+    [
+     "price",
+     0.24,
+     0.56
+    ],
+    [
+     "Fifteen",
+     1.34,
+     1.68
+    ],
+    [
+     "percent",
+     1.68,
+     2.08
+    ],
+    [
+     "under",
+     2.08,
+     2.4
+    ],
+    [
+     "everything",
+     2.4,
+     2.86
+    ],
+    [
+     "else",
+     2.86,
+     3.08
+    ],
+    [
+     "you've",
+     3.08,
+     3.34
+    ],
+    [
+     "seen",
+     3.34,
+     3.58
+    ],
+    [
+     "You",
+     4.04,
+     4.14
+    ],
+    [
+     "can't",
+     4.14,
+     4.64
+    ],
+    [
+     "believe",
+     4.64,
+     4.9
+    ],
+    [
+     "your",
+     4.9,
+     5.14
+    ],
+    [
+     "luck",
+     5.14,
+     5.42
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0203_1",
+     "piece": "N0203_c1",
+     "text": "And the price?",
+     "start": 0.0,
+     "end": 0.56,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0203_2",
+     "piece": "N0203_h2",
+     "text": "Fifteen percent under everything else you've seen.",
+     "start": 1.34,
+     "end": 3.58,
+     "words": [
+      3,
+      10
+     ]
+    },
+    {
+     "id": "N0203_3",
+     "piece": "N0203_h2",
+     "text": "You can't believe your luck.",
+     "start": 4.04,
+     "end": 5.85,
+     "words": [
+      10,
+      15
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0203_c1",
+     "text": "And the price",
+     "from": 0.0,
+     "to": 0.85,
+     "onset": 0.0,
+     "offset": 0.77,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0203_h2",
+     "text": "Fifteen percent under everything else you've seen You can't believe your luck",
+     "from": 1.18,
+     "to": 5.85,
+     "onset": 1.22,
+     "offset": 5.85,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      3,
+      15
+     ]
+    }
+   ],
+   "file": "lines/N0203.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -7.04,
+   "lufs_measured": -24.7
+  },
+  {
+   "id": "N0204",
+   "seq": "S02",
+   "text": "There's even a folder, every service and every receipt in order, which tells you somebody cared for this car.",
+   "earliest_start": 71.0,
+   "pause_after": 0.6,
+   "say": "There's even a folder, every service and every receipt in order, which tells you somebody cared for this car.",
+   "context": "out/vo6/takes/N0204_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "There's even a folder, every service and every receipt in order, which tells you somebody  cared for this car.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.01,
+   "words": [
+    [
+     "There's",
+     0.0,
+     0.38
+    ],
+    [
+     "even",
+     0.38,
+     0.54
+    ],
+    [
+     "a",
+     0.54,
+     0.7
+    ],
+    [
+     "folder",
+     0.7,
+     1.04
+    ],
+    [
+     "every",
+     1.46,
+     1.66
+    ],
+    [
+     "service",
+     1.66,
+     2.02
+    ],
+    [
+     "and",
+     2.02,
+     2.38
+    ],
+    [
+     "every",
+     2.38,
+     2.66
+    ],
+    [
+     "receipt",
+     2.66,
+     3.02
+    ],
+    [
+     "in",
+     3.02,
+     3.22
+    ],
+    [
+     "order",
+     3.22,
+     3.46
+    ],
+    [
+     "which",
+     3.7,
+     3.94
+    ],
+    [
+     "tells",
+     3.94,
+     4.16
+    ],
+    [
+     "you",
+     4.16,
+     4.42
+    ],
+    [
+     "somebody",
+     4.42,
+     4.72
+    ],
+    [
+     "cared",
+     4.72,
+     5.08
+    ],
+    [
+     "for",
+     5.08,
+     5.34
+    ],
+    [
+     "this",
+     5.34,
+     5.5
+    ],
+    [
+     "car",
+     5.5,
+     5.82
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0204_1",
+     "piece": "N0204_c1",
+     "text": "There's even a folder, every service and every receipt in order, which tells you somebody cared for this car.",
+     "start": 0.0,
+     "end": 6.01,
+     "words": [
+      0,
+      19
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0204_c1",
+     "text": "There's even a folder every service and every receipt in order which tells you somebody cared for this car",
+     "from": 0.0,
+     "to": 6.01,
+     "onset": 0.0,
+     "offset": 6.01,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      19
+     ]
+    }
+   ],
+   "file": "lines/N0204.wav",
+   "lufs": -23.4,
+   "peak_dbfs": -6.48,
+   "lufs_measured": -23.4
+  },
+  {
+   "id": "N0205",
+   "seq": "S02",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's such a small thing.",
+   "earliest_start": 80.5,
+   "pause_after": 0.5,
+   "say": "You ask if you can take it to your own mechanic. The seller would rather you didn't. But they say it kindly, and it's such a small thing.",
+   "context": "out/vo6/takes/N0205_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "You ask if you can take it to your own mechanic.  The seller would rather you didn't, but they say it kindly and it's such a small thing.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 7.84,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.16
+    ],
+    [
+     "ask",
+     0.16,
+     0.42
+    ],
+    [
+     "if",
+     0.42,
+     0.6
+    ],
+    [
+     "you",
+     0.6,
+     0.7
+    ],
+    [
+     "can",
+     0.7,
+     0.86
+    ],
+    [
+     "take",
+     0.86,
+     1.06
+    ],
+    [
+     "it",
+     1.06,
+     1.2
+    ],
+    [
+     "to",
+     1.2,
+     1.32
+    ],
+    [
+     "your",
+     1.32,
+     1.46
+    ],
+    [
+     "own",
+     1.46,
+     1.72
+    ],
+    [
+     "mechanic",
+     1.72,
+     2.24
+    ],
+    [
+     "The",
+     2.6,
+     2.78
+    ],
+    [
+     "seller",
+     2.78,
+     3.04
+    ],
+    [
+     "would",
+     3.04,
+     3.28
+    ],
+    [
+     "rather",
+     3.28,
+     3.52
+    ],
+    [
+     "you",
+     3.52,
+     3.74
+    ],
+    [
+     "didn't",
+     3.74,
+     4.36
+    ],
+    [
+     "But",
+     4.44,
+     4.68
+    ],
+    [
+     "they",
+     4.68,
+     4.96
+    ],
+    [
+     "say",
+     4.96,
+     5.24
+    ],
+    [
+     "it",
+     5.24,
+     5.44
+    ],
+    [
+     "kindly",
+     5.44,
+     5.86
+    ],
+    [
+     "and",
+     5.86,
+     6.34
+    ],
+    [
+     "it's",
+     6.34,
+     6.68
+    ],
+    [
+     "such",
+     6.68,
+     6.8
+    ],
+    [
+     "a",
+     6.8,
+     6.96
+    ],
+    [
+     "small",
+     6.96,
+     7.28
+    ],
+    [
+     "thing",
+     7.28,
+     7.62
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0205_1",
+     "piece": "N0205_c1",
+     "text": "You ask if you can take it to your own mechanic.",
+     "start": 0.0,
+     "end": 2.24,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0205_2",
+     "piece": "N0205_h2",
+     "text": "The seller would rather you didn't.",
+     "start": 2.6,
+     "end": 4.36,
+     "words": [
+      11,
+      17
+     ]
+    },
+    {
+     "id": "N0205_3",
+     "piece": "N0205_h3",
+     "text": "But they say it kindly, and it's such a small thing.",
+     "start": 4.44,
+     "end": 7.84,
+     "words": [
+      17,
+      28
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0205_c1",
+     "text": "You ask if you can take it to your own mechanic",
+     "from": 0.0,
+     "to": 2.4,
+     "onset": 0.0,
+     "offset": 2.32,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0205_h2",
+     "text": "The seller would rather you didn't",
+     "from": 2.63,
+     "to": 4.34,
+     "onset": 2.67,
+     "offset": 4.26,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      11,
+      17
+     ]
+    },
+    {
+     "id": "N0205_h3",
+     "text": "But they say it kindly and it's such a small thing",
+     "from": 4.43,
+     "to": 7.84,
+     "onset": 4.47,
+     "offset": 7.84,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      17,
+      28
+     ]
+    }
+   ],
+   "file": "lines/N0205.wav",
+   "lufs": -23.71,
+   "peak_dbfs": -4.06,
+   "lufs_measured": -23.71
+  },
+  {
+   "id": "N0206",
+   "seq": "S02",
+   "text": "So of course you take the keys.",
+   "earliest_start": 90.25,
+   "pause_after": 0.4,
+   "say": "So of course you take the keys.",
+   "context": "out/vo6/takes/N0206_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "So, of course, you take the keys.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 1.82,
+   "words": [
+    [
+     "So",
+     0.0,
+     0.18
+    ],
+    [
+     "of",
+     0.18,
+     0.28
+    ],
+    [
+     "course",
+     0.28,
+     0.54
+    ],
+    [
+     "you",
+     0.9,
+     1.0
+    ],
+    [
+     "take",
+     1.0,
+     1.16
+    ],
+    [
+     "the",
+     1.16,
+     1.32
+    ],
+    [
+     "keys",
+     1.32,
+     1.54
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0206_1",
+     "piece": "N0206_c1",
+     "text": "So of course you take the keys.",
+     "start": 0.0,
+     "end": 1.82,
+     "words": [
+      0,
+      7
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0206_c1",
+     "text": "So of course you take the keys",
+     "from": 0.0,
+     "to": 1.82,
+     "onset": 0.0,
+     "offset": 1.82,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      7
+     ]
+    }
+   ],
+   "file": "lines/N0206.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -7.86,
+   "lufs_measured": -26.26
+  },
+  {
+   "id": "N0207",
+   "seq": "S02",
+   "text": "You drive home, you park it right outside your door, it gets you to work in the rain, and the years go by.",
+   "earliest_start": 92.95,
+   "pause_after": 1.0,
+   "say": "You drive home, you park it right outside your door, it gets you to work in the rain, and the years go by.",
+   "context": "out/vo6/takes/N0207_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "You drive home, you park it right outside your door, it gets you to work in the rain and the years go by.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 5.39,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.34
+    ],
+    [
+     "drive",
+     0.34,
+     0.58
+    ],
+    [
+     "home",
+     0.58,
+     0.96
+    ],
+    [
+     "you",
+     1.32,
+     1.36
+    ],
+    [
+     "park",
+     1.36,
+     1.56
+    ],
+    [
+     "it",
+     1.56,
+     1.72
+    ],
+    [
+     "right",
+     1.72,
+     1.86
+    ],
+    [
+     "outside",
+     1.86,
+     2.24
+    ],
+    [
+     "your",
+     2.24,
+     2.42
+    ],
+    [
+     "door",
+     2.42,
+     2.66
+    ],
+    [
+     "it",
+     2.84,
+     3.02
+    ],
+    [
+     "gets",
+     3.02,
+     3.18
+    ],
+    [
+     "you",
+     3.18,
+     3.32
+    ],
+    [
+     "to",
+     3.32,
+     3.42
+    ],
+    [
+     "work",
+     3.42,
+     3.58
+    ],
+    [
+     "in",
+     3.58,
+     3.74
+    ],
+    [
+     "the",
+     3.74,
+     3.86
+    ],
+    [
+     "rain",
+     3.86,
+     4.14
+    ],
+    [
+     "and",
+     4.38,
+     4.44
+    ],
+    [
+     "the",
+     4.44,
+     4.52
+    ],
+    [
+     "years",
+     4.52,
+     4.74
+    ],
+    [
+     "go",
+     4.74,
+     4.94
+    ],
+    [
+     "by",
+     4.94,
+     5.24
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0207_1",
+     "piece": "N0207_c1",
+     "text": "You drive home,",
+     "start": 0.0,
+     "end": 0.96,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0207_2",
+     "piece": "N0207_c2",
+     "text": "you park it right outside your door,",
+     "start": 1.32,
+     "end": 2.66,
+     "words": [
+      3,
+      10
+     ]
+    },
+    {
+     "id": "N0207_3",
+     "piece": "N0207_c3",
+     "text": "it gets you to work in the rain,",
+     "start": 2.84,
+     "end": 4.14,
+     "words": [
+      10,
+      18
+     ]
+    },
+    {
+     "id": "N0207_4",
+     "piece": "N0207_c4",
+     "text": "and the years go by.",
+     "start": 4.38,
+     "end": 5.39,
+     "words": [
+      18,
+      23
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0207_c1",
+     "text": "You drive home",
+     "from": 0.0,
+     "to": 1.18,
+     "onset": 0.0,
+     "offset": 1.1,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0207_c2",
+     "text": "you park it right outside your door",
+     "from": 1.22,
+     "to": 2.915,
+     "onset": 1.26,
+     "offset": 2.9,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      3,
+      10
+     ]
+    },
+    {
+     "id": "N0207_c3",
+     "text": "it gets you to work in the rain",
+     "from": 2.915,
+     "to": 4.335,
+     "onset": 2.93,
+     "offset": 4.32,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      10,
+      18
+     ]
+    },
+    {
+     "id": "N0207_c4",
+     "text": "and the years go by",
+     "from": 4.335,
+     "to": 5.39,
+     "onset": 4.35,
+     "offset": 5.39,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      18,
+      23
+     ]
+    }
+   ],
+   "file": "lines/N0207.wav",
+   "lufs": -24.22,
+   "peak_dbfs": -7.67,
+   "lufs_measured": -24.22
+  },
+  {
+   "id": "N0208",
+   "seq": "S02",
+   "text": "It feels like a good car, and a good decision.",
+   "earliest_start": 107.5,
+   "pause_after": 5.0,
+   "say": "It feels like a good car, and a good decision.",
+   "context": "out/vo6/takes/N0208_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "It feels like a good car and a good decision.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.77,
+   "words": [
+    [
+     "It",
+     0.0,
+     0.28
+    ],
+    [
+     "feels",
+     0.28,
+     0.52
+    ],
+    [
+     "like",
+     0.52,
+     0.74
+    ],
+    [
+     "a",
+     0.74,
+     0.88
+    ],
+    [
+     "good",
+     0.88,
+     1.08
+    ],
+    [
+     "car",
+     1.08,
+     1.44
+    ],
+    [
+     "and",
+     1.44,
+     1.88
+    ],
+    [
+     "a",
+     1.88,
+     2.0
+    ],
+    [
+     "good",
+     2.0,
+     2.14
+    ],
+    [
+     "decision",
+     2.14,
+     2.48
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0208_1",
+     "piece": "N0208_c1",
+     "text": "It feels like a good car, and a good decision.",
+     "start": 0.0,
+     "end": 2.77,
+     "words": [
+      0,
+      10
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0208_c1",
+     "text": "It feels like a good car and a good decision",
+     "from": 0.0,
+     "to": 2.77,
+     "onset": 0.0,
+     "offset": 2.77,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      10
+     ]
+    }
+   ],
+   "file": "lines/N0208.wav",
+   "lufs": -24.5,
+   "peak_dbfs": -8.16,
+   "lufs_measured": -24.5
+  },
+  {
+   "id": "N0300",
+   "seq": "S03",
+   "text": "Hold on.",
+   "earliest_start": 122.5,
+   "pause_after": 0.5,
+   "say": "Hold on.",
+   "context": "out/vo6/takes/N0300_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Hold on.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 0.58,
+   "words": [
+    [
+     "Hold",
+     0.0,
+     0.2
+    ],
+    [
+     "on",
+     0.2,
+     0.44
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0300_1",
+     "piece": "N0300_c1",
+     "text": "Hold on.",
+     "start": 0.0,
+     "end": 0.58,
+     "words": [
+      0,
+      2
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0300_c1",
+     "text": "Hold on",
+     "from": 0.0,
+     "to": 0.58,
+     "onset": 0.0,
+     "offset": 0.58,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      2
+     ]
+    }
+   ],
+   "file": "lines/N0300.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -10.34,
+   "lufs_measured": -26.12
+  },
+  {
+   "id": "N0301",
+   "seq": "S03",
+   "text": "It's a nice story, but there's only one car in it.",
+   "earliest_start": 124.0,
+   "pause_after": 0.7,
+   "say": "It's a nice story, but there's only one car in it.",
+   "context": "out/vo6/takes/N0301_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "It's a nice story, but there's only one car in it.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.73,
+   "words": [
+    [
+     "It's",
+     0.0,
+     0.24
+    ],
+    [
+     "a",
+     0.24,
+     0.32
+    ],
+    [
+     "nice",
+     0.32,
+     0.56
+    ],
+    [
+     "story",
+     0.56,
+     0.94
+    ],
+    [
+     "but",
+     1.14,
+     1.24
+    ],
+    [
+     "there's",
+     1.24,
+     1.62
+    ],
+    [
+     "only",
+     1.62,
+     1.74
+    ],
+    [
+     "one",
+     1.74,
+     2.04
+    ],
+    [
+     "car",
+     2.04,
+     2.28
+    ],
+    [
+     "in",
+     2.28,
+     2.46
+    ],
+    [
+     "it",
+     2.46,
+     2.64
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0301_1",
+     "piece": "N0301_c1",
+     "text": "It's a nice story, but there's only one car in it.",
+     "start": 0.0,
+     "end": 2.73,
+     "words": [
+      0,
+      11
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0301_c1",
+     "text": "It's a nice story but there's only one car in it",
+     "from": 0.0,
+     "to": 2.73,
+     "onset": 0.0,
+     "offset": 2.73,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      11
+     ]
+    }
+   ],
+   "file": "lines/N0301.wav",
+   "lufs": -24.41,
+   "peak_dbfs": -7.76,
+   "lufs_measured": -24.41
+  },
+  {
+   "id": "N0302",
+   "seq": "S03",
+   "text": "So, honestly: would you have bought it? Keep your answer.",
+   "earliest_start": 128.5,
+   "pause_after": 1.7,
+   "say": "So, honestly: would you have bought it? Keep your answer.",
+   "context": "out/vo6/takes/N0302_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "So, honestly, would you have bought it?  Keep your answer.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 3.23,
+   "words": [
+    [
+     "So",
+     0.0,
+     0.38
+    ],
+    [
+     "honestly",
+     0.6,
+     0.88
+    ],
+    [
+     "would",
+     1.26,
+     1.34
+    ],
+    [
+     "you",
+     1.34,
+     1.46
+    ],
+    [
+     "have",
+     1.46,
+     1.6
+    ],
+    [
+     "bought",
+     1.6,
+     1.8
+    ],
+    [
+     "it",
+     1.8,
+     2.0
+    ],
+    [
+     "Keep",
+     2.46,
+     2.56
+    ],
+    [
+     "your",
+     2.56,
+     2.72
+    ],
+    [
+     "answer",
+     2.72,
+     2.98
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0302_1",
+     "piece": "N0302_c1",
+     "text": "So, honestly: would you have bought it?",
+     "start": 0.0,
+     "end": 2.0,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N0302_2",
+     "piece": "N0302_c2",
+     "text": "Keep your answer.",
+     "start": 2.46,
+     "end": 3.23,
+     "words": [
+      7,
+      10
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0302_c1",
+     "text": "So honestly would you have bought it",
+     "from": 0.0,
+     "to": 2.14,
+     "onset": 0.0,
+     "offset": 2.06,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N0302_c2",
+     "text": "Keep your answer",
+     "from": 2.38,
+     "to": 3.23,
+     "onset": 2.42,
+     "offset": 3.23,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      7,
+      10
+     ]
+    }
+   ],
+   "file": "lines/N0302.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -7.6,
+   "lufs_measured": -25.14
+  },
+  {
+   "id": "N0303",
+   "seq": "S03",
+   "text": "Now let's go back to the curb, and take that afternoon again.",
+   "earliest_start": 138.0,
+   "pause_after": 1.5,
+   "say": "Now let's go back to the curb, and take that afternoon again.",
+   "context": "out/vo6/takes/N0303_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Now let's go back to the curb and take that afternoon again.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 3.45,
+   "words": [
+    [
+     "Now",
+     0.0,
+     0.44
+    ],
+    [
+     "let's",
+     0.44,
+     0.72
+    ],
+    [
+     "go",
+     0.72,
+     0.86
+    ],
+    [
+     "back",
+     0.86,
+     1.08
+    ],
+    [
+     "to",
+     1.08,
+     1.24
+    ],
+    [
+     "the",
+     1.24,
+     1.36
+    ],
+    [
+     "curb",
+     1.36,
+     1.62
+    ],
+    [
+     "and",
+     1.62,
+     2.02
+    ],
+    [
+     "take",
+     2.02,
+     2.2
+    ],
+    [
+     "that",
+     2.2,
+     2.4
+    ],
+    [
+     "afternoon",
+     2.4,
+     2.78
+    ],
+    [
+     "again",
+     2.78,
+     3.2
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0303_1",
+     "piece": "N0303_c1",
+     "text": "Now let's go back to the curb, and take that afternoon again.",
+     "start": 0.0,
+     "end": 3.45,
+     "words": [
+      0,
+      12
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0303_c1",
+     "text": "Now let's go back to the curb and take that afternoon again",
+     "from": 0.0,
+     "to": 3.45,
+     "onset": 0.0,
+     "offset": 3.45,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      12
+     ]
+    }
+   ],
+   "file": "lines/N0303.wav",
+   "lufs": -23.58,
+   "peak_dbfs": -7.18,
+   "lufs_measured": -23.58
+  },
+  {
+   "id": "N0401",
+   "seq": "S04",
+   "text": "Only this time, the car is one of a hundred you couldn't tell apart: the same paint, the same miles, the same friendly seller.",
+   "earliest_start": 147.75,
+   "pause_after": 0.5,
+   "say": "Only this time, the car is one of a hundred you couldn't tell apart: the same paint, the same miles, the same friendly seller.",
+   "context": "out/vo6/takes/N0401_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Only this time the car is one of a hundred you couldn't tell apart the same paint the same miles the same friendly seller",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.32,
+   "words": [
+    [
+     "Only",
+     0.0,
+     0.2
+    ],
+    [
+     "this",
+     0.2,
+     0.46
+    ],
+    [
+     "time",
+     0.46,
+     0.74
+    ],
+    [
+     "the",
+     0.74,
+     1.16
+    ],
+    [
+     "car",
+     1.16,
+     1.44
+    ],
+    [
+     "is",
+     1.44,
+     1.66
+    ],
+    [
+     "one",
+     1.66,
+     2.02
+    ],
+    [
+     "of",
+     2.02,
+     2.24
+    ],
+    [
+     "a",
+     2.24,
+     2.38
+    ],
+    [
+     "hundred",
+     2.38,
+     2.76
+    ],
+    [
+     "you",
+     2.76,
+     3.06
+    ],
+    [
+     "couldn't",
+     3.06,
+     3.38
+    ],
+    [
+     "tell",
+     3.38,
+     3.52
+    ],
+    [
+     "apart",
+     3.52,
+     3.9
+    ],
+    [
+     "the",
+     3.9,
+     4.46
+    ],
+    [
+     "same",
+     4.46,
+     4.76
+    ],
+    [
+     "paint",
+     4.76,
+     5.12
+    ],
+    [
+     "the",
+     5.12,
+     5.64
+    ],
+    [
+     "same",
+     5.64,
+     5.92
+    ],
+    [
+     "miles",
+     5.92,
+     6.34
+    ],
+    [
+     "the",
+     6.34,
+     6.94
+    ],
+    [
+     "same",
+     6.94,
+     7.3
+    ],
+    [
+     "friendly",
+     7.3,
+     7.74
+    ],
+    [
+     "seller",
+     7.74,
+     8.12
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0401_1",
+     "piece": "N0401_c1",
+     "text": "Only this time, the car is one of a hundred you couldn't tell apart: the same paint, the same miles, the same friendly seller.",
+     "start": 0.0,
+     "end": 8.32,
+     "words": [
+      0,
+      24
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0401_c1",
+     "text": "Only this time the car is one of a hundred you couldn't tell apart the same paint the same miles the same friendly seller",
+     "from": 0.0,
+     "to": 8.32,
+     "onset": 0.0,
+     "offset": 8.32,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      24
+     ]
+    }
+   ],
+   "file": "lines/N0401.wav",
+   "lufs": -23.54,
+   "peak_dbfs": -6.14,
+   "lufs_measured": -23.54
+  },
+  {
+   "id": "N0402",
+   "seq": "S04",
+   "text": "Fifty-five of them really are sound cars at a fair price. The rest have something wrong: a fault the seller knows about, hidden damage, or something else. And you're at one of these curbs, with no way of knowing which.",
+   "earliest_start": 155.5,
+   "pause_after": 0.5,
+   "say": "Fifty-five of them really are sound cars at a fair price. The rest have something wrong: a fault the seller knows about, hidden damage, or something else. And you're at one of these curbs, with no way of knowing which.",
+   "context": "out/vo6/takes/N0402_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "55 of them really are sound cars at a fair price.  The rest have something wrong, a fault the seller knows about, hidden damage or something  else.  And you're at one of these curbs with no way of knowing which.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 12.11,
+   "words": [
+    [
+     "Fifty-five",
+     0.1,
+     0.54
+    ],
+    [
+     "of",
+     0.54,
+     0.76
+    ],
+    [
+     "them",
+     0.76,
+     0.9
+    ],
+    [
+     "really",
+     0.9,
+     1.24
+    ],
+    [
+     "are",
+     1.24,
+     1.54
+    ],
+    [
+     "sound",
+     1.54,
+     1.98
+    ],
+    [
+     "cars",
+     1.98,
+     2.34
+    ],
+    [
+     "at",
+     2.34,
+     2.52
+    ],
+    [
+     "a",
+     2.52,
+     2.64
+    ],
+    [
+     "fair",
+     2.64,
+     2.78
+    ],
+    [
+     "price",
+     2.78,
+     3.18
+    ],
+    [
+     "The",
+     3.78,
+     3.92
+    ],
+    [
+     "rest",
+     3.92,
+     4.12
+    ],
+    [
+     "have",
+     4.12,
+     4.3
+    ],
+    [
+     "something",
+     4.3,
+     4.58
+    ],
+    [
+     "wrong",
+     4.58,
+     4.9
+    ],
+    [
+     "a",
+     5.26,
+     5.34
+    ],
+    [
+     "fault",
+     5.34,
+     5.5
+    ],
+    [
+     "the",
+     5.5,
+     5.68
+    ],
+    [
+     "seller",
+     5.68,
+     5.9
+    ],
+    [
+     "knows",
+     5.9,
+     6.16
+    ],
+    [
+     "about",
+     6.16,
+     6.5
+    ],
+    [
+     "hidden",
+     6.82,
+     6.96
+    ],
+    [
+     "damage",
+     6.96,
+     7.46
+    ],
+    [
+     "or",
+     7.64,
+     7.72
+    ],
+    [
+     "something",
+     7.72,
+     8.08
+    ],
+    [
+     "else",
+     8.08,
+     8.4
+    ],
+    [
+     "And",
+     9.06,
+     9.18
+    ],
+    [
+     "you're",
+     9.18,
+     9.34
+    ],
+    [
+     "at",
+     9.34,
+     9.42
+    ],
+    [
+     "one",
+     9.42,
+     9.6
+    ],
+    [
+     "of",
+     9.6,
+     9.74
+    ],
+    [
+     "these",
+     9.74,
+     9.9
+    ],
+    [
+     "curbs",
+     9.9,
+     10.46
+    ],
+    [
+     "with",
+     10.46,
+     10.66
+    ],
+    [
+     "no",
+     10.66,
+     10.96
+    ],
+    [
+     "way",
+     10.96,
+     11.18
+    ],
+    [
+     "of",
+     11.18,
+     11.3
+    ],
+    [
+     "knowing",
+     11.3,
+     11.54
+    ],
+    [
+     "which",
+     11.54,
+     11.84
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0402_1",
+     "piece": "N0402_c1",
+     "text": "Fifty-five of them really are sound cars at a fair price.",
+     "start": 0.0,
+     "end": 3.18,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0402_2",
+     "piece": "N0402_h2",
+     "text": "The rest have something wrong: a fault the seller knows about, hidden damage, or something else.",
+     "start": 3.78,
+     "end": 8.4,
+     "words": [
+      11,
+      27
+     ]
+    },
+    {
+     "id": "N0402_3",
+     "piece": "N0402_h4",
+     "text": "And you're at one of these curbs, with no way of knowing which.",
+     "start": 9.06,
+     "end": 12.11,
+     "words": [
+      27,
+      40
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0402_c1",
+     "text": "Fifty-five of them really are sound cars at a fair price",
+     "from": 0.0,
+     "to": 3.36,
+     "onset": 0.0,
+     "offset": 3.28,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0402_h2",
+     "text": "The rest have something wrong a fault the seller knows about",
+     "from": 3.81,
+     "to": 6.67,
+     "onset": 3.85,
+     "offset": 6.59,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      11,
+      22
+     ]
+    },
+    {
+     "id": "N0402_h3",
+     "text": "hidden damage or something else",
+     "from": 6.76,
+     "to": 8.58,
+     "onset": 6.8,
+     "offset": 8.5,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      22,
+      27
+     ]
+    },
+    {
+     "id": "N0402_h4",
+     "text": "And you're at one of these curbs",
+     "from": 9.06,
+     "to": 10.365,
+     "onset": 9.1,
+     "offset": 10.35,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      27,
+      34
+     ]
+    },
+    {
+     "id": "N0402_h5",
+     "text": "with no way of knowing which",
+     "from": 10.365,
+     "to": 12.11,
+     "onset": 10.38,
+     "offset": 12.11,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      34,
+      40
+     ]
+    }
+   ],
+   "file": "lines/N0402.wav",
+   "lufs": -23.87,
+   "peak_dbfs": -5.15,
+   "lufs_measured": -23.87
+  },
+  {
+   "id": "N0403",
+   "seq": "S04",
+   "text": "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way.",
+   "earliest_start": 168.5,
+   "pause_after": 0.5,
+   "say": "So decide now, before the car can talk you into anything, how sure you need to be. Say eighty-five out of a hundred, to buy or to leave. See the two lines of stones? Eighty-five, either way.",
+   "context": "out/vo6/takes/N0403_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "So, decide now, before the car can talk you into anything, how sure you need to be.  Say 85 out of 100 to buy or to leave.  See the two lines of stones?  85, either way.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 11.69,
+   "words": [
+    [
+     "So",
+     0.0,
+     0.3
+    ],
+    [
+     "decide",
+     0.54,
+     0.66
+    ],
+    [
+     "now",
+     0.66,
+     1.06
+    ],
+    [
+     "before",
+     1.32,
+     1.62
+    ],
+    [
+     "the",
+     1.62,
+     1.8
+    ],
+    [
+     "car",
+     1.8,
+     2.0
+    ],
+    [
+     "can",
+     2.0,
+     2.18
+    ],
+    [
+     "talk",
+     2.18,
+     2.42
+    ],
+    [
+     "you",
+     2.42,
+     2.6
+    ],
+    [
+     "into",
+     2.6,
+     2.8
+    ],
+    [
+     "anything",
+     2.8,
+     3.24
+    ],
+    [
+     "how",
+     3.54,
+     3.64
+    ],
+    [
+     "sure",
+     3.64,
+     3.96
+    ],
+    [
+     "you",
+     3.96,
+     4.18
+    ],
+    [
+     "need",
+     4.18,
+     4.32
+    ],
+    [
+     "to",
+     4.32,
+     4.44
+    ],
+    [
+     "be",
+     4.44,
+     4.64
+    ],
+    [
+     "Say",
+     4.98,
+     5.24
+    ],
+    [
+     "eighty-five",
+     5.24,
+     5.84
+    ],
+    [
+     "out",
+     5.84,
+     6.04
+    ],
+    [
+     "of",
+     6.04,
+     6.14
+    ],
+    [
+     "a",
+     6.14,
+     6.28
+    ],
+    [
+     "hundred",
+     6.28,
+     6.42
+    ],
+    [
+     "to",
+     6.82,
+     6.92
+    ],
+    [
+     "buy",
+     6.92,
+     7.22
+    ],
+    [
+     "or",
+     7.22,
+     7.46
+    ],
+    [
+     "to",
+     7.46,
+     7.6
+    ],
+    [
+     "leave",
+     7.6,
+     7.86
+    ],
+    [
+     "See",
+     8.46,
+     8.62
+    ],
+    [
+     "the",
+     8.62,
+     8.76
+    ],
+    [
+     "two",
+     8.76,
+     8.88
+    ],
+    [
+     "lines",
+     8.88,
+     9.1
+    ],
+    [
+     "of",
+     9.1,
+     9.24
+    ],
+    [
+     "stones",
+     9.24,
+     9.54
+    ],
+    [
+     "Eighty-five",
+     10.3,
+     10.68
+    ],
+    [
+     "either",
+     11.08,
+     11.2
+    ],
+    [
+     "way",
+     11.2,
+     11.5
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0403_1",
+     "piece": "N0403_c1",
+     "text": "So decide now, before the car can talk you into anything, how sure you need to be.",
+     "start": 0.0,
+     "end": 4.64,
+     "words": [
+      0,
+      17
+     ]
+    },
+    {
+     "id": "N0403_2",
+     "piece": "N0403_c1",
+     "text": "Say eighty-five out of a hundred, to buy or to leave.",
+     "start": 4.98,
+     "end": 7.86,
+     "words": [
+      17,
+      28
+     ]
+    },
+    {
+     "id": "N0403_3",
+     "piece": "N0403_c1",
+     "text": "See the two lines of stones?",
+     "start": 8.46,
+     "end": 9.54,
+     "words": [
+      28,
+      34
+     ]
+    },
+    {
+     "id": "N0403_4",
+     "piece": "N0403_c1",
+     "text": "Eighty-five, either way.",
+     "start": 10.3,
+     "end": 11.69,
+     "words": [
+      34,
+      37
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0403_c1",
+     "text": "So decide now before the car can talk you into anything how sure you need to be Say eighty-five out of a hundred to buy or to leave See the two lines of stones Eighty-five either way",
+     "from": 0.0,
+     "to": 11.69,
+     "onset": 0.0,
+     "offset": 11.69,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      37
+     ]
+    }
+   ],
+   "file": "lines/N0403.wav",
+   "lufs": -23.83,
+   "peak_dbfs": -4.7,
+   "lufs_measured": -23.83
+  },
+  {
+   "id": "N0404",
+   "seq": "S04",
+   "text": "From here on, there's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
+   "earliest_start": 181.0,
+   "pause_after": 1.0,
+   "say": "From here on, there's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
+   "context": "out/vo6/takes/N0404_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "From here on there's just one rule. Don't ask what it means. Ask at how many curbs it would happen.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.03,
+   "words": [
+    [
+     "From",
+     0.0,
+     0.14
+    ],
+    [
+     "here",
+     0.14,
+     0.32
+    ],
+    [
+     "on",
+     0.32,
+     0.62
+    ],
+    [
+     "there's",
+     0.62,
+     1.14
+    ],
+    [
+     "just",
+     1.14,
+     1.3
+    ],
+    [
+     "one",
+     1.3,
+     1.66
+    ],
+    [
+     "rule",
+     1.66,
+     2.04
+    ],
+    [
+     "Don't",
+     2.04,
+     2.74
+    ],
+    [
+     "ask",
+     2.74,
+     2.98
+    ],
+    [
+     "what",
+     2.98,
+     3.22
+    ],
+    [
+     "it",
+     3.22,
+     3.36
+    ],
+    [
+     "means",
+     3.36,
+     3.76
+    ],
+    [
+     "Ask",
+     3.76,
+     4.32
+    ],
+    [
+     "at",
+     4.32,
+     4.48
+    ],
+    [
+     "how",
+     4.48,
+     4.68
+    ],
+    [
+     "many",
+     4.68,
+     4.84
+    ],
+    [
+     "curbs",
+     4.84,
+     5.3
+    ],
+    [
+     "it",
+     5.3,
+     5.38
+    ],
+    [
+     "would",
+     5.38,
+     5.48
+    ],
+    [
+     "happen",
+     5.48,
+     5.8
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0404_1",
+     "piece": "N0404_c1",
+     "text": "From here on, there's just one rule.",
+     "start": 0.0,
+     "end": 2.04,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N0404_2",
+     "piece": "N0404_c1",
+     "text": "Don't ask what it means.",
+     "start": 2.04,
+     "end": 3.76,
+     "words": [
+      7,
+      12
+     ]
+    },
+    {
+     "id": "N0404_3",
+     "piece": "N0404_c1",
+     "text": "Ask at how many curbs it would happen.",
+     "start": 3.76,
+     "end": 6.03,
+     "words": [
+      12,
+      20
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0404_c1",
+     "text": "From here on there's just one rule Don't ask what it means Ask at how many curbs it would happen",
+     "from": 0.0,
+     "to": 6.03,
+     "onset": 0.0,
+     "offset": 6.03,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      20
+     ]
+    }
+   ],
+   "file": "lines/N0404.wav",
+   "lufs": -23.84,
+   "peak_dbfs": -5.64,
+   "lufs_measured": -23.84
+  },
+  {
+   "id": "N0501",
+   "seq": "S05",
+   "text": "Start with the price.",
+   "earliest_start": 193.0,
+   "pause_after": 1.0,
+   "say": "Start with the price.",
+   "context": "out/vo6/takes/N0501_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Start with the price.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 1.4,
+   "words": [
+    [
+     "Start",
+     0.0,
+     0.48
+    ],
+    [
+     "with",
+     0.48,
+     0.72
+    ],
+    [
+     "the",
+     0.72,
+     0.86
+    ],
+    [
+     "price",
+     0.86,
+     1.12
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0501_1",
+     "piece": "N0501_c1",
+     "text": "Start with the price.",
+     "start": 0.0,
+     "end": 1.4,
+     "words": [
+      0,
+      4
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0501_c1",
+     "text": "Start with the price",
+     "from": 0.0,
+     "to": 1.4,
+     "onset": 0.0,
+     "offset": 1.4,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    }
+   ],
+   "file": "lines/N0501.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -7.4,
+   "lufs_measured": -25.18
+  },
+  {
+   "id": "N0502",
+   "seq": "S05",
+   "text": "How often does a perfectly sound car get priced like that? One time in five. But a car with something wrong? More than half the time.",
+   "earliest_start": 197.0,
+   "pause_after": 3.0,
+   "say": "How often does a perfectly sound car get priced like that? One time in five. But a car with something wrong? More than half the time.",
+   "context": "out/vo6/takes/N0502_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "How often does a perfectly sound car get priced like that? One time in five.  But a car with something wrong? More than half the time.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.15,
+   "words": [
+    [
+     "How",
+     0.0,
+     0.34
+    ],
+    [
+     "often",
+     0.34,
+     0.62
+    ],
+    [
+     "does",
+     0.62,
+     0.9
+    ],
+    [
+     "a",
+     0.9,
+     1.06
+    ],
+    [
+     "perfectly",
+     1.06,
+     1.42
+    ],
+    [
+     "sound",
+     1.42,
+     1.86
+    ],
+    [
+     "car",
+     1.86,
+     2.26
+    ],
+    [
+     "get",
+     2.26,
+     2.52
+    ],
+    [
+     "priced",
+     2.52,
+     2.8
+    ],
+    [
+     "like",
+     2.8,
+     3.06
+    ],
+    [
+     "that",
+     3.06,
+     3.42
+    ],
+    [
+     "One",
+     3.82,
+     3.98
+    ],
+    [
+     "time",
+     3.98,
+     4.26
+    ],
+    [
+     "in",
+     4.26,
+     4.52
+    ],
+    [
+     "five",
+     4.52,
+     4.84
+    ],
+    [
+     "But",
+     5.38,
+     5.56
+    ],
+    [
+     "a",
+     5.56,
+     5.68
+    ],
+    [
+     "car",
+     5.68,
+     5.86
+    ],
+    [
+     "with",
+     5.86,
+     6.04
+    ],
+    [
+     "something",
+     6.04,
+     6.32
+    ],
+    [
+     "wrong",
+     6.32,
+     6.66
+    ],
+    [
+     "More",
+     6.98,
+     7.1
+    ],
+    [
+     "than",
+     7.1,
+     7.26
+    ],
+    [
+     "half",
+     7.26,
+     7.44
+    ],
+    [
+     "the",
+     7.44,
+     7.62
+    ],
+    [
+     "time",
+     7.62,
+     7.92
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0502_1",
+     "piece": "N0502_c1",
+     "text": "How often does a perfectly sound car get priced like that?",
+     "start": 0.0,
+     "end": 3.42,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0502_2",
+     "piece": "N0502_c1",
+     "text": "One time in five.",
+     "start": 3.82,
+     "end": 4.84,
+     "words": [
+      11,
+      15
+     ]
+    },
+    {
+     "id": "N0502_3",
+     "piece": "N0502_h2",
+     "text": "But a car with something wrong?",
+     "start": 5.38,
+     "end": 6.66,
+     "words": [
+      15,
+      21
+     ]
+    },
+    {
+     "id": "N0502_4",
+     "piece": "N0502_h2",
+     "text": "More than half the time.",
+     "start": 6.98,
+     "end": 8.15,
+     "words": [
+      21,
+      26
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0502_c1",
+     "text": "How often does a perfectly sound car get priced like that One time in five",
+     "from": 0.0,
+     "to": 5.07,
+     "onset": 0.0,
+     "offset": 4.99,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      15
+     ]
+    },
+    {
+     "id": "N0502_h2",
+     "text": "But a car with something wrong More than half the time",
+     "from": 5.24,
+     "to": 8.15,
+     "onset": 5.28,
+     "offset": 8.15,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      15,
+      26
+     ]
+    }
+   ],
+   "file": "lines/N0502.wav",
+   "lufs": -23.56,
+   "peak_dbfs": -6.4,
+   "lufs_measured": -23.56
+  },
+  {
+   "id": "N0503",
+   "seq": "S05",
+   "text": "Sixty-three just went dark. Those are the curbs where this price doesn't happen, so you're not at any of them. That leaves thirty-seven. Only eleven of them are sound, which comes to about thirty out of a hundred.",
+   "earliest_start": 214.0,
+   "pause_after": 0.6,
+   "say": "Sixty-three just went dark. Those are the curbs where this price doesn't happen, so you're not at any of them. That leaves thirty-seven. Only eleven of them are sound, which comes to about thirty out of a hundred.",
+   "context": "out/vo6/takes/N0503_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "63 just went dark.  Those are the curbs where this price doesn't happen, so you're not at any of them.  That leaves 37.  Only 11 of them are sound, which comes to about 30 out of 100.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 12.22,
+   "words": [
+    [
+     "Sixty-three",
+     0.0,
+     0.54
+    ],
+    [
+     "just",
+     0.54,
+     0.84
+    ],
+    [
+     "went",
+     0.84,
+     1.1
+    ],
+    [
+     "dark",
+     1.1,
+     1.44
+    ],
+    [
+     "Those",
+     2.02,
+     2.34
+    ],
+    [
+     "are",
+     2.34,
+     2.48
+    ],
+    [
+     "the",
+     2.48,
+     2.58
+    ],
+    [
+     "curbs",
+     2.58,
+     2.98
+    ],
+    [
+     "where",
+     2.98,
+     3.16
+    ],
+    [
+     "this",
+     3.16,
+     3.34
+    ],
+    [
+     "price",
+     3.34,
+     3.6
+    ],
+    [
+     "doesn't",
+     3.6,
+     4.02
+    ],
+    [
+     "happen",
+     4.02,
+     4.32
+    ],
+    [
+     "so",
+     4.48,
+     4.68
+    ],
+    [
+     "you're",
+     4.68,
+     4.96
+    ],
+    [
+     "not",
+     4.96,
+     5.12
+    ],
+    [
+     "at",
+     5.12,
+     5.28
+    ],
+    [
+     "any",
+     5.28,
+     5.46
+    ],
+    [
+     "of",
+     5.46,
+     5.6
+    ],
+    [
+     "them",
+     5.6,
+     5.76
+    ],
+    [
+     "That",
+     6.44,
+     6.72
+    ],
+    [
+     "leaves",
+     6.72,
+     7.04
+    ],
+    [
+     "thirty-seven",
+     7.04,
+     7.66
+    ],
+    [
+     "Only",
+     8.3,
+     8.64
+    ],
+    [
+     "eleven",
+     8.64,
+     8.98
+    ],
+    [
+     "of",
+     8.98,
+     9.18
+    ],
+    [
+     "them",
+     9.18,
+     9.34
+    ],
+    [
+     "are",
+     9.34,
+     9.48
+    ],
+    [
+     "sound",
+     9.48,
+     9.86
+    ],
+    [
+     "which",
+     10.16,
+     10.28
+    ],
+    [
+     "comes",
+     10.28,
+     10.5
+    ],
+    [
+     "to",
+     10.5,
+     10.74
+    ],
+    [
+     "about",
+     10.74,
+     10.92
+    ],
+    [
+     "thirty",
+     10.92,
+     11.38
+    ],
+    [
+     "out",
+     11.38,
+     11.52
+    ],
+    [
+     "of",
+     11.52,
+     11.64
+    ],
+    [
+     "a",
+     11.64,
+     11.8
+    ],
+    [
+     "hundred",
+     11.8,
+     11.96
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0503_1",
+     "piece": "N0503_c1",
+     "text": "Sixty-three just went dark.",
+     "start": 0.0,
+     "end": 1.44,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0503_2",
+     "piece": "N0503_h2",
+     "text": "Those are the curbs where this price doesn't happen, so you're not at any of them.",
+     "start": 2.02,
+     "end": 5.76,
+     "words": [
+      4,
+      20
+     ]
+    },
+    {
+     "id": "N0503_3",
+     "piece": "N0503_h3",
+     "text": "That leaves thirty-seven.",
+     "start": 6.44,
+     "end": 7.66,
+     "words": [
+      20,
+      23
+     ]
+    },
+    {
+     "id": "N0503_4",
+     "piece": "N0503_h3",
+     "text": "Only eleven of them are sound, which comes to about thirty out of a hundred.",
+     "start": 8.3,
+     "end": 12.22,
+     "words": [
+      23,
+      38
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0503_c1",
+     "text": "Sixty-three just went dark",
+     "from": 0.0,
+     "to": 1.61,
+     "onset": 0.0,
+     "offset": 1.53,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0503_h2",
+     "text": "Those are the curbs where this price doesn't happen so you're not at any of them",
+     "from": 2.02,
+     "to": 5.85,
+     "onset": 2.06,
+     "offset": 5.77,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      4,
+      20
+     ]
+    },
+    {
+     "id": "N0503_h3",
+     "text": "That leaves thirty-seven Only eleven of them are sound which comes to about thirty out of a hundred",
+     "from": 6.46,
+     "to": 12.22,
+     "onset": 6.5,
+     "offset": 12.22,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      20,
+      38
+     ]
+    }
+   ],
+   "file": "lines/N0503.wav",
+   "lufs": -23.09,
+   "peak_dbfs": -2.8,
+   "lufs_measured": -22.88
+  },
+  {
+   "id": "N0504",
+   "seq": "S05",
+   "text": "As for the luck you felt, it's only eleven of these curbs. The other twenty-six have the same price, and something wrong with them.",
+   "earliest_start": 226.9,
+   "pause_after": 0.5,
+   "say": "As for the luck you felt, it's only eleven of these curbs. The other twenty-six have the same price, and something wrong with them.",
+   "context": "out/vo6/takes/N0504_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "As for the luck you felt, it's only 11 of these curbs.  The other 26 have the same price and something wrong with them.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 7.24,
+   "words": [
+    [
+     "As",
+     0.0,
+     0.2
+    ],
+    [
+     "for",
+     0.2,
+     0.34
+    ],
+    [
+     "the",
+     0.34,
+     0.46
+    ],
+    [
+     "luck",
+     0.46,
+     0.62
+    ],
+    [
+     "you",
+     0.62,
+     0.8
+    ],
+    [
+     "felt",
+     0.8,
+     1.06
+    ],
+    [
+     "it's",
+     1.46,
+     1.7
+    ],
+    [
+     "only",
+     1.7,
+     1.98
+    ],
+    [
+     "eleven",
+     1.98,
+     2.38
+    ],
+    [
+     "of",
+     2.38,
+     2.56
+    ],
+    [
+     "these",
+     2.56,
+     2.74
+    ],
+    [
+     "curbs",
+     2.74,
+     3.24
+    ],
+    [
+     "The",
+     3.66,
+     3.8
+    ],
+    [
+     "other",
+     3.8,
+     3.96
+    ],
+    [
+     "twenty-six",
+     3.96,
+     4.4
+    ],
+    [
+     "have",
+     4.4,
+     4.78
+    ],
+    [
+     "the",
+     4.78,
+     4.98
+    ],
+    [
+     "same",
+     4.98,
+     5.2
+    ],
+    [
+     "price",
+     5.2,
+     5.56
+    ],
+    [
+     "and",
+     5.56,
+     5.86
+    ],
+    [
+     "something",
+     5.86,
+     6.22
+    ],
+    [
+     "wrong",
+     6.22,
+     6.56
+    ],
+    [
+     "with",
+     6.56,
+     6.74
+    ],
+    [
+     "them",
+     6.74,
+     6.96
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0504_1",
+     "piece": "N0504_c1",
+     "text": "As for the luck you felt, it's only eleven of these curbs.",
+     "start": 0.0,
+     "end": 3.24,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N0504_2",
+     "piece": "N0504_c1",
+     "text": "The other twenty-six have the same price, and something wrong with them.",
+     "start": 3.66,
+     "end": 7.24,
+     "words": [
+      12,
+      24
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0504_c1",
+     "text": "As for the luck you felt it's only eleven of these curbs The other twenty-six have the same price and something wrong with them",
+     "from": 0.0,
+     "to": 7.24,
+     "onset": 0.0,
+     "offset": 7.24,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      24
+     ]
+    }
+   ],
+   "file": "lines/N0504.wav",
+   "lufs": -23.4,
+   "peak_dbfs": -2.86,
+   "lufs_measured": -23.4
+  },
+  {
+   "id": "N0601",
+   "seq": "S06",
+   "text": "Oh, and that one lamp that won't quite go out? That's just arithmetic: you can't have a quarter of a car.",
+   "earliest_start": 235.5,
+   "pause_after": 0.4,
+   "say": "Oh, and that one lamp that won't quite go out? That's just arithmetic: you can't have a quarter of a car.",
+   "context": "out/vo6/takes/N0601_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Oh, and that one lamp that won't quite go out?  That's just arithmetic.  You can't have a quarter of a car.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 5.86,
+   "words": [
+    [
+     "Oh",
+     0.0,
+     0.46
+    ],
+    [
+     "and",
+     0.58,
+     0.68
+    ],
+    [
+     "that",
+     0.68,
+     0.84
+    ],
+    [
+     "one",
+     0.84,
+     1.18
+    ],
+    [
+     "lamp",
+     1.18,
+     1.5
+    ],
+    [
+     "that",
+     1.5,
+     1.68
+    ],
+    [
+     "won't",
+     1.68,
+     2.02
+    ],
+    [
+     "quite",
+     2.02,
+     2.12
+    ],
+    [
+     "go",
+     2.12,
+     2.34
+    ],
+    [
+     "out",
+     2.34,
+     2.6
+    ],
+    [
+     "That's",
+     2.94,
+     3.16
+    ],
+    [
+     "just",
+     3.16,
+     3.32
+    ],
+    [
+     "arithmetic",
+     3.32,
+     3.7
+    ],
+    [
+     "you",
+     4.18,
+     4.22
+    ],
+    [
+     "can't",
+     4.22,
+     4.48
+    ],
+    [
+     "have",
+     4.48,
+     4.56
+    ],
+    [
+     "a",
+     4.56,
+     4.7
+    ],
+    [
+     "quarter",
+     4.7,
+     5.0
+    ],
+    [
+     "of",
+     5.0,
+     5.22
+    ],
+    [
+     "a",
+     5.22,
+     5.32
+    ],
+    [
+     "car",
+     5.32,
+     5.62
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0601_1",
+     "piece": "N0601_c1",
+     "text": "Oh, and that one lamp that won't quite go out?",
+     "start": 0.0,
+     "end": 2.6,
+     "words": [
+      0,
+      10
+     ]
+    },
+    {
+     "id": "N0601_2",
+     "piece": "N0601_c1",
+     "text": "That's just arithmetic: you can't have a quarter of a car.",
+     "start": 2.94,
+     "end": 5.86,
+     "words": [
+      10,
+      21
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0601_c1",
+     "text": "Oh and that one lamp that won't quite go out That's just arithmetic you can't have a quarter of a car",
+     "from": 0.0,
+     "to": 5.86,
+     "onset": 0.0,
+     "offset": 5.86,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      21
+     ]
+    }
+   ],
+   "file": "lines/N0601.wav",
+   "lufs": -24.55,
+   "peak_dbfs": -8.33,
+   "lufs_measured": -24.55
+  },
+  {
+   "id": "N0602",
+   "seq": "S06",
+   "text": "So step back, until every lamp is a hundred lights, ten thousand in all. Then let them run downhill, like water, and find their level.",
+   "earliest_start": 242.2,
+   "pause_after": 8.0,
+   "say": "So step back, until every lamp is a hundred lights, ten thousand in all. Then let them run downhill, like water, and find their level.",
+   "context": "out/vo6/takes/N0602_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "So step back, until every lamp is 100 lights, 10,000 in all, then let them run downhill like water and find their level.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.17,
+   "words": [
+    [
+     "So",
+     0.0,
+     0.3
+    ],
+    [
+     "step",
+     0.3,
+     0.6
+    ],
+    [
+     "back",
+     0.6,
+     0.94
+    ],
+    [
+     "until",
+     1.28,
+     1.52
+    ],
+    [
+     "every",
+     1.52,
+     1.98
+    ],
+    [
+     "lamp",
+     1.98,
+     2.28
+    ],
+    [
+     "is",
+     2.28,
+     2.48
+    ],
+    [
+     "a",
+     2.48,
+     2.62
+    ],
+    [
+     "hundred",
+     2.62,
+     2.9
+    ],
+    [
+     "lights",
+     2.9,
+     3.28
+    ],
+    [
+     "ten",
+     3.68,
+     3.78
+    ],
+    [
+     "thousand",
+     3.78,
+     4.24
+    ],
+    [
+     "in",
+     4.24,
+     4.46
+    ],
+    [
+     "all",
+     4.46,
+     4.66
+    ],
+    [
+     "Then",
+     5.22,
+     5.32
+    ],
+    [
+     "let",
+     5.32,
+     5.5
+    ],
+    [
+     "them",
+     5.5,
+     5.64
+    ],
+    [
+     "run",
+     5.64,
+     5.8
+    ],
+    [
+     "downhill",
+     5.8,
+     6.32
+    ],
+    [
+     "like",
+     6.32,
+     6.66
+    ],
+    [
+     "water",
+     6.66,
+     6.98
+    ],
+    [
+     "and",
+     6.98,
+     7.32
+    ],
+    [
+     "find",
+     7.32,
+     7.54
+    ],
+    [
+     "their",
+     7.54,
+     7.72
+    ],
+    [
+     "level",
+     7.72,
+     7.98
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0602_1",
+     "piece": "N0602_c1",
+     "text": "So step back, until every lamp is a hundred lights, ten thousand in all.",
+     "start": 0.0,
+     "end": 4.66,
+     "words": [
+      0,
+      14
+     ]
+    },
+    {
+     "id": "N0602_2",
+     "piece": "N0602_h2",
+     "text": "Then let them run downhill, like water, and find their level.",
+     "start": 5.22,
+     "end": 8.17,
+     "words": [
+      14,
+      25
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0602_c1",
+     "text": "So step back until every lamp is a hundred lights ten thousand in all",
+     "from": 0.0,
+     "to": 4.78,
+     "onset": 0.0,
+     "offset": 4.7,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      14
+     ]
+    },
+    {
+     "id": "N0602_h2",
+     "text": "Then let them run downhill like water and find their level",
+     "from": 5.13,
+     "to": 8.17,
+     "onset": 5.17,
+     "offset": 8.17,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      14,
+      25
+     ]
+    }
+   ],
+   "file": "lines/N0602.wav",
+   "lufs": -23.9,
+   "peak_dbfs": -2.55,
+   "lufs_measured": -23.9
+  },
+  {
+   "id": "N0603",
+   "seq": "S06",
+   "text": "Funny thing: you know more than you did, and you're less sure about the true outcome.",
+   "earliest_start": 257.95,
+   "pause_after": 0.5,
+   "say": "Funny thing: you know more than you did, and you're less sure about the true outcome.",
+   "context": "out/vo6/takes/N0603_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Funny thing, you know more than you did, and you're less sure about the true outcome.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 4.38,
+   "words": [
+    [
+     "Funny",
+     0.0,
+     0.24
+    ],
+    [
+     "thing",
+     0.24,
+     0.54
+    ],
+    [
+     "you",
+     0.9,
+     1.08
+    ],
+    [
+     "know",
+     1.08,
+     1.3
+    ],
+    [
+     "more",
+     1.3,
+     1.66
+    ],
+    [
+     "than",
+     1.66,
+     1.88
+    ],
+    [
+     "you",
+     1.88,
+     2.04
+    ],
+    [
+     "did",
+     2.04,
+     2.24
+    ],
+    [
+     "and",
+     2.46,
+     2.54
+    ],
+    [
+     "you're",
+     2.54,
+     2.7
+    ],
+    [
+     "less",
+     2.7,
+     2.86
+    ],
+    [
+     "sure",
+     2.86,
+     3.18
+    ],
+    [
+     "about",
+     3.18,
+     3.42
+    ],
+    [
+     "the",
+     3.42,
+     3.56
+    ],
+    [
+     "true",
+     3.56,
+     3.72
+    ],
+    [
+     "outcome",
+     3.72,
+     4.12
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0603_1",
+     "piece": "N0603_c1",
+     "text": "Funny thing: you know more than you did, and you're less sure about the true outcome.",
+     "start": 0.0,
+     "end": 4.38,
+     "words": [
+      0,
+      16
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0603_c1",
+     "text": "Funny thing you know more than you did and you're less sure about the true outcome",
+     "from": 0.0,
+     "to": 4.38,
+     "onset": 0.0,
+     "offset": 4.38,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      16
+     ]
+    }
+   ],
+   "file": "lines/N0603.wav",
+   "lufs": -23.09,
+   "peak_dbfs": -6.9,
+   "lufs_measured": -22.37
+  },
+  {
+   "id": "N0701",
+   "seq": "S07",
+   "text": "On to the folder.",
+   "earliest_start": 263.0,
+   "pause_after": 0.4,
+   "say": "On to the folder.",
+   "context": "out/vo6/takes/N0701_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "On to the folder.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 1.1,
+   "words": [
+    [
+     "On",
+     0.0,
+     0.24
+    ],
+    [
+     "to",
+     0.24,
+     0.46
+    ],
+    [
+     "the",
+     0.46,
+     0.56
+    ],
+    [
+     "folder",
+     0.56,
+     0.84
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0701_1",
+     "piece": "N0701_c1",
+     "text": "On to the folder.",
+     "start": 0.0,
+     "end": 1.1,
+     "words": [
+      0,
+      4
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0701_c1",
+     "text": "On to the folder",
+     "from": 0.0,
+     "to": 1.1,
+     "onset": 0.0,
+     "offset": 1.1,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    }
+   ],
+   "file": "lines/N0701.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -11.42,
+   "lufs_measured": -25.23
+  },
+  {
+   "id": "N0702",
+   "seq": "S07",
+   "text": "You wanted this one to be true, and wanting is exactly when we stop counting. So ask anyway: at how many curbs is there a folder like this one?",
+   "earliest_start": 265.0,
+   "pause_after": 1.0,
+   "say": "You wanted this one to be true, and wanting is exactly when we stop counting. So ask anyway: at how many curbs is there a folder like this one?",
+   "context": "out/vo6/takes/N0702_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "You wanted this one to be true, and wanting is exactly when we stop counting.  So ask anyway, at how many curbs is there a folder like this one?",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.62,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.16
+    ],
+    [
+     "wanted",
+     0.16,
+     0.48
+    ],
+    [
+     "this",
+     0.48,
+     0.76
+    ],
+    [
+     "one",
+     0.76,
+     0.98
+    ],
+    [
+     "to",
+     0.98,
+     1.1
+    ],
+    [
+     "be",
+     1.1,
+     1.24
+    ],
+    [
+     "true",
+     1.24,
+     1.48
+    ],
+    [
+     "and",
+     1.84,
+     1.98
+    ],
+    [
+     "wanting",
+     1.98,
+     2.3
+    ],
+    [
+     "is",
+     2.3,
+     2.66
+    ],
+    [
+     "exactly",
+     2.66,
+     3.14
+    ],
+    [
+     "when",
+     3.14,
+     3.5
+    ],
+    [
+     "we",
+     3.5,
+     3.64
+    ],
+    [
+     "stop",
+     3.64,
+     3.86
+    ],
+    [
+     "counting",
+     3.86,
+     4.26
+    ],
+    [
+     "So",
+     4.78,
+     4.92
+    ],
+    [
+     "ask",
+     4.92,
+     5.26
+    ],
+    [
+     "anyway",
+     5.26,
+     5.62
+    ],
+    [
+     "at",
+     5.88,
+     6.02
+    ],
+    [
+     "how",
+     6.02,
+     6.28
+    ],
+    [
+     "many",
+     6.28,
+     6.5
+    ],
+    [
+     "curbs",
+     6.5,
+     6.92
+    ],
+    [
+     "is",
+     6.92,
+     7.12
+    ],
+    [
+     "there",
+     7.12,
+     7.32
+    ],
+    [
+     "a",
+     7.32,
+     7.48
+    ],
+    [
+     "folder",
+     7.48,
+     7.74
+    ],
+    [
+     "like",
+     7.74,
+     8.04
+    ],
+    [
+     "this",
+     8.04,
+     8.24
+    ],
+    [
+     "one",
+     8.24,
+     8.48
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0702_1",
+     "piece": "N0702_c1",
+     "text": "You wanted this one to be true, and wanting is exactly when we stop counting.",
+     "start": 0.0,
+     "end": 4.26,
+     "words": [
+      0,
+      15
+     ]
+    },
+    {
+     "id": "N0702_2",
+     "piece": "N0702_h2",
+     "text": "So ask anyway: at how many curbs is there a folder like this one?",
+     "start": 4.78,
+     "end": 8.62,
+     "words": [
+      15,
+      29
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0702_c1",
+     "text": "You wanted this one to be true and wanting is exactly when we stop counting",
+     "from": 0.0,
+     "to": 4.43,
+     "onset": 0.0,
+     "offset": 4.35,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      15
+     ]
+    },
+    {
+     "id": "N0702_h2",
+     "text": "So ask anyway at how many curbs is there a folder like this one",
+     "from": 4.7,
+     "to": 8.62,
+     "onset": 4.74,
+     "offset": 8.62,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      15,
+      29
+     ]
+    }
+   ],
+   "file": "lines/N0702.wav",
+   "lufs": -23.48,
+   "peak_dbfs": -5.01,
+   "lufs_measured": -23.48
+  },
+  {
+   "id": "N0703",
+   "seq": "S07",
+   "text": "And you know what? Your first story got this right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+   "earliest_start": 276.0,
+   "pause_after": 4.0,
+   "say": "And you know what? Your first story got this right. Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+   "context": "out/vo6/takes/N0703_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And you know what, your first story got this right.  Seven sound cars in 10 have a folder like this, and of the others, only about one in three.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.53,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.14
+    ],
+    [
+     "you",
+     0.14,
+     0.22
+    ],
+    [
+     "know",
+     0.22,
+     0.38
+    ],
+    [
+     "what",
+     0.38,
+     0.6
+    ],
+    [
+     "Your",
+     0.98,
+     1.16
+    ],
+    [
+     "first",
+     1.16,
+     1.42
+    ],
+    [
+     "story",
+     1.42,
+     1.76
+    ],
+    [
+     "got",
+     1.76,
+     2.02
+    ],
+    [
+     "this",
+     2.02,
+     2.24
+    ],
+    [
+     "right",
+     2.24,
+     2.56
+    ],
+    [
+     "Seven",
+     3.2,
+     3.42
+    ],
+    [
+     "sound",
+     3.42,
+     3.8
+    ],
+    [
+     "cars",
+     3.8,
+     4.12
+    ],
+    [
+     "in",
+     4.12,
+     4.34
+    ],
+    [
+     "ten",
+     4.34,
+     4.62
+    ],
+    [
+     "have",
+     4.62,
+     4.82
+    ],
+    [
+     "a",
+     4.82,
+     4.92
+    ],
+    [
+     "folder",
+     4.92,
+     5.16
+    ],
+    [
+     "like",
+     5.16,
+     5.46
+    ],
+    [
+     "this",
+     5.46,
+     5.76
+    ],
+    [
+     "and",
+     6.0,
+     6.26
+    ],
+    [
+     "of",
+     6.26,
+     6.42
+    ],
+    [
+     "the",
+     6.42,
+     6.56
+    ],
+    [
+     "others",
+     6.56,
+     6.9
+    ],
+    [
+     "only",
+     7.02,
+     7.24
+    ],
+    [
+     "about",
+     7.24,
+     7.54
+    ],
+    [
+     "one",
+     7.54,
+     7.8
+    ],
+    [
+     "in",
+     7.8,
+     7.96
+    ],
+    [
+     "three",
+     7.96,
+     8.28
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0703_1",
+     "piece": "N0703_c1",
+     "text": "And you know what?",
+     "start": 0.0,
+     "end": 0.6,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0703_2",
+     "piece": "N0703_h2",
+     "text": "Your first story got this right.",
+     "start": 0.98,
+     "end": 2.56,
+     "words": [
+      4,
+      10
+     ]
+    },
+    {
+     "id": "N0703_3",
+     "piece": "N0703_h2",
+     "text": "Seven sound cars in ten have a folder like this, and of the others, only about one in three.",
+     "start": 3.2,
+     "end": 8.53,
+     "words": [
+      10,
+      29
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0703_c1",
+     "text": "And you know what",
+     "from": 0.0,
+     "to": 0.7,
+     "onset": 0.0,
+     "offset": 0.62,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0703_h2",
+     "text": "Your first story got this right Seven sound cars in ten have a folder like this and of the others only about one in three",
+     "from": 0.8,
+     "to": 8.53,
+     "onset": 0.84,
+     "offset": 8.53,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      4,
+      29
+     ]
+    }
+   ],
+   "file": "lines/N0703.wav",
+   "lufs": -23.53,
+   "peak_dbfs": -5.66,
+   "lufs_measured": -23.53
+  },
+  {
+   "id": "N0704",
+   "seq": "S07",
+   "text": "Did you see that? A clue can only ever put lights out, so even the sound cars lost some.",
+   "earliest_start": 293.0,
+   "pause_after": 0.5,
+   "say": "Did you see that? A clue can only ever put lights out, so even the sound cars lost some.",
+   "context": "out/vo6/takes/N0704_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Did you see that a clue can only ever put lights out so even the sound cars lost some",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 5.13,
+   "words": [
+    [
+     "Did",
+     0.0,
+     0.1
+    ],
+    [
+     "you",
+     0.1,
+     0.22
+    ],
+    [
+     "see",
+     0.22,
+     0.38
+    ],
+    [
+     "that",
+     0.38,
+     0.62
+    ],
+    [
+     "A",
+     0.62,
+     1.08
+    ],
+    [
+     "clue",
+     1.08,
+     1.32
+    ],
+    [
+     "can",
+     1.32,
+     1.54
+    ],
+    [
+     "only",
+     1.54,
+     1.94
+    ],
+    [
+     "ever",
+     1.94,
+     2.16
+    ],
+    [
+     "put",
+     2.16,
+     2.4
+    ],
+    [
+     "lights",
+     2.4,
+     2.64
+    ],
+    [
+     "out",
+     2.64,
+     2.94
+    ],
+    [
+     "so",
+     2.94,
+     3.24
+    ],
+    [
+     "even",
+     3.24,
+     3.56
+    ],
+    [
+     "the",
+     3.56,
+     3.72
+    ],
+    [
+     "sound",
+     3.72,
+     3.98
+    ],
+    [
+     "cars",
+     3.98,
+     4.3
+    ],
+    [
+     "lost",
+     4.3,
+     4.56
+    ],
+    [
+     "some",
+     4.56,
+     5.0
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0704_1",
+     "piece": "N0704_c1",
+     "text": "Did you see that?",
+     "start": 0.0,
+     "end": 0.62,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0704_2",
+     "piece": "N0704_h2",
+     "text": "A clue can only ever put lights out, so even the sound cars lost some.",
+     "start": 0.62,
+     "end": 5.13,
+     "words": [
+      4,
+      19
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0704_c1",
+     "text": "Did you see that",
+     "from": 0.0,
+     "to": 0.67,
+     "onset": 0.0,
+     "offset": 0.59,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N0704_h2",
+     "text": "A clue can only ever put lights out so even the sound cars lost some",
+     "from": 0.77,
+     "to": 5.13,
+     "onset": 0.81,
+     "offset": 5.13,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      4,
+      19
+     ]
+    }
+   ],
+   "file": "lines/N0704.wav",
+   "lufs": -24.3,
+   "peak_dbfs": -7.87,
+   "lufs_measured": -24.3
+  },
+  {
+   "id": "N0705",
+   "seq": "S07",
+   "text": "But the others lost far more, and what you believe doesn't go by the count. It goes by the share: by how much of what's left is sound.",
+   "earliest_start": 299.5,
+   "pause_after": 9.0,
+   "say": "But the others lost far more, and what you believe doesn't go by the count. It goes by the share: by how much of what's left is sound.",
+   "context": "out/vo6/takes/N0705_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "But the others lost far more and what you believe doesn't go by the count it goes by the share by how much of what's left is sound",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 7.68,
+   "words": [
+    [
+     "But",
+     0.0,
+     0.1
+    ],
+    [
+     "the",
+     0.1,
+     0.26
+    ],
+    [
+     "others",
+     0.26,
+     0.48
+    ],
+    [
+     "lost",
+     0.48,
+     0.82
+    ],
+    [
+     "far",
+     0.82,
+     1.18
+    ],
+    [
+     "more",
+     1.18,
+     1.52
+    ],
+    [
+     "and",
+     1.84,
+     1.96
+    ],
+    [
+     "what",
+     1.96,
+     2.12
+    ],
+    [
+     "you",
+     2.12,
+     2.28
+    ],
+    [
+     "believe",
+     2.28,
+     2.62
+    ],
+    [
+     "doesn't",
+     2.62,
+     3.02
+    ],
+    [
+     "go",
+     3.02,
+     3.2
+    ],
+    [
+     "by",
+     3.2,
+     3.34
+    ],
+    [
+     "the",
+     3.34,
+     3.48
+    ],
+    [
+     "count",
+     3.48,
+     3.76
+    ],
+    [
+     "It",
+     4.34,
+     4.42
+    ],
+    [
+     "goes",
+     4.42,
+     4.64
+    ],
+    [
+     "by",
+     4.64,
+     4.9
+    ],
+    [
+     "the",
+     4.9,
+     5.06
+    ],
+    [
+     "share",
+     5.06,
+     5.4
+    ],
+    [
+     "by",
+     5.76,
+     5.84
+    ],
+    [
+     "how",
+     5.84,
+     6.04
+    ],
+    [
+     "much",
+     6.04,
+     6.2
+    ],
+    [
+     "of",
+     6.2,
+     6.36
+    ],
+    [
+     "what's",
+     6.36,
+     6.64
+    ],
+    [
+     "left",
+     6.64,
+     6.86
+    ],
+    [
+     "is",
+     6.86,
+     7.08
+    ],
+    [
+     "sound",
+     7.08,
+     7.4
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0705_1",
+     "piece": "N0705_c1",
+     "text": "But the others lost far more, and what you believe doesn't go by the count.",
+     "start": 0.0,
+     "end": 3.76,
+     "words": [
+      0,
+      15
+     ]
+    },
+    {
+     "id": "N0705_2",
+     "piece": "N0705_c1",
+     "text": "It goes by the share: by how much of what's left is sound.",
+     "start": 4.34,
+     "end": 7.68,
+     "words": [
+      15,
+      28
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0705_c1",
+     "text": "But the others lost far more and what you believe doesn't go by the count It goes by the share by how much of what's left is sound",
+     "from": 0.0,
+     "to": 7.68,
+     "onset": 0.0,
+     "offset": 7.68,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      28
+     ]
+    }
+   ],
+   "file": "lines/N0705.wav",
+   "lufs": -23.43,
+   "peak_dbfs": -5.24,
+   "lufs_measured": -23.43
+  },
+  {
+   "id": "N0706",
+   "seq": "S07",
+   "text": "So the folder did help: thirty has become forty-six.",
+   "earliest_start": 317.0,
+   "pause_after": 0.5,
+   "say": "So the folder did help: thirty has become forty-six.",
+   "context": "out/vo6/takes/N0706_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "So, the folder did help.  30 has become 46.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 3.96,
+   "words": [
+    [
+     "So",
+     0.0,
+     0.26
+    ],
+    [
+     "the",
+     0.36,
+     0.46
+    ],
+    [
+     "folder",
+     0.46,
+     0.84
+    ],
+    [
+     "did",
+     0.84,
+     1.16
+    ],
+    [
+     "help",
+     1.16,
+     1.48
+    ],
+    [
+     "thirty",
+     2.0,
+     2.32
+    ],
+    [
+     "has",
+     2.32,
+     2.68
+    ],
+    [
+     "become",
+     2.68,
+     3.0
+    ],
+    [
+     "forty-six",
+     3.0,
+     3.54
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0706_1",
+     "piece": "N0706_c1",
+     "text": "So the folder did help: thirty has become forty-six.",
+     "start": 0.0,
+     "end": 3.96,
+     "words": [
+      0,
+      9
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0706_c1",
+     "text": "So the folder did help thirty has become forty-six",
+     "from": 0.0,
+     "to": 3.96,
+     "onset": 0.0,
+     "offset": 3.96,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      9
+     ]
+    }
+   ],
+   "file": "lines/N0706.wav",
+   "lufs": -23.09,
+   "peak_dbfs": -3.8,
+   "lufs_measured": -22.84
+  },
+  {
+   "id": "N0707",
+   "seq": "S07",
+   "text": "But forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
+   "earliest_start": 320.8,
+   "pause_after": 2.0,
+   "say": "But forty-six isn't enough to buy, and it isn't enough to leave. It's an uncomfortable place to stand, and you stand there.",
+   "context": "out/vo6/takes/N0707_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "But 46 isn't enough to buy, and it isn't enough to leave.  It's an uncomfortable place to stand and you stand there.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.86,
+   "words": [
+    [
+     "But",
+     0.0,
+     0.3
+    ],
+    [
+     "forty-six",
+     0.3,
+     0.72
+    ],
+    [
+     "isn't",
+     0.72,
+     1.44
+    ],
+    [
+     "enough",
+     1.44,
+     1.62
+    ],
+    [
+     "to",
+     1.62,
+     1.82
+    ],
+    [
+     "buy",
+     1.82,
+     2.08
+    ],
+    [
+     "and",
+     2.5,
+     2.58
+    ],
+    [
+     "it",
+     2.58,
+     2.68
+    ],
+    [
+     "isn't",
+     2.68,
+     2.98
+    ],
+    [
+     "enough",
+     2.98,
+     3.2
+    ],
+    [
+     "to",
+     3.2,
+     3.38
+    ],
+    [
+     "leave",
+     3.38,
+     3.64
+    ],
+    [
+     "It's",
+     4.16,
+     4.26
+    ],
+    [
+     "an",
+     4.26,
+     4.36
+    ],
+    [
+     "uncomfortable",
+     4.36,
+     4.78
+    ],
+    [
+     "place",
+     4.78,
+     5.12
+    ],
+    [
+     "to",
+     5.12,
+     5.36
+    ],
+    [
+     "stand",
+     5.36,
+     5.7
+    ],
+    [
+     "and",
+     5.92,
+     6.0
+    ],
+    [
+     "you",
+     6.0,
+     6.14
+    ],
+    [
+     "stand",
+     6.14,
+     6.44
+    ],
+    [
+     "there",
+     6.44,
+     6.72
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0707_1",
+     "piece": "N0707_c1",
+     "text": "But forty-six isn't enough to buy, and it isn't enough to leave.",
+     "start": 0.0,
+     "end": 3.64,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N0707_2",
+     "piece": "N0707_h2",
+     "text": "It's an uncomfortable place to stand, and you stand there.",
+     "start": 4.16,
+     "end": 6.86,
+     "words": [
+      12,
+      22
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0707_c1",
+     "text": "But forty-six isn't enough to buy and it isn't enough to leave",
+     "from": 0.0,
+     "to": 3.87,
+     "onset": 0.0,
+     "offset": 3.79,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N0707_h2",
+     "text": "It's an uncomfortable place to stand and you stand there",
+     "from": 3.99,
+     "to": 6.86,
+     "onset": 4.03,
+     "offset": 6.86,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      12,
+      22
+     ]
+    }
+   ],
+   "file": "lines/N0707.wav",
+   "lufs": -23.63,
+   "peak_dbfs": -7.48,
+   "lufs_measured": -23.63
+  },
+  {
+   "id": "N0801",
+   "seq": "S08",
+   "text": "And then, the small thing. Remember?",
+   "earliest_start": 330.5,
+   "pause_after": 0.5,
+   "say": "And then, the small thing. Remember?",
+   "context": "out/vo6/takes/N0801_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And then, the small thing. Remember?",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.43,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.26
+    ],
+    [
+     "then",
+     0.26,
+     0.58
+    ],
+    [
+     "the",
+     0.58,
+     1.06
+    ],
+    [
+     "small",
+     1.06,
+     1.32
+    ],
+    [
+     "thing",
+     1.32,
+     1.64
+    ],
+    [
+     "Remember",
+     1.86,
+     2.06
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0801_1",
+     "piece": "N0801_c1",
+     "text": "And then, the small thing.",
+     "start": 0.0,
+     "end": 1.64,
+     "words": [
+      0,
+      5
+     ]
+    },
+    {
+     "id": "N0801_2",
+     "piece": "N0801_c1",
+     "text": "Remember?",
+     "start": 1.86,
+     "end": 2.43,
+     "words": [
+      5,
+      6
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0801_c1",
+     "text": "And then the small thing Remember",
+     "from": 0.0,
+     "to": 2.43,
+     "onset": 0.0,
+     "offset": 2.43,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      6
+     ]
+    }
+   ],
+   "file": "lines/N0801.wav",
+   "lufs": -23.35,
+   "peak_dbfs": -6.28,
+   "lufs_measured": -23.35
+  },
+  {
+   "id": "N0802",
+   "seq": "S08",
+   "text": "You ask if you can take it to your own mechanic. The seller would rather you didn't.",
+   "earliest_start": 333.5,
+   "pause_after": 0.5,
+   "say": "You ask if you can take it to your own mechanic. The seller would rather you didn't.",
+   "context": "out/vo6/takes/N0802_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "You ask if you can take it to your own mechanic.  The seller would rather you didn't.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 4.59,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.36
+    ],
+    [
+     "ask",
+     0.36,
+     0.66
+    ],
+    [
+     "if",
+     0.66,
+     0.86
+    ],
+    [
+     "you",
+     0.86,
+     0.98
+    ],
+    [
+     "can",
+     0.98,
+     1.12
+    ],
+    [
+     "take",
+     1.12,
+     1.32
+    ],
+    [
+     "it",
+     1.32,
+     1.46
+    ],
+    [
+     "to",
+     1.46,
+     1.6
+    ],
+    [
+     "your",
+     1.6,
+     1.74
+    ],
+    [
+     "own",
+     1.74,
+     1.98
+    ],
+    [
+     "mechanic",
+     1.98,
+     2.42
+    ],
+    [
+     "The",
+     2.88,
+     3.04
+    ],
+    [
+     "seller",
+     3.04,
+     3.28
+    ],
+    [
+     "would",
+     3.28,
+     3.56
+    ],
+    [
+     "rather",
+     3.56,
+     3.82
+    ],
+    [
+     "you",
+     3.82,
+     4.08
+    ],
+    [
+     "didn't",
+     4.08,
+     4.54
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0802_1",
+     "piece": "N0802_c1",
+     "text": "You ask if you can take it to your own mechanic.",
+     "start": 0.0,
+     "end": 2.42,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0802_2",
+     "piece": "N0802_h2",
+     "text": "The seller would rather you didn't.",
+     "start": 2.88,
+     "end": 4.59,
+     "words": [
+      11,
+      17
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0802_c1",
+     "text": "You ask if you can take it to your own mechanic",
+     "from": 0.0,
+     "to": 2.61,
+     "onset": 0.0,
+     "offset": 2.53,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0802_h2",
+     "text": "The seller would rather you didn't",
+     "from": 2.88,
+     "to": 4.59,
+     "onset": 2.92,
+     "offset": 4.59,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      11,
+      17
+     ]
+    }
+   ],
+   "file": "lines/N0802.wav",
+   "lufs": -23.88,
+   "peak_dbfs": -6.15,
+   "lufs_measured": -23.88
+  },
+  {
+   "id": "N0803",
+   "seq": "S08",
+   "text": "Now, be fair. The seller of a sound car might say that too: people are busy. Eight out of a hundred do. But when there's something wrong, it's about half.",
+   "earliest_start": 339.75,
+   "pause_after": 11.0,
+   "say": "Now, be fair. The seller of a sound car might say that too: people are busy. Eight out of a hundred do. But when there's something wrong, it's about half.",
+   "context": "out/vo6/takes/N0803_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Now, be fair, the seller of a sound car might say that too.  People are busy.  8 out of 100 do.  But when there's something wrong, it's about half.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.77,
+   "words": [
+    [
+     "Now",
+     0.0,
+     0.22
+    ],
+    [
+     "be",
+     0.34,
+     0.46
+    ],
+    [
+     "fair",
+     0.46,
+     0.72
+    ],
+    [
+     "The",
+     1.22,
+     1.3
+    ],
+    [
+     "seller",
+     1.3,
+     1.56
+    ],
+    [
+     "of",
+     1.56,
+     1.8
+    ],
+    [
+     "a",
+     1.8,
+     1.92
+    ],
+    [
+     "sound",
+     1.92,
+     2.14
+    ],
+    [
+     "car",
+     2.14,
+     2.4
+    ],
+    [
+     "might",
+     2.4,
+     2.6
+    ],
+    [
+     "say",
+     2.6,
+     2.84
+    ],
+    [
+     "that",
+     2.84,
+     3.04
+    ],
+    [
+     "too",
+     3.04,
+     3.3
+    ],
+    [
+     "people",
+     3.82,
+     3.98
+    ],
+    [
+     "are",
+     3.98,
+     4.2
+    ],
+    [
+     "busy",
+     4.2,
+     4.46
+    ],
+    [
+     "Eight",
+     4.96,
+     5.08
+    ],
+    [
+     "out",
+     5.08,
+     5.2
+    ],
+    [
+     "of",
+     5.2,
+     5.3
+    ],
+    [
+     "a",
+     5.3,
+     5.4
+    ],
+    [
+     "hundred",
+     5.4,
+     5.66
+    ],
+    [
+     "do",
+     5.66,
+     5.92
+    ],
+    [
+     "But",
+     6.38,
+     6.58
+    ],
+    [
+     "when",
+     6.58,
+     6.7
+    ],
+    [
+     "there's",
+     6.7,
+     6.86
+    ],
+    [
+     "something",
+     6.86,
+     7.08
+    ],
+    [
+     "wrong",
+     7.08,
+     7.42
+    ],
+    [
+     "it's",
+     7.82,
+     8.0
+    ],
+    [
+     "about",
+     8.0,
+     8.18
+    ],
+    [
+     "half",
+     8.18,
+     8.46
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0803_1",
+     "piece": "N0803_c1",
+     "text": "Now, be fair.",
+     "start": 0.0,
+     "end": 0.72,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0803_2",
+     "piece": "N0803_h2",
+     "text": "The seller of a sound car might say that too: people are busy.",
+     "start": 1.22,
+     "end": 4.46,
+     "words": [
+      3,
+      16
+     ]
+    },
+    {
+     "id": "N0803_3",
+     "piece": "N0803_h2",
+     "text": "Eight out of a hundred do.",
+     "start": 4.96,
+     "end": 5.92,
+     "words": [
+      16,
+      22
+     ]
+    },
+    {
+     "id": "N0803_4",
+     "piece": "N0803_h3",
+     "text": "But when there's something wrong, it's about half.",
+     "start": 6.38,
+     "end": 8.77,
+     "words": [
+      22,
+      30
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0803_c1",
+     "text": "Now be fair",
+     "from": 0.0,
+     "to": 0.84,
+     "onset": 0.0,
+     "offset": 0.76,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      3
+     ]
+    },
+    {
+     "id": "N0803_h2",
+     "text": "The seller of a sound car might say that too people are busy Eight out of a hundred do",
+     "from": 1.17,
+     "to": 6.09,
+     "onset": 1.21,
+     "offset": 6.01,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      3,
+      22
+     ]
+    },
+    {
+     "id": "N0803_h3",
+     "text": "But when there's something wrong it's about half",
+     "from": 6.44,
+     "to": 8.77,
+     "onset": 6.48,
+     "offset": 8.77,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      22,
+      30
+     ]
+    }
+   ],
+   "file": "lines/N0803.wav",
+   "lufs": -23.94,
+   "peak_dbfs": -6.44,
+   "lufs_measured": -23.94
+  },
+  {
+   "id": "N0804",
+   "seq": "S08",
+   "text": "The seller is still friendly, and the folder is still full.",
+   "earliest_start": 363.0,
+   "pause_after": 0.8,
+   "say": "The seller is still friendly, and the folder is still full.",
+   "context": "out/vo6/takes/N0804_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "The cellar is still friendly and the folder is still full.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.81,
+   "words": [
+    [
+     "The",
+     0.0,
+     0.12
+    ],
+    [
+     "seller",
+     0.12,
+     0.38
+    ],
+    [
+     "is",
+     0.38,
+     0.64
+    ],
+    [
+     "still",
+     0.64,
+     0.86
+    ],
+    [
+     "friendly",
+     0.86,
+     1.18
+    ],
+    [
+     "and",
+     1.18,
+     1.5
+    ],
+    [
+     "the",
+     1.5,
+     1.62
+    ],
+    [
+     "folder",
+     1.62,
+     1.88
+    ],
+    [
+     "is",
+     1.88,
+     2.1
+    ],
+    [
+     "still",
+     2.1,
+     2.36
+    ],
+    [
+     "full",
+     2.36,
+     2.64
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0804_1",
+     "piece": "N0804_c1",
+     "text": "The seller is still friendly, and the folder is still full.",
+     "start": 0.0,
+     "end": 2.81,
+     "words": [
+      0,
+      11
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0804_c1",
+     "text": "The seller is still friendly and the folder is still full",
+     "from": 0.0,
+     "to": 2.81,
+     "onset": 0.0,
+     "offset": 2.81,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      11
+     ]
+    }
+   ],
+   "file": "lines/N0804.wav",
+   "lufs": -24.12,
+   "peak_dbfs": -8.73,
+   "lufs_measured": -24.12
+  },
+  {
+   "id": "N0805",
+   "seq": "S08",
+   "text": "And yet forty-six has fallen all the way to eleven.",
+   "earliest_start": 367.4,
+   "pause_after": 0.5,
+   "say": "And yet forty-six has fallen all the way to eleven.",
+   "context": "out/vo6/takes/N0805_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And yet 46 has fallen all the way to 11.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 3.23,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.28
+    ],
+    [
+     "yet",
+     0.28,
+     0.4
+    ],
+    [
+     "forty-six",
+     0.4,
+     0.96
+    ],
+    [
+     "has",
+     0.96,
+     1.26
+    ],
+    [
+     "fallen",
+     1.26,
+     1.54
+    ],
+    [
+     "all",
+     1.54,
+     1.96
+    ],
+    [
+     "the",
+     1.96,
+     2.18
+    ],
+    [
+     "way",
+     2.18,
+     2.4
+    ],
+    [
+     "to",
+     2.4,
+     2.66
+    ],
+    [
+     "eleven",
+     2.66,
+     2.94
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0805_1",
+     "piece": "N0805_c1",
+     "text": "And yet forty-six has fallen all the way to eleven.",
+     "start": 0.0,
+     "end": 3.23,
+     "words": [
+      0,
+      10
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0805_c1",
+     "text": "And yet forty-six has fallen all the way to eleven",
+     "from": 0.0,
+     "to": 3.23,
+     "onset": 0.0,
+     "offset": 3.23,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      10
+     ]
+    }
+   ],
+   "file": "lines/N0805.wav",
+   "lufs": -23.29,
+   "peak_dbfs": -8.26,
+   "lufs_measured": -23.29
+  },
+  {
+   "id": "N0806",
+   "seq": "S08",
+   "text": "Think about that: the shortest moment of the whole afternoon, one polite little no, moved you further than anything else.",
+   "earliest_start": 371.2,
+   "pause_after": 0.5,
+   "say": "Think about that: the shortest moment of the whole afternoon, one polite little no, moved you further than anything else.",
+   "context": "out/vo6/takes/N0806_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Think about that. The shortest moment of the whole afternoon, one polite little no, moved you further than anything else.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.14,
+   "words": [
+    [
+     "Think",
+     0.0,
+     0.22
+    ],
+    [
+     "about",
+     0.22,
+     0.44
+    ],
+    [
+     "that",
+     0.44,
+     0.72
+    ],
+    [
+     "the",
+     1.22,
+     1.32
+    ],
+    [
+     "shortest",
+     1.32,
+     1.62
+    ],
+    [
+     "moment",
+     1.62,
+     2.0
+    ],
+    [
+     "of",
+     2.0,
+     2.28
+    ],
+    [
+     "the",
+     2.28,
+     2.4
+    ],
+    [
+     "whole",
+     2.4,
+     2.66
+    ],
+    [
+     "afternoon",
+     2.66,
+     3.24
+    ],
+    [
+     "one",
+     3.72,
+     3.96
+    ],
+    [
+     "polite",
+     3.96,
+     4.4
+    ],
+    [
+     "little",
+     4.4,
+     4.76
+    ],
+    [
+     "no",
+     4.76,
+     5.22
+    ],
+    [
+     "moved",
+     6.0,
+     6.0
+    ],
+    [
+     "you",
+     6.0,
+     6.22
+    ],
+    [
+     "further",
+     6.22,
+     6.44
+    ],
+    [
+     "than",
+     6.44,
+     6.74
+    ],
+    [
+     "anything",
+     6.74,
+     7.18
+    ],
+    [
+     "else",
+     7.18,
+     7.56
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0806_1",
+     "piece": "N0806_c1",
+     "text": "Think about that: the shortest moment of the whole afternoon, one polite little no, moved you further than anything else.",
+     "start": 0.0,
+     "end": 8.14,
+     "words": [
+      0,
+      20
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0806_c1",
+     "text": "Think about that the shortest moment of the whole afternoon one polite little no moved you further than anything else",
+     "from": 0.0,
+     "to": 8.14,
+     "onset": 0.0,
+     "offset": 8.14,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      20
+     ]
+    }
+   ],
+   "file": "lines/N0806.wav",
+   "lufs": -23.78,
+   "peak_dbfs": -5.8,
+   "lufs_measured": -23.78
+  },
+  {
+   "id": "N0901",
+   "seq": "S09",
+   "text": "Well, here we are, with almost everything gone dark. But the dark isn't a warning: it's just the afternoons that didn't happen.",
+   "earliest_start": 378.0,
+   "pause_after": 0.5,
+   "say": "Well, here we are, with almost everything gone dark. But the dark isn't a warning: it's just the afternoons that didn't happen.",
+   "context": "out/vo6/takes/N0901_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Well, here we are, with almost everything gone dark.  But the dark isn't a warning, it's just the afternoons that didn't happen.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 7.72,
+   "words": [
+    [
+     "Well",
+     0.0,
+     0.18
+    ],
+    [
+     "here",
+     0.52,
+     0.8
+    ],
+    [
+     "we",
+     0.8,
+     0.96
+    ],
+    [
+     "are",
+     0.96,
+     1.18
+    ],
+    [
+     "with",
+     1.44,
+     1.64
+    ],
+    [
+     "almost",
+     1.64,
+     1.94
+    ],
+    [
+     "everything",
+     1.94,
+     2.54
+    ],
+    [
+     "gone",
+     2.54,
+     2.84
+    ],
+    [
+     "dark",
+     2.84,
+     3.22
+    ],
+    [
+     "But",
+     3.74,
+     3.94
+    ],
+    [
+     "the",
+     3.94,
+     4.1
+    ],
+    [
+     "dark",
+     4.1,
+     4.42
+    ],
+    [
+     "isn't",
+     4.42,
+     4.9
+    ],
+    [
+     "a",
+     4.9,
+     5.02
+    ],
+    [
+     "warning",
+     5.02,
+     5.28
+    ],
+    [
+     "it's",
+     5.5,
+     5.66
+    ],
+    [
+     "just",
+     5.66,
+     5.8
+    ],
+    [
+     "the",
+     5.8,
+     6.0
+    ],
+    [
+     "afternoons",
+     6.0,
+     6.7
+    ],
+    [
+     "that",
+     6.7,
+     6.9
+    ],
+    [
+     "didn't",
+     6.9,
+     7.22
+    ],
+    [
+     "happen",
+     7.22,
+     7.46
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0901_1",
+     "piece": "N0901_c1",
+     "text": "Well, here we are, with almost everything gone dark.",
+     "start": 0.0,
+     "end": 3.22,
+     "words": [
+      0,
+      9
+     ]
+    },
+    {
+     "id": "N0901_2",
+     "piece": "N0901_c1",
+     "text": "But the dark isn't a warning: it's just the afternoons that didn't happen.",
+     "start": 3.74,
+     "end": 7.72,
+     "words": [
+      9,
+      22
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0901_c1",
+     "text": "Well here we are with almost everything gone dark But the dark isn't a warning it's just the afternoons that didn't happen",
+     "from": 0.0,
+     "to": 7.72,
+     "onset": 0.0,
+     "offset": 7.72,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      22
+     ]
+    }
+   ],
+   "file": "lines/N0901.wav",
+   "lufs": -23.52,
+   "peak_dbfs": -4.13,
+   "lufs_measured": -23.52
+  },
+  {
+   "id": "N0902",
+   "seq": "S09",
+   "text": "Give your eyes a moment, because what's left, however faint, is all there is.",
+   "earliest_start": 385.8,
+   "pause_after": 18.0,
+   "say": "Give your eyes a moment, because what's left, however faint, is all there is.",
+   "context": "out/vo6/takes/N0902_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Give your eyes a moment because what's left, however faint, is all there is.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 4.85,
+   "words": [
+    [
+     "Give",
+     0.0,
+     0.48
+    ],
+    [
+     "your",
+     0.48,
+     0.64
+    ],
+    [
+     "eyes",
+     0.64,
+     0.9
+    ],
+    [
+     "a",
+     0.9,
+     1.12
+    ],
+    [
+     "moment",
+     1.12,
+     1.42
+    ],
+    [
+     "because",
+     1.76,
+     1.94
+    ],
+    [
+     "what's",
+     1.94,
+     2.28
+    ],
+    [
+     "left",
+     2.28,
+     2.52
+    ],
+    [
+     "however",
+     2.72,
+     2.9
+    ],
+    [
+     "faint",
+     2.9,
+     3.28
+    ],
+    [
+     "is",
+     3.56,
+     3.76
+    ],
+    [
+     "all",
+     3.76,
+     4.1
+    ],
+    [
+     "there",
+     4.1,
+     4.32
+    ],
+    [
+     "is",
+     4.32,
+     4.72
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0902_1",
+     "piece": "N0902_c1",
+     "text": "Give your eyes a moment, because what's left, however faint, is all there is.",
+     "start": 0.0,
+     "end": 4.85,
+     "words": [
+      0,
+      14
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0902_c1",
+     "text": "Give your eyes a moment because what's left however faint is all there is",
+     "from": 0.0,
+     "to": 4.85,
+     "onset": 0.0,
+     "offset": 4.85,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      14
+     ]
+    }
+   ],
+   "file": "lines/N0902.wav",
+   "lufs": -23.09,
+   "peak_dbfs": -7.03,
+   "lufs_measured": -23.0
+  },
+  {
+   "id": "N0903",
+   "seq": "S09",
+   "text": "You'd think by now you could say what's wrong with it. You can't. A known fault, the likeliest, sits at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.",
+   "earliest_start": 408.5,
+   "pause_after": 0.6,
+   "say": "You'd think by now you could say what's wrong with it. You can't. A known fault, the likeliest, sits at forty-six, right where the sound car stood. That wasn't enough to buy, and it isn't enough to name the fault.",
+   "context": "out/vo6/takes/N0903_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "You'd think by now you could say, what's wrong with it?  You can't.  A known fault, the likeliest, sits at 46 right where the sound car stood.  That wasn't enough to buy, and it isn't enough to name the fault.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 12.67,
+   "words": [
+    [
+     "You'd",
+     0.0,
+     0.22
+    ],
+    [
+     "think",
+     0.22,
+     0.38
+    ],
+    [
+     "by",
+     0.38,
+     0.56
+    ],
+    [
+     "now",
+     0.56,
+     0.82
+    ],
+    [
+     "you",
+     0.82,
+     1.02
+    ],
+    [
+     "could",
+     1.02,
+     1.16
+    ],
+    [
+     "say",
+     1.16,
+     1.46
+    ],
+    [
+     "what's",
+     1.64,
+     2.1
+    ],
+    [
+     "wrong",
+     2.1,
+     2.28
+    ],
+    [
+     "with",
+     2.28,
+     2.46
+    ],
+    [
+     "it",
+     2.46,
+     2.7
+    ],
+    [
+     "You",
+     3.2,
+     3.32
+    ],
+    [
+     "can't",
+     3.32,
+     4.02
+    ],
+    [
+     "A",
+     4.4,
+     4.48
+    ],
+    [
+     "known",
+     4.48,
+     4.72
+    ],
+    [
+     "fault",
+     4.72,
+     5.04
+    ],
+    [
+     "the",
+     5.36,
+     5.44
+    ],
+    [
+     "likeliest",
+     5.44,
+     5.94
+    ],
+    [
+     "sits",
+     6.1,
+     6.42
+    ],
+    [
+     "at",
+     6.42,
+     6.62
+    ],
+    [
+     "forty-six",
+     6.62,
+     7.04
+    ],
+    [
+     "right",
+     7.04,
+     7.68
+    ],
+    [
+     "where",
+     7.68,
+     7.9
+    ],
+    [
+     "the",
+     7.9,
+     8.04
+    ],
+    [
+     "sound",
+     8.04,
+     8.3
+    ],
+    [
+     "car",
+     8.3,
+     8.54
+    ],
+    [
+     "stood",
+     8.54,
+     8.86
+    ],
+    [
+     "That",
+     9.32,
+     9.5
+    ],
+    [
+     "wasn't",
+     9.5,
+     9.8
+    ],
+    [
+     "enough",
+     9.8,
+     10.0
+    ],
+    [
+     "to",
+     10.0,
+     10.14
+    ],
+    [
+     "buy",
+     10.14,
+     10.42
+    ],
+    [
+     "and",
+     10.68,
+     10.84
+    ],
+    [
+     "it",
+     10.84,
+     11.06
+    ],
+    [
+     "isn't",
+     11.06,
+     11.34
+    ],
+    [
+     "enough",
+     11.34,
+     11.54
+    ],
+    [
+     "to",
+     11.54,
+     11.74
+    ],
+    [
+     "name",
+     11.74,
+     11.96
+    ],
+    [
+     "the",
+     11.96,
+     12.18
+    ],
+    [
+     "fault",
+     12.18,
+     12.46
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0903_1",
+     "piece": "N0903_c1",
+     "text": "You'd think by now you could say what's wrong with it.",
+     "start": 0.0,
+     "end": 2.7,
+     "words": [
+      0,
+      11
+     ]
+    },
+    {
+     "id": "N0903_2",
+     "piece": "N0903_c1",
+     "text": "You can't.",
+     "start": 3.2,
+     "end": 4.02,
+     "words": [
+      11,
+      13
+     ]
+    },
+    {
+     "id": "N0903_3",
+     "piece": "N0903_c1",
+     "text": "A known fault, the likeliest, sits at forty-six, right where the sound car stood.",
+     "start": 4.4,
+     "end": 8.86,
+     "words": [
+      13,
+      27
+     ]
+    },
+    {
+     "id": "N0903_4",
+     "piece": "N0903_h2",
+     "text": "That wasn't enough to buy, and it isn't enough to name the fault.",
+     "start": 9.32,
+     "end": 12.67,
+     "words": [
+      27,
+      40
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0903_c1",
+     "text": "You'd think by now you could say what's wrong with it You can't A known fault the likeliest sits at forty-six right where the sound car stood",
+     "from": 0.0,
+     "to": 9.09,
+     "onset": 0.0,
+     "offset": 9.01,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      27
+     ]
+    },
+    {
+     "id": "N0903_h2",
+     "text": "That wasn't enough to buy and it isn't enough to name the fault",
+     "from": 9.31,
+     "to": 12.67,
+     "onset": 9.35,
+     "offset": 12.67,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      27,
+      40
+     ]
+    }
+   ],
+   "file": "lines/N0903.wav",
+   "lufs": -23.09,
+   "peak_dbfs": -4.44,
+   "lufs_measured": -23.02
+  },
+  {
+   "id": "N0904",
+   "seq": "S09",
+   "text": "So ask a different question: for each one, what would you do? A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away.",
+   "earliest_start": 422.2,
+   "pause_after": 2.0,
+   "say": "So ask a different question: for each one, what would you do? A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away.",
+   "context": "out/vo6/takes/N0904_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "So ask a different question. For each one, what would you do? A known fault? Walk away. Hidden damage? Walk away. Something else? Walk away.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 8.25,
+   "words": [
+    [
+     "So",
+     0.0,
+     0.32
+    ],
+    [
+     "ask",
+     0.32,
+     0.5
+    ],
+    [
+     "a",
+     0.5,
+     0.66
+    ],
+    [
+     "different",
+     0.66,
+     0.84
+    ],
+    [
+     "question",
+     0.84,
+     1.2
+    ],
+    [
+     "for",
+     1.58,
+     1.6
+    ],
+    [
+     "each",
+     1.6,
+     1.74
+    ],
+    [
+     "one",
+     1.74,
+     2.04
+    ],
+    [
+     "what",
+     2.24,
+     2.32
+    ],
+    [
+     "would",
+     2.32,
+     2.46
+    ],
+    [
+     "you",
+     2.46,
+     2.6
+    ],
+    [
+     "do",
+     2.6,
+     2.78
+    ],
+    [
+     "A",
+     3.22,
+     3.22
+    ],
+    [
+     "known",
+     3.22,
+     3.42
+    ],
+    [
+     "fault",
+     3.42,
+     3.7
+    ],
+    [
+     "Walk",
+     4.14,
+     4.26
+    ],
+    [
+     "away",
+     4.26,
+     4.56
+    ],
+    [
+     "Hidden",
+     5.06,
+     5.12
+    ],
+    [
+     "damage",
+     5.12,
+     5.46
+    ],
+    [
+     "Walk",
+     6.04,
+     6.12
+    ],
+    [
+     "away",
+     6.12,
+     6.42
+    ],
+    [
+     "Something",
+     6.76,
+     6.88
+    ],
+    [
+     "else",
+     6.88,
+     7.16
+    ],
+    [
+     "Walk",
+     7.6,
+     7.74
+    ],
+    [
+     "away",
+     7.74,
+     8.04
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0904_1",
+     "piece": "N0904_c1",
+     "text": "So ask a different question: for each one, what would you do?",
+     "start": 0.0,
+     "end": 2.78,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N0904_2",
+     "piece": "N0904_c2",
+     "text": "A known fault?",
+     "start": 3.22,
+     "end": 3.7,
+     "words": [
+      12,
+      15
+     ]
+    },
+    {
+     "id": "N0904_3",
+     "piece": "N0904_c3",
+     "text": "Walk away.",
+     "start": 4.14,
+     "end": 4.56,
+     "words": [
+      15,
+      17
+     ]
+    },
+    {
+     "id": "N0904_4",
+     "piece": "N0904_c4",
+     "text": "Hidden damage?",
+     "start": 5.06,
+     "end": 5.46,
+     "words": [
+      17,
+      19
+     ]
+    },
+    {
+     "id": "N0904_5",
+     "piece": "N0904_c5",
+     "text": "Walk away.",
+     "start": 6.04,
+     "end": 6.42,
+     "words": [
+      19,
+      21
+     ]
+    },
+    {
+     "id": "N0904_6",
+     "piece": "N0904_c6",
+     "text": "Something else?",
+     "start": 6.76,
+     "end": 7.16,
+     "words": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "N0904_7",
+     "piece": "N0904_c7",
+     "text": "Walk away.",
+     "start": 7.6,
+     "end": 8.25,
+     "words": [
+      23,
+      25
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0904_c1",
+     "text": "So ask a different question for each one what would you do",
+     "from": 0.0,
+     "to": 2.96,
+     "onset": 0.0,
+     "offset": 2.88,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N0904_c2",
+     "text": "A known fault",
+     "from": 3.09,
+     "to": 3.92,
+     "onset": 3.13,
+     "offset": 3.84,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      12,
+      15
+     ]
+    },
+    {
+     "id": "N0904_c3",
+     "text": "Walk away",
+     "from": 4.04,
+     "to": 4.74,
+     "onset": 4.08,
+     "offset": 4.66,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      15,
+      17
+     ]
+    },
+    {
+     "id": "N0904_c4",
+     "text": "Hidden damage",
+     "from": 4.95,
+     "to": 5.76,
+     "onset": 4.99,
+     "offset": 5.68,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      17,
+      19
+     ]
+    },
+    {
+     "id": "N0904_c5",
+     "text": "Walk away",
+     "from": 5.88,
+     "to": 6.64,
+     "onset": 5.92,
+     "offset": 6.57,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      19,
+      21
+     ]
+    },
+    {
+     "id": "N0904_c6",
+     "text": "Something else",
+     "from": 6.67,
+     "to": 7.435,
+     "onset": 6.71,
+     "offset": 7.36,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "N0904_c7",
+     "text": "Walk away",
+     "from": 7.47,
+     "to": 8.25,
+     "onset": 7.51,
+     "offset": 8.25,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      23,
+      25
+     ]
+    }
+   ],
+   "file": "lines/N0904.wav",
+   "lufs": -24.52,
+   "peak_dbfs": -5.37,
+   "lufs_measured": -24.52
+  },
+  {
+   "id": "N0905",
+   "seq": "S09",
+   "text": "Three different problems, and only one thing to do. That's eighty-nine out of a hundred, past your line of stones.",
+   "earliest_start": 436.0,
+   "pause_after": 1.5,
+   "say": "Three different problems, and only one thing to do. That's eighty-nine out of a hundred, past your line of stones.",
+   "context": "out/vo6/takes/N0905_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "3 different problems, and only one thing to do, that's 89 out of 100 past your line of  stones.  .  .  .  .  .  .",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.06,
+   "words": [
+    [
+     "Three",
+     0.0,
+     0.3
+    ],
+    [
+     "different",
+     0.3,
+     0.58
+    ],
+    [
+     "problems",
+     0.58,
+     1.02
+    ],
+    [
+     "and",
+     1.4,
+     1.42
+    ],
+    [
+     "only",
+     1.42,
+     1.64
+    ],
+    [
+     "one",
+     1.64,
+     1.92
+    ],
+    [
+     "thing",
+     1.92,
+     2.14
+    ],
+    [
+     "to",
+     2.14,
+     2.3
+    ],
+    [
+     "do",
+     2.3,
+     2.68
+    ],
+    [
+     "That's",
+     3.06,
+     3.34
+    ],
+    [
+     "eighty-nine",
+     3.34,
+     3.78
+    ],
+    [
+     "out",
+     3.78,
+     4.0
+    ],
+    [
+     "of",
+     4.0,
+     4.1
+    ],
+    [
+     "a",
+     4.1,
+     4.29
+    ],
+    [
+     "hundred",
+     4.29,
+     4.48
+    ],
+    [
+     "past",
+     4.9,
+     4.94
+    ],
+    [
+     "your",
+     4.94,
+     5.16
+    ],
+    [
+     "line",
+     5.16,
+     5.32
+    ],
+    [
+     "of",
+     5.32,
+     5.46
+    ],
+    [
+     "stones",
+     5.46,
+     5.74
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0905_1",
+     "piece": "N0905_c1",
+     "text": "Three different problems, and only one thing to do.",
+     "start": 0.0,
+     "end": 2.68,
+     "words": [
+      0,
+      9
+     ]
+    },
+    {
+     "id": "N0905_2",
+     "piece": "N0905_c1",
+     "text": "That's eighty-nine out of a hundred, past your line of stones.",
+     "start": 3.06,
+     "end": 6.06,
+     "words": [
+      9,
+      20
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0905_c1",
+     "text": "Three different problems and only one thing to do That's eighty-nine out of a hundred past your line of stones",
+     "from": 0.0,
+     "to": 6.06,
+     "onset": 0.0,
+     "offset": 6.06,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      20
+     ]
+    }
+   ],
+   "file": "lines/N0905.wav",
+   "lufs": -24.36,
+   "peak_dbfs": -6.76,
+   "lufs_measured": -24.36
+  },
+  {
+   "id": "N0906",
+   "seq": "S09",
+   "text": "No, you still don't know what's wrong with this car. But you do know what to do about it.",
+   "earliest_start": 445.0,
+   "pause_after": 6.0,
+   "say": "No, you still don't know what's wrong with this car. But you do know what to do about it.",
+   "context": "out/vo6/takes/N0906_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "No, you still don't know what's wrong with this car, but you do know what to do about it.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 4.94,
+   "words": [
+    [
+     "No",
+     0.0,
+     0.28
+    ],
+    [
+     "you",
+     0.56,
+     0.72
+    ],
+    [
+     "still",
+     0.72,
+     0.92
+    ],
+    [
+     "don't",
+     0.92,
+     1.16
+    ],
+    [
+     "know",
+     1.16,
+     1.3
+    ],
+    [
+     "what's",
+     1.3,
+     1.66
+    ],
+    [
+     "wrong",
+     1.66,
+     1.94
+    ],
+    [
+     "with",
+     1.94,
+     2.18
+    ],
+    [
+     "this",
+     2.18,
+     2.36
+    ],
+    [
+     "car",
+     2.36,
+     2.66
+    ],
+    [
+     "But",
+     2.98,
+     3.22
+    ],
+    [
+     "you",
+     3.22,
+     3.44
+    ],
+    [
+     "do",
+     3.44,
+     3.66
+    ],
+    [
+     "know",
+     3.66,
+     3.88
+    ],
+    [
+     "what",
+     3.88,
+     4.06
+    ],
+    [
+     "to",
+     4.06,
+     4.2
+    ],
+    [
+     "do",
+     4.2,
+     4.4
+    ],
+    [
+     "about",
+     4.4,
+     4.64
+    ],
+    [
+     "it",
+     4.64,
+     4.82
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N0906_1",
+     "piece": "N0906_c1",
+     "text": "No, you still don't know what's wrong with this car.",
+     "start": 0.0,
+     "end": 2.66,
+     "words": [
+      0,
+      10
+     ]
+    },
+    {
+     "id": "N0906_2",
+     "piece": "N0906_c1",
+     "text": "But you do know what to do about it.",
+     "start": 2.98,
+     "end": 4.94,
+     "words": [
+      10,
+      19
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N0906_c1",
+     "text": "No you still don't know what's wrong with this car But you do know what to do about it",
+     "from": 0.0,
+     "to": 4.94,
+     "onset": 0.0,
+     "offset": 4.94,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      19
+     ]
+    }
+   ],
+   "file": "lines/N0906.wav",
+   "lufs": -23.09,
+   "peak_dbfs": -4.78,
+   "lufs_measured": -22.89
+  },
+  {
+   "id": "N1001",
+   "seq": "S10",
+   "text": "And so you thank them, and hold out the keys.",
+   "earliest_start": 460.0,
+   "pause_after": 4.0,
+   "say": "And so you thank them, and hold out the keys.",
+   "context": "out/vo6/takes/N1001_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And so you thank them and hold out the keys.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.64,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.26
+    ],
+    [
+     "so",
+     0.26,
+     0.44
+    ],
+    [
+     "you",
+     0.44,
+     0.6
+    ],
+    [
+     "thank",
+     0.6,
+     0.9
+    ],
+    [
+     "them",
+     0.9,
+     1.2
+    ],
+    [
+     "and",
+     1.2,
+     1.44
+    ],
+    [
+     "hold",
+     1.44,
+     1.68
+    ],
+    [
+     "out",
+     1.68,
+     1.9
+    ],
+    [
+     "the",
+     1.9,
+     2.04
+    ],
+    [
+     "keys",
+     2.04,
+     2.32
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1001_1",
+     "piece": "N1001_c1",
+     "text": "And so you thank them, and hold out the keys.",
+     "start": 0.0,
+     "end": 2.64,
+     "words": [
+      0,
+      10
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1001_c1",
+     "text": "And so you thank them and hold out the keys",
+     "from": 0.0,
+     "to": 2.64,
+     "onset": 0.0,
+     "offset": 2.64,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      10
+     ]
+    }
+   ],
+   "file": "lines/N1001.wav",
+   "lufs": -24.59,
+   "peak_dbfs": -8.61,
+   "lufs_measured": -25.06
+  },
+  {
+   "id": "N1002",
+   "seq": "S10",
+   "text": "Remember the answer you kept? This is the other side of it: what leaving costs.",
+   "earliest_start": 468.0,
+   "pause_after": 0.8,
+   "say": "Remember the answer you kept? This is the other side of it: what leaving costs.",
+   "context": "out/vo6/takes/N1002_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Remember the answer you kept?  This is the other side of it.  What leaving costs?",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 4.9,
+   "words": [
+    [
+     "Remember",
+     0.0,
+     0.28
+    ],
+    [
+     "the",
+     0.28,
+     0.5
+    ],
+    [
+     "answer",
+     0.5,
+     0.68
+    ],
+    [
+     "you",
+     0.68,
+     0.92
+    ],
+    [
+     "kept",
+     0.92,
+     1.14
+    ],
+    [
+     "This",
+     1.92,
+     2.1
+    ],
+    [
+     "is",
+     2.1,
+     2.42
+    ],
+    [
+     "the",
+     2.42,
+     2.56
+    ],
+    [
+     "other",
+     2.56,
+     2.74
+    ],
+    [
+     "side",
+     2.74,
+     2.98
+    ],
+    [
+     "of",
+     2.98,
+     3.1
+    ],
+    [
+     "it",
+     3.1,
+     3.28
+    ],
+    [
+     "what",
+     3.62,
+     3.72
+    ],
+    [
+     "leaving",
+     3.72,
+     4.08
+    ],
+    [
+     "costs",
+     4.08,
+     4.48
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1002_1",
+     "piece": "N1002_c1",
+     "text": "Remember the answer you kept?",
+     "start": 0.0,
+     "end": 1.14,
+     "words": [
+      0,
+      5
+     ]
+    },
+    {
+     "id": "N1002_2",
+     "piece": "N1002_c1",
+     "text": "This is the other side of it: what leaving costs.",
+     "start": 1.92,
+     "end": 4.9,
+     "words": [
+      5,
+      15
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1002_c1",
+     "text": "Remember the answer you kept This is the other side of it what leaving costs",
+     "from": 0.0,
+     "to": 4.9,
+     "onset": 0.0,
+     "offset": 4.9,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      15
+     ]
+    }
+   ],
+   "file": "lines/N1002.wav",
+   "lufs": -23.34,
+   "peak_dbfs": -5.63,
+   "lufs_measured": -23.34
+  },
+  {
+   "id": "N1003",
+   "seq": "S10",
+   "text": "Picture a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and it stays good.",
+   "earliest_start": 474.25,
+   "pause_after": 15.0,
+   "say": "Picture a hundred afternoons that went exactly like this one. In eleven of them, the car is good, and it stays good.",
+   "context": "out/vo6/takes/N1003_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Picture 100 afternoons that went exactly like this one.  In 11 of them, the car is good, and it stays good.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.8,
+   "words": [
+    [
+     "Picture",
+     0.0,
+     0.32
+    ],
+    [
+     "a",
+     0.32,
+     0.6
+    ],
+    [
+     "hundred",
+     0.6,
+     0.98
+    ],
+    [
+     "afternoons",
+     0.98,
+     1.7
+    ],
+    [
+     "that",
+     1.7,
+     1.86
+    ],
+    [
+     "went",
+     1.86,
+     2.06
+    ],
+    [
+     "exactly",
+     2.06,
+     2.56
+    ],
+    [
+     "like",
+     2.56,
+     2.96
+    ],
+    [
+     "this",
+     2.96,
+     3.16
+    ],
+    [
+     "one",
+     3.16,
+     3.48
+    ],
+    [
+     "In",
+     3.84,
+     3.94
+    ],
+    [
+     "eleven",
+     3.94,
+     4.22
+    ],
+    [
+     "of",
+     4.22,
+     4.4
+    ],
+    [
+     "them",
+     4.4,
+     4.6
+    ],
+    [
+     "the",
+     4.72,
+     4.82
+    ],
+    [
+     "car",
+     4.82,
+     5.02
+    ],
+    [
+     "is",
+     5.02,
+     5.2
+    ],
+    [
+     "good",
+     5.2,
+     5.44
+    ],
+    [
+     "and",
+     5.84,
+     5.92
+    ],
+    [
+     "it",
+     5.92,
+     6.04
+    ],
+    [
+     "stays",
+     6.04,
+     6.32
+    ],
+    [
+     "good",
+     6.32,
+     6.66
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1003_1",
+     "piece": "N1003_c1",
+     "text": "Picture a hundred afternoons that went exactly like this one.",
+     "start": 0.0,
+     "end": 3.48,
+     "words": [
+      0,
+      10
+     ]
+    },
+    {
+     "id": "N1003_2",
+     "piece": "N1003_c1",
+     "text": "In eleven of them, the car is good, and it stays good.",
+     "start": 3.84,
+     "end": 6.8,
+     "words": [
+      10,
+      22
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1003_c1",
+     "text": "Picture a hundred afternoons that went exactly like this one In eleven of them the car is good and it stays good",
+     "from": 0.0,
+     "to": 6.8,
+     "onset": 0.0,
+     "offset": 6.8,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      22
+     ]
+    }
+   ],
+   "file": "lines/N1003.wav",
+   "lufs": -23.41,
+   "peak_dbfs": -4.11,
+   "lufs_measured": -23.41
+  },
+  {
+   "id": "N1004",
+   "seq": "S10",
+   "text": "Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true.",
+   "earliest_start": 505.0,
+   "pause_after": 3.0,
+   "say": "Here's the hard part. You were right to walk, and you may have walked away from a good car. Both are true.",
+   "context": "out/vo6/takes/N1004_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Here's the hard part. You were right to walk and you may have walked away from a good car. Both are true.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.05,
+   "words": [
+    [
+     "Here's",
+     0.0,
+     0.26
+    ],
+    [
+     "the",
+     0.26,
+     0.36
+    ],
+    [
+     "hard",
+     0.36,
+     0.54
+    ],
+    [
+     "part",
+     0.54,
+     0.82
+    ],
+    [
+     "You",
+     1.3,
+     1.48
+    ],
+    [
+     "were",
+     1.48,
+     1.62
+    ],
+    [
+     "right",
+     1.62,
+     1.84
+    ],
+    [
+     "to",
+     1.84,
+     2.0
+    ],
+    [
+     "walk",
+     2.0,
+     2.26
+    ],
+    [
+     "and",
+     2.58,
+     2.76
+    ],
+    [
+     "you",
+     2.76,
+     2.94
+    ],
+    [
+     "may",
+     2.94,
+     3.12
+    ],
+    [
+     "have",
+     3.12,
+     3.28
+    ],
+    [
+     "walked",
+     3.28,
+     3.54
+    ],
+    [
+     "away",
+     3.54,
+     3.78
+    ],
+    [
+     "from",
+     3.78,
+     3.98
+    ],
+    [
+     "a",
+     3.98,
+     4.08
+    ],
+    [
+     "good",
+     4.08,
+     4.2
+    ],
+    [
+     "car",
+     4.2,
+     4.5
+    ],
+    [
+     "Both",
+     5.12,
+     5.26
+    ],
+    [
+     "are",
+     5.26,
+     5.5
+    ],
+    [
+     "true",
+     5.5,
+     5.8
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1004_1",
+     "piece": "N1004_c1",
+     "text": "Here's the hard part.",
+     "start": 0.0,
+     "end": 0.82,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N1004_2",
+     "piece": "N1004_h2",
+     "text": "You were right to walk, and you may have walked away from a good car.",
+     "start": 1.3,
+     "end": 4.5,
+     "words": [
+      4,
+      19
+     ]
+    },
+    {
+     "id": "N1004_3",
+     "piece": "N1004_c2",
+     "text": "Both are true.",
+     "start": 5.12,
+     "end": 6.05,
+     "words": [
+      19,
+      22
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1004_c1",
+     "text": "Here's the hard part",
+     "from": 0.0,
+     "to": 0.96,
+     "onset": 0.0,
+     "offset": 0.88,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      4
+     ]
+    },
+    {
+     "id": "N1004_h2",
+     "text": "You were right to walk and you may have walked away from a good car",
+     "from": 1.32,
+     "to": 4.65,
+     "onset": 1.36,
+     "offset": 4.57,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      4,
+      19
+     ]
+    },
+    {
+     "id": "N1004_c2",
+     "text": "Both are true",
+     "from": 4.93,
+     "to": 6.05,
+     "onset": 4.97,
+     "offset": 6.05,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      19,
+      22
+     ]
+    }
+   ],
+   "file": "lines/N1004.wav",
+   "lufs": -23.6,
+   "peak_dbfs": -5.78,
+   "lufs_measured": -23.6
+  },
+  {
+   "id": "N1005",
+   "seq": "S10",
+   "text": "And you'll never find out which afternoon this was.",
+   "earliest_start": 519.5,
+   "pause_after": 3.0,
+   "say": "And you'll never find out which afternoon this was.",
+   "context": "out/vo6/takes/N1005_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And you'll never find out which afternoon this was.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 2.43,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.14
+    ],
+    [
+     "you'll",
+     0.14,
+     0.3
+    ],
+    [
+     "never",
+     0.3,
+     0.42
+    ],
+    [
+     "find",
+     0.42,
+     0.76
+    ],
+    [
+     "out",
+     0.76,
+     1.02
+    ],
+    [
+     "which",
+     1.02,
+     1.26
+    ],
+    [
+     "afternoon",
+     1.26,
+     1.66
+    ],
+    [
+     "this",
+     1.66,
+     1.88
+    ],
+    [
+     "was",
+     1.88,
+     2.16
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1005_1",
+     "piece": "N1005_c1",
+     "text": "And you'll never find out which afternoon this was.",
+     "start": 0.0,
+     "end": 2.43,
+     "words": [
+      0,
+      9
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1005_c1",
+     "text": "And you'll never find out which afternoon this was",
+     "from": 0.0,
+     "to": 2.43,
+     "onset": 0.0,
+     "offset": 2.43,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      9
+     ]
+    }
+   ],
+   "file": "lines/N1005.wav",
+   "lufs": -23.7,
+   "peak_dbfs": -8.97,
+   "lufs_measured": -23.7
+  },
+  {
+   "id": "N1101",
+   "seq": "S11",
+   "text": "Which brings us back to where we began: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   "earliest_start": 530.5,
+   "pause_after": 1.0,
+   "say": "Which brings us back to where we began: when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   "context": "out/vo6/takes/N1101_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Which brings us back to where we began when you have eliminated the impossible, whatever remains, however improbable, must be the truth.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 7.75,
+   "words": [
+    [
+     "Which",
+     0.0,
+     0.32
+    ],
+    [
+     "brings",
+     0.32,
+     0.6
+    ],
+    [
+     "us",
+     0.6,
+     0.82
+    ],
+    [
+     "back",
+     0.82,
+     1.02
+    ],
+    [
+     "to",
+     1.02,
+     1.2
+    ],
+    [
+     "where",
+     1.2,
+     1.34
+    ],
+    [
+     "we",
+     1.34,
+     1.52
+    ],
+    [
+     "began",
+     1.52,
+     1.88
+    ],
+    [
+     "when",
+     1.88,
+     2.26
+    ],
+    [
+     "you",
+     2.26,
+     2.42
+    ],
+    [
+     "have",
+     2.42,
+     2.56
+    ],
+    [
+     "eliminated",
+     2.56,
+     3.0
+    ],
+    [
+     "the",
+     3.0,
+     3.28
+    ],
+    [
+     "impossible",
+     3.28,
+     3.76
+    ],
+    [
+     "whatever",
+     3.76,
+     4.28
+    ],
+    [
+     "remains",
+     4.28,
+     4.84
+    ],
+    [
+     "however",
+     4.84,
+     5.36
+    ],
+    [
+     "improbable",
+     5.36,
+     6.0
+    ],
+    [
+     "must",
+     6.0,
+     6.62
+    ],
+    [
+     "be",
+     6.62,
+     7.0
+    ],
+    [
+     "the",
+     7.0,
+     7.18
+    ],
+    [
+     "truth",
+     7.18,
+     7.46
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1101_1",
+     "piece": "N1101_c1",
+     "text": "Which brings us back to where we began:",
+     "start": 0.0,
+     "end": 1.88,
+     "words": [
+      0,
+      8
+     ]
+    },
+    {
+     "id": "N1101_2",
+     "piece": "N1101_c2",
+     "text": "when you have eliminated the impossible,",
+     "start": 1.88,
+     "end": 3.76,
+     "words": [
+      8,
+      14
+     ]
+    },
+    {
+     "id": "N1101_3",
+     "piece": "N1101_c3",
+     "text": "whatever remains,",
+     "start": 3.76,
+     "end": 4.84,
+     "words": [
+      14,
+      16
+     ]
+    },
+    {
+     "id": "N1101_4",
+     "piece": "N1101_c3",
+     "text": "however improbable,",
+     "start": 4.84,
+     "end": 6.0,
+     "words": [
+      16,
+      18
+     ]
+    },
+    {
+     "id": "N1101_5",
+     "piece": "N1101_c3",
+     "text": "must be the truth.",
+     "start": 6.0,
+     "end": 7.75,
+     "words": [
+      18,
+      22
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1101_c1",
+     "text": "Which brings us back to where we began",
+     "from": 0.0,
+     "to": 2.045,
+     "onset": 0.0,
+     "offset": 2.01,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      8
+     ]
+    },
+    {
+     "id": "N1101_c2",
+     "text": "when you have eliminated the impossible",
+     "from": 2.045,
+     "to": 3.855,
+     "onset": 2.08,
+     "offset": 3.84,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      8,
+      14
+     ]
+    },
+    {
+     "id": "N1101_c3",
+     "text": "whatever remains however improbable must be the truth",
+     "from": 3.855,
+     "to": 7.75,
+     "onset": 3.87,
+     "offset": 7.75,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      14,
+      22
+     ]
+    }
+   ],
+   "file": "lines/N1101.wav",
+   "lufs": -23.29,
+   "peak_dbfs": -6.52,
+   "lufs_measured": -23.29
+  },
+  {
+   "id": "N1102",
+   "seq": "S11",
+   "text": "Only, we never ruled anything out, did we? All four possibilities lost lights, and none lost them all. So what remains isn't the truth. It's something humbler, and more useful: enough to act on.",
+   "earliest_start": 544.5,
+   "pause_after": 6.5,
+   "say": "Only, we never ruled anything out, did we? All four possibilities lost lights, and none lost them all. So what remains isn't the truth. It's something humbler, and more useful: enough to act on.",
+   "context": "out/vo6/takes/N1102_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Only, we never ruled anything out, did we?  All four possibilities lost lights, and none lost them all.  So what remains isn't the truth, it's something humbler and more useful enough to act on.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 12.97,
+   "words": [
+    [
+     "Only",
+     0.0,
+     0.38
+    ],
+    [
+     "we",
+     0.7,
+     0.94
+    ],
+    [
+     "never",
+     0.94,
+     1.16
+    ],
+    [
+     "ruled",
+     1.16,
+     1.58
+    ],
+    [
+     "anything",
+     1.58,
+     1.9
+    ],
+    [
+     "out",
+     1.9,
+     2.32
+    ],
+    [
+     "did",
+     2.48,
+     2.56
+    ],
+    [
+     "we",
+     2.56,
+     2.8
+    ],
+    [
+     "All",
+     3.5,
+     3.84
+    ],
+    [
+     "four",
+     3.84,
+     4.14
+    ],
+    [
+     "possibilities",
+     4.14,
+     4.66
+    ],
+    [
+     "lost",
+     4.66,
+     5.12
+    ],
+    [
+     "lights",
+     5.12,
+     5.5
+    ],
+    [
+     "and",
+     5.9,
+     6.02
+    ],
+    [
+     "none",
+     6.02,
+     6.26
+    ],
+    [
+     "lost",
+     6.26,
+     6.58
+    ],
+    [
+     "them",
+     6.58,
+     6.8
+    ],
+    [
+     "all",
+     6.8,
+     7.06
+    ],
+    [
+     "So",
+     7.58,
+     7.72
+    ],
+    [
+     "what",
+     7.72,
+     7.88
+    ],
+    [
+     "remains",
+     7.88,
+     8.34
+    ],
+    [
+     "isn't",
+     8.34,
+     8.86
+    ],
+    [
+     "the",
+     8.86,
+     8.98
+    ],
+    [
+     "truth",
+     8.98,
+     9.24
+    ],
+    [
+     "It's",
+     9.74,
+     9.96
+    ],
+    [
+     "something",
+     9.96,
+     10.2
+    ],
+    [
+     "humbler",
+     10.2,
+     10.74
+    ],
+    [
+     "and",
+     10.74,
+     11.06
+    ],
+    [
+     "more",
+     11.06,
+     11.24
+    ],
+    [
+     "useful",
+     11.24,
+     11.68
+    ],
+    [
+     "enough",
+     11.68,
+     12.08
+    ],
+    [
+     "to",
+     12.08,
+     12.28
+    ],
+    [
+     "act",
+     12.28,
+     12.52
+    ],
+    [
+     "on",
+     12.52,
+     12.8
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1102_1",
+     "piece": "N1102_c1",
+     "text": "Only, we never ruled anything out, did we?",
+     "start": 0.0,
+     "end": 2.8,
+     "words": [
+      0,
+      8
+     ]
+    },
+    {
+     "id": "N1102_2",
+     "piece": "N1102_c1",
+     "text": "All four possibilities lost lights, and none lost them all.",
+     "start": 3.5,
+     "end": 7.06,
+     "words": [
+      8,
+      18
+     ]
+    },
+    {
+     "id": "N1102_3",
+     "piece": "N1102_c1",
+     "text": "So what remains isn't the truth.",
+     "start": 7.58,
+     "end": 9.24,
+     "words": [
+      18,
+      24
+     ]
+    },
+    {
+     "id": "N1102_4",
+     "piece": "N1102_h2",
+     "text": "It's something humbler, and more useful: enough to act on.",
+     "start": 9.74,
+     "end": 12.97,
+     "words": [
+      24,
+      34
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1102_c1",
+     "text": "Only we never ruled anything out did we All four possibilities lost lights and none lost them all So what remains isn't the truth",
+     "from": 0.0,
+     "to": 9.5,
+     "onset": 0.0,
+     "offset": 9.42,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      24
+     ]
+    },
+    {
+     "id": "N1102_h2",
+     "text": "It's something humbler and more useful enough to act on",
+     "from": 9.73,
+     "to": 12.97,
+     "onset": 9.77,
+     "offset": 12.97,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      24,
+      34
+     ]
+    }
+   ],
+   "file": "lines/N1102.wav",
+   "lufs": -23.53,
+   "peak_dbfs": -5.7,
+   "lufs_measured": -23.53
+  },
+  {
+   "id": "N1103",
+   "seq": "S11",
+   "text": "You came out here to make sure. Instead, you leave knowing how sure you are.",
+   "earliest_start": 564.75,
+   "pause_after": 5.0,
+   "say": "You came out here to make sure. Instead, you leave knowing how sure you are.",
+   "context": "out/vo6/takes/N1103_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "You came out here to make sure. Instead, you leave knowing how sure you are.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 4.68,
+   "words": [
+    [
+     "You",
+     0.0,
+     0.18
+    ],
+    [
+     "came",
+     0.18,
+     0.38
+    ],
+    [
+     "out",
+     0.38,
+     0.6
+    ],
+    [
+     "here",
+     0.6,
+     0.76
+    ],
+    [
+     "to",
+     0.76,
+     0.88
+    ],
+    [
+     "make",
+     0.88,
+     1.04
+    ],
+    [
+     "sure",
+     1.04,
+     1.46
+    ],
+    [
+     "Instead",
+     1.46,
+     2.38
+    ],
+    [
+     "you",
+     2.38,
+     2.88
+    ],
+    [
+     "leave",
+     2.88,
+     3.08
+    ],
+    [
+     "knowing",
+     3.08,
+     3.38
+    ],
+    [
+     "how",
+     3.38,
+     3.68
+    ],
+    [
+     "sure",
+     3.68,
+     4.02
+    ],
+    [
+     "you",
+     4.02,
+     4.22
+    ],
+    [
+     "are",
+     4.22,
+     4.48
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1103_1",
+     "piece": "N1103_c1",
+     "text": "You came out here to make sure.",
+     "start": 0.0,
+     "end": 1.46,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N1103_2",
+     "piece": "N1103_h2",
+     "text": "Instead, you leave knowing how sure you are.",
+     "start": 1.46,
+     "end": 4.68,
+     "words": [
+      7,
+      15
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1103_c1",
+     "text": "You came out here to make sure",
+     "from": 0.0,
+     "to": 1.6,
+     "onset": 0.0,
+     "offset": 1.54,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N1103_h2",
+     "text": "Instead you leave knowing how sure you are",
+     "from": 1.62,
+     "to": 4.68,
+     "onset": 1.66,
+     "offset": 4.68,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      7,
+      15
+     ]
+    }
+   ],
+   "file": "lines/N1103.wav",
+   "lufs": -24.46,
+   "peak_dbfs": -9.86,
+   "lufs_measured": -24.46
+  },
+  {
+   "id": "N1104",
+   "seq": "S11",
+   "text": "And about one time in nine, it's the car you hoped for.",
+   "earliest_start": 576.0,
+   "pause_after": 2.0,
+   "say": "And about one time in nine, it's the car you hoped for.",
+   "context": "out/vo6/last/comma_cfg0.3_s7.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; chosen by the owner by ear",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "And about one time in nine, it's the car you hoped for.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 3.89,
+   "words": [
+    [
+     "And",
+     0.0,
+     0.46
+    ],
+    [
+     "about",
+     0.46,
+     0.66
+    ],
+    [
+     "one",
+     0.66,
+     0.96
+    ],
+    [
+     "time",
+     0.96,
+     1.22
+    ],
+    [
+     "in",
+     1.22,
+     1.38
+    ],
+    [
+     "nine",
+     1.38,
+     1.7
+    ],
+    [
+     "it's",
+     2.2,
+     2.34
+    ],
+    [
+     "the",
+     2.34,
+     2.5
+    ],
+    [
+     "car",
+     2.5,
+     2.8
+    ],
+    [
+     "you",
+     2.8,
+     3.08
+    ],
+    [
+     "hoped",
+     3.08,
+     3.34
+    ],
+    [
+     "for",
+     3.34,
+     3.68
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1104_1",
+     "piece": "N1104_c1",
+     "text": "And about one time in nine, it's the car you hoped for.",
+     "start": 0.0,
+     "end": 3.89,
+     "words": [
+      0,
+      12
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1104_c1",
+     "text": "And about one time in nine it's the car you hoped for",
+     "from": 0.0,
+     "to": 3.89,
+     "onset": 0.0,
+     "offset": 3.89,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      12
+     ]
+    }
+   ],
+   "file": "lines/N1104.wav",
+   "lufs": -24.27,
+   "peak_dbfs": -8.04,
+   "lufs_measured": -24.27
+  },
+  {
+   "id": "N1202",
+   "seq": "S12",
+   "text": "Now, everything you just watched, you can do yourself. That river is a real page, called What Remains.",
+   "earliest_start": 584.0,
+   "pause_after": 1.0,
+   "say": "Now, everything you just watched, you can do yourself. That river is a real page, called What Remains.",
+   "context": "out/vo6/takes/N1202_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Now, everything you just watched, you can do yourself.  That river is a real page, called What Remains.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.83,
+   "words": [
+    [
+     "Now",
+     0.0,
+     0.16
+    ],
+    [
+     "everything",
+     0.16,
+     0.56
+    ],
+    [
+     "you",
+     0.56,
+     0.86
+    ],
+    [
+     "just",
+     0.86,
+     1.04
+    ],
+    [
+     "watched",
+     1.04,
+     1.52
+    ],
+    [
+     "you",
+     1.52,
+     2.0
+    ],
+    [
+     "can",
+     2.0,
+     2.16
+    ],
+    [
+     "do",
+     2.16,
+     2.32
+    ],
+    [
+     "yourself",
+     2.32,
+     2.76
+    ],
+    [
+     "That",
+     2.76,
+     3.7
+    ],
+    [
+     "river",
+     3.7,
+     3.98
+    ],
+    [
+     "is",
+     3.98,
+     4.26
+    ],
+    [
+     "a",
+     4.26,
+     4.38
+    ],
+    [
+     "real",
+     4.38,
+     4.58
+    ],
+    [
+     "page",
+     4.58,
+     5.04
+    ],
+    [
+     "called",
+     5.04,
+     5.52
+    ],
+    [
+     "What",
+     5.52,
+     6.04
+    ],
+    [
+     "Remains",
+     6.04,
+     6.46
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1202_1",
+     "piece": "N1202_c1",
+     "text": "Now, everything you just watched, you can do yourself.",
+     "start": 0.0,
+     "end": 2.76,
+     "words": [
+      0,
+      9
+     ]
+    },
+    {
+     "id": "N1202_2",
+     "piece": "N1202_c1",
+     "text": "That river is a real page, called What Remains.",
+     "start": 2.76,
+     "end": 6.83,
+     "words": [
+      9,
+      18
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1202_c1",
+     "text": "Now everything you just watched you can do yourself That river is a real page called What Remains",
+     "from": 0.0,
+     "to": 6.83,
+     "onset": 0.0,
+     "offset": 6.83,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      18
+     ]
+    }
+   ],
+   "file": "lines/N1202.wav",
+   "lufs": -24.4,
+   "peak_dbfs": -5.36,
+   "lufs_measured": -24.4
+  },
+  {
+   "id": "N1203",
+   "seq": "S12",
+   "text": "Here's our afternoon on it: the same four possibilities, in the same four colors.",
+   "earliest_start": 591.5,
+   "pause_after": 2.0,
+   "say": "Here's our afternoon on it: the same four possibilities, in the same four colors.",
+   "context": "out/vo6/takes/N1203_t3_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 3 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Here's our afternoon on it, the same four possibilities, in the same four colors.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 5.22,
+   "words": [
+    [
+     "Here's",
+     0.0,
+     0.52
+    ],
+    [
+     "our",
+     0.52,
+     0.68
+    ],
+    [
+     "afternoon",
+     0.68,
+     1.18
+    ],
+    [
+     "on",
+     1.18,
+     1.42
+    ],
+    [
+     "it",
+     1.42,
+     1.6
+    ],
+    [
+     "the",
+     1.84,
+     1.9
+    ],
+    [
+     "same",
+     1.9,
+     2.2
+    ],
+    [
+     "four",
+     2.2,
+     2.52
+    ],
+    [
+     "possibilities",
+     2.52,
+     3.14
+    ],
+    [
+     "in",
+     3.54,
+     3.6
+    ],
+    [
+     "the",
+     3.6,
+     3.74
+    ],
+    [
+     "same",
+     3.74,
+     4.04
+    ],
+    [
+     "four",
+     4.04,
+     4.5
+    ],
+    [
+     "colors",
+     4.5,
+     4.86
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1203_1",
+     "piece": "N1203_c1",
+     "text": "Here's our afternoon on it: the same four possibilities, in the same four colors.",
+     "start": 0.0,
+     "end": 5.22,
+     "words": [
+      0,
+      14
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1203_c1",
+     "text": "Here's our afternoon on it the same four possibilities in the same four colors",
+     "from": 0.0,
+     "to": 5.22,
+     "onset": 0.0,
+     "offset": 5.22,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      14
+     ]
+    }
+   ],
+   "file": "lines/N1203.wav",
+   "lufs": -23.57,
+   "peak_dbfs": -7.36,
+   "lufs_measured": -23.57
+  },
+  {
+   "id": "N1204",
+   "seq": "S12",
+   "text": "Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.",
+   "earliest_start": 599.0,
+   "pause_after": 1.0,
+   "say": "Add the clues one at a time and you'll know every move: the price, pinching the blue down to thirty, then the folder, letting it back out to forty-six, and then that polite little no.",
+   "context": "out/vo6/takes/N1204_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Add the clues one at a time and you'll know every move, the price, pinching the blue down to 30,  then the folder, letting it back out to 46, and then that polite little no.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 9.8,
+   "words": [
+    [
+     "Add",
+     0.0,
+     0.34
+    ],
+    [
+     "the",
+     0.34,
+     0.5
+    ],
+    [
+     "clues",
+     0.5,
+     0.76
+    ],
+    [
+     "one",
+     0.76,
+     1.14
+    ],
+    [
+     "at",
+     1.14,
+     1.26
+    ],
+    [
+     "a",
+     1.26,
+     1.38
+    ],
+    [
+     "time",
+     1.38,
+     1.64
+    ],
+    [
+     "and",
+     1.64,
+     1.8
+    ],
+    [
+     "you'll",
+     1.8,
+     1.96
+    ],
+    [
+     "know",
+     1.96,
+     2.14
+    ],
+    [
+     "every",
+     2.14,
+     2.52
+    ],
+    [
+     "move",
+     2.52,
+     2.8
+    ],
+    [
+     "the",
+     3.12,
+     3.2
+    ],
+    [
+     "price",
+     3.2,
+     3.48
+    ],
+    [
+     "pinching",
+     3.84,
+     4.06
+    ],
+    [
+     "the",
+     4.06,
+     4.22
+    ],
+    [
+     "blue",
+     4.22,
+     4.42
+    ],
+    [
+     "down",
+     4.42,
+     4.62
+    ],
+    [
+     "to",
+     4.62,
+     4.78
+    ],
+    [
+     "thirty",
+     4.78,
+     5.0
+    ],
+    [
+     "then",
+     5.38,
+     5.54
+    ],
+    [
+     "the",
+     5.54,
+     5.7
+    ],
+    [
+     "folder",
+     5.7,
+     5.98
+    ],
+    [
+     "letting",
+     6.28,
+     6.4
+    ],
+    [
+     "it",
+     6.4,
+     6.58
+    ],
+    [
+     "back",
+     6.58,
+     6.74
+    ],
+    [
+     "out",
+     6.74,
+     6.92
+    ],
+    [
+     "to",
+     6.92,
+     7.06
+    ],
+    [
+     "forty-six",
+     7.06,
+     7.42
+    ],
+    [
+     "and",
+     7.96,
+     8.14
+    ],
+    [
+     "then",
+     8.14,
+     8.32
+    ],
+    [
+     "that",
+     8.32,
+     8.52
+    ],
+    [
+     "polite",
+     8.52,
+     8.82
+    ],
+    [
+     "little",
+     8.82,
+     9.1
+    ],
+    [
+     "no",
+     9.1,
+     9.5
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1204_1",
+     "piece": "N1204_c1",
+     "text": "Add the clues one at a time and you'll know every move:",
+     "start": 0.0,
+     "end": 2.8,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N1204_2",
+     "piece": "N1204_c2",
+     "text": "the price, pinching the blue down to thirty,",
+     "start": 3.12,
+     "end": 5.0,
+     "words": [
+      12,
+      20
+     ]
+    },
+    {
+     "id": "N1204_3",
+     "piece": "N1204_c3",
+     "text": "then the folder, letting it back out to forty-six,",
+     "start": 5.38,
+     "end": 7.42,
+     "words": [
+      20,
+      29
+     ]
+    },
+    {
+     "id": "N1204_4",
+     "piece": "N1204_c4",
+     "text": "and then that polite little no.",
+     "start": 7.96,
+     "end": 9.8,
+     "words": [
+      29,
+      35
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1204_c1",
+     "text": "Add the clues one at a time and you'll know every move",
+     "from": 0.0,
+     "to": 3.0,
+     "onset": 0.0,
+     "offset": 2.92,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      12
+     ]
+    },
+    {
+     "id": "N1204_c2",
+     "text": "the price pinching the blue down to thirty",
+     "from": 3.08,
+     "to": 5.21,
+     "onset": 3.12,
+     "offset": 5.13,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      12,
+      20
+     ]
+    },
+    {
+     "id": "N1204_c3",
+     "text": "then the folder letting it back out to forty-six",
+     "from": 5.37,
+     "to": 7.945,
+     "onset": 5.41,
+     "offset": 7.87,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      20,
+      29
+     ]
+    },
+    {
+     "id": "N1204_c4",
+     "text": "and then that polite little no",
+     "from": 7.98,
+     "to": 9.8,
+     "onset": 8.02,
+     "offset": 9.8,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      29,
+      35
+     ]
+    }
+   ],
+   "file": "lines/N1204.wav",
+   "lufs": -23.94,
+   "peak_dbfs": -3.29,
+   "lufs_measured": -23.94
+  },
+  {
+   "id": "N1205",
+   "seq": "S12",
+   "text": "At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine.",
+   "earliest_start": 617.5,
+   "pause_after": 1.0,
+   "say": "At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine.",
+   "context": "out/vo6/takes/N1205_t1_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 1 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "At the bottom is your line of 85, and beside it the verdict we reached, walk away at 89.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.4,
+   "words": [
+    [
+     "At",
+     0.0,
+     0.34
+    ],
+    [
+     "the",
+     0.34,
+     0.46
+    ],
+    [
+     "bottom",
+     0.46,
+     0.76
+    ],
+    [
+     "is",
+     0.76,
+     1.06
+    ],
+    [
+     "your",
+     1.06,
+     1.34
+    ],
+    [
+     "line",
+     1.34,
+     1.68
+    ],
+    [
+     "of",
+     1.68,
+     1.82
+    ],
+    [
+     "eighty-five",
+     1.82,
+     2.18
+    ],
+    [
+     "and",
+     2.68,
+     2.78
+    ],
+    [
+     "beside",
+     2.78,
+     3.14
+    ],
+    [
+     "it",
+     3.14,
+     3.34
+    ],
+    [
+     "the",
+     3.34,
+     3.48
+    ],
+    [
+     "verdict",
+     3.48,
+     3.74
+    ],
+    [
+     "we",
+     3.74,
+     3.98
+    ],
+    [
+     "reached",
+     3.98,
+     4.38
+    ],
+    [
+     "walk",
+     4.72,
+     4.84
+    ],
+    [
+     "away",
+     4.84,
+     5.16
+    ],
+    [
+     "at",
+     5.48,
+     5.64
+    ],
+    [
+     "eighty-nine",
+     5.64,
+     5.98
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1205_1",
+     "piece": "N1205_c1",
+     "text": "At the bottom is your line of eighty-five, and beside it the verdict we reached: walk away, at eighty-nine.",
+     "start": 0.0,
+     "end": 6.4,
+     "words": [
+      0,
+      19
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1205_c1",
+     "text": "At the bottom is your line of eighty-five and beside it the verdict we reached walk away at eighty-nine",
+     "from": 0.0,
+     "to": 6.4,
+     "onset": 0.0,
+     "offset": 6.4,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      19
+     ]
+    }
+   ],
+   "file": "lines/N1205.wav",
+   "lufs": -24.55,
+   "peak_dbfs": -4.48,
+   "lufs_measured": -24.55
+  },
+  {
+   "id": "N1206",
+   "seq": "S12",
+   "text": "But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.",
+   "earliest_start": 626.0,
+   "pause_after": 0.5,
+   "say": "But it was never really about cars. It could be a message from your bank, or a test result, or a friend who's gone quiet.",
+   "context": "out/vo6/takes/N1206_t2_E.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; take 2 of 3, kept by the owner",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "But it was never really about cars.  It could be a message from your bank, or a test result, or a friend who's gone quiet.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 6.53,
+   "words": [
+    [
+     "But",
+     0.0,
+     0.1
+    ],
+    [
+     "it",
+     0.1,
+     0.18
+    ],
+    [
+     "was",
+     0.18,
+     0.28
+    ],
+    [
+     "never",
+     0.28,
+     0.54
+    ],
+    [
+     "really",
+     0.54,
+     0.94
+    ],
+    [
+     "about",
+     0.94,
+     1.26
+    ],
+    [
+     "cars",
+     1.26,
+     1.68
+    ],
+    [
+     "It",
+     2.08,
+     2.22
+    ],
+    [
+     "could",
+     2.22,
+     2.32
+    ],
+    [
+     "be",
+     2.32,
+     2.46
+    ],
+    [
+     "a",
+     2.46,
+     2.6
+    ],
+    [
+     "message",
+     2.6,
+     2.82
+    ],
+    [
+     "from",
+     2.82,
+     3.06
+    ],
+    [
+     "your",
+     3.06,
+     3.2
+    ],
+    [
+     "bank",
+     3.2,
+     3.52
+    ],
+    [
+     "or",
+     3.52,
+     3.96
+    ],
+    [
+     "a",
+     3.96,
+     4.06
+    ],
+    [
+     "test",
+     4.06,
+     4.24
+    ],
+    [
+     "result",
+     4.24,
+     4.58
+    ],
+    [
+     "or",
+     4.58,
+     5.06
+    ],
+    [
+     "a",
+     5.06,
+     5.26
+    ],
+    [
+     "friend",
+     5.26,
+     5.5
+    ],
+    [
+     "who's",
+     5.5,
+     5.76
+    ],
+    [
+     "gone",
+     5.76,
+     5.92
+    ],
+    [
+     "quiet",
+     5.92,
+     6.26
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1206_1",
+     "piece": "N1206_c1",
+     "text": "But it was never really about cars.",
+     "start": 0.0,
+     "end": 1.68,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N1206_2",
+     "piece": "N1206_c2",
+     "text": "It could be a message from your bank,",
+     "start": 2.08,
+     "end": 3.52,
+     "words": [
+      7,
+      15
+     ]
+    },
+    {
+     "id": "N1206_3",
+     "piece": "N1206_c3",
+     "text": "or a test result,",
+     "start": 3.52,
+     "end": 4.58,
+     "words": [
+      15,
+      19
+     ]
+    },
+    {
+     "id": "N1206_4",
+     "piece": "N1206_c4",
+     "text": "or a friend who's gone quiet.",
+     "start": 4.58,
+     "end": 6.53,
+     "words": [
+      19,
+      25
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1206_c1",
+     "text": "But it was never really about cars",
+     "from": 0.0,
+     "to": 1.85,
+     "onset": 0.0,
+     "offset": 1.77,
+     "fade_in_ms": 0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      0,
+      7
+     ]
+    },
+    {
+     "id": "N1206_c2",
+     "text": "It could be a message from your bank",
+     "from": 2.07,
+     "to": 3.535,
+     "onset": 2.11,
+     "offset": 3.52,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      7,
+      15
+     ]
+    },
+    {
+     "id": "N1206_c3",
+     "text": "or a test result",
+     "from": 3.535,
+     "to": 4.665,
+     "onset": 3.55,
+     "offset": 4.65,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 40.0,
+     "separable": true,
+     "words": [
+      15,
+      19
+     ]
+    },
+    {
+     "id": "N1206_c4",
+     "text": "or a friend who's gone quiet",
+     "from": 4.665,
+     "to": 6.53,
+     "onset": 4.68,
+     "offset": 6.53,
+     "fade_in_ms": 10.0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      19,
+      25
+     ]
+    }
+   ],
+   "file": "lines/N1206.wav",
+   "lufs": -23.92,
+   "peak_dbfs": -5.01,
+   "lufs_measured": -23.92
+  },
+  {
+   "id": "N1207",
+   "seq": "S12",
+   "text": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
+   "earliest_start": 635.5,
+   "pause_after": 2.0,
+   "say": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
+   "context": "out/vo6/last_N1207/beat_cfg0.3_s11.wav: Chatterbox, the film's narrator (N0002, vo5) as reference; chosen by the owner by ear",
+   "speed": 1.0,
+   "passed": true,
+   "fails": [],
+   "heard": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains. Go on, ask it something.",
+   "recogniser": "small.en",
+   "word_times_from": "small.en",
+   "word_times_exact": false,
+   "duration": 9.56,
+   "words": [
+    [
+     "Whatever",
+     0.0,
+     0.26
+    ],
+    [
+     "you're",
+     0.26,
+     0.6
+    ],
+    [
+     "wondering",
+     0.6,
+     0.94
+    ],
+    [
+     "about",
+     0.94,
+     1.3
+    ],
+    [
+     "put",
+     1.74,
+     1.84
+    ],
+    [
+     "in",
+     1.84,
+     2.04
+    ],
+    [
+     "what",
+     2.04,
+     2.28
+    ],
+    [
+     "could",
+     2.28,
+     2.52
+    ],
+    [
+     "be",
+     2.52,
+     2.7
+    ],
+    [
+     "true",
+     2.7,
+     3.04
+    ],
+    [
+     "add",
+     3.52,
+     3.68
+    ],
+    [
+     "the",
+     3.68,
+     3.84
+    ],
+    [
+     "clues",
+     3.84,
+     4.12
+    ],
+    [
+     "as",
+     4.12,
+     4.34
+    ],
+    [
+     "they",
+     4.34,
+     4.52
+    ],
+    [
+     "come",
+     4.52,
+     4.78
+    ],
+    [
+     "and",
+     4.78,
+     5.28
+    ],
+    [
+     "see",
+     5.28,
+     5.62
+    ],
+    [
+     "what",
+     6.24,
+     6.34
+    ],
+    [
+     "remains",
+     6.34,
+     6.7
+    ],
+    [
+     "Go",
+     7.72,
+     7.8
+    ],
+    [
+     "on",
+     7.8,
+     8.08
+    ],
+    [
+     "ask",
+     8.7,
+     8.92
+    ],
+    [
+     "it",
+     8.92,
+     9.08
+    ],
+    [
+     "something",
+     9.08,
+     9.36
+    ]
+   ],
+   "sentences": [
+    {
+     "id": "N1207_1",
+     "piece": "N1207_c1",
+     "text": "Whatever you're wondering about, put in what could be true, add the clues as they come, and see what remains.",
+     "start": 0.0,
+     "end": 6.7,
+     "words": [
+      0,
+      20
+     ]
+    },
+    {
+     "id": "N1207_2",
+     "piece": "N1207_c1",
+     "text": "Go on, ask it something.",
+     "start": 7.72,
+     "end": 9.56,
+     "words": [
+      20,
+      25
+     ]
+    }
+   ],
+   "pieces": [
+    {
+     "id": "N1207_c1",
+     "text": "Whatever you're wondering about put in what could be true add the clues as they come and see what remains Go on ask it something",
+     "from": 0.0,
+     "to": 9.56,
+     "onset": 0.0,
+     "offset": 9.56,
+     "fade_in_ms": 0,
+     "fade_out_ms": 0,
+     "separable": true,
+     "words": [
+      0,
+      25
+     ]
+    }
+   ],
+   "file": "lines/N1207.wav",
+   "lufs": -23.35,
+   "peak_dbfs": -2.0,
+   "lufs_measured": -23.35
+  }
+ ]
+}

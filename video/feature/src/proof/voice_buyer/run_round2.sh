@@ -1,6 +1,6 @@
 #!/bin/bash
 # The three lines changed after the owner's hearing. One process at a time, low priority, capped runs resumed from cache.
-cd /home/mlthomps/projects/visionary/video/feature
+cd "$(dirname "$0")/../../.."
 src/proof/voice_buyer/run_all.sh prologue telling
 n=0
 while ! grep -q "Y0902 DONE" out/tmp/voice_buyer/y0902.log 2>/dev/null && [ $n -lt 12 ]; do

@@ -1,3 +1,4 @@
 video/out/
 video/feature/out/
 __pycache__/
+node_modules/

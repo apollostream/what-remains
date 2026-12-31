@@ -41,6 +41,7 @@ FEATURE = os.path.dirname(os.path.dirname(HERE))
 SR = 48000
 FPS = 24
 SEED = 20261225
+LOCK = os.environ.get("SCORE_LOCK")           # a folder with the timing the score was written to: kit/score_lock
 FILM_S = 660.0                                # the final round 3 lock; checked against events.json below
 BAR_S = 2.5                                   # one bar, the whole film: 60 frames
 
@@ -88,7 +89,7 @@ _EV = None
 def events():
     global _EV
     if _EV is None:
-        with open(os.path.join(FEATURE, "src", "events.json")) as f:
+        with open(os.path.join(LOCK, "events.json") if LOCK else os.path.join(FEATURE, "src", "events.json")) as f:
             _EV = json.load(f)
     return _EV
 
